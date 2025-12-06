@@ -344,6 +344,50 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/admin/companies/:id", isAdmin, async (req, res) => {
+    try {
+      const company = await storage.getCompany(parseInt(req.params.id));
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      const { password, ...safeCompany } = company;
+      res.json(safeCompany);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/companies/:id", isAdmin, async (req, res) => {
+    try {
+      const { name, email, firstName, lastName, country, street, houseNumber, postalCode, city, phone, vatNumber, customerType, status, creditBalance } = req.body;
+      
+      const updateData: any = {};
+      if (name !== undefined) updateData.name = name;
+      if (email !== undefined) updateData.email = email;
+      if (firstName !== undefined) updateData.firstName = firstName;
+      if (lastName !== undefined) updateData.lastName = lastName;
+      if (country !== undefined) updateData.country = country;
+      if (street !== undefined) updateData.street = street;
+      if (houseNumber !== undefined) updateData.houseNumber = houseNumber;
+      if (postalCode !== undefined) updateData.postalCode = postalCode;
+      if (city !== undefined) updateData.city = city;
+      if (phone !== undefined) updateData.phone = phone;
+      if (vatNumber !== undefined) updateData.vatNumber = vatNumber;
+      if (customerType !== undefined) updateData.customerType = customerType;
+      if (status !== undefined) updateData.status = status;
+      if (creditBalance !== undefined) updateData.creditBalance = creditBalance;
+
+      const company = await storage.updateCompanyProfile(parseInt(req.params.id), updateData);
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      const { password, ...safeCompany } = company;
+      res.json(safeCompany);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.put("/api/admin/companies/:id/status", isAdmin, async (req, res) => {
     try {
       const { status } = req.body;
@@ -356,6 +400,24 @@ export async function registerRoutes(
       }
       const { password, ...safeCompany } = company;
       res.json(safeCompany);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/companies/:id/transactions", isAdmin, async (req, res) => {
+    try {
+      const transactions = await storage.getCompanyTransactions(parseInt(req.params.id), 100);
+      res.json(transactions);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/companies/:id/orders", isAdmin, async (req, res) => {
+    try {
+      const orders = await storage.getCompanyFileOrders(parseInt(req.params.id));
+      res.json(orders);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

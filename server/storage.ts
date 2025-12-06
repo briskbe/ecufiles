@@ -25,6 +25,7 @@ export interface IStorage {
   updateCompanyCredits(id: number, newBalance: number): Promise<Company | undefined>;
   getAllCompanies(): Promise<Company[]>;
   updateCompanyStatus(id: number, status: string): Promise<Company | undefined>;
+  updateCompanyProfile(id: number, data: Partial<Omit<Company, 'id' | 'password' | 'createdAt'>>): Promise<Company | undefined>;
   
   createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction>;
   getCompanyTransactions(companyId: number, limit?: number): Promise<CreditTransaction[]>;
@@ -78,6 +79,15 @@ export class DatabaseStorage implements IStorage {
     const [company] = await db
       .update(companies)
       .set({ status })
+      .where(eq(companies.id, id))
+      .returning();
+    return company || undefined;
+  }
+
+  async updateCompanyProfile(id: number, data: Partial<Omit<Company, 'id' | 'password' | 'createdAt'>>): Promise<Company | undefined> {
+    const [company] = await db
+      .update(companies)
+      .set(data)
       .where(eq(companies.id, id))
       .returning();
     return company || undefined;
