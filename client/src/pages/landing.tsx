@@ -103,33 +103,31 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
-            <Link href="/">
-              <a className="flex items-center" data-testid="link-logo">
-                <img 
-                  src="/attached_assets/logoo_1765035066147.png" 
-                  alt="HP Chiptuningfiles" 
-                  className="h-8 sm:h-10"
-                />
-              </a>
+            <Link href="/" className="flex items-center" data-testid="link-logo">
+              <img 
+                src="/attached_assets/logoo_1765035066147.png" 
+                alt="HP Chiptuningfiles" 
+                className="h-8 sm:h-10"
+              />
             </Link>
 
             {/* Desktop Navigation */}
             <div className="hidden lg:flex items-center gap-6">
               {navItems.map((item) => (
-                <Link key={item.href} href={item.href}>
-                  <a 
-                    className="text-gray-300 hover:text-white transition-colors text-sm font-medium"
-                    data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
-                  >
-                    {item.label}
-                  </a>
+                <Link 
+                  key={item.href} 
+                  href={item.href}
+                  className="text-gray-300 hover:text-white transition-colors text-sm font-medium"
+                  data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  {item.label}
                 </Link>
               ))}
             </div>
 
             {/* Auth Buttons */}
             <div className="hidden lg:flex items-center gap-3">
-              <Link href="/auth">
+              <Link href="/auth" asChild>
                 <Button 
                   variant="ghost" 
                   className="text-gray-300 hover:text-white hover:bg-white/10"
@@ -138,7 +136,7 @@ export default function LandingPage() {
                   Sign in
                 </Button>
               </Link>
-              <Link href="/auth?register=true">
+              <Link href="/auth?register=true" asChild>
                 <Button 
                   className="bg-primary hover:bg-primary/90 text-black font-semibold px-6"
                   data-testid="button-register-nav"
@@ -163,19 +161,21 @@ export default function LandingPage() {
             <div className="lg:hidden py-4 border-t border-white/10">
               <div className="flex flex-col gap-2">
                 {navItems.map((item) => (
-                  <Link key={item.href} href={item.href}>
-                    <a className="px-4 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors">
-                      {item.label}
-                    </a>
+                  <Link 
+                    key={item.href} 
+                    href={item.href}
+                    className="px-4 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+                  >
+                    {item.label}
                   </Link>
                 ))}
                 <div className="flex gap-2 mt-4 px-4">
-                  <Link href="/auth">
+                  <Link href="/auth" asChild>
                     <Button variant="outline" className="flex-1 border-white/20 text-white hover:bg-white/10">
                       Sign in
                     </Button>
                   </Link>
-                  <Link href="/auth?register=true">
+                  <Link href="/auth?register=true" asChild>
                     <Button className="flex-1 bg-primary hover:bg-primary/90 text-black font-semibold">
                       Register now
                     </Button>
@@ -229,7 +229,7 @@ export default function LandingPage() {
 
             {/* CTA Buttons */}
             <div className="flex flex-col sm:flex-row gap-4 mb-12">
-              <Link href="/auth">
+              <Link href="/auth" asChild>
                 <Button 
                   variant="outline" 
                   size="lg"
@@ -239,7 +239,7 @@ export default function LandingPage() {
                   Sign in
                 </Button>
               </Link>
-              <Link href="/auth?register=true">
+              <Link href="/auth?register=true" asChild>
                 <Button 
                   size="lg"
                   className="bg-primary hover:bg-primary/90 text-black px-8 py-6 text-base font-semibold"
