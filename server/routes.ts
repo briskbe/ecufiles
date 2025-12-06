@@ -9,7 +9,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import PDFDocument from "pdfkit";
-import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema } from "@shared/schema";
+import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema } from "@shared/schema";
 import type { Company } from "@shared/schema";
 
 declare global {
@@ -1002,6 +1002,82 @@ export async function registerRoutes(
     try {
       const groups = await storage.getActiveTuningGroups();
       res.json(groups);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Tuning Options - Admin routes
+  app.get("/api/admin/tuning-options", isAdmin, async (req, res) => {
+    try {
+      const options = await storage.getAllTuningOptions();
+      res.json(options);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/tuning-options", isAdmin, async (req, res) => {
+    try {
+      const data = insertTuningOptionSchema.parse(req.body);
+      const option = await storage.createTuningOption(data);
+      res.status(201).json(option);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/tuning-options/:id", isAdmin, async (req, res) => {
+    try {
+      const option = await storage.updateTuningOption(parseInt(req.params.id), req.body);
+      if (!option) {
+        return res.status(404).json({ message: "Tuning option not found" });
+      }
+      res.json(option);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/tuning-options/:id", isAdmin, async (req, res) => {
+    try {
+      const deleted = await storage.deleteTuningOption(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ message: "Tuning option not found" });
+      }
+      res.json({ success: true, message: "Tuning option deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/tuning-options/:id/groups", isAdmin, async (req, res) => {
+    try {
+      const groups = await storage.getTuningOptionGroups(parseInt(req.params.id));
+      res.json(groups);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/tuning-options/:id/groups", isAdmin, async (req, res) => {
+    try {
+      const { groupIds } = req.body;
+      if (!Array.isArray(groupIds)) {
+        return res.status(400).json({ message: "groupIds must be an array" });
+      }
+      await storage.setTuningOptionGroups(parseInt(req.params.id), groupIds);
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Tuning Options - Public route for active options
+  app.get("/api/tuning-options", async (req, res) => {
+    try {
+      const options = await storage.getActiveTuningOptions();
+      res.json(options);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
