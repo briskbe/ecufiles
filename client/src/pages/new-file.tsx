@@ -1686,7 +1686,7 @@ export default function NewFile() {
                   <Button
                     className="w-full h-11 text-base shadow-lg shadow-primary/25"
                     onClick={handleSubmit}
-                    disabled={isSubmitting || (user?.creditBalance || 0) < totalCredits}
+                    disabled={isSubmitting || (user?.creditBalance || 0) < totalCredits || selectedGroups.length === 0 || (filteredTuningOptions.length > 0 && selectedOptions.length === 0)}
                     data-testid="button-submit"
                   >
                     {isSubmitting ? (
