@@ -206,6 +206,7 @@ export const creditPackages = pgTable("credit_packages", {
   credits: integer("credits").notNull(),
   pricePerCredit: numeric("price_per_credit", { precision: 10, scale: 2 }).notNull(),
   totalPrice: numeric("total_price", { precision: 10, scale: 2 }).notNull(),
+  discountPercent: integer("discount_percent").default(0).notNull(),
   isPopular: boolean("is_popular").default(false).notNull(),
   isActive: boolean("is_active").default(true).notNull(),
   sortOrder: integer("sort_order").default(0).notNull(),
