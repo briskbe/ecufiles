@@ -7,6 +7,7 @@ import { AuthProvider, RequireAuth } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
 import NotFound from "@/pages/not-found";
 
+import LandingPage from "@/pages/landing";
 import AuthPage from "@/pages/auth";
 import Dashboard from "@/pages/dashboard";
 import NewFile from "@/pages/new-file";
@@ -22,7 +23,8 @@ import PlaceholderPage from "@/pages/placeholder";
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={AuthPage} />
+      <Route path="/" component={LandingPage} />
+      <Route path="/auth" component={AuthPage} />
       
       <Route path="/dashboard">
         <RequireAuth>
