@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Upload, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock } from "lucide-react";
+import { Upload, Download, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock, X } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
@@ -294,6 +294,17 @@ export default function NewFile() {
 
   const removeAdditionalFile = (index: number) => {
     setAdditionalFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const downloadFile = (file: File) => {
+    const url = URL.createObjectURL(file);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
   };
 
   const handleSubmit = async () => {
@@ -1089,6 +1100,36 @@ export default function NewFile() {
                     )}
                     <p className="text-xs text-muted-foreground mt-4">{t("supportedFormats")}</p>
                   </div>
+                  {selectedFile && (
+                    <div className="flex items-center justify-between bg-muted/50 rounded-md px-3 py-2 mt-3">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="text-sm font-medium truncate">{selectedFile.name}</span>
+                        <span className="text-xs text-muted-foreground flex-shrink-0">({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)</span>
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 w-7 p-0 text-muted-foreground hover:text-primary"
+                          onClick={(e) => { e.stopPropagation(); downloadFile(selectedFile); }}
+                          data-testid="download-main-file"
+                        >
+                          <Download className="h-4 w-4" />
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                          onClick={(e) => { e.stopPropagation(); setSelectedFile(null); }}
+                          data-testid="remove-main-file"
+                        >
+                          <X className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </div>
+                  )}
                 </div>
 
                 <Separator />
@@ -1125,16 +1166,28 @@ export default function NewFile() {
                             <span className="text-sm font-medium truncate">{file.name}</span>
                             <span className="text-xs text-muted-foreground flex-shrink-0">({(file.size / 1024 / 1024).toFixed(2)} MB)</span>
                           </div>
-                          <Button
-                            type="button"
-                            variant="ghost"
-                            size="sm"
-                            className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
-                            onClick={() => removeAdditionalFile(index)}
-                            data-testid={`remove-additional-file-${index}`}
-                          >
-                            ×
-                          </Button>
+                          <div className="flex items-center gap-1">
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 w-7 p-0 text-muted-foreground hover:text-primary"
+                              onClick={() => downloadFile(file)}
+                              data-testid={`download-additional-file-${index}`}
+                            >
+                              <Download className="h-4 w-4" />
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                              onClick={() => removeAdditionalFile(index)}
+                              data-testid={`remove-additional-file-${index}`}
+                            >
+                              <X className="h-4 w-4" />
+                            </Button>
+                          </div>
                         </div>
                       ))}
                     </div>
