@@ -176,10 +176,10 @@ export default function AdminTuningOptions() {
   });
 
   const { data: creditPackages = [] } = useQuery<CreditPackage[]>({
-    queryKey: ["/api/admin/credit-prices"],
+    queryKey: ["/api/admin/credit-packages"],
     queryFn: async () => {
-      const res = await fetch("/api/admin/credit-prices", { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch credit prices");
+      const res = await fetch("/api/admin/credit-packages", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch credit packages");
       return res.json();
     },
   });
