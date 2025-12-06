@@ -6,6 +6,7 @@ import {
   openingHours,
   systemUpdates,
   notifications,
+  memos,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -19,7 +20,9 @@ import {
   type SystemUpdate,
   type InsertSystemUpdate,
   type Notification,
-  type InsertNotification
+  type InsertNotification,
+  type Memo,
+  type InsertMemo
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -61,6 +64,12 @@ export interface IStorage {
   createNotificationsForAllCompanies(notification: Omit<InsertNotification, 'companyId'>): Promise<void>;
   markNotificationAsRead(id: number, companyId: number): Promise<Notification | undefined>;
   markAllNotificationsAsRead(companyId: number): Promise<void>;
+  
+  getAllMemos(): Promise<Memo[]>;
+  getMemo(id: number): Promise<Memo | undefined>;
+  createMemo(memo: InsertMemo): Promise<Memo>;
+  updateMemo(id: number, data: Partial<InsertMemo>): Promise<Memo | undefined>;
+  deleteMemo(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -292,6 +301,30 @@ export class DatabaseStorage implements IStorage {
       .update(notifications)
       .set({ isRead: true })
       .where(eq(notifications.companyId, companyId));
+  }
+
+  async getAllMemos(): Promise<Memo[]> {
+    return await db.select().from(memos).orderBy(desc(memos.createdAt));
+  }
+
+  async getMemo(id: number): Promise<Memo | undefined> {
+    const [memo] = await db.select().from(memos).where(eq(memos.id, id));
+    return memo || undefined;
+  }
+
+  async createMemo(memo: InsertMemo): Promise<Memo> {
+    const [created] = await db.insert(memos).values(memo).returning();
+    return created;
+  }
+
+  async updateMemo(id: number, data: Partial<InsertMemo>): Promise<Memo | undefined> {
+    const [updated] = await db.update(memos).set(data).where(eq(memos.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteMemo(id: number): Promise<boolean> {
+    const result = await db.delete(memos).where(eq(memos.id, id)).returning();
+    return result.length > 0;
   }
 }
 

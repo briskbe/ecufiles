@@ -182,3 +182,20 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
 
 export type InsertNotification = z.infer<typeof insertNotificationSchema>;
 export type Notification = typeof notifications.$inferSelect;
+
+export const memos = pgTable("memos", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  content: text("content").notNull(),
+  priority: text("priority").default("normal").notNull(),
+  createdBy: integer("created_by").notNull().references(() => companies.id),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertMemoSchema = createInsertSchema(memos).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertMemo = z.infer<typeof insertMemoSchema>;
+export type Memo = typeof memos.$inferSelect;
