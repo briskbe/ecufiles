@@ -16,6 +16,11 @@ import { useQuery } from "@tanstack/react-query";
 
 type VehicleData = Record<string, Record<string, Record<string, Record<string, string[]>>>>;
 
+const getCarLogoUrl = (makeName: string): string => {
+  const slug = makeName.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+  return `https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/master/logos/thumb/${slug}.png`;
+};
+
 export default function NewFile() {
   const [, setLocation] = useLocation();
   const { user, refreshUser } = useAuth();
@@ -225,11 +230,33 @@ export default function NewFile() {
                         <Label>{t("vehicleMake")} *</Label>
                         <Select value={vehicleMake} onValueChange={setVehicleMake}>
                           <SelectTrigger data-testid="select-make">
-                            <SelectValue placeholder={t("selectMake")} />
+                            <SelectValue placeholder={t("selectMake")}>
+                              {vehicleMake && (
+                                <div className="flex items-center gap-2">
+                                  <img 
+                                    src={getCarLogoUrl(vehicleMake)} 
+                                    alt="" 
+                                    className="h-5 w-5 object-contain"
+                                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                  />
+                                  <span>{vehicleMake}</span>
+                                </div>
+                              )}
+                            </SelectValue>
                           </SelectTrigger>
                           <SelectContent>
                             {makes.map((make) => (
-                              <SelectItem key={make} value={make}>{make}</SelectItem>
+                              <SelectItem key={make} value={make}>
+                                <div className="flex items-center gap-2">
+                                  <img 
+                                    src={getCarLogoUrl(make)} 
+                                    alt="" 
+                                    className="h-5 w-5 object-contain"
+                                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                  />
+                                  <span>{make}</span>
+                                </div>
+                              </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
