@@ -368,6 +368,17 @@ export default function NewFile() {
   }, 0);
   const totalCredits = groupCredits + optionsCredits;
 
+  const groupEuros = selectedGroups.reduce((sum, groupId) => {
+    const group = tuningGroups.find(g => g.id === groupId);
+    return sum + (group ? parseFloat((group as any).priceEuro || group.credits) : 0);
+  }, 0);
+  const optionsEuros = selectedOptions.reduce((sum, optId) => {
+    const opt = tuningOptions.find(o => o.id === optId);
+    return sum + (opt ? parseFloat((opt as any).priceEuro || opt.credits) : 0);
+  }, 0);
+  const totalEuros = groupEuros + optionsEuros;
+  const hasEnoughCredits = (user?.creditBalance || 0) >= totalCredits;
+
   const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -1678,15 +1689,27 @@ export default function NewFile() {
                     <span>{t("total")}</span>
                     <span className="text-primary" data-testid="text-total-credits">{totalCredits} {t("credits")}</span>
                   </div>
+                  {!hasEnoughCredits && totalCredits > 0 && (
+                    <div className="flex justify-between text-sm">
+                      <span className="text-muted-foreground">{t("total")} (EUR)</span>
+                      <span className="font-semibold">€{totalEuros.toFixed(2)}</span>
+                    </div>
+                  )}
                   <div className="text-xs text-muted-foreground">
                     {t("yourBalance")} <span className="font-bold">{user?.creditBalance || 0}</span> {t("credits")}
                   </div>
+                  {!hasEnoughCredits && totalCredits > 0 && (
+                    <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3 text-sm">
+                      <p className="text-destructive font-medium">{t("notEnoughCredits")}</p>
+                      <p className="text-destructive/80 text-xs mt-1">{t("purchaseCreditsFirst")}</p>
+                    </div>
+                  )}
                 </CardContent>
                 <CardFooter>
                   <Button
                     className="w-full h-11 text-base shadow-lg shadow-primary/25"
                     onClick={handleSubmit}
-                    disabled={isSubmitting || (user?.creditBalance || 0) < totalCredits || selectedGroups.length === 0 || (filteredTuningOptions.length > 0 && selectedOptions.length === 0)}
+                    disabled={isSubmitting || !hasEnoughCredits || selectedGroups.length === 0 || (filteredTuningOptions.length > 0 && selectedOptions.length === 0)}
                     data-testid="button-submit"
                   >
                     {isSubmitting ? (
@@ -1694,8 +1717,6 @@ export default function NewFile() {
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                         {t("uploading")}
                       </>
-                    ) : (user?.creditBalance || 0) < totalCredits ? (
-                      t("insufficientCredits")
                     ) : (
                       t("submitRequest")
                     )}

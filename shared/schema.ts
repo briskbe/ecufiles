@@ -225,6 +225,7 @@ export const tuningGroups = pgTable("tuning_groups", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   credits: numeric("credits", { precision: 10, scale: 2 }).notNull(),
+  priceEuro: numeric("price_euro", { precision: 10, scale: 2 }).notNull().default("0"),
   description: text("description"),
   isActive: boolean("is_active").default(true).notNull(),
   sortOrder: integer("sort_order").default(0).notNull(),
