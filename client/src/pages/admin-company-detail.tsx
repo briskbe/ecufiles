@@ -763,6 +763,44 @@ export default function AdminCompanyDetail() {
               </CardContent>
             </Card>
           </div>
+          
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("recentCreditChanges")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {(() => {
+                const adminTransactions = transactions.filter(tx => 
+                  tx.type === 'admin_add' || tx.type === 'admin_remove'
+                ).slice(0, 10);
+                
+                if (adminTransactions.length === 0) {
+                  return (
+                    <div className="text-center py-8 text-muted-foreground">
+                      <History className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                      <p>{t("noAdminCreditHistory")}</p>
+                    </div>
+                  );
+                }
+                
+                return (
+                  <div className="space-y-3">
+                    {adminTransactions.map(tx => (
+                      <div key={tx.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50" data-testid={`admin-tx-${tx.id}`}>
+                        <div className="flex-1">
+                          <p className="text-sm font-medium">{tx.description || (tx.amount > 0 ? t("addCredits") : t("removeCredits"))}</p>
+                          <p className="text-xs text-muted-foreground">{formatDate(tx.createdAt)}</p>
+                        </div>
+                        <div className={`font-mono font-bold ${tx.amount > 0 ? 'text-green-500' : 'text-red-500'}`}>
+                          {tx.amount > 0 ? '+' : ''}{tx.amount}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="transactions" className="space-y-4">

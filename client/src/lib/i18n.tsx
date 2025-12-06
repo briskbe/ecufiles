@@ -344,6 +344,8 @@ const translations = {
     deleteUserWarning: "Warning: This is a destructive action!",
     typeDeleteToConfirm: "Type DELETE to confirm",
     userDeleted: "User deleted successfully",
+    recentCreditChanges: "Recent Credit Changes",
+    noAdminCreditHistory: "No credit adjustments yet",
   },
   de: {
     welcomeBack: "Willkommen zurück",
@@ -658,6 +660,8 @@ const translations = {
     deleteUserWarning: "Warnung: Dies ist eine destruktive Aktion!",
     typeDeleteToConfirm: "Geben Sie DELETE ein zur Bestätigung",
     userDeleted: "Benutzer erfolgreich gelöscht",
+    recentCreditChanges: "Letzte Guthabenänderungen",
+    noAdminCreditHistory: "Noch keine Guthabenanpassungen",
   },
   nl: {
     welcomeBack: "Welkom terug",
@@ -972,6 +976,8 @@ const translations = {
     deleteUserWarning: "Waarschuwing: Dit is een destructieve actie!",
     typeDeleteToConfirm: "Typ DELETE om te bevestigen",
     userDeleted: "Gebruiker succesvol verwijderd",
+    recentCreditChanges: "Recente creditwijzigingen",
+    noAdminCreditHistory: "Nog geen creditaanpassingen",
   },
   fr: {
     welcomeBack: "Bon retour",
@@ -1286,6 +1292,8 @@ const translations = {
     deleteUserWarning: "Attention : Ceci est une action destructrice !",
     typeDeleteToConfirm: "Tapez DELETE pour confirmer",
     userDeleted: "Utilisateur supprimé avec succès",
+    recentCreditChanges: "Modifications de crédits récentes",
+    noAdminCreditHistory: "Aucun ajustement de crédit",
   },
   tr: {
     welcomeBack: "Tekrar hoş geldiniz",
@@ -1600,6 +1608,8 @@ const translations = {
     deleteUserWarning: "Uyarı: Bu yıkıcı bir işlemdir!",
     typeDeleteToConfirm: "Onaylamak için DELETE yazın",
     userDeleted: "Kullanıcı başarıyla silindi",
+    recentCreditChanges: "Son Kredi Değişiklikleri",
+    noAdminCreditHistory: "Henüz kredi düzenlemesi yok",
   },
   bs: {
     welcomeBack: "Dobro došli nazad",
@@ -1914,6 +1924,8 @@ const translations = {
     deleteUserWarning: "Upozorenje: Ovo je destruktivna radnja!",
     typeDeleteToConfirm: "Upišite DELETE za potvrdu",
     userDeleted: "Korisnik uspješno obrisan",
+    recentCreditChanges: "Nedavne promjene kredita",
+    noAdminCreditHistory: "Još nema promjena kredita",
   },
   sr: {
     welcomeBack: "Добро дошли назад",
@@ -2228,6 +2240,8 @@ const translations = {
     deleteUserWarning: "Упозорење: Ово је деструктивна радња!",
     typeDeleteToConfirm: "Унесите DELETE за потврду",
     userDeleted: "Корисник успешно обрисан",
+    recentCreditChanges: "Недавне промене кредита",
+    noAdminCreditHistory: "Још нема промена кредита",
   },
 };
 
