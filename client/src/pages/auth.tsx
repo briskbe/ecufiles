@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
-import { ArrowRight, ArrowLeft, Check, X, ChevronsUpDown } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, X, ChevronsUpDown, Eye, EyeOff } from "lucide-react";
 import { Link } from "wouter";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -239,6 +239,7 @@ export default function AuthPage() {
   const [phone, setPhone] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [countryOpen, setCountryOpen] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   // Password validation
   const hasNumber = /\d/.test(password);
@@ -594,15 +595,25 @@ export default function AuthPage() {
                   <a href="#" className="text-sm text-primary hover:underline">{t("forgotPassword")}</a>
                 )}
               </div>
-              <Input 
-                id="password" 
-                type="password" 
-                required 
-                className="bg-muted/50"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                data-testid="input-password"
-              />
+              <div className="relative">
+                <Input 
+                  id="password" 
+                  type={showPassword ? "text" : "password"} 
+                  required 
+                  className="bg-muted/50 pr-10"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  data-testid="input-password"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                  data-testid="button-toggle-password"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
               
               {/* Password validation indicators */}
               {isRegister && password.length > 0 && (
