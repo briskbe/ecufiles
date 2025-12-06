@@ -855,5 +855,43 @@ export async function registerRoutes(
     }
   });
 
+  // Vehicle details endpoint for power gains information
+  app.get("/api/vehicles/details", async (req, res) => {
+    try {
+      const { make, model, generation, engine } = req.query;
+      
+      if (!make || !model || !generation || !engine) {
+        return res.status(400).json({ message: "Missing required parameters: make, model, generation, engine" });
+      }
+      
+      const vehicleDetailsPath = path.join(process.cwd(), "server", "vehicle-details.json");
+      const vehicleDetails = JSON.parse(fs.readFileSync(vehicleDetailsPath, "utf-8"));
+      
+      const makeData = vehicleDetails[make as string];
+      if (!makeData) {
+        return res.status(404).json({ message: "Vehicle make not found" });
+      }
+      
+      const modelData = makeData[model as string];
+      if (!modelData) {
+        return res.status(404).json({ message: "Vehicle model not found" });
+      }
+      
+      const genData = modelData[generation as string];
+      if (!genData) {
+        return res.status(404).json({ message: "Vehicle generation not found" });
+      }
+      
+      const engineData = genData[engine as string];
+      if (!engineData) {
+        return res.status(404).json({ message: "Vehicle engine not found" });
+      }
+      
+      res.json(engineData);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }

@@ -11,11 +11,38 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { Upload, AlertCircle, Loader2, Check, ChevronsUpDown } from "lucide-react";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Upload, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
+
+type VehicleDetails = {
+  name: string;
+  make: string;
+  model: string;
+  generation: string;
+  engine: string;
+  bhpStandard: string;
+  bhpTuned: string;
+  bhpDifference: string;
+  torqueStandard: string;
+  torqueTuned: string;
+  torqueDifference: string;
+  fuelType: string;
+  tuningType: string;
+  cylinderContent: string;
+  engineEcu: string;
+  gearboxEcu: string;
+  compressionRatio: string;
+  boreStroke: string;
+  turboType: string;
+  engineNumber: string;
+  readMethods: string;
+  additionalOptions: string;
+  chartImageUrl: string;
+};
 
 type VehicleData = Record<string, Record<string, Record<string, Record<string, string[]>>>>;
 
@@ -54,8 +81,30 @@ export default function NewFile() {
   const [modelComboOpen, setModelComboOpen] = useState(false);
   const [generationComboOpen, setGenerationComboOpen] = useState(false);
   const [engineComboOpen, setEngineComboOpen] = useState(false);
+  const [powerGainsModalOpen, setPowerGainsModalOpen] = useState(false);
 
   const OTHER_VALUE = "___OTHER___";
+
+  const canShowPowerGains = vehicleMake && vehicleMake !== OTHER_VALUE && 
+                             vehicleModel && 
+                             vehicleGeneration && vehicleGeneration !== OTHER_VALUE && 
+                             engine && engine !== OTHER_VALUE;
+
+  const { data: vehicleDetails, isLoading: vehicleDetailsLoading } = useQuery<VehicleDetails>({
+    queryKey: ["/api/vehicles/details", vehicleMake, vehicleModel, vehicleGeneration, engine],
+    queryFn: async () => {
+      const params = new URLSearchParams({
+        make: vehicleMake,
+        model: vehicleModel,
+        generation: vehicleGeneration,
+        engine: engine,
+      });
+      const res = await fetch(`/api/vehicles/details?${params}`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load vehicle details");
+      return res.json();
+    },
+    enabled: !!canShowPowerGains,
+  });
 
   const [options, setOptions] = useState({
     dpf: false,
@@ -568,6 +617,25 @@ export default function NewFile() {
                       </div>
                     </div>
 
+                    {canShowPowerGains && (
+                      <div className="flex items-center gap-2 p-3 bg-primary/5 rounded-lg border border-primary/20">
+                        <Zap className="h-4 w-4 text-primary" />
+                        <span className="text-sm text-muted-foreground">{t("powerGainsAvailable") || "Power gains data available"}</span>
+                        <Button
+                          variant="link"
+                          className="h-auto p-0 text-sm font-medium"
+                          onClick={() => setPowerGainsModalOpen(true)}
+                          disabled={vehicleDetailsLoading}
+                          data-testid="link-show-power-gains"
+                        >
+                          {vehicleDetailsLoading ? (
+                            <Loader2 className="h-3 w-3 animate-spin mr-1" />
+                          ) : null}
+                          {t("showPowerGains") || "Show power gains"}
+                        </Button>
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>{t("ecuType")}</Label>
@@ -804,6 +872,162 @@ export default function NewFile() {
           </div>
         </div>
       </div>
+
+      <Dialog open={powerGainsModalOpen} onOpenChange={setPowerGainsModalOpen}>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Zap className="h-5 w-5 text-primary" />
+              {t("powerGainsTitle") || "Power Gains Information"}
+            </DialogTitle>
+            <DialogDescription>
+              {vehicleDetails?.name || `${vehicleMake} ${vehicleModel} ${engine}`}
+            </DialogDescription>
+          </DialogHeader>
+          
+          {vehicleDetailsLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+              <span className="ml-2 text-muted-foreground">{t("loading") || "Loading..."}</span>
+            </div>
+          ) : vehicleDetails ? (
+            <div className="space-y-6">
+              {(vehicleDetails.bhpStandard || vehicleDetails.bhpTuned) && (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <Card className="border-primary/20 bg-primary/5">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm flex items-center gap-2">
+                        <Gauge className="h-4 w-4" />
+                        {t("horsepower") || "Horsepower"}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground text-sm">{t("stock") || "Stock"}</span>
+                          <span className="font-semibold">{vehicleDetails.bhpStandard || "N/A"}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground text-sm">{t("tuned") || "Tuned"}</span>
+                          <span className="font-bold text-primary">{vehicleDetails.bhpTuned || "N/A"}</span>
+                        </div>
+                        {vehicleDetails.bhpDifference && (
+                          <div className="flex justify-between items-center pt-2 border-t">
+                            <span className="text-muted-foreground text-sm">{t("gain") || "Gain"}</span>
+                            <span className="font-bold text-green-500">+{vehicleDetails.bhpDifference}</span>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card className="border-primary/20 bg-primary/5">
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm flex items-center gap-2">
+                        <Zap className="h-4 w-4" />
+                        {t("torque") || "Torque"}
+                      </CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground text-sm">{t("stock") || "Stock"}</span>
+                          <span className="font-semibold">{vehicleDetails.torqueStandard || "N/A"}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                          <span className="text-muted-foreground text-sm">{t("tuned") || "Tuned"}</span>
+                          <span className="font-bold text-primary">{vehicleDetails.torqueTuned || "N/A"}</span>
+                        </div>
+                        {vehicleDetails.torqueDifference && (
+                          <div className="flex justify-between items-center pt-2 border-t">
+                            <span className="text-muted-foreground text-sm">{t("gain") || "Gain"}</span>
+                            <span className="font-bold text-green-500">+{vehicleDetails.torqueDifference}</span>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              )}
+
+              <div className="space-y-4">
+                <h4 className="font-semibold flex items-center gap-2">
+                  <Cpu className="h-4 w-4" />
+                  {t("technicalDetails") || "Technical Details"}
+                </h4>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                  {vehicleDetails.fuelType && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Fuel className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("fuelType") || "Fuel Type"}:</span>
+                      <span className="font-medium">{vehicleDetails.fuelType}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.tuningType && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Settings className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("tuningType") || "Tuning Type"}:</span>
+                      <span className="font-medium">{vehicleDetails.tuningType}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.engineEcu && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Cpu className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("engineEcu") || "Engine ECU"}:</span>
+                      <span className="font-medium">{vehicleDetails.engineEcu}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.gearboxEcu && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Cpu className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("gearboxEcu") || "Gearbox ECU"}:</span>
+                      <span className="font-medium">{vehicleDetails.gearboxEcu}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.cylinderContent && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Settings className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("displacement") || "Displacement"}:</span>
+                      <span className="font-medium">{vehicleDetails.cylinderContent}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.turboType && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Zap className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("turboType") || "Turbo Type"}:</span>
+                      <span className="font-medium">{vehicleDetails.turboType}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {vehicleDetails.readMethods && (
+                <div className="space-y-2">
+                  <h4 className="font-semibold">{t("readMethods") || "Read Methods"}</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {vehicleDetails.readMethods.split(';').filter(Boolean).map((method, idx) => (
+                      <span key={idx} className="px-2 py-1 bg-muted text-sm rounded-md">
+                        {method.trim()}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {vehicleDetails.additionalOptions && (
+                <div className="space-y-2">
+                  <h4 className="font-semibold">{t("availableOptions") || "Available Options"}</h4>
+                  <p className="text-sm text-muted-foreground">{vehicleDetails.additionalOptions}</p>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="text-center py-8 text-muted-foreground">
+              {t("noDataAvailable") || "No data available for this vehicle."}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }
