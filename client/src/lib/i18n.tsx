@@ -325,6 +325,10 @@ const translations = {
     saveChanges: "Save Changes",
     creditsAvailable: "credits available",
     manageCredits: "Manage Credits",
+    newThisMonth: "New This Month",
+    newLastMonth: "New Last Month",
+    clearFilter: "Clear Filter",
+    totalCredits: "Total Credits",
   },
   de: {
     welcomeBack: "Willkommen zurück",
@@ -620,6 +624,10 @@ const translations = {
     saveChanges: "Änderungen speichern",
     creditsAvailable: "Credits verfügbar",
     manageCredits: "Credits verwalten",
+    newThisMonth: "Neu diesen Monat",
+    newLastMonth: "Neu letzten Monat",
+    clearFilter: "Filter löschen",
+    totalCredits: "Gesamt Credits",
   },
   nl: {
     welcomeBack: "Welkom terug",
@@ -915,6 +923,10 @@ const translations = {
     saveChanges: "Wijzigingen opslaan",
     creditsAvailable: "credits beschikbaar",
     manageCredits: "Credits beheren",
+    newThisMonth: "Nieuw deze maand",
+    newLastMonth: "Nieuw vorige maand",
+    clearFilter: "Filter wissen",
+    totalCredits: "Totaal Credits",
   },
   fr: {
     welcomeBack: "Bon retour",
@@ -1210,6 +1222,10 @@ const translations = {
     saveChanges: "Enregistrer les modifications",
     creditsAvailable: "crédits disponibles",
     manageCredits: "Gérer les crédits",
+    newThisMonth: "Nouveau ce mois",
+    newLastMonth: "Nouveau mois dernier",
+    clearFilter: "Effacer le filtre",
+    totalCredits: "Total des crédits",
   },
   tr: {
     welcomeBack: "Tekrar hoş geldiniz",
@@ -1505,6 +1521,10 @@ const translations = {
     saveChanges: "Değişiklikleri Kaydet",
     creditsAvailable: "kredi mevcut",
     manageCredits: "Kredileri Yönet",
+    newThisMonth: "Bu Ay Yeni",
+    newLastMonth: "Geçen Ay Yeni",
+    clearFilter: "Filtreyi Temizle",
+    totalCredits: "Toplam Krediler",
   },
   bs: {
     welcomeBack: "Dobro došli nazad",
@@ -1800,6 +1820,10 @@ const translations = {
     saveChanges: "Spremi promjene",
     creditsAvailable: "kredita dostupno",
     manageCredits: "Upravljaj kreditima",
+    newThisMonth: "Novo ovog mjeseca",
+    newLastMonth: "Novo prošlog mjeseca",
+    clearFilter: "Obriši filter",
+    totalCredits: "Ukupno kredita",
   },
   sr: {
     welcomeBack: "Добро дошли назад",
@@ -2095,6 +2119,10 @@ const translations = {
     saveChanges: "Сачувај измене",
     creditsAvailable: "кредита доступно",
     manageCredits: "Управљај кредитима",
+    newThisMonth: "Ново овог месеца",
+    newLastMonth: "Ново прошлог месеца",
+    clearFilter: "Обриши филтер",
+    totalCredits: "Укупно кредита",
   },
 };
 
