@@ -51,6 +51,8 @@ export default function Dashboard() {
   const [systemUpdates, setSystemUpdates] = useState<SystemUpdate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedUpdate, setSelectedUpdate] = useState<SystemUpdate | null>(null);
+  const [showAllUpdates, setShowAllUpdates] = useState(false);
+  const [allUpdates, setAllUpdates] = useState<SystemUpdate[]>([]);
   const [stats, setStats] = useState({
     total: 0,
     processing: 0,
@@ -77,6 +79,7 @@ export default function Dashboard() {
         
         if (updatesRes.ok) {
           const updatesData = await updatesRes.json();
+          setAllUpdates(updatesData);
           setSystemUpdates(updatesData.slice(0, 2));
         }
       } catch (error) {
@@ -273,12 +276,64 @@ export default function Dashboard() {
               ))
             )}
 
-            <Button variant="outline" className="w-full">{t("viewAllUpdates")}</Button>
+            <Button variant="outline" className="w-full" onClick={() => setShowAllUpdates(true)}>{t("viewAllUpdates")}</Button>
           </CardContent>
         </Card>
       </div>
 
-      <Dialog open={selectedUpdate !== null} onOpenChange={() => setSelectedUpdate(null)}>
+      <Dialog open={showAllUpdates} onOpenChange={(open) => { setShowAllUpdates(open); if (!open) setSelectedUpdate(null); }}>
+        <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {selectedUpdate && (
+                <button onClick={() => setSelectedUpdate(null)} className="text-muted-foreground hover:text-foreground">
+                  ←
+                </button>
+              )}
+              {selectedUpdate ? selectedUpdate.title : t("systemUpdates")}
+            </DialogTitle>
+          </DialogHeader>
+          {selectedUpdate ? (
+            <div className="space-y-4">
+              {selectedUpdate.imageUrl && (
+                <img src={selectedUpdate.imageUrl} alt={selectedUpdate.title} className="w-full rounded-lg" />
+              )}
+              <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{selectedUpdate.description}</p>
+              {selectedUpdate.ctaLabel && selectedUpdate.ctaUrl && (
+                <a href={selectedUpdate.ctaUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline text-sm font-medium">
+                  {selectedUpdate.ctaLabel}
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {allUpdates.map((update) => (
+                <div 
+                  key={update.id} 
+                  className={`p-3 rounded-lg cursor-pointer hover:bg-muted/60 transition-colors ${update.isHighlighted ? 'bg-primary/10 border border-primary/30' : 'bg-muted/40'}`}
+                  onClick={() => setSelectedUpdate(update)}
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-xs font-mono text-primary">
+                      {new Date(update.publishedAt).toLocaleDateString(undefined, { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase()}
+                    </span>
+                    {update.isHighlighted && (
+                      <Badge variant="secondary" className="bg-primary/20 text-primary text-xs gap-1">
+                        <Star className="h-3 w-3 fill-primary" />
+                      </Badge>
+                    )}
+                  </div>
+                  <h4 className="font-medium">{update.title}</h4>
+                  <p className="text-sm text-muted-foreground line-clamp-1">{update.description}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={selectedUpdate !== null && !showAllUpdates} onOpenChange={() => setSelectedUpdate(null)}>
         <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{selectedUpdate?.title}</DialogTitle>
