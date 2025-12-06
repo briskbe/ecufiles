@@ -275,24 +275,45 @@ export default function NewFile() {
   const selectedOptions = Object.entries(options).filter(([, v]) => v).map(([k]) => k);
   const totalCredits = (stagePrices[tuningStage] || 3) + selectedOptions.length * optionPrice;
 
+  const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
-      setSelectedFile(e.target.files[0]);
+      const file = e.target.files[0];
+      if (file.size > MAX_FILE_SIZE) {
+        setError("File size exceeds 20MB limit");
+        return;
+      }
+      setSelectedFile(file);
+      setError("");
     }
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-      setSelectedFile(e.dataTransfer.files[0]);
+      const file = e.dataTransfer.files[0];
+      if (file.size > MAX_FILE_SIZE) {
+        setError("File size exceeds 20MB limit");
+        return;
+      }
+      setSelectedFile(file);
+      setError("");
     }
   };
 
   const handleAdditionalFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files) {
       const newFiles = Array.from(e.target.files);
-      const combinedFiles = [...additionalFiles, ...newFiles].slice(0, 10);
+      const oversizedFiles = newFiles.filter(f => f.size > MAX_FILE_SIZE);
+      if (oversizedFiles.length > 0) {
+        setError(`Some files exceed 20MB limit: ${oversizedFiles.map(f => f.name).join(', ')}`);
+        return;
+      }
+      const validFiles = newFiles.filter(f => f.size <= MAX_FILE_SIZE);
+      const combinedFiles = [...additionalFiles, ...validFiles].slice(0, 10);
       setAdditionalFiles(combinedFiles);
+      setError("");
     }
   };
 
@@ -300,8 +321,15 @@ export default function NewFile() {
     e.preventDefault();
     if (e.dataTransfer.files) {
       const newFiles = Array.from(e.dataTransfer.files);
-      const combinedFiles = [...additionalFiles, ...newFiles].slice(0, 10);
+      const oversizedFiles = newFiles.filter(f => f.size > MAX_FILE_SIZE);
+      if (oversizedFiles.length > 0) {
+        setError(`Some files exceed 20MB limit: ${oversizedFiles.map(f => f.name).join(', ')}`);
+        return;
+      }
+      const validFiles = newFiles.filter(f => f.size <= MAX_FILE_SIZE);
+      const combinedFiles = [...additionalFiles, ...validFiles].slice(0, 10);
       setAdditionalFiles(combinedFiles);
+      setError("");
     }
   };
 
@@ -1179,7 +1207,6 @@ export default function NewFile() {
                     type="file"
                     ref={fileInputRef}
                     onChange={handleFileChange}
-                    accept=".bin,.ori,.dat"
                     className="hidden"
                     data-testid="input-file"
                   />
@@ -1204,7 +1231,7 @@ export default function NewFile() {
                         <p className="text-sm text-muted-foreground mt-1">{t("orClickBrowse")}</p>
                       </>
                     )}
-                    <p className="text-xs text-muted-foreground mt-4">{t("supportedFormats")}</p>
+                    <p className="text-xs text-muted-foreground mt-4">Max 20MB per file</p>
                   </div>
                   {selectedFile && (
                     <div className="flex items-center justify-between bg-muted/50 rounded-md px-3 py-2 mt-3">
