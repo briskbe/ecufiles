@@ -9,10 +9,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
-import { Upload, AlertCircle, Loader2 } from "lucide-react";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Upload, AlertCircle, Loader2, Check, ChevronsUpDown } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
+import { cn } from "@/lib/utils";
 
 type VehicleData = Record<string, Record<string, Record<string, Record<string, string[]>>>>;
 
@@ -44,6 +47,8 @@ export default function NewFile() {
   const [customGeneration, setCustomGeneration] = useState("");
   const [customEngine, setCustomEngine] = useState("");
   const [customEcu, setCustomEcu] = useState("");
+
+  const [makeComboOpen, setMakeComboOpen] = useState(false);
 
   const OTHER_VALUE = "___OTHER___";
 
@@ -228,10 +233,16 @@ export default function NewFile() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>{t("vehicleMake")} *</Label>
-                        <Select value={vehicleMake} onValueChange={setVehicleMake}>
-                          <SelectTrigger data-testid="select-make">
-                            <SelectValue placeholder={t("selectMake")}>
-                              {vehicleMake && (
+                        <Popover open={makeComboOpen} onOpenChange={setMakeComboOpen}>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              aria-expanded={makeComboOpen}
+                              className="w-full justify-between font-normal"
+                              data-testid="select-make"
+                            >
+                              {vehicleMake ? (
                                 <div className="flex items-center gap-2">
                                   <img 
                                     src={getCarLogoUrl(vehicleMake)} 
@@ -241,25 +252,49 @@ export default function NewFile() {
                                   />
                                   <span>{vehicleMake}</span>
                                 </div>
+                              ) : (
+                                <span className="text-muted-foreground">{t("selectMake")}</span>
                               )}
-                            </SelectValue>
-                          </SelectTrigger>
-                          <SelectContent>
-                            {makes.map((make) => (
-                              <SelectItem key={make} value={make}>
-                                <div className="flex items-center gap-2">
-                                  <img 
-                                    src={getCarLogoUrl(make)} 
-                                    alt="" 
-                                    className="h-5 w-5 object-contain"
-                                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                                  />
-                                  <span>{make}</span>
-                                </div>
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                            <Command>
+                              <CommandInput placeholder={t("search")} />
+                              <CommandList>
+                                <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
+                                <CommandGroup>
+                                  {makes.map((make) => (
+                                    <CommandItem
+                                      key={make}
+                                      value={make}
+                                      onSelect={() => {
+                                        setVehicleMake(make);
+                                        setMakeComboOpen(false);
+                                      }}
+                                    >
+                                      <div className="flex items-center gap-2 flex-1">
+                                        <img 
+                                          src={getCarLogoUrl(make)} 
+                                          alt="" 
+                                          className="h-5 w-5 object-contain"
+                                          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                        />
+                                        <span>{make}</span>
+                                      </div>
+                                      <Check
+                                        className={cn(
+                                          "ml-auto h-4 w-4",
+                                          vehicleMake === make ? "opacity-100" : "opacity-0"
+                                        )}
+                                      />
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
                       </div>
                       <div className="space-y-2">
                         <Label>{t("model")} *</Label>
