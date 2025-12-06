@@ -1150,5 +1150,14 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/tuning-option-mappings", async (req, res) => {
+    try {
+      const mappings = await storage.getAllTuningOptionMappings();
+      res.json(mappings);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }

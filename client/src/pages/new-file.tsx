@@ -255,6 +255,15 @@ export default function NewFile() {
     },
   });
 
+  const { data: tuningOptionMappings = [] } = useQuery<{ tuningOptionId: number; tuningGroupId: number }[]>({
+    queryKey: ["/api/tuning-option-mappings"],
+    queryFn: async () => {
+      const res = await fetch("/api/tuning-option-mappings", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch tuning option mappings");
+      return res.json();
+    },
+  });
+
   const { data: vehicleData, isLoading: vehicleDataLoading } = useQuery<VehicleData>({
     queryKey: ["/api/vehicles"],
     queryFn: async () => {
@@ -327,10 +336,23 @@ export default function NewFile() {
     setEcuType("");
   }, [engine]);
 
+  const validOptionIds = useMemo(() => {
+    if (selectedGroups.length === 0) return new Set<number>();
+    return new Set(
+      tuningOptionMappings
+        .filter(m => selectedGroups.includes(m.tuningGroupId))
+        .map(m => m.tuningOptionId)
+    );
+  }, [selectedGroups, tuningOptionMappings]);
+
   const filteredTuningOptions = useMemo(() => {
     if (selectedGroups.length === 0) return [];
-    return tuningOptions;
-  }, [tuningOptions, selectedGroups]);
+    return tuningOptions.filter(opt => validOptionIds.has(opt.id));
+  }, [tuningOptions, selectedGroups, validOptionIds]);
+
+  useEffect(() => {
+    setSelectedOptions(prev => prev.filter(optId => validOptionIds.has(optId)));
+  }, [validOptionIds]);
 
   const groupCredits = selectedGroups.reduce((sum, groupId) => {
     const group = tuningGroups.find(g => g.id === groupId);

@@ -106,6 +106,7 @@ export interface IStorage {
   deleteTuningOption(id: number): Promise<boolean>;
   getTuningOptionGroups(tuningOptionId: number): Promise<TuningOptionGroup[]>;
   setTuningOptionGroups(tuningOptionId: number, groupIds: number[]): Promise<void>;
+  getAllTuningOptionMappings(): Promise<TuningOptionGroup[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -477,6 +478,10 @@ export class DatabaseStorage implements IStorage {
         groupIds.map(groupId => ({ tuningOptionId, tuningGroupId: groupId }))
       );
     }
+  }
+
+  async getAllTuningOptionMappings(): Promise<TuningOptionGroup[]> {
+    return await db.select().from(tuningOptionGroups);
   }
 }
 
