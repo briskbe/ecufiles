@@ -8,7 +8,7 @@ import bcrypt from "bcrypt";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
-import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema } from "@shared/schema";
+import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema } from "@shared/schema";
 import type { Company } from "@shared/schema";
 
 declare global {
@@ -685,6 +685,49 @@ export async function registerRoutes(
     try {
       await storage.markAllNotificationsAsRead(req.user!.id);
       res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/memos", isAdmin, async (req, res) => {
+    try {
+      const memos = await storage.getAllMemos();
+      res.json(memos);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/memos", isAdmin, async (req, res) => {
+    try {
+      const data = insertMemoSchema.parse({ ...req.body, createdBy: req.user!.id });
+      const memo = await storage.createMemo(data);
+      res.status(201).json(memo);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/memos/:id", isAdmin, async (req, res) => {
+    try {
+      const memo = await storage.updateMemo(parseInt(req.params.id), req.body);
+      if (!memo) {
+        return res.status(404).json({ message: "Memo not found" });
+      }
+      res.json(memo);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/memos/:id", isAdmin, async (req, res) => {
+    try {
+      const deleted = await storage.deleteMemo(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ message: "Memo not found" });
+      }
+      res.status(204).send();
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
