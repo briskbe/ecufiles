@@ -158,7 +158,7 @@ export default function AdminTuningGroups() {
   const sortedGroups = [...groups].sort((a, b) => a.sortOrder - b.sortOrder);
 
   const createMutation = useMutation({
-    mutationFn: async (data: { name: string; credits: number; description: string | null; isActive: boolean; sortOrder: number }) => {
+    mutationFn: async (data: { name: string; credits: number | string; description: string | null; isActive: boolean; sortOrder: number }) => {
       const res = await fetch("/api/admin/tuning-groups", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -179,7 +179,7 @@ export default function AdminTuningGroups() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: { name: string; credits: number; description: string | null; isActive: boolean; sortOrder: number } }) => {
+    mutationFn: async ({ id, data }: { id: number; data: { name: string; credits: number | string; description: string | null; isActive: boolean; sortOrder: number } }) => {
       const res = await fetch(`/api/admin/tuning-groups/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -292,7 +292,7 @@ export default function AdminTuningGroups() {
     
     const data = {
       name,
-      credits: parseInt(credits),
+      credits: parseFloat(credits),
       description: description || null,
       isActive,
       sortOrder: parseInt(sortOrder),
@@ -397,10 +397,11 @@ export default function AdminTuningGroups() {
               <Input
                 id="credits"
                 type="number"
-                min="1"
+                min="0"
+                step="0.01"
                 value={credits}
                 onChange={(e) => setCredits(e.target.value)}
-                placeholder="3"
+                placeholder="1.5"
                 data-testid="input-credits"
               />
             </div>

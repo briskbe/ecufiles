@@ -224,7 +224,7 @@ export type CreditPackage = typeof creditPackages.$inferSelect;
 export const tuningGroups = pgTable("tuning_groups", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  credits: integer("credits").notNull(),
+  credits: numeric("credits", { precision: 10, scale: 2 }).notNull(),
   description: text("description"),
   isActive: boolean("is_active").default(true).notNull(),
   sortOrder: integer("sort_order").default(0).notNull(),
