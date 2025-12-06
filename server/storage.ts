@@ -8,6 +8,7 @@ import {
   notifications,
   memos,
   creditPackages,
+  tuningGroups,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -25,7 +26,9 @@ import {
   type Memo,
   type InsertMemo,
   type CreditPackage,
-  type InsertCreditPackage
+  type InsertCreditPackage,
+  type TuningGroup,
+  type InsertTuningGroup
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -82,6 +85,13 @@ export interface IStorage {
   createCreditPackage(pkg: InsertCreditPackage): Promise<CreditPackage>;
   updateCreditPackage(id: number, data: Partial<InsertCreditPackage>): Promise<CreditPackage | undefined>;
   deleteCreditPackage(id: number): Promise<boolean>;
+  
+  getAllTuningGroups(): Promise<TuningGroup[]>;
+  getActiveTuningGroups(): Promise<TuningGroup[]>;
+  getTuningGroup(id: number): Promise<TuningGroup | undefined>;
+  createTuningGroup(group: InsertTuningGroup): Promise<TuningGroup>;
+  updateTuningGroup(id: number, data: Partial<InsertTuningGroup>): Promise<TuningGroup | undefined>;
+  deleteTuningGroup(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -383,6 +393,34 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCreditPackage(id: number): Promise<boolean> {
     const result = await db.delete(creditPackages).where(eq(creditPackages.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getAllTuningGroups(): Promise<TuningGroup[]> {
+    return await db.select().from(tuningGroups).orderBy(tuningGroups.sortOrder);
+  }
+
+  async getActiveTuningGroups(): Promise<TuningGroup[]> {
+    return await db.select().from(tuningGroups).where(eq(tuningGroups.isActive, true)).orderBy(tuningGroups.sortOrder);
+  }
+
+  async getTuningGroup(id: number): Promise<TuningGroup | undefined> {
+    const [group] = await db.select().from(tuningGroups).where(eq(tuningGroups.id, id));
+    return group || undefined;
+  }
+
+  async createTuningGroup(group: InsertTuningGroup): Promise<TuningGroup> {
+    const [created] = await db.insert(tuningGroups).values(group).returning();
+    return created;
+  }
+
+  async updateTuningGroup(id: number, data: Partial<InsertTuningGroup>): Promise<TuningGroup | undefined> {
+    const [updated] = await db.update(tuningGroups).set(data).where(eq(tuningGroups.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteTuningGroup(id: number): Promise<boolean> {
+    const result = await db.delete(tuningGroups).where(eq(tuningGroups.id, id)).returning();
     return result.length > 0;
   }
 }

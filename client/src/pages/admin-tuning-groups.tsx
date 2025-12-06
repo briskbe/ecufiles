@@ -1,0 +1,476 @@
+import { useState } from "react";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Textarea } from "@/components/ui/textarea";
+import { Layers, Plus, Edit2, Trash2, GripVertical } from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+import { useToast } from "@/hooks/use-toast";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import type { TuningGroup } from "@shared/schema";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+
+interface SortableRowProps {
+  group: TuningGroup;
+  openEditDialog: (group: TuningGroup) => void;
+  setDeleteId: (id: number) => void;
+  t: ReturnType<typeof useI18n>["t"];
+}
+
+function SortableRow({ group, openEditDialog, setDeleteId, t }: SortableRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: group.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <TableRow ref={setNodeRef} style={style} data-testid={`row-group-${group.id}`}>
+      <TableCell className="w-10">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="cursor-grab active:cursor-grabbing"
+          {...attributes}
+          {...listeners}
+          data-testid={`drag-handle-${group.id}`}
+        >
+          <GripVertical className="h-4 w-4 text-muted-foreground" />
+        </Button>
+      </TableCell>
+      <TableCell className="font-medium">{group.name}</TableCell>
+      <TableCell>{group.credits}</TableCell>
+      <TableCell className="max-w-xs truncate">{group.description || "-"}</TableCell>
+      <TableCell>
+        <Badge variant={group.isActive ? "default" : "secondary"}>
+          {group.isActive ? t("active") : t("inactive")}
+        </Badge>
+      </TableCell>
+      <TableCell>{group.sortOrder}</TableCell>
+      <TableCell className="text-right">
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => openEditDialog(group)}
+            data-testid={`button-edit-${group.id}`}
+          >
+            <Edit2 className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setDeleteId(group.id)}
+            data-testid={`button-delete-${group.id}`}
+          >
+            <Trash2 className="h-4 w-4 text-destructive" />
+          </Button>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+}
+
+export default function AdminTuningGroups() {
+  const { t } = useI18n();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingGroup, setEditingGroup] = useState<TuningGroup | null>(null);
+  const [deleteId, setDeleteId] = useState<number | null>(null);
+  const [name, setName] = useState("");
+  const [credits, setCredits] = useState("");
+  const [description, setDescription] = useState("");
+  const [isActive, setIsActive] = useState(true);
+  const [sortOrder, setSortOrder] = useState("0");
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const { data: groups = [], isLoading } = useQuery<TuningGroup[]>({
+    queryKey: ["/api/admin/tuning-groups"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/tuning-groups", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch tuning groups");
+      return res.json();
+    },
+  });
+
+  const sortedGroups = [...groups].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const createMutation = useMutation({
+    mutationFn: async (data: { name: string; credits: number; description: string | null; isActive: boolean; sortOrder: number }) => {
+      const res = await fetch("/api/admin/tuning-groups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to create tuning group");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-groups"] });
+      toast({ title: t("success"), description: t("tuningGroupCreated") });
+      closeDialog();
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningGroupCreateFailed"), variant: "destructive" });
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: { name: string; credits: number; description: string | null; isActive: boolean; sortOrder: number } }) => {
+      const res = await fetch(`/api/admin/tuning-groups/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to update tuning group");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-groups"] });
+      toast({ title: t("success"), description: t("tuningGroupUpdated") });
+      closeDialog();
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningGroupUpdateFailed"), variant: "destructive" });
+    },
+  });
+
+  const reorderMutation = useMutation({
+    mutationFn: async (updates: { id: number; sortOrder: number }[]) => {
+      const promises = updates.map(({ id, sortOrder }) =>
+        fetch(`/api/admin/tuning-groups/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ sortOrder }),
+        })
+      );
+      await Promise.all(promises);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-groups"] });
+      toast({ title: t("success"), description: t("tuningGroupUpdated") });
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningGroupUpdateFailed"), variant: "destructive" });
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      const res = await fetch(`/api/admin/tuning-groups/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to delete tuning group");
+      return true;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-groups"] });
+      toast({ title: t("success"), description: t("tuningGroupDeleted") });
+      setDeleteId(null);
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningGroupDeleteFailed"), variant: "destructive" });
+    },
+  });
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = sortedGroups.findIndex((group) => group.id === active.id);
+      const newIndex = sortedGroups.findIndex((group) => group.id === over.id);
+
+      const newOrder = arrayMove(sortedGroups, oldIndex, newIndex);
+      
+      const updates = newOrder.map((group, index) => ({
+        id: group.id,
+        sortOrder: index,
+      }));
+
+      reorderMutation.mutate(updates);
+    }
+  };
+
+  const openCreateDialog = () => {
+    setEditingGroup(null);
+    setName("");
+    setCredits("");
+    setDescription("");
+    setIsActive(true);
+    setSortOrder("0");
+    setIsDialogOpen(true);
+  };
+
+  const openEditDialog = (group: TuningGroup) => {
+    setEditingGroup(group);
+    setName(group.name);
+    setCredits(group.credits.toString());
+    setDescription(group.description || "");
+    setIsActive(group.isActive);
+    setSortOrder(group.sortOrder.toString());
+    setIsDialogOpen(true);
+  };
+
+  const closeDialog = () => {
+    setIsDialogOpen(false);
+    setEditingGroup(null);
+    setName("");
+    setCredits("");
+    setDescription("");
+    setIsActive(true);
+    setSortOrder("0");
+  };
+
+  const handleSubmit = () => {
+    if (!name || !credits) return;
+    
+    const data = {
+      name,
+      credits: parseInt(credits),
+      description: description || null,
+      isActive,
+      sortOrder: parseInt(sortOrder),
+    };
+    
+    if (editingGroup) {
+      updateMutation.mutate({ id: editingGroup.id, data });
+    } else {
+      createMutation.mutate(data);
+    }
+  };
+
+  return (
+    <DashboardLayout>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+        <div>
+          <h1 className="text-2xl md:text-3xl font-bold" data-testid="page-title">{t("tuningGroups")}</h1>
+          <p className="text-muted-foreground mt-1 text-sm md:text-base">{t("manageTuningGroups")}</p>
+        </div>
+        <Button onClick={openCreateDialog} data-testid="button-add-group">
+          <Plus className="h-4 w-4 mr-2" />
+          {t("addTuningGroup")}
+        </Button>
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+      ) : groups.length === 0 ? (
+        <Card>
+          <CardContent className="flex flex-col items-center justify-center py-12">
+            <Layers className="h-12 w-12 text-muted-foreground mb-4" />
+            <p className="text-muted-foreground">{t("noTuningGroups")}</p>
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardHeader>
+            <CardTitle>{t("tuningGroups")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-10"></TableHead>
+                    <TableHead>{t("name")}</TableHead>
+                    <TableHead>{t("credits")}</TableHead>
+                    <TableHead>{t("description")}</TableHead>
+                    <TableHead>{t("status")}</TableHead>
+                    <TableHead>{t("sortOrder")}</TableHead>
+                    <TableHead className="text-right">{t("actions")}</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  <SortableContext
+                    items={sortedGroups.map((group) => group.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {sortedGroups.map((group) => (
+                      <SortableRow
+                        key={group.id}
+                        group={group}
+                        openEditDialog={openEditDialog}
+                        setDeleteId={setDeleteId}
+                        t={t}
+                      />
+                    ))}
+                  </SortableContext>
+                </TableBody>
+              </Table>
+            </DndContext>
+          </CardContent>
+        </Card>
+      )}
+
+      <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {editingGroup ? t("editTuningGroup") : t("addTuningGroup")}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label htmlFor="name">{t("name")}</Label>
+              <Input
+                id="name"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Stage 1"
+                data-testid="input-name"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="credits">{t("credits")}</Label>
+              <Input
+                id="credits"
+                type="number"
+                min="1"
+                value={credits}
+                onChange={(e) => setCredits(e.target.value)}
+                placeholder="3"
+                data-testid="input-credits"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="description">{t("description")}</Label>
+              <Textarea
+                id="description"
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder={t("tuningGroupDescriptionPlaceholder")}
+                data-testid="input-description"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="sortOrder">{t("sortOrder")}</Label>
+              <Input
+                id="sortOrder"
+                type="number"
+                min="0"
+                value={sortOrder}
+                onChange={(e) => setSortOrder(e.target.value)}
+                placeholder="0"
+                data-testid="input-sort-order"
+              />
+            </div>
+            <div className="flex items-center justify-between">
+              <Label htmlFor="isActive">{t("active")}</Label>
+              <Switch
+                id="isActive"
+                checked={isActive}
+                onCheckedChange={setIsActive}
+                data-testid="switch-active"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={closeDialog} data-testid="button-cancel">
+              {t("cancel")}
+            </Button>
+            <Button 
+              onClick={handleSubmit} 
+              disabled={!name || !credits}
+              data-testid="button-save"
+            >
+              {t("save")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <AlertDialog open={deleteId !== null} onOpenChange={() => setDeleteId(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("deleteTuningGroupConfirm")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("deleteTuningGroupWarning")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-delete">{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => deleteId && deleteMutation.mutate(deleteId)}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-delete"
+            >
+              {t("delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </DashboardLayout>
+  );
+}

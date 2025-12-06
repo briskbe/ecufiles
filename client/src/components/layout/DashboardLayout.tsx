@@ -22,7 +22,8 @@ import {
   Building2,
   Clock,
   Bell,
-  StickyNote
+  StickyNote,
+  Layers
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -244,6 +245,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavItem href="/admin/updates" icon={<Bell />} label={t("navUpdates")} active={location === "/admin/updates"} testId="nav-admin-updates" onNavigate={closeSidebar} />
                   <NavItem href="/admin/memos" icon={<StickyNote />} label={t("memos")} active={location === "/admin/memos"} testId="nav-admin-memos" onNavigate={closeSidebar} />
                   <NavItem href="/admin/credit-prices" icon={<CreditCard />} label={t("navCreditPrices")} active={location === "/admin/credit-prices"} testId="nav-admin-credit-prices" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/tuning-groups" icon={<Layers />} label={t("navTuningGroups")} active={location === "/admin/tuning-groups"} testId="nav-admin-tuning-groups" onNavigate={closeSidebar} />
                 </>
               ) : (
                 <>

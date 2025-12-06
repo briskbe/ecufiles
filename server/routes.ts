@@ -9,7 +9,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import PDFDocument from "pdfkit";
-import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema } from "@shared/schema";
+import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema } from "@shared/schema";
 import type { Company } from "@shared/schema";
 
 declare global {
@@ -948,6 +948,60 @@ export async function registerRoutes(
     try {
       const packages = await storage.getActiveCreditPackages();
       res.json(packages);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Tuning Groups - Admin routes
+  app.get("/api/admin/tuning-groups", isAdmin, async (req, res) => {
+    try {
+      const groups = await storage.getAllTuningGroups();
+      res.json(groups);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/tuning-groups", isAdmin, async (req, res) => {
+    try {
+      const data = insertTuningGroupSchema.parse(req.body);
+      const group = await storage.createTuningGroup(data);
+      res.status(201).json(group);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/tuning-groups/:id", isAdmin, async (req, res) => {
+    try {
+      const group = await storage.updateTuningGroup(parseInt(req.params.id), req.body);
+      if (!group) {
+        return res.status(404).json({ message: "Tuning group not found" });
+      }
+      res.json(group);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/tuning-groups/:id", isAdmin, async (req, res) => {
+    try {
+      const deleted = await storage.deleteTuningGroup(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ message: "Tuning group not found" });
+      }
+      res.json({ success: true, message: "Tuning group deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Tuning Groups - Public route for active groups
+  app.get("/api/tuning-groups", async (req, res) => {
+    try {
+      const groups = await storage.getActiveTuningGroups();
+      res.json(groups);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
