@@ -3,9 +3,39 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Check, X } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import generatedImage from "@assets/generated_images/dark_abstract_automotive_carbon_fiber_background_with_neon_accents.png";
 import logoUrl from '@assets/logoo_1765022925784.png';
+
+const EUROPEAN_COUNTRIES = [
+  "Germany",
+  "Netherlands",
+  "Belgium",
+  "France",
+  "Austria",
+  "Switzerland",
+  "Poland",
+  "Czech Republic",
+  "Italy",
+  "Spain",
+  "Portugal",
+  "United Kingdom",
+  "Ireland",
+  "Denmark",
+  "Sweden",
+  "Norway",
+  "Finland",
+  "Luxembourg",
+  "Greece",
+  "Hungary",
+  "Romania",
+  "Bulgaria",
+  "Croatia",
+  "Slovakia",
+  "Slovenia",
+];
 
 export default function AuthPage() {
   const { login, register, user, isLoading: authLoading } = useAuth();
@@ -13,11 +43,33 @@ export default function AuthPage() {
   const [isRegister, setIsRegister] = useState(false);
   const [error, setError] = useState("");
 
+  // Login fields
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [name, setName] = useState("");
-  const [contactPerson, setContactPerson] = useState("");
+
+  // Registration fields
+  const [customerType, setCustomerType] = useState<"private" | "company">("private");
+  const [companyName, setCompanyName] = useState("");
+  const [vatNumber, setVatNumber] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [country, setCountry] = useState("");
+  const [street, setStreet] = useState("");
+  const [houseNumber, setHouseNumber] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+
+  // Password validation
+  const hasNumber = /\d/.test(password);
+  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+  const hasUppercase = /[A-Z]/.test(password);
+  const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
+  const isPasswordValid = hasNumber && hasSpecialChar && hasUppercase;
+  const isCountrySelected = country.length > 0;
+  const isCompanyValid = customerType === "private" || (customerType === "company" && companyName.length > 0);
+  const isFormValid = isPasswordValid && passwordsMatch && isCountrySelected && isCompanyValid;
 
   if (authLoading) {
     return (
@@ -39,7 +91,27 @@ export default function AuthPage() {
 
     try {
       if (isRegister) {
-        await register({ name, email, password, contactPerson, phone });
+        if (!isPasswordValid) {
+          throw new Error("Password does not meet requirements");
+        }
+        if (!passwordsMatch) {
+          throw new Error("Passwords do not match");
+        }
+        await register({
+          customerType,
+          name: customerType === "company" ? companyName : undefined,
+          vatNumber: customerType === "company" ? vatNumber : undefined,
+          email,
+          password,
+          firstName,
+          lastName,
+          country,
+          street,
+          houseNumber,
+          postalCode,
+          city,
+          phone: phone || undefined,
+        });
       } else {
         await login(email, password);
       }
@@ -50,12 +122,30 @@ export default function AuthPage() {
     }
   };
 
+  const resetForm = () => {
+    setEmail("");
+    setPassword("");
+    setCustomerType("private");
+    setCompanyName("");
+    setVatNumber("");
+    setFirstName("");
+    setLastName("");
+    setCountry("");
+    setStreet("");
+    setHouseNumber("");
+    setPostalCode("");
+    setCity("");
+    setPhone("");
+    setConfirmPassword("");
+    setError("");
+  };
+
   return (
     <div className="min-h-screen grid lg:grid-cols-2">
-      <div className="flex items-center justify-center p-8 bg-background">
-        <div className="w-full max-w-md space-y-8">
+      <div className="flex items-center justify-center p-8 bg-background overflow-y-auto">
+        <div className="w-full max-w-md space-y-6">
           <div className="flex flex-col space-y-2 text-center lg:text-left">
-            <div className="flex items-center justify-center lg:justify-start gap-2 mb-8">
+            <div className="flex items-center justify-center lg:justify-start gap-2 mb-6">
               <img src={logoUrl} alt="HP Chiptuning Files" className="h-12 w-auto object-contain" />
             </div>
             <h1 className="text-3xl font-bold tracking-tight" data-testid="auth-title">
@@ -63,7 +153,7 @@ export default function AuthPage() {
             </h1>
             <p className="text-muted-foreground">
               {isRegister 
-                ? "Register your company to access our file service" 
+                ? "Register to access our file service" 
                 : "Enter your credentials to access your dashboard"}
             </p>
           </div>
@@ -74,40 +164,173 @@ export default function AuthPage() {
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {isRegister && (
               <>
-                <div className="space-y-2">
-                  <Label htmlFor="name">Company Name</Label>
-                  <Input 
-                    id="name" 
-                    type="text" 
-                    placeholder="Your Company Ltd" 
-                    required 
-                    className="bg-muted/50"
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    data-testid="input-name"
-                  />
+                {/* Customer Type Toggle */}
+                <div className="space-y-3">
+                  <Label>Account Type</Label>
+                  <RadioGroup
+                    value={customerType}
+                    onValueChange={(value) => setCustomerType(value as "private" | "company")}
+                    className="flex gap-4"
+                    data-testid="radio-customer-type"
+                  >
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="private" id="private" data-testid="radio-private" />
+                      <Label htmlFor="private" className="cursor-pointer">Private Customer</Label>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <RadioGroupItem value="company" id="company" data-testid="radio-company" />
+                      <Label htmlFor="company" className="cursor-pointer">Company</Label>
+                    </div>
+                  </RadioGroup>
                 </div>
+
+                {/* Company fields (conditional) */}
+                {customerType === "company" && (
+                  <>
+                    <div className="space-y-2">
+                      <Label htmlFor="companyName">Company Name *</Label>
+                      <Input 
+                        id="companyName" 
+                        type="text" 
+                        placeholder="Your Company Ltd" 
+                        required 
+                        className="bg-muted/50"
+                        value={companyName}
+                        onChange={(e) => setCompanyName(e.target.value)}
+                        data-testid="input-company-name"
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="vatNumber">VAT Number</Label>
+                      <Input 
+                        id="vatNumber" 
+                        type="text" 
+                        placeholder="DE123456789" 
+                        className="bg-muted/50"
+                        value={vatNumber}
+                        onChange={(e) => setVatNumber(e.target.value)}
+                        data-testid="input-vat-number"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {/* Country */}
                 <div className="space-y-2">
-                  <Label htmlFor="contactPerson">Contact Person</Label>
-                  <Input 
-                    id="contactPerson" 
-                    type="text" 
-                    placeholder="John Doe" 
-                    className="bg-muted/50"
-                    value={contactPerson}
-                    onChange={(e) => setContactPerson(e.target.value)}
-                    data-testid="input-contact"
-                  />
+                  <Label htmlFor="country">Country *</Label>
+                  <Select value={country} onValueChange={setCountry} required>
+                    <SelectTrigger className="bg-muted/50" data-testid="select-country">
+                      <SelectValue placeholder="Select your country" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {EUROPEAN_COUNTRIES.map((c) => (
+                        <SelectItem key={c} value={c} data-testid={`option-country-${c.toLowerCase().replace(/\s+/g, '-')}`}>
+                          {c}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
+
+                {/* Name fields */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="firstName">First Name *</Label>
+                    <Input 
+                      id="firstName" 
+                      type="text" 
+                      placeholder="John" 
+                      required 
+                      className="bg-muted/50"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      data-testid="input-first-name"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="lastName">Last Name *</Label>
+                    <Input 
+                      id="lastName" 
+                      type="text" 
+                      placeholder="Doe" 
+                      required 
+                      className="bg-muted/50"
+                      value={lastName}
+                      onChange={(e) => setLastName(e.target.value)}
+                      data-testid="input-last-name"
+                    />
+                  </div>
+                </div>
+
+                {/* Address fields */}
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="col-span-2 space-y-2">
+                    <Label htmlFor="street">Street *</Label>
+                    <Input 
+                      id="street" 
+                      type="text" 
+                      placeholder="Main Street" 
+                      required 
+                      className="bg-muted/50"
+                      value={street}
+                      onChange={(e) => setStreet(e.target.value)}
+                      data-testid="input-street"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="houseNumber">House No. *</Label>
+                    <Input 
+                      id="houseNumber" 
+                      type="text" 
+                      placeholder="123" 
+                      required 
+                      className="bg-muted/50"
+                      value={houseNumber}
+                      onChange={(e) => setHouseNumber(e.target.value)}
+                      data-testid="input-house-number"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="postalCode">Postal Code *</Label>
+                    <Input 
+                      id="postalCode" 
+                      type="text" 
+                      placeholder="12345" 
+                      required 
+                      className="bg-muted/50"
+                      value={postalCode}
+                      onChange={(e) => setPostalCode(e.target.value)}
+                      data-testid="input-postal-code"
+                    />
+                  </div>
+                  <div className="col-span-2 space-y-2">
+                    <Label htmlFor="city">City *</Label>
+                    <Input 
+                      id="city" 
+                      type="text" 
+                      placeholder="Berlin" 
+                      required 
+                      className="bg-muted/50"
+                      value={city}
+                      onChange={(e) => setCity(e.target.value)}
+                      data-testid="input-city"
+                    />
+                  </div>
+                </div>
+
+                {/* Phone */}
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Phone</Label>
+                  <Label htmlFor="phone">Phone (optional)</Label>
                   <Input 
                     id="phone" 
                     type="tel" 
-                    placeholder="+1 234 567 890" 
+                    placeholder="+49 123 456 7890" 
                     className="bg-muted/50"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -117,8 +340,9 @@ export default function AuthPage() {
               </>
             )}
             
+            {/* Email */}
             <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
+              <Label htmlFor="email">Email *</Label>
               <Input 
                 id="email" 
                 type="email" 
@@ -130,9 +354,11 @@ export default function AuthPage() {
                 data-testid="input-email"
               />
             </div>
+
+            {/* Password */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password">Password *</Label>
                 {!isRegister && (
                   <a href="#" className="text-sm text-primary hover:underline">Forgot password?</a>
                 )}
@@ -146,9 +372,78 @@ export default function AuthPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 data-testid="input-password"
               />
+              
+              {/* Password validation indicators */}
+              {isRegister && password.length > 0 && (
+                <div className="space-y-1 text-sm mt-2">
+                  <div className="flex items-center gap-2" data-testid="validation-number">
+                    {hasNumber ? (
+                      <Check className="h-4 w-4 text-green-500" />
+                    ) : (
+                      <X className="h-4 w-4 text-red-500" />
+                    )}
+                    <span className={hasNumber ? "text-green-500" : "text-muted-foreground"}>
+                      At least 1 number
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2" data-testid="validation-special">
+                    {hasSpecialChar ? (
+                      <Check className="h-4 w-4 text-green-500" />
+                    ) : (
+                      <X className="h-4 w-4 text-red-500" />
+                    )}
+                    <span className={hasSpecialChar ? "text-green-500" : "text-muted-foreground"}>
+                      At least 1 special character
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-2" data-testid="validation-uppercase">
+                    {hasUppercase ? (
+                      <Check className="h-4 w-4 text-green-500" />
+                    ) : (
+                      <X className="h-4 w-4 text-red-500" />
+                    )}
+                    <span className={hasUppercase ? "text-green-500" : "text-muted-foreground"}>
+                      At least 1 uppercase letter
+                    </span>
+                  </div>
+                </div>
+              )}
             </div>
+
+            {/* Confirm Password (registration only) */}
+            {isRegister && (
+              <div className="space-y-2">
+                <Label htmlFor="confirmPassword">Confirm Password *</Label>
+                <Input 
+                  id="confirmPassword" 
+                  type="password" 
+                  required 
+                  className="bg-muted/50"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  data-testid="input-confirm-password"
+                />
+                {confirmPassword.length > 0 && (
+                  <div className="flex items-center gap-2 text-sm mt-1" data-testid="validation-match">
+                    {passwordsMatch ? (
+                      <Check className="h-4 w-4 text-green-500" />
+                    ) : (
+                      <X className="h-4 w-4 text-red-500" />
+                    )}
+                    <span className={passwordsMatch ? "text-green-500" : "text-muted-foreground"}>
+                      Passwords match
+                    </span>
+                  </div>
+                )}
+              </div>
+            )}
             
-            <Button type="submit" className="w-full h-11 text-base" disabled={isLoading} data-testid="button-submit">
+            <Button 
+              type="submit" 
+              className="w-full h-11 text-base" 
+              disabled={isLoading || (isRegister && !isFormValid)} 
+              data-testid="button-submit"
+            >
               {isLoading ? (isRegister ? "Creating account..." : "Signing in...") : (isRegister ? "Create account" : "Sign in")}
               {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
             </Button>
@@ -168,7 +463,7 @@ export default function AuthPage() {
               <>
                 Already have an account?{" "}
                 <button 
-                  onClick={() => { setIsRegister(false); setError(""); }}
+                  onClick={() => { setIsRegister(false); resetForm(); }}
                   className="text-primary hover:underline font-medium"
                   data-testid="link-login"
                 >
@@ -179,11 +474,11 @@ export default function AuthPage() {
               <>
                 Don't have an account?{" "}
                 <button 
-                  onClick={() => { setIsRegister(true); setError(""); }}
+                  onClick={() => { setIsRegister(true); resetForm(); }}
                   className="text-primary hover:underline font-medium"
                   data-testid="link-register"
                 >
-                  Register your company
+                  Register now
                 </button>
               </>
             )}
