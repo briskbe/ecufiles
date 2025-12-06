@@ -36,6 +36,12 @@ export default function NewFile() {
   const [tuningStage, setTuningStage] = useState("stage1");
   const [additionalComments, setAdditionalComments] = useState("");
 
+  const [customGeneration, setCustomGeneration] = useState("");
+  const [customEngine, setCustomEngine] = useState("");
+  const [customEcu, setCustomEcu] = useState("");
+
+  const OTHER_VALUE = "___OTHER___";
+
   const [options, setOptions] = useState({
     dpf: false,
     egr: false,
@@ -147,14 +153,18 @@ export default function NewFile() {
     setIsSubmitting(true);
     setError("");
 
+    const finalGeneration = vehicleGeneration === OTHER_VALUE ? customGeneration : vehicleGeneration;
+    const finalEngine = engine === OTHER_VALUE ? customEngine : engine;
+    const finalEcu = ecuType === OTHER_VALUE ? customEcu : ecuType;
+
     const formData = new FormData();
     formData.append("file", selectedFile);
     formData.append("vehicleMake", vehicleMake);
     formData.append("vehicleModel", vehicleModel);
-    formData.append("vehicleGeneration", vehicleGeneration);
-    formData.append("engine", engine);
+    formData.append("vehicleGeneration", finalGeneration);
+    formData.append("engine", finalEngine);
     formData.append("vin", vin);
-    formData.append("ecuType", ecuType);
+    formData.append("ecuType", finalEcu);
     formData.append("toolUsed", toolUsed);
     formData.append("tuningStage", tuningStage);
     formData.append("options", JSON.stringify(selectedOptions));
@@ -242,7 +252,7 @@ export default function NewFile() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>{t("generationYear")}</Label>
-                        <Select value={vehicleGeneration} onValueChange={setVehicleGeneration} disabled={!vehicleModel}>
+                        <Select value={vehicleGeneration} onValueChange={(val) => { setVehicleGeneration(val); if (val !== OTHER_VALUE) setCustomGeneration(""); }} disabled={!vehicleModel}>
                           <SelectTrigger data-testid="select-generation">
                             <SelectValue placeholder={vehicleModel ? t("selectGeneration") : t("selectModelFirst")} />
                           </SelectTrigger>
@@ -250,12 +260,21 @@ export default function NewFile() {
                             {generations.map((gen) => (
                               <SelectItem key={gen} value={gen}>{gen}</SelectItem>
                             ))}
+                            <SelectItem key={OTHER_VALUE} value={OTHER_VALUE}>{t("otherwiseNamely")}</SelectItem>
                           </SelectContent>
                         </Select>
+                        {vehicleGeneration === OTHER_VALUE && (
+                          <Input
+                            placeholder={t("enterCustomValue")}
+                            value={customGeneration}
+                            onChange={(e) => setCustomGeneration(e.target.value)}
+                            data-testid="input-custom-generation"
+                          />
+                        )}
                       </div>
                       <div className="space-y-2">
                         <Label>{t("engine")}</Label>
-                        <Select value={engine} onValueChange={setEngine} disabled={!vehicleGeneration}>
+                        <Select value={engine} onValueChange={(val) => { setEngine(val); if (val !== OTHER_VALUE) setCustomEngine(""); }} disabled={!vehicleGeneration}>
                           <SelectTrigger data-testid="select-engine">
                             <SelectValue placeholder={vehicleGeneration ? t("selectEngine") : t("selectGenerationFirst")} />
                           </SelectTrigger>
@@ -263,15 +282,24 @@ export default function NewFile() {
                             {engines.map((eng) => (
                               <SelectItem key={eng} value={eng}>{eng}</SelectItem>
                             ))}
+                            <SelectItem key={OTHER_VALUE} value={OTHER_VALUE}>{t("otherwiseNamely")}</SelectItem>
                           </SelectContent>
                         </Select>
+                        {engine === OTHER_VALUE && (
+                          <Input
+                            placeholder={t("enterCustomValue")}
+                            value={customEngine}
+                            onChange={(e) => setCustomEngine(e.target.value)}
+                            data-testid="input-custom-engine"
+                          />
+                        )}
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>{t("ecuType")}</Label>
-                        <Select value={ecuType} onValueChange={setEcuType} disabled={!engine || ecus.length === 0}>
+                        <Select value={ecuType} onValueChange={(val) => { setEcuType(val); if (val !== OTHER_VALUE) setCustomEcu(""); }} disabled={!engine}>
                           <SelectTrigger data-testid="select-ecu">
                             <SelectValue placeholder={engine ? (ecus.length > 0 ? t("selectEcu") : t("noEcuData")) : t("selectEngineFirst")} />
                           </SelectTrigger>
@@ -279,8 +307,17 @@ export default function NewFile() {
                             {ecus.map((ecu) => (
                               <SelectItem key={ecu} value={ecu}>{ecu}</SelectItem>
                             ))}
+                            <SelectItem key={OTHER_VALUE} value={OTHER_VALUE}>{t("otherwiseNamely")}</SelectItem>
                           </SelectContent>
                         </Select>
+                        {ecuType === OTHER_VALUE && (
+                          <Input
+                            placeholder={t("enterCustomValue")}
+                            value={customEcu}
+                            onChange={(e) => setCustomEcu(e.target.value)}
+                            data-testid="input-custom-ecu"
+                          />
+                        )}
                       </div>
                       <div className="space-y-2">
                         <Label>{t("vinOptional")}</Label>
