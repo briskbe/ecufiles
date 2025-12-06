@@ -109,9 +109,9 @@ export default function NewFile() {
   return (
     <DashboardLayout>
       <div className="max-w-4xl mx-auto">
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold" data-testid="page-title">{t("uploadNewFile")}</h1>
-          <p className="text-muted-foreground mt-1">{t("submitYourEcu")}</p>
+        <div className="mb-6 md:mb-8">
+          <h1 className="text-2xl md:text-3xl font-bold" data-testid="page-title">{t("uploadNewFile")}</h1>
+          <p className="text-muted-foreground mt-1 text-sm md:text-base">{t("submitYourEcu")}</p>
         </div>
 
         {error && (
@@ -120,15 +120,15 @@ export default function NewFile() {
           </div>
         )}
 
-        <div className="grid gap-8 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-6">
+        <div className="grid gap-6 md:gap-8 lg:grid-cols-3">
+          <div className="lg:col-span-2 space-y-4 md:space-y-6">
             <Card>
               <CardHeader>
                 <CardTitle>{t("vehicleInformation")}</CardTitle>
                 <CardDescription>{t("enterVehicleDetails")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>{t("vehicleMake")} *</Label>
                     <Select value={vehicleMake} onValueChange={setVehicleMake}>
@@ -150,7 +150,7 @@ export default function NewFile() {
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>{t("generationYear")}</Label>
                     <Input placeholder="e.g. F30 / 2015" value={vehicleGeneration} onChange={(e) => setVehicleGeneration(e.target.value)} data-testid="input-generation" />
@@ -174,7 +174,7 @@ export default function NewFile() {
                 <CardDescription>{t("uploadReadFile")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
                     <Label>{t("ecuType")}</Label>
                     <Input placeholder="e.g. Bosch EDC17C50" value={ecuType} onChange={(e) => setEcuType(e.target.value)} data-testid="input-ecu" />
@@ -235,7 +235,7 @@ export default function NewFile() {
               <CardContent className="space-y-6">
                 <div className="space-y-4">
                   <Label className="text-base">{t("tuningStage")} *</Label>
-                  <div className="grid grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                     {[
                       { id: "stage1", label: t("stage1"), desc: t("softwareOptimization"), credits: 3 },
                       { id: "stage2", label: t("stage2"), desc: t("exhaustIntakeMods"), credits: 5 },
@@ -252,14 +252,16 @@ export default function NewFile() {
                         />
                         <Label
                           htmlFor={stage.id}
-                          className={`flex flex-col items-center justify-between rounded-md border-2 bg-popover p-4 hover:bg-accent hover:text-accent-foreground cursor-pointer h-full ${
+                          className={`flex flex-col sm:items-center justify-between rounded-md border-2 bg-popover p-3 sm:p-4 hover:bg-accent hover:text-accent-foreground cursor-pointer h-full ${
                             tuningStage === stage.id ? "border-primary" : "border-muted"
                           }`}
                           data-testid={`radio-${stage.id}`}
                         >
-                          <span className="font-bold text-lg mb-1">{stage.label}</span>
-                          <span className="text-xs text-center text-muted-foreground">{stage.desc}</span>
-                          <span className="mt-2 text-sm font-bold text-primary">{stage.credits} Credits</span>
+                          <div className="flex sm:flex-col items-center sm:items-center gap-3 sm:gap-0 w-full">
+                            <span className="font-bold text-base sm:text-lg sm:mb-1">{stage.label}</span>
+                            <span className="text-xs text-muted-foreground sm:text-center hidden sm:block">{stage.desc}</span>
+                            <span className="ml-auto sm:ml-0 sm:mt-2 text-sm font-bold text-primary">{stage.credits} Credits</span>
+                          </div>
                         </Label>
                       </div>
                     ))}
@@ -270,7 +272,7 @@ export default function NewFile() {
 
                 <div className="space-y-4">
                   <Label className="text-base">{t("additionalOptions")} ({t("perCreditEach")})</Label>
-                  <div className="grid grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     {[
                       { id: "dpf", label: t("dpfOff"), desc: t("dpfDesc") },
                       { id: "egr", label: t("egrOff"), desc: t("egrDesc") },

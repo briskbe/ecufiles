@@ -43,9 +43,9 @@ export default function BuyCredits() {
 
   return (
     <DashboardLayout>
-      <div className="text-center mb-12 mt-4">
-        <h1 className="text-4xl font-bold font-display" data-testid="page-title">{t("buyCredits")}</h1>
-        <p className="text-muted-foreground mt-2 max-w-xl mx-auto">{t("purchaseCredits")}</p>
+      <div className="text-center mb-8 md:mb-12 mt-4">
+        <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display" data-testid="page-title">{t("buyCredits")}</h1>
+        <p className="text-muted-foreground mt-2 max-w-xl mx-auto text-sm md:text-base">{t("purchaseCredits")}</p>
       </div>
 
       {error && (
@@ -60,7 +60,7 @@ export default function BuyCredits() {
         </div>
       )}
 
-      <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 max-w-5xl mx-auto">
         <PricingCard 
           title={t("starter")} 
           packageType="basic"
@@ -94,9 +94,9 @@ export default function BuyCredits() {
         />
       </div>
 
-      <div className="mt-16 max-w-3xl mx-auto text-center">
-        <h3 className="text-xl font-bold mb-4">{t("whyChoose")}</h3>
-        <div className="grid md:grid-cols-3 gap-6">
+      <div className="mt-10 md:mt-16 max-w-3xl mx-auto text-center">
+        <h3 className="text-lg md:text-xl font-bold mb-4">{t("whyChoose")}</h3>
+        <div className="grid sm:grid-cols-3 gap-4 md:gap-6">
           <div className="p-4 rounded-lg bg-muted/30">
             <Zap className="h-6 w-6 text-primary mx-auto mb-2" />
             <h4 className="font-medium">{t("instantProcessing")}</h4>

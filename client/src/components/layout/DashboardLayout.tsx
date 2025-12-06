@@ -47,12 +47,13 @@ interface DashboardLayoutProps {
 import logoUrl from '@assets/logoo_1765022925784.png';
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [location] = useLocation();
   const { user, logout } = useAuth();
   const { t } = useI18n();
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
+  const closeSidebar = () => setIsSidebarOpen(false);
   const isAdmin = user?.isAdmin || false;
 
   const getInitials = (name: string) => {
@@ -61,47 +62,57 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex overflow-hidden">
+      {isSidebarOpen && (
+        <div 
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden" 
+          onClick={closeSidebar}
+          data-testid="sidebar-overlay"
+        />
+      )}
       <aside 
         className={`fixed inset-y-0 left-0 z-50 w-64 bg-sidebar border-r border-sidebar-border transition-transform duration-300 ease-in-out ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         } lg:relative lg:translate-x-0`}
       >
         <div className="h-full flex flex-col">
-          <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
+          <div className="h-16 flex items-center justify-between px-6 border-b border-sidebar-border">
             <div className="flex items-center gap-2">
               <img src={logoUrl} alt="HP Chiptuning Files" className="h-8 w-auto object-contain" />
             </div>
+            <Button variant="ghost" size="icon" className="lg:hidden" onClick={closeSidebar} data-testid="button-close-sidebar">
+              <X className="h-5 w-5" />
+            </Button>
           </div>
 
           <ScrollArea className="flex-1 py-6 px-4">
             <nav className="space-y-1">
               {isAdmin ? (
                 <>
-                  <NavItem href="/admin" icon={<LayoutDashboard />} label={t("navOverview")} active={location === "/admin"} testId="nav-admin-overview" />
-                  <NavItem href="/admin/companies" icon={<Building2 />} label={t("navCompanies")} active={location === "/admin/companies"} testId="nav-admin-companies" />
-                  <NavItem href="/admin/orders" icon={<FileCode />} label={t("navFileOrders")} active={location === "/admin/orders"} testId="nav-admin-orders" />
+                  <NavItem href="/admin" icon={<LayoutDashboard />} label={t("navOverview")} active={location === "/admin"} testId="nav-admin-overview" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/companies" icon={<Building2 />} label={t("navCompanies")} active={location === "/admin/companies"} testId="nav-admin-companies" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/orders" icon={<FileCode />} label={t("navFileOrders")} active={location === "/admin/orders"} testId="nav-admin-orders" onNavigate={closeSidebar} />
                 </>
               ) : (
                 <>
-                  <NavItem href="/dashboard" icon={<LayoutDashboard />} label={t("navDashboard")} active={location === "/dashboard"} testId="nav-dashboard" />
+                  <NavItem href="/dashboard" icon={<LayoutDashboard />} label={t("navDashboard")} active={location === "/dashboard"} testId="nav-dashboard" onNavigate={closeSidebar} />
                   
                   <NavGroup label={t("navTransactions")} icon={<CreditCard />}>
-                    <NavItem href="/credits" label={t("navBuyCredits")} icon={<ShoppingCart className="h-4 w-4" />} active={location === "/credits"} isChild testId="nav-buy-credits" />
-                    <NavItem href="/orders" label={t("navOrders")} icon={<ListOrdered className="h-4 w-4" />} active={location === "/orders"} isChild testId="nav-orders" />
+                    <NavItem href="/credits" label={t("navBuyCredits")} icon={<ShoppingCart className="h-4 w-4" />} active={location === "/credits"} isChild testId="nav-buy-credits" onNavigate={closeSidebar} />
+                    <NavItem href="/orders" label={t("navOrders")} icon={<ListOrdered className="h-4 w-4" />} active={location === "/orders"} isChild testId="nav-orders" onNavigate={closeSidebar} />
                   </NavGroup>
 
                   <NavGroup label={t("navFileservice")} icon={<FileCode />}>
-                    <NavItem href="/files/new" label={t("navUploadNewFile")} icon={<Upload className="h-4 w-4" />} active={location === "/files/new"} isChild testId="nav-upload-file" />
-                    <NavItem href="/files" label={t("navHistory")} icon={<History className="h-4 w-4" />} active={location === "/files"} isChild testId="nav-file-history" />
-                    <NavItem href="/database" label={t("navOriginalFiles")} icon={<Database className="h-4 w-4" />} active={location === "/database"} isChild testId="nav-original-files" />
+                    <NavItem href="/files/new" label={t("navUploadNewFile")} icon={<Upload className="h-4 w-4" />} active={location === "/files/new"} isChild testId="nav-upload-file" onNavigate={closeSidebar} />
+                    <NavItem href="/files" label={t("navHistory")} icon={<History className="h-4 w-4" />} active={location === "/files"} isChild testId="nav-file-history" onNavigate={closeSidebar} />
+                    <NavItem href="/database" label={t("navOriginalFiles")} icon={<Database className="h-4 w-4" />} active={location === "/database"} isChild testId="nav-original-files" onNavigate={closeSidebar} />
                   </NavGroup>
 
                   <NavGroup label={t("navTools")} icon={<Wrench />}>
-                    <NavItem href="/tools/iframe" label={t("navIframe")} active={location === "/tools/iframe"} isChild testId="nav-tools-iframe" />
-                    <NavItem href="/tools/api" label={t("navHpApi")} active={location === "/tools/api"} isChild testId="nav-tools-api" />
+                    <NavItem href="/tools/iframe" label={t("navIframe")} active={location === "/tools/iframe"} isChild testId="nav-tools-iframe" onNavigate={closeSidebar} />
+                    <NavItem href="/tools/api" label={t("navHpApi")} active={location === "/tools/api"} isChild testId="nav-tools-api" onNavigate={closeSidebar} />
                   </NavGroup>
 
-                  <NavItem href="/account" icon={<User />} label={t("navAccount")} active={location === "/account"} testId="nav-account" />
+                  <NavItem href="/account" icon={<User />} label={t("navAccount")} active={location === "/account"} testId="nav-account" onNavigate={closeSidebar} />
                 </>
               )}
             </nav>
@@ -127,28 +138,28 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </aside>
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <header className="h-16 flex items-center justify-between px-6 border-b border-border bg-background/50 backdrop-blur-md sticky top-0 z-40">
+        <header className="h-16 flex items-center justify-between px-4 md:px-6 border-b border-border bg-background/50 backdrop-blur-md sticky top-0 z-40">
           <Button variant="ghost" size="icon" className="lg:hidden" onClick={toggleSidebar} data-testid="button-menu">
             <Menu className="h-5 w-5" />
           </Button>
 
           <div className="flex-1" />
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 md:gap-4">
             <LanguageSwitcher />
-            <div className="h-6 w-px bg-border mx-2" />
+            <div className="h-6 w-px bg-border hidden sm:block" />
 
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="flex items-center gap-3 pl-2 pr-4 h-10 rounded-full hover:bg-sidebar-accent" data-testid="button-user-menu">
+                <Button variant="ghost" className="flex items-center gap-2 md:gap-3 p-2 md:pl-2 md:pr-4 h-10 rounded-full hover:bg-sidebar-accent" data-testid="button-user-menu">
                   <Avatar className="h-8 w-8 border border-border">
                     <AvatarFallback>{user ? getInitials(user.name) : 'U'}</AvatarFallback>
                   </Avatar>
-                  <div className="flex flex-col items-start text-sm">
+                  <div className="hidden sm:flex flex-col items-start text-sm">
                     <span className="font-medium" data-testid="text-user-name">{user?.contactPerson || user?.name}</span>
                     <span className="text-xs text-muted-foreground" data-testid="text-company-name">{user?.name}</span>
                   </div>
-                  <ChevronDown className="h-4 w-4 text-muted-foreground ml-2" />
+                  <ChevronDown className="h-4 w-4 text-muted-foreground hidden sm:block" />
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
@@ -167,7 +178,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </header>
 
         <ScrollArea className="flex-1 bg-background">
-          <div className="p-6 md:p-8 max-w-7xl mx-auto space-y-8 pb-20">
+          <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 md:space-y-8 pb-20">
             {children}
           </div>
         </ScrollArea>
@@ -176,9 +187,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   );
 }
 
-function NavItem({ href, icon, label, active, isChild = false, testId }: { href: string; icon?: React.ReactNode; label: string; active: boolean; isChild?: boolean; testId?: string }) {
+function NavItem({ href, icon, label, active, isChild = false, testId, onNavigate }: { href: string; icon?: React.ReactNode; label: string; active: boolean; isChild?: boolean; testId?: string; onNavigate?: () => void }) {
   return (
-    <Link href={href}>
+    <Link href={href} onClick={onNavigate}>
       <div 
         className={`flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors cursor-pointer mb-1 ${
           active 

@@ -323,7 +323,7 @@ export default function AuthPage() {
       <div className="absolute top-4 right-4 z-50">
         <LanguageSwitcher />
       </div>
-      <div className="flex items-center justify-center p-8 bg-background overflow-y-auto">
+      <div className="flex items-center justify-center p-4 sm:p-6 md:p-8 bg-background overflow-y-auto min-h-screen lg:min-h-0">
         <div className="w-full max-w-md space-y-6">
           <div className="flex flex-col space-y-2 text-center lg:text-left">
             <div className="flex items-center justify-center lg:justify-start gap-2 mb-6">

@@ -136,14 +136,14 @@ export default function AdminDashboard() {
 
   return (
     <DashboardLayout>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold" data-testid="page-title">{t("adminPortal")}</h1>
-          <p className="text-muted-foreground mt-1">{t("platformOverview")}</p>
+          <h1 className="text-2xl md:text-3xl font-bold" data-testid="page-title">{t("adminPortal")}</h1>
+          <p className="text-muted-foreground mt-1 text-sm md:text-base">{t("platformOverview")}</p>
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
         <Card className="bg-card/50 backdrop-blur" data-testid="stat-companies">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("totalCompanies")}</CardTitle>
@@ -269,7 +269,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="rounded-md border border-border bg-card">
+          <div className="rounded-md border border-border bg-card overflow-x-auto">
             {isLoadingCompanies ? (
               <div className="flex justify-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -280,7 +280,7 @@ export default function AdminDashboard() {
                 <p>{t("noCompaniesFound")}</p>
               </div>
             ) : (
-              <Table>
+              <Table className="min-w-[600px]">
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("companyName2")}</TableHead>
@@ -351,7 +351,7 @@ export default function AdminDashboard() {
             </div>
           </div>
 
-          <div className="rounded-md border border-border bg-card">
+          <div className="rounded-md border border-border bg-card overflow-x-auto">
             {isLoadingOrders ? (
               <div className="flex justify-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -362,7 +362,7 @@ export default function AdminDashboard() {
                 <p>{t("noOrdersFound")}</p>
               </div>
             ) : (
-              <Table>
+              <Table className="min-w-[700px]">
                 <TableHeader>
                   <TableRow>
                     <TableHead>{t("id")}</TableHead>

@@ -83,13 +83,13 @@ export default function FileHistory() {
 
   return (
     <DashboardLayout>
-      <div className="flex items-center justify-between mb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 md:mb-8">
         <div>
-          <h1 className="text-3xl font-bold" data-testid="page-title">File History</h1>
-          <p className="text-muted-foreground mt-1">Manage and download your tuning files</p>
+          <h1 className="text-2xl md:text-3xl font-bold" data-testid="page-title">File History</h1>
+          <p className="text-muted-foreground mt-1 text-sm md:text-base">Manage and download your tuning files</p>
         </div>
         <Link href="/files/new">
-          <Button className="gap-2" data-testid="button-new-file">
+          <Button className="gap-2 w-full sm:w-auto" data-testid="button-new-file">
             <Plus className="h-4 w-4" />
             New File
           </Button>
@@ -110,7 +110,7 @@ export default function FileHistory() {
           </div>
         </div>
 
-        <div className="rounded-md border border-border bg-card">
+        <div className="rounded-md border border-border bg-card overflow-x-auto">
           {isLoading ? (
             <div className="flex items-center justify-center py-12">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -124,7 +124,7 @@ export default function FileHistory() {
               </Link>
             </div>
           ) : (
-            <Table>
+            <Table className="min-w-[700px]">
               <TableHeader>
                 <TableRow className="hover:bg-transparent">
                   <TableHead>ID</TableHead>

@@ -87,13 +87,13 @@ export default function Dashboard() {
 
   return (
     <DashboardLayout>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold" data-testid="dashboard-title">{t("dashboard")}</h1>
-          <p className="text-muted-foreground mt-1">{t("overviewActivity")}</p>
+          <h1 className="text-2xl md:text-3xl font-bold" data-testid="dashboard-title">{t("dashboard")}</h1>
+          <p className="text-muted-foreground mt-1 text-sm md:text-base">{t("overviewActivity")}</p>
         </div>
         <Link href="/files/new">
-          <Button className="gap-2 shadow-lg shadow-primary/20" data-testid="button-new-file">
+          <Button className="gap-2 shadow-lg shadow-primary/20 w-full sm:w-auto" data-testid="button-new-file">
             <Plus className="h-4 w-4" />
             {t("newFileRequest")}
           </Button>
@@ -131,8 +131,8 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="grid gap-4 md:grid-cols-7">
-        <Card className="col-span-4 bg-card/50 backdrop-blur">
+      <div className="grid gap-4 lg:grid-cols-7">
+        <Card className="lg:col-span-4 bg-card/50 backdrop-blur">
           <CardHeader>
             <CardTitle>{t("recentFiles")}</CardTitle>
           </CardHeader>
@@ -150,19 +150,19 @@ export default function Dashboard() {
                 </Link>
               </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-3">
                 {recentFiles.map((file) => (
-                  <div key={file.id} className="flex items-center justify-between p-4 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors border border-transparent hover:border-border" data-testid={`file-row-${file.id}`}>
-                    <div className="flex items-center gap-4">
-                      <div className="h-10 w-10 rounded-lg bg-background flex items-center justify-center border border-border">
+                  <div key={file.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 md:p-4 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors border border-transparent hover:border-border gap-3" data-testid={`file-row-${file.id}`}>
+                    <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                      <div className="h-10 w-10 rounded-lg bg-background flex items-center justify-center border border-border shrink-0">
                         <span className="font-bold text-xs">{file.vehicleMake.slice(0, 3).toUpperCase()}</span>
                       </div>
-                      <div>
-                        <p className="font-medium text-sm">{file.vehicleMake} {file.vehicleModel} {file.tuningStage}</p>
+                      <div className="min-w-0">
+                        <p className="font-medium text-sm truncate">{file.vehicleMake} {file.vehicleModel} {file.tuningStage}</p>
                         <p className="text-xs text-muted-foreground">{t("orderNumber")} #{file.id} • {formatTimeAgo(file.createdAt)}</p>
                       </div>
                     </div>
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center gap-2 sm:gap-4 justify-between sm:justify-end">
                       {getStatusBadge(file.status)}
                       {file.status === "completed" && file.modifiedFileUrl && (
                         <a href={`/api/files/${file.id}/download`}>
@@ -179,7 +179,7 @@ export default function Dashboard() {
           </CardContent>
         </Card>
 
-        <Card className="col-span-3 bg-gradient-to-br from-card to-card/50 border-primary/20">
+        <Card className="lg:col-span-3 bg-gradient-to-br from-card to-card/50 border-primary/20">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <AlertCircle className="h-5 w-5 text-primary" />
