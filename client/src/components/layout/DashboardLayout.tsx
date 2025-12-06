@@ -37,6 +37,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useI18n } from "@/lib/i18n";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -48,6 +50,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [location] = useLocation();
   const { user, logout } = useAuth();
+  const { t } = useI18n();
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   const isAdmin = user?.isAdmin || false;
@@ -74,31 +77,31 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             <nav className="space-y-1">
               {isAdmin ? (
                 <>
-                  <NavItem href="/admin" icon={<LayoutDashboard />} label="Overview" active={location === "/admin"} />
-                  <NavItem href="/admin/companies" icon={<Building2 />} label="Companies" active={location === "/admin/companies"} />
-                  <NavItem href="/admin/orders" icon={<FileCode />} label="File Orders" active={location === "/admin/orders"} />
+                  <NavItem href="/admin" icon={<LayoutDashboard />} label={t("navOverview")} active={location === "/admin"} testId="nav-admin-overview" />
+                  <NavItem href="/admin/companies" icon={<Building2 />} label={t("navCompanies")} active={location === "/admin/companies"} testId="nav-admin-companies" />
+                  <NavItem href="/admin/orders" icon={<FileCode />} label={t("navFileOrders")} active={location === "/admin/orders"} testId="nav-admin-orders" />
                 </>
               ) : (
                 <>
-                  <NavItem href="/dashboard" icon={<LayoutDashboard />} label="Dashboard" active={location === "/dashboard"} />
+                  <NavItem href="/dashboard" icon={<LayoutDashboard />} label={t("navDashboard")} active={location === "/dashboard"} testId="nav-dashboard" />
                   
-                  <NavGroup label="Transactions" icon={<CreditCard />}>
-                    <NavItem href="/credits" label="Buy Credits" icon={<ShoppingCart className="h-4 w-4" />} active={location === "/credits"} isChild />
-                    <NavItem href="/orders" label="Orders" icon={<ListOrdered className="h-4 w-4" />} active={location === "/orders"} isChild />
+                  <NavGroup label={t("navTransactions")} icon={<CreditCard />}>
+                    <NavItem href="/credits" label={t("navBuyCredits")} icon={<ShoppingCart className="h-4 w-4" />} active={location === "/credits"} isChild testId="nav-buy-credits" />
+                    <NavItem href="/orders" label={t("navOrders")} icon={<ListOrdered className="h-4 w-4" />} active={location === "/orders"} isChild testId="nav-orders" />
                   </NavGroup>
 
-                  <NavGroup label="Fileservice" icon={<FileCode />}>
-                    <NavItem href="/files/new" label="Upload New File" icon={<Upload className="h-4 w-4" />} active={location === "/files/new"} isChild />
-                    <NavItem href="/files" label="History" icon={<History className="h-4 w-4" />} active={location === "/files"} isChild />
-                    <NavItem href="/database" label="Original Files" icon={<Database className="h-4 w-4" />} active={location === "/database"} isChild />
+                  <NavGroup label={t("navFileservice")} icon={<FileCode />}>
+                    <NavItem href="/files/new" label={t("navUploadNewFile")} icon={<Upload className="h-4 w-4" />} active={location === "/files/new"} isChild testId="nav-upload-file" />
+                    <NavItem href="/files" label={t("navHistory")} icon={<History className="h-4 w-4" />} active={location === "/files"} isChild testId="nav-file-history" />
+                    <NavItem href="/database" label={t("navOriginalFiles")} icon={<Database className="h-4 w-4" />} active={location === "/database"} isChild testId="nav-original-files" />
                   </NavGroup>
 
-                  <NavGroup label="Tools" icon={<Wrench />}>
-                    <NavItem href="/tools/iframe" label="iFrame" active={location === "/tools/iframe"} isChild />
-                    <NavItem href="/tools/api" label="HP API" active={location === "/tools/api"} isChild />
+                  <NavGroup label={t("navTools")} icon={<Wrench />}>
+                    <NavItem href="/tools/iframe" label={t("navIframe")} active={location === "/tools/iframe"} isChild testId="nav-tools-iframe" />
+                    <NavItem href="/tools/api" label={t("navHpApi")} active={location === "/tools/api"} isChild testId="nav-tools-api" />
                   </NavGroup>
 
-                  <NavItem href="/account" icon={<User />} label="Account" active={location === "/account"} />
+                  <NavItem href="/account" icon={<User />} label={t("navAccount")} active={location === "/account"} testId="nav-account" />
                 </>
               )}
             </nav>
@@ -107,15 +110,15 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           {!isAdmin && (
             <div className="p-4 border-t border-sidebar-border">
               <div className="bg-sidebar-accent/50 rounded-lg p-4 mb-4">
-                <p className="text-xs text-sidebar-foreground/60 mb-1">Your Balance</p>
+                <p className="text-xs text-sidebar-foreground/60 mb-1">{t("yourBalance")}</p>
                 <div className="flex items-end justify-between">
                   <span className="text-2xl font-mono font-bold text-primary" data-testid="text-credit-balance">
                     {user?.creditBalance || 0}
                   </span>
-                  <span className="text-xs text-sidebar-foreground/60 mb-1">CREDITS</span>
+                  <span className="text-xs text-sidebar-foreground/60 mb-1">{t("credits").toUpperCase()}</span>
                 </div>
                 <Link href="/credits">
-                  <Button size="sm" variant="secondary" className="w-full mt-3 h-7 text-xs" data-testid="button-topup">Top Up</Button>
+                  <Button size="sm" variant="secondary" className="w-full mt-3 h-7 text-xs" data-testid="button-topup">{t("topUp")}</Button>
                 </Link>
               </div>
             </div>
@@ -132,6 +135,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           <div className="flex-1" />
 
           <div className="flex items-center gap-4">
+            <LanguageSwitcher />
             <div className="h-6 w-px bg-border mx-2" />
 
             <DropdownMenu>
@@ -148,14 +152,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
-                <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                <DropdownMenuLabel>{t("myAccount")}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>Profile</DropdownMenuItem>
-                <DropdownMenuItem>Billing</DropdownMenuItem>
+                <DropdownMenuItem>{t("profile")}</DropdownMenuItem>
+                <DropdownMenuItem>{t("billing")}</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="text-destructive" onClick={logout} data-testid="button-logout">
                   <LogOut className="mr-2 h-4 w-4" />
-                  Log out
+                  {t("logOut")}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -172,7 +176,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   );
 }
 
-function NavItem({ href, icon, label, active, isChild = false }: { href: string; icon?: React.ReactNode; label: string; active: boolean; isChild?: boolean }) {
+function NavItem({ href, icon, label, active, isChild = false, testId }: { href: string; icon?: React.ReactNode; label: string; active: boolean; isChild?: boolean; testId?: string }) {
   return (
     <Link href={href}>
       <div 
@@ -181,7 +185,7 @@ function NavItem({ href, icon, label, active, isChild = false }: { href: string;
             ? "bg-sidebar-accent text-sidebar-accent-foreground" 
             : "text-sidebar-foreground/70 hover:bg-sidebar-accent/50 hover:text-sidebar-foreground"
         } ${isChild ? "pl-9" : ""}`}
-        data-testid={`nav-${label.toLowerCase().replace(/\s+/g, '-')}`}
+        data-testid={testId || `nav-item`}
       >
         {icon && <span className={active ? "text-primary" : "text-sidebar-foreground/50"}>{icon}</span>}
         {label}

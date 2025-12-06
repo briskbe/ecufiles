@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 import { 
   FileCode, 
   Clock, 
@@ -27,6 +28,7 @@ interface FileOrder {
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [recentFiles, setRecentFiles] = useState<FileOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState({
@@ -62,22 +64,22 @@ export default function Dashboard() {
     const now = new Date();
     const diff = now.getTime() - date.getTime();
     const mins = Math.floor(diff / 60000);
-    if (mins < 60) return `${mins} mins ago`;
+    if (mins < 60) return `${mins} ${t("minsAgo")}`;
     const hours = Math.floor(mins / 60);
-    if (hours < 24) return `${hours} hours ago`;
+    if (hours < 24) return `${hours} ${t("hoursAgo")}`;
     const days = Math.floor(hours / 24);
-    return `${days} days ago`;
+    return `${days} ${t("daysAgo")}`;
   };
 
   const getStatusBadge = (status: string) => {
     switch (status) {
       case "pending":
       case "processing":
-        return <Badge variant="outline" className="text-orange-500 border-orange-500/30 bg-orange-500/10">Processing</Badge>;
+        return <Badge variant="outline" className="text-orange-500 border-orange-500/30 bg-orange-500/10">{t("processing")}</Badge>;
       case "completed":
-        return <Badge variant="secondary" className="text-green-500 bg-green-500/10">Ready</Badge>;
+        return <Badge variant="secondary" className="text-green-500 bg-green-500/10">{t("completed")}</Badge>;
       case "cancelled":
-        return <Badge variant="secondary" className="text-red-500 bg-red-500/10">Cancelled</Badge>;
+        return <Badge variant="secondary" className="text-red-500 bg-red-500/10">{t("cancelled")}</Badge>;
       default:
         return <Badge variant="secondary">{status}</Badge>;
     }
@@ -87,43 +89,43 @@ export default function Dashboard() {
     <DashboardLayout>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold" data-testid="dashboard-title">Dashboard</h1>
-          <p className="text-muted-foreground mt-1">Overview of your tuning activity</p>
+          <h1 className="text-3xl font-bold" data-testid="dashboard-title">{t("dashboard")}</h1>
+          <p className="text-muted-foreground mt-1">{t("overviewActivity")}</p>
         </div>
         <Link href="/files/new">
           <Button className="gap-2 shadow-lg shadow-primary/20" data-testid="button-new-file">
             <Plus className="h-4 w-4" />
-            New File Request
+            {t("newFileRequest")}
           </Button>
         </Link>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatsCard 
-          title="Total Files" 
+          title={t("totalFiles")} 
           value={stats.total.toString()} 
-          change="All time" 
+          change={t("allTime")} 
           icon={<FileCode className="h-4 w-4 text-blue-500" />} 
           testId="stat-total"
         />
         <StatsCard 
-          title="Credits Balance" 
+          title={t("creditBalance")} 
           value={(user?.creditBalance || 0).toString()} 
-          change={user?.creditBalance && user.creditBalance < 10 ? "Low balance" : "Available"} 
+          change={user?.creditBalance && user.creditBalance < 10 ? t("lowBalance") : t("available")} 
           icon={<TrendingUp className="h-4 w-4 text-green-500" />} 
           testId="stat-credits"
         />
         <StatsCard 
-          title="Processing" 
+          title={t("processing")} 
           value={stats.processing.toString()} 
-          change="In queue" 
+          change={t("inQueue")} 
           icon={<Clock className="h-4 w-4 text-orange-500" />} 
           testId="stat-processing"
         />
         <StatsCard 
-          title="Completed" 
+          title={t("completed")} 
           value={stats.completed.toString()} 
-          change="Ready for download" 
+          change={t("readyForDownload")} 
           icon={<CheckCircle2 className="h-4 w-4 text-purple-500" />} 
           testId="stat-completed"
         />
@@ -132,7 +134,7 @@ export default function Dashboard() {
       <div className="grid gap-4 md:grid-cols-7">
         <Card className="col-span-4 bg-card/50 backdrop-blur">
           <CardHeader>
-            <CardTitle>Recent Files</CardTitle>
+            <CardTitle>{t("recentFiles")}</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
@@ -142,9 +144,9 @@ export default function Dashboard() {
             ) : recentFiles.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <FileCode className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>No files yet. Upload your first file to get started.</p>
+                <p>{t("noFilesYet")}</p>
                 <Link href="/files/new">
-                  <Button variant="outline" className="mt-4">Upload File</Button>
+                  <Button variant="outline" className="mt-4">{t("uploadFile")}</Button>
                 </Link>
               </div>
             ) : (
@@ -157,7 +159,7 @@ export default function Dashboard() {
                       </div>
                       <div>
                         <p className="font-medium text-sm">{file.vehicleMake} {file.vehicleModel} {file.tuningStage}</p>
-                        <p className="text-xs text-muted-foreground">Order #{file.id} • {formatTimeAgo(file.createdAt)}</p>
+                        <p className="text-xs text-muted-foreground">{t("orderNumber")} #{file.id} • {formatTimeAgo(file.createdAt)}</p>
                       </div>
                     </div>
                     <div className="flex items-center gap-4">
@@ -181,27 +183,27 @@ export default function Dashboard() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <AlertCircle className="h-5 w-5 text-primary" />
-              System Updates
+              {t("systemUpdates")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
             <div className="space-y-2">
               <span className="text-xs font-mono text-primary">DEC 06, 2025</span>
-              <h4 className="font-medium">New Bosch MD1/MG1 Solutions</h4>
+              <h4 className="font-medium">{t("updateTitle1")}</h4>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                We have added new support for the latest BMW and Mercedes Bosch MD1/MG1 ECUs. Instant unlocking now available via API.
+                {t("updateDesc1")}
               </p>
             </div>
             
             <div className="space-y-2">
               <span className="text-xs font-mono text-primary">DEC 01, 2025</span>
-              <h4 className="font-medium">VAG Simos 19.6 Support</h4>
+              <h4 className="font-medium">{t("updateTitle2")}</h4>
               <p className="text-sm text-muted-foreground leading-relaxed">
-                Full support for Golf 8 GTI and R models with Simos 19.6. Check the pricing page for credit costs.
+                {t("updateDesc2")}
               </p>
             </div>
 
-            <Button variant="outline" className="w-full">View All Updates</Button>
+            <Button variant="outline" className="w-full">{t("viewAllUpdates")}</Button>
           </CardContent>
         </Card>
       </div>

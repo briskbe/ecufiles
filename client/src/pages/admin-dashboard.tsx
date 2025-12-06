@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Users, FileCode, Activity, Search, MoreHorizontal, CheckCircle, XCircle, Building2 } from "lucide-react";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useI18n } from "@/lib/i18n";
 
 interface Company {
   id: number;
@@ -35,6 +36,7 @@ interface FileOrder {
 
 export default function AdminDashboard() {
   const [location] = useLocation();
+  const { t } = useI18n();
   const [companies, setCompanies] = useState<Company[]>([]);
   const [orders, setOrders] = useState<FileOrder[]>([]);
   const [isLoadingCompanies, setIsLoadingCompanies] = useState(true);
@@ -136,66 +138,66 @@ export default function AdminDashboard() {
     <DashboardLayout>
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold" data-testid="page-title">Admin Portal</h1>
-          <p className="text-muted-foreground mt-1">Platform overview and management</p>
+          <h1 className="text-3xl font-bold" data-testid="page-title">{t("adminPortal")}</h1>
+          <p className="text-muted-foreground mt-1">{t("platformOverview")}</p>
         </div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">
         <Card className="bg-card/50 backdrop-blur" data-testid="stat-companies">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Total Companies</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("totalCompanies")}</CardTitle>
             <Building2 className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.totalCompanies}</div>
-            <p className="text-xs text-muted-foreground">{stats.activeCompanies} active</p>
+            <p className="text-xs text-muted-foreground">{stats.activeCompanies} {t("active")}</p>
           </CardContent>
         </Card>
         <Card className="bg-card/50 backdrop-blur" data-testid="stat-active">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Active Companies</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("activeCompanies")}</CardTitle>
             <Users className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.activeCompanies}</div>
-            <p className="text-xs text-muted-foreground">Currently active</p>
+            <p className="text-xs text-muted-foreground">{t("currentlyActive")}</p>
           </CardContent>
         </Card>
         <Card className="bg-card/50 backdrop-blur" data-testid="stat-pending">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Pending Orders</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("pendingOrders")}</CardTitle>
             <Activity className="h-4 w-4 text-orange-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.pendingOrders}</div>
-            <p className="text-xs text-muted-foreground">Awaiting processing</p>
+            <p className="text-xs text-muted-foreground">{t("awaitingProcessing")}</p>
           </CardContent>
         </Card>
         <Card className="bg-card/50 backdrop-blur" data-testid="stat-completed">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">Completed Orders</CardTitle>
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("completedOrders")}</CardTitle>
             <FileCode className="h-4 w-4 text-purple-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.completedOrders}</div>
-            <p className="text-xs text-muted-foreground">Total completed</p>
+            <p className="text-xs text-muted-foreground">{t("totalCompleted")}</p>
           </CardContent>
         </Card>
       </div>
 
       <Tabs defaultValue={activeTab} className="space-y-4">
         <TabsList>
-          <TabsTrigger value="overview">Overview</TabsTrigger>
-          <TabsTrigger value="companies">Companies</TabsTrigger>
-          <TabsTrigger value="orders">File Orders</TabsTrigger>
+          <TabsTrigger value="overview">{t("overview")}</TabsTrigger>
+          <TabsTrigger value="companies">{t("companies")}</TabsTrigger>
+          <TabsTrigger value="orders">{t("fileOrders")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>Recent Companies</CardTitle>
+                <CardTitle>{t("recentCompanies")}</CardTitle>
               </CardHeader>
               <CardContent>
                 {isLoadingCompanies ? (
@@ -203,7 +205,7 @@ export default function AdminDashboard() {
                     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
                   </div>
                 ) : companies.length === 0 ? (
-                  <p className="text-muted-foreground text-center py-4">No companies yet</p>
+                  <p className="text-muted-foreground text-center py-4">{t("noCompaniesYet")}</p>
                 ) : (
                   <div className="space-y-3">
                     {companies.slice(0, 5).map(company => (
@@ -224,7 +226,7 @@ export default function AdminDashboard() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Recent Orders</CardTitle>
+                <CardTitle>{t("recentOrders")}</CardTitle>
               </CardHeader>
               <CardContent>
                 {isLoadingOrders ? (
@@ -232,7 +234,7 @@ export default function AdminDashboard() {
                     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
                   </div>
                 ) : orders.length === 0 ? (
-                  <p className="text-muted-foreground text-center py-4">No orders yet</p>
+                  <p className="text-muted-foreground text-center py-4">{t("noOrdersYet")}</p>
                 ) : (
                   <div className="space-y-3">
                     {orders.slice(0, 5).map(order => (
@@ -258,7 +260,7 @@ export default function AdminDashboard() {
             <div className="relative w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search companies..."
+                placeholder={t("searchCompanies")}
                 className="pl-10 h-9"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -275,18 +277,18 @@ export default function AdminDashboard() {
             ) : filteredCompanies.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>No companies found</p>
+                <p>{t("noCompaniesFound")}</p>
               </div>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Company Name</TableHead>
-                    <TableHead>Contact</TableHead>
-                    <TableHead>Credits</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Joined</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{t("companyName2")}</TableHead>
+                    <TableHead>{t("contact")}</TableHead>
+                    <TableHead>{t("credits")}</TableHead>
+                    <TableHead>{t("status")}</TableHead>
+                    <TableHead>{t("joined")}</TableHead>
+                    <TableHead className="text-right">{t("actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -316,12 +318,12 @@ export default function AdminDashboard() {
                             {company.status === 'active' ? (
                               <DropdownMenuItem onClick={() => handleStatusChange(company.id, 'suspended')} className="text-destructive">
                                 <XCircle className="mr-2 h-4 w-4" />
-                                Suspend
+                                {t("suspend")}
                               </DropdownMenuItem>
                             ) : (
                               <DropdownMenuItem onClick={() => handleStatusChange(company.id, 'active')}>
                                 <CheckCircle className="mr-2 h-4 w-4" />
-                                Activate
+                                {t("activate")}
                               </DropdownMenuItem>
                             )}
                           </DropdownMenuContent>
@@ -340,7 +342,7 @@ export default function AdminDashboard() {
             <div className="relative w-64">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search orders..."
+                placeholder={t("searchOrders")}
                 className="pl-10 h-9"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
@@ -357,19 +359,19 @@ export default function AdminDashboard() {
             ) : filteredOrders.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">
                 <FileCode className="h-12 w-12 mx-auto mb-4 opacity-50" />
-                <p>No orders found</p>
+                <p>{t("noOrdersFound")}</p>
               </div>
             ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>ID</TableHead>
-                    <TableHead>Vehicle</TableHead>
-                    <TableHead>Service</TableHead>
-                    <TableHead>Credits</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Date</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
+                    <TableHead>{t("id")}</TableHead>
+                    <TableHead>{t("vehicle")}</TableHead>
+                    <TableHead>{t("service")}</TableHead>
+                    <TableHead>{t("credits")}</TableHead>
+                    <TableHead>{t("status")}</TableHead>
+                    <TableHead>{t("date")}</TableHead>
+                    <TableHead className="text-right">{t("actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -400,19 +402,19 @@ export default function AdminDashboard() {
                             {order.status === 'pending' && (
                               <DropdownMenuItem onClick={() => handleOrderStatusChange(order.id, 'processing')}>
                                 <Activity className="mr-2 h-4 w-4" />
-                                Mark Processing
+                                {t("markProcessing")}
                               </DropdownMenuItem>
                             )}
                             {(order.status === 'pending' || order.status === 'processing') && (
                               <DropdownMenuItem onClick={() => handleOrderStatusChange(order.id, 'completed')}>
                                 <CheckCircle className="mr-2 h-4 w-4" />
-                                Mark Completed
+                                {t("markCompleted")}
                               </DropdownMenuItem>
                             )}
                             {order.status !== 'cancelled' && order.status !== 'completed' && (
                               <DropdownMenuItem onClick={() => handleOrderStatusChange(order.id, 'cancelled')} className="text-destructive">
                                 <XCircle className="mr-2 h-4 w-4" />
-                                Cancel
+                                {t("cancel")}
                               </DropdownMenuItem>
                             )}
                           </DropdownMenuContent>

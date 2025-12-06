@@ -11,10 +11,12 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { Upload, AlertCircle, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 
 export default function NewFile() {
   const [, setLocation] = useLocation();
   const { user, refreshUser } = useAuth();
+  const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -59,11 +61,11 @@ export default function NewFile() {
 
   const handleSubmit = async () => {
     if (!vehicleMake || !vehicleModel || !tuningStage) {
-      setError("Please fill in all required fields");
+      setError(t("fillRequiredFields"));
       return;
     }
     if (!selectedFile) {
-      setError("Please select a file to upload");
+      setError(t("selectFileToUpload"));
       return;
     }
 
@@ -92,7 +94,7 @@ export default function NewFile() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.message || "Upload failed");
+        throw new Error(data.message || t("uploadFailed"));
       }
 
       await refreshUser();
@@ -108,8 +110,8 @@ export default function NewFile() {
     <DashboardLayout>
       <div className="max-w-4xl mx-auto">
         <div className="mb-8">
-          <h1 className="text-3xl font-bold" data-testid="page-title">Upload New File</h1>
-          <p className="text-muted-foreground mt-1">Submit your ECU read for modification</p>
+          <h1 className="text-3xl font-bold" data-testid="page-title">{t("uploadNewFile")}</h1>
+          <p className="text-muted-foreground mt-1">{t("submitYourEcu")}</p>
         </div>
 
         {error && (
@@ -122,15 +124,15 @@ export default function NewFile() {
           <div className="lg:col-span-2 space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Vehicle Information</CardTitle>
-                <CardDescription>Enter details about the vehicle and ECU</CardDescription>
+                <CardTitle>{t("vehicleInformation")}</CardTitle>
+                <CardDescription>{t("enterVehicleDetails")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Vehicle Make *</Label>
+                    <Label>{t("vehicleMake")} *</Label>
                     <Select value={vehicleMake} onValueChange={setVehicleMake}>
-                      <SelectTrigger data-testid="select-make"><SelectValue placeholder="Select make" /></SelectTrigger>
+                      <SelectTrigger data-testid="select-make"><SelectValue placeholder={t("selectMake")} /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Audi">Audi</SelectItem>
                         <SelectItem value="BMW">BMW</SelectItem>
@@ -143,24 +145,24 @@ export default function NewFile() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Model *</Label>
+                    <Label>{t("model")} *</Label>
                     <Input placeholder="e.g. 330d" value={vehicleModel} onChange={(e) => setVehicleModel(e.target.value)} data-testid="input-model" />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>Generation / Year</Label>
+                    <Label>{t("generationYear")}</Label>
                     <Input placeholder="e.g. F30 / 2015" value={vehicleGeneration} onChange={(e) => setVehicleGeneration(e.target.value)} data-testid="input-generation" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Engine</Label>
+                    <Label>{t("engine")}</Label>
                     <Input placeholder="e.g. 3.0L N57" value={engine} onChange={(e) => setEngine(e.target.value)} data-testid="input-engine" />
                   </div>
                 </div>
 
                 <div className="space-y-2">
-                  <Label>VIN (Optional)</Label>
+                  <Label>{t("vinOptional")}</Label>
                   <Input placeholder="Vehicle Identification Number" className="font-mono uppercase" value={vin} onChange={(e) => setVin(e.target.value)} data-testid="input-vin" />
                 </div>
               </CardContent>
@@ -168,19 +170,19 @@ export default function NewFile() {
 
             <Card>
               <CardHeader>
-                <CardTitle>ECU Details & Upload</CardTitle>
-                <CardDescription>Upload your read file (bin, ori, etc)</CardDescription>
+                <CardTitle>{t("ecuDetailsUpload")}</CardTitle>
+                <CardDescription>{t("uploadReadFile")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>ECU Type</Label>
+                    <Label>{t("ecuType")}</Label>
                     <Input placeholder="e.g. Bosch EDC17C50" value={ecuType} onChange={(e) => setEcuType(e.target.value)} data-testid="input-ecu" />
                   </div>
                   <div className="space-y-2">
-                    <Label>Tool Used</Label>
+                    <Label>{t("toolUsed")}</Label>
                     <Select value={toolUsed} onValueChange={setToolUsed}>
-                      <SelectTrigger data-testid="select-tool"><SelectValue placeholder="Select tool" /></SelectTrigger>
+                      <SelectTrigger data-testid="select-tool"><SelectValue placeholder={t("selectTool")} /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="Alientech Kess V3">Alientech Kess V3</SelectItem>
                         <SelectItem value="Autotuner">Autotuner</SelectItem>
@@ -216,28 +218,28 @@ export default function NewFile() {
                     </>
                   ) : (
                     <>
-                      <h3 className="font-medium">Drag and drop your file here</h3>
-                      <p className="text-sm text-muted-foreground mt-1">or click to browse</p>
+                      <h3 className="font-medium">{t("dragDropHere")}</h3>
+                      <p className="text-sm text-muted-foreground mt-1">{t("orClickBrowse")}</p>
                     </>
                   )}
-                  <p className="text-xs text-muted-foreground mt-4">Supported formats: .bin, .ori, .dat (Max 50MB)</p>
+                  <p className="text-xs text-muted-foreground mt-4">{t("supportedFormats")}</p>
                 </div>
               </CardContent>
             </Card>
 
             <Card>
               <CardHeader>
-                <CardTitle>Modification Options</CardTitle>
-                <CardDescription>Select the tuning services you require</CardDescription>
+                <CardTitle>{t("modificationOptions")}</CardTitle>
+                <CardDescription>{t("selectTuningServices")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-4">
-                  <Label className="text-base">Tuning Stage *</Label>
+                  <Label className="text-base">{t("tuningStage")} *</Label>
                   <div className="grid grid-cols-3 gap-4">
                     {[
-                      { id: "stage1", label: "Stage 1", desc: "Software Optimization", credits: 3 },
-                      { id: "stage2", label: "Stage 2", desc: "Exhaust/Intake Mods", credits: 5 },
-                      { id: "original", label: "Original", desc: "Restore Stock", credits: 2 },
+                      { id: "stage1", label: t("stage1"), desc: t("softwareOptimization"), credits: 3 },
+                      { id: "stage2", label: t("stage2"), desc: t("exhaustIntakeMods"), credits: 5 },
+                      { id: "original", label: t("originalFile"), desc: t("restoreStock"), credits: 2 },
                     ].map((stage) => (
                       <div key={stage.id} className="relative">
                         <input
@@ -267,13 +269,13 @@ export default function NewFile() {
                 <Separator />
 
                 <div className="space-y-4">
-                  <Label className="text-base">Additional Options (+1 credit each)</Label>
+                  <Label className="text-base">{t("additionalOptions")} ({t("perCreditEach")})</Label>
                   <div className="grid grid-cols-2 gap-4">
                     {[
-                      { id: "dpf", label: "DPF Off", desc: "Diesel Particulate Filter delete" },
-                      { id: "egr", label: "EGR Off", desc: "Exhaust Gas Recirculation delete" },
-                      { id: "adblue", label: "AdBlue/SCR Off", desc: "SCR system disable" },
-                      { id: "vmax", label: "Vmax Off", desc: "Speed limiter removal" },
+                      { id: "dpf", label: t("dpfOff"), desc: t("dpfDesc") },
+                      { id: "egr", label: t("egrOff"), desc: t("egrDesc") },
+                      { id: "adblue", label: t("adblueOff"), desc: t("adblueDesc") },
+                      { id: "vmax", label: t("vmaxOff"), desc: t("vmaxDesc") },
                     ].map((opt) => (
                       <div key={opt.id} className="flex items-start space-x-3 space-y-0">
                         <Checkbox
@@ -292,9 +294,9 @@ export default function NewFile() {
                 </div>
 
                 <div className="space-y-2">
-                  <Label>Additional Comments</Label>
+                  <Label>{t("additionalComments")}</Label>
                   <Textarea
-                    placeholder="Any specific requests or hardware modifications..."
+                    placeholder={t("anySpecificRequests")}
                     className="min-h-[100px]"
                     value={additionalComments}
                     onChange={(e) => setAdditionalComments(e.target.value)}
@@ -309,28 +311,28 @@ export default function NewFile() {
             <div className="sticky top-24 space-y-6">
               <Card className="bg-primary/5 border-primary/20">
                 <CardHeader>
-                  <CardTitle>Order Summary</CardTitle>
+                  <CardTitle>{t("orderSummary")}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Service</span>
-                    <span>{tuningStage.charAt(0).toUpperCase() + tuningStage.slice(1)} Tuning</span>
+                    <span className="text-muted-foreground">{t("service")}</span>
+                    <span>{tuningStage.charAt(0).toUpperCase() + tuningStage.slice(1)} {t("tuning")}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Base Cost</span>
-                    <span>{stagePrices[tuningStage] || 3} Credits</span>
+                    <span className="text-muted-foreground">{t("baseCost")}</span>
+                    <span>{stagePrices[tuningStage] || 3} {t("credits")}</span>
                   </div>
                   <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">Options ({selectedOptions.length})</span>
-                    <span>{selectedOptions.length * optionPrice} Credits</span>
+                    <span className="text-muted-foreground">{t("options")} ({selectedOptions.length})</span>
+                    <span>{selectedOptions.length * optionPrice} {t("credits")}</span>
                   </div>
                   <Separator />
                   <div className="flex justify-between font-bold text-lg">
-                    <span>Total</span>
-                    <span className="text-primary" data-testid="text-total-credits">{totalCredits} Credits</span>
+                    <span>{t("total")}</span>
+                    <span className="text-primary" data-testid="text-total-credits">{totalCredits} {t("credits")}</span>
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    Your balance: <span className="font-bold">{user?.creditBalance || 0}</span> credits
+                    {t("yourBalance")} <span className="font-bold">{user?.creditBalance || 0}</span> {t("credits")}
                   </div>
                 </CardContent>
                 <CardFooter>
@@ -343,12 +345,12 @@ export default function NewFile() {
                     {isSubmitting ? (
                       <>
                         <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        Uploading...
+                        {t("uploading")}
                       </>
                     ) : (user?.creditBalance || 0) < totalCredits ? (
-                      "Insufficient Credits"
+                      t("insufficientCredits")
                     ) : (
-                      "Submit Request"
+                      t("submitRequest")
                     )}
                   </Button>
                 </CardFooter>
@@ -356,7 +358,7 @@ export default function NewFile() {
 
               <div className="bg-muted/50 rounded-lg p-4 flex gap-3 text-sm text-muted-foreground">
                 <AlertCircle className="h-5 w-5 flex-shrink-0 text-orange-500" />
-                <p>Ensure you have read the ECU correctly. We are not responsible for bricked ECUs due to bad reads.</p>
+                <p>{t("ecuWarning")}</p>
               </div>
             </div>
           </div>

@@ -10,6 +10,8 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { cn } from "@/lib/utils";
 import generatedImage from "@assets/generated_images/dark_abstract_automotive_carbon_fiber_background_with_neon_accents.png";
 import logoUrl from '@assets/logoo_1765022925784.png';
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { useI18n } from "@/lib/i18n";
 
 const COUNTRIES = [
   { name: "Afghanistan", code: "AF" },
@@ -213,6 +215,7 @@ function getFlagUrl(code: string) {
 
 export default function AuthPage() {
   const { login, register, user, isLoading: authLoading } = useAuth();
+  const { t } = useI18n();
   const [isLoading, setIsLoading] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
   const [error, setError] = useState("");
@@ -316,7 +319,10 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen grid lg:grid-cols-2">
+    <div className="min-h-screen grid lg:grid-cols-2 relative">
+      <div className="absolute top-4 right-4 z-50">
+        <LanguageSwitcher />
+      </div>
       <div className="flex items-center justify-center p-8 bg-background overflow-y-auto">
         <div className="w-full max-w-md space-y-6">
           <div className="flex flex-col space-y-2 text-center lg:text-left">
@@ -324,12 +330,12 @@ export default function AuthPage() {
               <img src={logoUrl} alt="HP Chiptuning Files" className="h-12 w-auto object-contain" />
             </div>
             <h1 className="text-3xl font-bold tracking-tight" data-testid="auth-title">
-              {isRegister ? "Create your account" : "Welcome back"}
+              {isRegister ? t("createAccount") : t("welcomeBack")}
             </h1>
             <p className="text-muted-foreground">
               {isRegister 
-                ? "Register to access our file service" 
-                : "Enter your credentials to access your dashboard"}
+                ? t("registerSubtitle") 
+                : t("loginSubtitle")}
             </p>
           </div>
 
@@ -344,7 +350,7 @@ export default function AuthPage() {
               <>
                 {/* Customer Type Toggle */}
                 <div className="space-y-3">
-                  <Label>Account Type</Label>
+                  <Label>{t("accountType")}</Label>
                   <RadioGroup
                     value={customerType}
                     onValueChange={(value) => setCustomerType(value as "private" | "company")}
@@ -353,11 +359,11 @@ export default function AuthPage() {
                   >
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="private" id="private" data-testid="radio-private" />
-                      <Label htmlFor="private" className="cursor-pointer">Private Customer</Label>
+                      <Label htmlFor="private" className="cursor-pointer">{t("privateCustomer")}</Label>
                     </div>
                     <div className="flex items-center space-x-2">
                       <RadioGroupItem value="company" id="company" data-testid="radio-company" />
-                      <Label htmlFor="company" className="cursor-pointer">Company</Label>
+                      <Label htmlFor="company" className="cursor-pointer">{t("company")}</Label>
                     </div>
                   </RadioGroup>
                 </div>
@@ -366,7 +372,7 @@ export default function AuthPage() {
                 {customerType === "company" && (
                   <>
                     <div className="space-y-2">
-                      <Label htmlFor="companyName">Company Name *</Label>
+                      <Label htmlFor="companyName">{t("companyName")} *</Label>
                       <Input 
                         id="companyName" 
                         type="text" 
@@ -379,7 +385,7 @@ export default function AuthPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="vatNumber">VAT Number</Label>
+                      <Label htmlFor="vatNumber">{t("vatNumber")}</Label>
                       <Input 
                         id="vatNumber" 
                         type="text" 
@@ -395,7 +401,7 @@ export default function AuthPage() {
 
                 {/* Country */}
                 <div className="space-y-2">
-                  <Label htmlFor="country">Country *</Label>
+                  <Label htmlFor="country">{t("country")} *</Label>
                   <Popover open={countryOpen} onOpenChange={setCountryOpen}>
                     <PopoverTrigger asChild>
                       <Button
@@ -415,16 +421,16 @@ export default function AuthPage() {
                             {country}
                           </span>
                         ) : (
-                          <span className="text-muted-foreground">Select your country</span>
+                          <span className="text-muted-foreground">{t("selectCountry")}</span>
                         )}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-full p-0" align="start">
                       <Command>
-                        <CommandInput placeholder="Search country..." data-testid="input-country-search" />
+                        <CommandInput placeholder={t("searchCountry")} data-testid="input-country-search" />
                         <CommandList>
-                          <CommandEmpty>No country found.</CommandEmpty>
+                          <CommandEmpty>{t("noCountryFound")}</CommandEmpty>
                           <CommandGroup>
                             {COUNTRIES.map((c) => (
                               <CommandItem
@@ -456,7 +462,7 @@ export default function AuthPage() {
                 {/* Name fields */}
                 <div className="grid grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="firstName">First Name *</Label>
+                    <Label htmlFor="firstName">{t("firstName")} *</Label>
                     <Input 
                       id="firstName" 
                       type="text" 
@@ -469,7 +475,7 @@ export default function AuthPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="lastName">Last Name *</Label>
+                    <Label htmlFor="lastName">{t("lastName")} *</Label>
                     <Input 
                       id="lastName" 
                       type="text" 
@@ -486,7 +492,7 @@ export default function AuthPage() {
                 {/* Address fields */}
                 <div className="grid grid-cols-3 gap-4">
                   <div className="col-span-2 space-y-2">
-                    <Label htmlFor="street">Street *</Label>
+                    <Label htmlFor="street">{t("street")} *</Label>
                     <Input 
                       id="street" 
                       type="text" 
@@ -499,7 +505,7 @@ export default function AuthPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="houseNumber">House No. *</Label>
+                    <Label htmlFor="houseNumber">{t("houseNumber")} *</Label>
                     <Input 
                       id="houseNumber" 
                       type="text" 
@@ -515,7 +521,7 @@ export default function AuthPage() {
 
                 <div className="grid grid-cols-3 gap-4">
                   <div className="space-y-2">
-                    <Label htmlFor="postalCode">Postal Code *</Label>
+                    <Label htmlFor="postalCode">{t("postalCode")} *</Label>
                     <Input 
                       id="postalCode" 
                       type="text" 
@@ -528,7 +534,7 @@ export default function AuthPage() {
                     />
                   </div>
                   <div className="col-span-2 space-y-2">
-                    <Label htmlFor="city">City *</Label>
+                    <Label htmlFor="city">{t("city")} *</Label>
                     <Input 
                       id="city" 
                       type="text" 
@@ -544,7 +550,7 @@ export default function AuthPage() {
 
                 {/* Phone */}
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Phone (optional)</Label>
+                  <Label htmlFor="phone">{t("phone")} ({t("optional")})</Label>
                   <Input 
                     id="phone" 
                     type="tel" 
@@ -560,7 +566,7 @@ export default function AuthPage() {
             
             {/* Email */}
             <div className="space-y-2">
-              <Label htmlFor="email">Email *</Label>
+              <Label htmlFor="email">{t("email")} *</Label>
               <Input 
                 id="email" 
                 type="email" 
@@ -576,9 +582,9 @@ export default function AuthPage() {
             {/* Password */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password *</Label>
+                <Label htmlFor="password">{t("password")} *</Label>
                 {!isRegister && (
-                  <a href="#" className="text-sm text-primary hover:underline">Forgot password?</a>
+                  <a href="#" className="text-sm text-primary hover:underline">{t("forgotPassword")}</a>
                 )}
               </div>
               <Input 
@@ -601,7 +607,7 @@ export default function AuthPage() {
                       <X className="h-4 w-4 text-red-500" />
                     )}
                     <span className={hasNumber ? "text-green-500" : "text-muted-foreground"}>
-                      At least 1 number
+                      {t("atLeastOneNumber")}
                     </span>
                   </div>
                   <div className="flex items-center gap-2" data-testid="validation-special">
@@ -611,7 +617,7 @@ export default function AuthPage() {
                       <X className="h-4 w-4 text-red-500" />
                     )}
                     <span className={hasSpecialChar ? "text-green-500" : "text-muted-foreground"}>
-                      At least 1 special character
+                      {t("atLeastOneSpecial")}
                     </span>
                   </div>
                   <div className="flex items-center gap-2" data-testid="validation-uppercase">
@@ -621,7 +627,7 @@ export default function AuthPage() {
                       <X className="h-4 w-4 text-red-500" />
                     )}
                     <span className={hasUppercase ? "text-green-500" : "text-muted-foreground"}>
-                      At least 1 uppercase letter
+                      {t("atLeastOneUppercase")}
                     </span>
                   </div>
                 </div>
@@ -631,7 +637,7 @@ export default function AuthPage() {
             {/* Confirm Password (registration only) */}
             {isRegister && (
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">Confirm Password *</Label>
+                <Label htmlFor="confirmPassword">{t("confirmPassword")} *</Label>
                 <Input 
                   id="confirmPassword" 
                   type="password" 
@@ -649,7 +655,7 @@ export default function AuthPage() {
                       <X className="h-4 w-4 text-red-500" />
                     )}
                     <span className={passwordsMatch ? "text-green-500" : "text-muted-foreground"}>
-                      Passwords match
+                      {t("passwordsMatch")}
                     </span>
                   </div>
                 )}
@@ -662,7 +668,7 @@ export default function AuthPage() {
               disabled={isLoading || (isRegister && !isFormValid)} 
               data-testid="button-submit"
             >
-              {isLoading ? (isRegister ? "Creating account..." : "Signing in...") : (isRegister ? "Create account" : "Sign in")}
+              {isLoading ? (isRegister ? t("creatingAccount") : t("signingIn")) : (isRegister ? t("createAccountBtn") : t("signIn"))}
               {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
             </Button>
           </form>
@@ -679,24 +685,24 @@ export default function AuthPage() {
           <div className="text-center text-sm">
             {isRegister ? (
               <>
-                Already have an account?{" "}
+                {t("alreadyHaveAccount")}{" "}
                 <button 
                   onClick={() => { setIsRegister(false); resetForm(); }}
                   className="text-primary hover:underline font-medium"
                   data-testid="link-login"
                 >
-                  Sign in
+                  {t("signIn")}
                 </button>
               </>
             ) : (
               <>
-                Don't have an account?{" "}
+                {t("dontHaveAccount")}{" "}
                 <button 
                   onClick={() => { setIsRegister(true); resetForm(); }}
                   className="text-primary hover:underline font-medium"
                   data-testid="link-register"
                 >
-                  Register now
+                  {t("registerNow")}
                 </button>
               </>
             )}
@@ -714,7 +720,7 @@ export default function AuthPage() {
         
         <div className="absolute bottom-0 left-0 p-12 space-y-4 max-w-lg">
           <blockquote className="text-2xl font-display font-medium leading-relaxed text-white">
-            "The most reliable file service platform we've used. Fast turnarounds and excellent support for our tuning business."
+            "{t("testimonialQuote")}"
           </blockquote>
           <div className="flex items-center gap-4">
             <div className="h-10 w-10 rounded-full bg-white/10 backdrop-blur" />

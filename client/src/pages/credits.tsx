@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Check, Zap, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 
 export default function BuyCredits() {
   const { refreshUser } = useAuth();
+  const { t } = useI18n();
   const [isLoading, setIsLoading] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -26,12 +28,12 @@ export default function BuyCredits() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.message || "Purchase failed");
+        throw new Error(data.message || t("purchaseFailed"));
       }
 
       const data = await res.json();
       await refreshUser();
-      setSuccess(`Successfully purchased! New balance: ${data.newBalance} credits`);
+      setSuccess(`${t("successfullyPurchased")} ${data.newBalance} ${t("creditsLabel")}`);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -42,8 +44,8 @@ export default function BuyCredits() {
   return (
     <DashboardLayout>
       <div className="text-center mb-12 mt-4">
-        <h1 className="text-4xl font-bold font-display" data-testid="page-title">Buy Credits</h1>
-        <p className="text-muted-foreground mt-2 max-w-xl mx-auto">Purchase credits to unlock premium file services. Credits never expire.</p>
+        <h1 className="text-4xl font-bold font-display" data-testid="page-title">{t("buyCredits")}</h1>
+        <p className="text-muted-foreground mt-2 max-w-xl mx-auto">{t("purchaseCredits")}</p>
       </div>
 
       {error && (
@@ -60,16 +62,17 @@ export default function BuyCredits() {
 
       <div className="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
         <PricingCard 
-          title="Starter" 
+          title={t("starter")} 
           packageType="basic"
           credits={10} 
           price={50} 
           pricePerCredit={5.0}
           onPurchase={handlePurchase}
           isLoading={isLoading === "basic"}
+          t={t}
         />
         <PricingCard 
-          title="Professional" 
+          title={t("professional")} 
           packageType="standard"
           credits={50} 
           price={200} 
@@ -77,35 +80,37 @@ export default function BuyCredits() {
           isPopular
           onPurchase={handlePurchase}
           isLoading={isLoading === "standard"}
+          t={t}
         />
         <PricingCard 
-          title="Enterprise" 
+          title={t("enterprise")} 
           packageType="premium"
           credits={100} 
           price={350} 
           pricePerCredit={3.5}
           onPurchase={handlePurchase}
           isLoading={isLoading === "premium"}
+          t={t}
         />
       </div>
 
       <div className="mt-16 max-w-3xl mx-auto text-center">
-        <h3 className="text-xl font-bold mb-4">Why choose HP Chiptuning Files?</h3>
+        <h3 className="text-xl font-bold mb-4">{t("whyChoose")}</h3>
         <div className="grid md:grid-cols-3 gap-6">
           <div className="p-4 rounded-lg bg-muted/30">
             <Zap className="h-6 w-6 text-primary mx-auto mb-2" />
-            <h4 className="font-medium">Instant Processing</h4>
-            <p className="text-sm text-muted-foreground">Automated tools available 24/7</p>
+            <h4 className="font-medium">{t("instantProcessing")}</h4>
+            <p className="text-sm text-muted-foreground">{t("automatedTools")}</p>
           </div>
           <div className="p-4 rounded-lg bg-muted/30">
             <Check className="h-6 w-6 text-green-500 mx-auto mb-2" />
-            <h4 className="font-medium">Tested Solutions</h4>
-            <p className="text-sm text-muted-foreground">Dyno-tested high quality files</p>
+            <h4 className="font-medium">{t("testedSolutions")}</h4>
+            <p className="text-sm text-muted-foreground">{t("dynoTested")}</p>
           </div>
           <div className="p-4 rounded-lg bg-muted/30">
             <Check className="h-6 w-6 text-blue-500 mx-auto mb-2" />
-            <h4 className="font-medium">Support Included</h4>
-            <p className="text-sm text-muted-foreground">Expert support for all tickets</p>
+            <h4 className="font-medium">{t("supportIncluded")}</h4>
+            <p className="text-sm text-muted-foreground">{t("expertSupport")}</p>
           </div>
         </div>
       </div>
@@ -121,7 +126,8 @@ function PricingCard({
   pricePerCredit, 
   isPopular,
   onPurchase,
-  isLoading
+  isLoading,
+  t
 }: { 
   title: string, 
   packageType: string,
@@ -130,13 +136,14 @@ function PricingCard({
   pricePerCredit: number, 
   isPopular?: boolean,
   onPurchase: (packageType: string) => void,
-  isLoading: boolean
+  isLoading: boolean,
+  t: (key: string) => string
 }) {
   return (
     <Card className={`relative flex flex-col ${isPopular ? 'border-primary shadow-2xl shadow-primary/10' : ''}`} data-testid={`card-${packageType}`}>
       {isPopular && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-1 bg-primary text-primary-foreground text-xs font-bold rounded-full">
-          MOST POPULAR
+          {t("mostPopular")}
         </div>
       )}
       <CardHeader className="text-center pb-2">
@@ -144,24 +151,24 @@ function PricingCard({
         <div className="flex items-baseline justify-center gap-1 mt-4">
           <span className="text-5xl font-bold font-display">€{price}</span>
         </div>
-        <CardDescription>€{pricePerCredit.toFixed(2)} per credit</CardDescription>
+        <CardDescription>€{pricePerCredit.toFixed(2)} {t("perCredit")}</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 text-center mt-4">
         <div className="text-4xl font-bold text-foreground mb-2">{credits}</div>
-        <div className="text-sm uppercase tracking-wider text-muted-foreground font-medium">Credits</div>
+        <div className="text-sm uppercase tracking-wider text-muted-foreground font-medium">{t("credits")}</div>
         
         <ul className="mt-8 space-y-3 text-sm text-left px-4">
           <li className="flex items-center gap-2">
             <Check className="h-4 w-4 text-green-500" />
-            <span>Valid forever</span>
+            <span>{t("validForever")}</span>
           </li>
           <li className="flex items-center gap-2">
             <Check className="h-4 w-4 text-green-500" />
-            <span>Instant delivery</span>
+            <span>{t("instantDelivery")}</span>
           </li>
           <li className="flex items-center gap-2">
             <Check className="h-4 w-4 text-green-500" />
-            <span>Full API Access</span>
+            <span>{t("fullApiAccess")}</span>
           </li>
         </ul>
       </CardContent>
@@ -176,10 +183,10 @@ function PricingCard({
           {isLoading ? (
             <>
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Processing...
+              {t("processing")}...
             </>
           ) : (
-            "Purchase Now"
+            t("purchaseNow")
           )}
         </Button>
       </CardFooter>
