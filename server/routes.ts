@@ -446,6 +446,15 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/opening-hours", async (req, res) => {
+    try {
+      const hours = await storage.getOpeningHours();
+      res.json(hours);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.put("/api/admin/opening-hours", isAdmin, async (req, res) => {
     try {
       const { dayOfWeek, openTime, closeTime, isClosed } = req.body;

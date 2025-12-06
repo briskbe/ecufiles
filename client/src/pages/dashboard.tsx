@@ -232,8 +232,28 @@ function StatsCard({ title, value, change, icon, testId }: { title: string, valu
   );
 }
 
+interface OpeningHoursData {
+  id?: number;
+  dayOfWeek: number;
+  openTime: string | null;
+  closeTime: string | null;
+  isClosed: boolean;
+}
+
+const DAYS_ORDER = [
+  { key: "monday", dayOfWeek: 1 },
+  { key: "tuesday", dayOfWeek: 2 },
+  { key: "wednesday", dayOfWeek: 3 },
+  { key: "thursday", dayOfWeek: 4 },
+  { key: "friday", dayOfWeek: 5 },
+  { key: "saturday", dayOfWeek: 6 },
+  { key: "sunday", dayOfWeek: 0 },
+];
+
 function CompanyInfoCard() {
   const [currentTime, setCurrentTime] = useState(new Date());
+  const [hoursData, setHoursData] = useState<OpeningHoursData[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
   const { t } = useI18n();
 
   useEffect(() => {
@@ -241,17 +261,53 @@ function CompanyInfoCard() {
     return () => clearInterval(timer);
   }, []);
 
-  const openingHours = [
-    { day: "Monday", hours: "00:00 - 23:59" },
-    { day: "Tuesday", hours: "00:00 - 23:59" },
-    { day: "Wednesday", hours: "00:00 - 23:59" },
-    { day: "Thursday", hours: "00:00 - 23:59" },
-    { day: "Friday", hours: "00:00 - 23:59" },
-    { day: "Saturday", hours: "00:00 - 23:59" },
-    { day: "Sunday", hours: "00:00 - 23:59" },
-  ];
+  useEffect(() => {
+    const fetchHours = async () => {
+      try {
+        const res = await fetch("/api/opening-hours", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          setHoursData(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch opening hours:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchHours();
+  }, []);
 
-  const isOpen = true;
+  const getHoursForDay = (dayOfWeek: number) => {
+    const dayData = hoursData.find(h => h.dayOfWeek === dayOfWeek);
+    if (!dayData || dayData.isClosed) {
+      return t("closed") || "Closed";
+    }
+    return `${dayData.openTime || "09:00"} - ${dayData.closeTime || "18:00"}`;
+  };
+
+  const checkIfOpen = () => {
+    const now = new Date();
+    const currentDay = now.getDay();
+    const currentTimeStr = now.toTimeString().slice(0, 5);
+    
+    const todayData = hoursData.find(h => h.dayOfWeek === currentDay);
+    if (!todayData || todayData.isClosed) {
+      return false;
+    }
+    
+    const openTime = todayData.openTime || "09:00";
+    const closeTime = todayData.closeTime || "18:00";
+    
+    return currentTimeStr >= openTime && currentTimeStr <= closeTime;
+  };
+
+  const openingHours = DAYS_ORDER.map(day => ({
+    day: day.key.charAt(0).toUpperCase() + day.key.slice(1),
+    hours: getHoursForDay(day.dayOfWeek),
+  }));
+
+  const isOpen = hoursData.length > 0 ? checkIfOpen() : true;
   const timeString = currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   return (
