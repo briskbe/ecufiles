@@ -45,6 +45,7 @@ export default function NewFile() {
   const [additionalComments, setAdditionalComments] = useState("");
 
   const [customMake, setCustomMake] = useState("");
+  const [customModel, setCustomModel] = useState("");
   const [customGeneration, setCustomGeneration] = useState("");
   const [customEngine, setCustomEngine] = useState("");
   const [customEcu, setCustomEcu] = useState("");
@@ -168,14 +169,15 @@ export default function NewFile() {
     setError("");
 
     const finalMake = vehicleMake === OTHER_VALUE ? customMake : vehicleMake;
-    const finalGeneration = vehicleGeneration === OTHER_VALUE ? customGeneration : vehicleGeneration;
-    const finalEngine = engine === OTHER_VALUE ? customEngine : engine;
+    const finalModel = vehicleMake === OTHER_VALUE ? customModel : vehicleModel;
+    const finalGeneration = vehicleGeneration === OTHER_VALUE ? customGeneration : (vehicleMake === OTHER_VALUE ? customGeneration : vehicleGeneration);
+    const finalEngine = engine === OTHER_VALUE ? customEngine : (vehicleMake === OTHER_VALUE ? customEngine : engine);
     const finalEcu = ecuType === OTHER_VALUE ? customEcu : ecuType;
 
     const formData = new FormData();
     formData.append("file", selectedFile);
     formData.append("vehicleMake", finalMake);
-    formData.append("vehicleModel", vehicleModel);
+    formData.append("vehicleModel", finalModel);
     formData.append("vehicleGeneration", finalGeneration);
     formData.append("engine", finalEngine);
     formData.append("vin", vin);
@@ -332,205 +334,236 @@ export default function NewFile() {
                       </div>
                       <div className="space-y-2">
                         <Label>{t("model")} *</Label>
-                        <Popover open={modelComboOpen} onOpenChange={setModelComboOpen}>
-                          <PopoverTrigger asChild>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              aria-expanded={modelComboOpen}
-                              className="w-full justify-between font-normal"
-                              disabled={!vehicleMake}
-                              data-testid="select-model"
-                            >
-                              {vehicleModel ? (
-                                <span>{vehicleModel}</span>
-                              ) : (
-                                <span className="text-muted-foreground">{vehicleMake ? t("selectModel") : t("selectMakeFirst")}</span>
-                              )}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-                            <Command>
-                              <CommandInput placeholder={t("search")} />
-                              <CommandList>
-                                <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
-                                <CommandGroup>
-                                  {models.map((model) => (
-                                    <CommandItem
-                                      key={model}
-                                      value={model}
-                                      onSelect={() => {
-                                        setVehicleModel(model);
-                                        setModelComboOpen(false);
-                                      }}
-                                    >
-                                      <span>{model}</span>
-                                      <Check
-                                        className={cn(
-                                          "ml-auto h-4 w-4",
-                                          vehicleModel === model ? "opacity-100" : "opacity-0"
-                                        )}
-                                      />
-                                    </CommandItem>
-                                  ))}
-                                </CommandGroup>
-                              </CommandList>
-                            </Command>
-                          </PopoverContent>
-                        </Popover>
+                        {vehicleMake === OTHER_VALUE ? (
+                          <Input
+                            placeholder={t("enterCustomValue")}
+                            value={customModel}
+                            onChange={(e) => setCustomModel(e.target.value)}
+                            data-testid="input-custom-model"
+                          />
+                        ) : (
+                          <Popover open={modelComboOpen} onOpenChange={setModelComboOpen}>
+                            <PopoverTrigger asChild>
+                              <Button
+                                variant="outline"
+                                role="combobox"
+                                aria-expanded={modelComboOpen}
+                                className="w-full justify-between font-normal"
+                                disabled={!vehicleMake}
+                                data-testid="select-model"
+                              >
+                                {vehicleModel ? (
+                                  <span>{vehicleModel}</span>
+                                ) : (
+                                  <span className="text-muted-foreground">{vehicleMake ? t("selectModel") : t("selectMakeFirst")}</span>
+                                )}
+                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                              </Button>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                              <Command>
+                                <CommandInput placeholder={t("search")} />
+                                <CommandList>
+                                  <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
+                                  <CommandGroup>
+                                    {models.map((model) => (
+                                      <CommandItem
+                                        key={model}
+                                        value={model}
+                                        onSelect={() => {
+                                          setVehicleModel(model);
+                                          setModelComboOpen(false);
+                                        }}
+                                      >
+                                        <span>{model}</span>
+                                        <Check
+                                          className={cn(
+                                            "ml-auto h-4 w-4",
+                                            vehicleModel === model ? "opacity-100" : "opacity-0"
+                                          )}
+                                        />
+                                      </CommandItem>
+                                    ))}
+                                  </CommandGroup>
+                                </CommandList>
+                              </Command>
+                            </PopoverContent>
+                          </Popover>
+                        )}
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>{t("generationYear")}</Label>
-                        <Popover open={generationComboOpen} onOpenChange={setGenerationComboOpen}>
-                          <PopoverTrigger asChild>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              aria-expanded={generationComboOpen}
-                              className="w-full justify-between font-normal"
-                              disabled={!vehicleModel}
-                              data-testid="select-generation"
-                            >
-                              {vehicleGeneration ? (
-                                <span>{vehicleGeneration === OTHER_VALUE ? t("otherwiseNamely") : vehicleGeneration}</span>
-                              ) : (
-                                <span className="text-muted-foreground">{vehicleModel ? t("selectGeneration") : t("selectModelFirst")}</span>
-                              )}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-                            <Command>
-                              <CommandInput placeholder={t("search")} />
-                              <CommandList>
-                                <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
-                                <CommandGroup>
-                                  {generations.map((gen) => (
-                                    <CommandItem
-                                      key={gen}
-                                      value={gen}
-                                      onSelect={() => {
-                                        setVehicleGeneration(gen);
-                                        setCustomGeneration("");
-                                        setGenerationComboOpen(false);
-                                      }}
-                                    >
-                                      <span>{gen}</span>
-                                      <Check
-                                        className={cn(
-                                          "ml-auto h-4 w-4",
-                                          vehicleGeneration === gen ? "opacity-100" : "opacity-0"
-                                        )}
-                                      />
-                                    </CommandItem>
-                                  ))}
-                                  <CommandItem
-                                    key={OTHER_VALUE}
-                                    value={OTHER_VALUE}
-                                    onSelect={() => {
-                                      setVehicleGeneration(OTHER_VALUE);
-                                      setGenerationComboOpen(false);
-                                    }}
-                                  >
-                                    <span>{t("otherwiseNamely")}</span>
-                                    <Check
-                                      className={cn(
-                                        "ml-auto h-4 w-4",
-                                        vehicleGeneration === OTHER_VALUE ? "opacity-100" : "opacity-0"
-                                      )}
-                                    />
-                                  </CommandItem>
-                                </CommandGroup>
-                              </CommandList>
-                            </Command>
-                          </PopoverContent>
-                        </Popover>
-                        {vehicleGeneration === OTHER_VALUE && (
+                        {vehicleMake === OTHER_VALUE ? (
                           <Input
                             placeholder={t("enterCustomValue")}
                             value={customGeneration}
                             onChange={(e) => setCustomGeneration(e.target.value)}
                             data-testid="input-custom-generation"
                           />
+                        ) : (
+                          <>
+                            <Popover open={generationComboOpen} onOpenChange={setGenerationComboOpen}>
+                              <PopoverTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  role="combobox"
+                                  aria-expanded={generationComboOpen}
+                                  className="w-full justify-between font-normal"
+                                  disabled={!vehicleModel}
+                                  data-testid="select-generation"
+                                >
+                                  {vehicleGeneration ? (
+                                    <span>{vehicleGeneration === OTHER_VALUE ? t("otherwiseNamely") : vehicleGeneration}</span>
+                                  ) : (
+                                    <span className="text-muted-foreground">{vehicleModel ? t("selectGeneration") : t("selectModelFirst")}</span>
+                                  )}
+                                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                                <Command>
+                                  <CommandInput placeholder={t("search")} />
+                                  <CommandList>
+                                    <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
+                                    <CommandGroup>
+                                      {generations.map((gen) => (
+                                        <CommandItem
+                                          key={gen}
+                                          value={gen}
+                                          onSelect={() => {
+                                            setVehicleGeneration(gen);
+                                            setCustomGeneration("");
+                                            setGenerationComboOpen(false);
+                                          }}
+                                        >
+                                          <span>{gen}</span>
+                                          <Check
+                                            className={cn(
+                                              "ml-auto h-4 w-4",
+                                              vehicleGeneration === gen ? "opacity-100" : "opacity-0"
+                                            )}
+                                          />
+                                        </CommandItem>
+                                      ))}
+                                      <CommandItem
+                                        key={OTHER_VALUE}
+                                        value={OTHER_VALUE}
+                                        onSelect={() => {
+                                          setVehicleGeneration(OTHER_VALUE);
+                                          setGenerationComboOpen(false);
+                                        }}
+                                      >
+                                        <span>{t("otherwiseNamely")}</span>
+                                        <Check
+                                          className={cn(
+                                            "ml-auto h-4 w-4",
+                                            vehicleGeneration === OTHER_VALUE ? "opacity-100" : "opacity-0"
+                                          )}
+                                        />
+                                      </CommandItem>
+                                    </CommandGroup>
+                                  </CommandList>
+                                </Command>
+                              </PopoverContent>
+                            </Popover>
+                            {vehicleGeneration === OTHER_VALUE && (
+                              <Input
+                                placeholder={t("enterCustomValue")}
+                                value={customGeneration}
+                                onChange={(e) => setCustomGeneration(e.target.value)}
+                                data-testid="input-custom-generation"
+                              />
+                            )}
+                          </>
                         )}
                       </div>
                       <div className="space-y-2">
                         <Label>{t("engine")}</Label>
-                        <Popover open={engineComboOpen} onOpenChange={setEngineComboOpen}>
-                          <PopoverTrigger asChild>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              aria-expanded={engineComboOpen}
-                              className="w-full justify-between font-normal"
-                              disabled={!vehicleGeneration}
-                              data-testid="select-engine"
-                            >
-                              {engine ? (
-                                <span>{engine === OTHER_VALUE ? t("otherwiseNamely") : engine}</span>
-                              ) : (
-                                <span className="text-muted-foreground">{vehicleGeneration ? t("selectEngine") : t("selectGenerationFirst")}</span>
-                              )}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-                            <Command>
-                              <CommandInput placeholder={t("search")} />
-                              <CommandList>
-                                <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
-                                <CommandGroup>
-                                  {engines.map((eng) => (
-                                    <CommandItem
-                                      key={eng}
-                                      value={eng}
-                                      onSelect={() => {
-                                        setEngine(eng);
-                                        setCustomEngine("");
-                                        setEngineComboOpen(false);
-                                      }}
-                                    >
-                                      <span>{eng}</span>
-                                      <Check
-                                        className={cn(
-                                          "ml-auto h-4 w-4",
-                                          engine === eng ? "opacity-100" : "opacity-0"
-                                        )}
-                                      />
-                                    </CommandItem>
-                                  ))}
-                                  <CommandItem
-                                    key={OTHER_VALUE}
-                                    value={OTHER_VALUE}
-                                    onSelect={() => {
-                                      setEngine(OTHER_VALUE);
-                                      setEngineComboOpen(false);
-                                    }}
-                                  >
-                                    <span>{t("otherwiseNamely")}</span>
-                                    <Check
-                                      className={cn(
-                                        "ml-auto h-4 w-4",
-                                        engine === OTHER_VALUE ? "opacity-100" : "opacity-0"
-                                      )}
-                                    />
-                                  </CommandItem>
-                                </CommandGroup>
-                              </CommandList>
-                            </Command>
-                          </PopoverContent>
-                        </Popover>
-                        {engine === OTHER_VALUE && (
+                        {vehicleMake === OTHER_VALUE ? (
                           <Input
                             placeholder={t("enterCustomValue")}
                             value={customEngine}
                             onChange={(e) => setCustomEngine(e.target.value)}
                             data-testid="input-custom-engine"
                           />
+                        ) : (
+                          <>
+                            <Popover open={engineComboOpen} onOpenChange={setEngineComboOpen}>
+                              <PopoverTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  role="combobox"
+                                  aria-expanded={engineComboOpen}
+                                  className="w-full justify-between font-normal"
+                                  disabled={!vehicleGeneration}
+                                  data-testid="select-engine"
+                                >
+                                  {engine ? (
+                                    <span>{engine === OTHER_VALUE ? t("otherwiseNamely") : engine}</span>
+                                  ) : (
+                                    <span className="text-muted-foreground">{vehicleGeneration ? t("selectEngine") : t("selectGenerationFirst")}</span>
+                                  )}
+                                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                                <Command>
+                                  <CommandInput placeholder={t("search")} />
+                                  <CommandList>
+                                    <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
+                                    <CommandGroup>
+                                      {engines.map((eng) => (
+                                        <CommandItem
+                                          key={eng}
+                                          value={eng}
+                                          onSelect={() => {
+                                            setEngine(eng);
+                                            setCustomEngine("");
+                                            setEngineComboOpen(false);
+                                          }}
+                                        >
+                                          <span>{eng}</span>
+                                          <Check
+                                            className={cn(
+                                              "ml-auto h-4 w-4",
+                                              engine === eng ? "opacity-100" : "opacity-0"
+                                            )}
+                                          />
+                                        </CommandItem>
+                                      ))}
+                                      <CommandItem
+                                        key={OTHER_VALUE}
+                                        value={OTHER_VALUE}
+                                        onSelect={() => {
+                                          setEngine(OTHER_VALUE);
+                                          setEngineComboOpen(false);
+                                        }}
+                                      >
+                                        <span>{t("otherwiseNamely")}</span>
+                                        <Check
+                                          className={cn(
+                                            "ml-auto h-4 w-4",
+                                            engine === OTHER_VALUE ? "opacity-100" : "opacity-0"
+                                          )}
+                                        />
+                                      </CommandItem>
+                                    </CommandGroup>
+                                  </CommandList>
+                                </Command>
+                              </PopoverContent>
+                            </Popover>
+                            {engine === OTHER_VALUE && (
+                              <Input
+                                placeholder={t("enterCustomValue")}
+                                value={customEngine}
+                                onChange={(e) => setCustomEngine(e.target.value)}
+                                data-testid="input-custom-engine"
+                              />
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
