@@ -134,3 +134,18 @@ export const insertOpeningHoursSchema = createInsertSchema(openingHours).omit({
 
 export type InsertOpeningHours = z.infer<typeof insertOpeningHoursSchema>;
 export type OpeningHours = typeof openingHours.$inferSelect;
+
+export const systemUpdates = pgTable("system_updates", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSystemUpdateSchema = createInsertSchema(systemUpdates).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSystemUpdate = z.infer<typeof insertSystemUpdateSchema>;
+export type SystemUpdate = typeof systemUpdates.$inferSelect;
