@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 import { 
@@ -22,6 +22,7 @@ import {
   Building2,
   Clock
 } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { 
@@ -47,11 +48,60 @@ interface DashboardLayoutProps {
 
 import logoUrl from '@assets/logoo_1765022925784.png';
 
+interface OpeningHoursData {
+  dayOfWeek: number;
+  openTime: string | null;
+  closeTime: string | null;
+  isClosed: boolean;
+}
+
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [location] = useLocation();
   const { user, logout } = useAuth();
   const { t } = useI18n();
+  const [openingHours, setOpeningHours] = useState<OpeningHoursData[]>([]);
+  const [isOpen, setIsOpen] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    const fetchOpeningHours = async () => {
+      try {
+        const res = await fetch("/api/opening-hours", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          setOpeningHours(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch opening hours:", error);
+      }
+    };
+    fetchOpeningHours();
+  }, []);
+
+  useEffect(() => {
+    const checkIfOpen = () => {
+      if (openingHours.length === 0) return;
+      
+      const now = new Date();
+      const currentDay = now.getDay();
+      const currentTimeStr = now.toTimeString().slice(0, 5);
+      
+      const todayData = openingHours.find(h => h.dayOfWeek === currentDay);
+      if (!todayData || todayData.isClosed) {
+        setIsOpen(false);
+        return;
+      }
+      
+      const openTime = todayData.openTime || "09:00";
+      const closeTime = todayData.closeTime || "18:00";
+      
+      setIsOpen(currentTimeStr >= openTime && currentTimeStr <= closeTime);
+    };
+
+    checkIfOpen();
+    const interval = setInterval(checkIfOpen, 60000);
+    return () => clearInterval(interval);
+  }, [openingHours]);
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   const closeSidebar = () => setIsSidebarOpen(false);
@@ -148,6 +198,15 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           <div className="flex-1" />
 
           <div className="flex items-center gap-2 md:gap-4">
+            {isOpen !== null && (
+              <Badge 
+                className={`hidden sm:flex items-center gap-1.5 ${isOpen ? "bg-green-500 hover:bg-green-600" : "bg-red-500 hover:bg-red-600"}`}
+                data-testid="badge-open-status"
+              >
+                <span className={`h-2 w-2 rounded-full ${isOpen ? "bg-green-200 animate-pulse" : "bg-red-200"}`} />
+                {isOpen ? t("open") : t("closed")}
+              </Badge>
+            )}
             <LanguageSwitcher />
             <div className="h-6 w-px bg-border hidden sm:block" />
 
