@@ -40,6 +40,7 @@ export const insertCompanySchema = createInsertSchema(companies).omit({
 export const loginSchema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
+  rememberMe: z.boolean().optional().default(false),
 });
 
 export type InsertCompany = z.infer<typeof insertCompanySchema>;

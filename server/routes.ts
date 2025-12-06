@@ -131,11 +131,14 @@ export async function registerRoutes(
   });
 
   app.post("/api/auth/login", (req, res, next) => {
+    let parsedBody;
     try {
-      loginSchema.parse(req.body);
+      parsedBody = loginSchema.parse(req.body);
     } catch (error: any) {
       return res.status(400).json({ message: "Invalid email or password format" });
     }
+
+    const { rememberMe } = parsedBody;
 
     passport.authenticate("local", (err: any, user: Company | false, info: any) => {
       if (err) {
@@ -147,6 +150,9 @@ export async function registerRoutes(
       req.login(user, (loginErr) => {
         if (loginErr) {
           return res.status(500).json({ message: "Login failed" });
+        }
+        if (rememberMe && req.session) {
+          req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
         }
         const { password, ...safeUser } = user;
         res.json(safeUser);

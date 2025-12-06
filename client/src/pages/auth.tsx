@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/lib/auth";
 import { ArrowRight, ArrowLeft, Check, X, ChevronsUpDown, Eye, EyeOff } from "lucide-react";
 import { Link } from "wouter";
@@ -224,6 +225,7 @@ export default function AuthPage() {
   // Login fields
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(false);
 
   // Registration fields
   const [customerType, setCustomerType] = useState<"private" | "company">("private");
@@ -293,7 +295,7 @@ export default function AuthPage() {
           phone: phone || undefined,
         });
       } else {
-        await login(email, password);
+        await login(email, password, rememberMe);
       }
     } catch (err: any) {
       setError(err.message || "Something went wrong");
@@ -305,6 +307,7 @@ export default function AuthPage() {
   const resetForm = () => {
     setEmail("");
     setPassword("");
+    setRememberMe(false);
     setCustomerType("private");
     setCompanyName("");
     setVatNumber("");
@@ -677,6 +680,24 @@ export default function AuthPage() {
                     </span>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* Remember Me (login only) */}
+            {!isRegister && (
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id="rememberMe"
+                  checked={rememberMe}
+                  onCheckedChange={(checked) => setRememberMe(checked === true)}
+                  data-testid="checkbox-remember-me"
+                />
+                <Label 
+                  htmlFor="rememberMe" 
+                  className="text-sm font-normal cursor-pointer"
+                >
+                  {t("rememberMe")}
+                </Label>
               </div>
             )}
             
