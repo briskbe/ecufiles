@@ -458,6 +458,8 @@ const translations = {
     ecuDetailsDesc: "Enter ECU reading information",
     readMethodLabel: "Read Method",
     selectReadMethod: "Select read method",
+    hardwareNumber: "Hardware Number",
+    softwareNumber: "Software Number",
   },
   de: {
     welcomeBack: "Willkommen zurück",
@@ -886,6 +888,8 @@ const translations = {
     ecuDetailsDesc: "Geben Sie ECU-Ausleseinformationen ein",
     readMethodLabel: "Auslesemethode",
     selectReadMethod: "Auslesemethode auswählen",
+    hardwareNumber: "Hardwarenummer",
+    softwareNumber: "Softwarenummer",
   },
   nl: {
     welcomeBack: "Welkom terug",
@@ -1314,6 +1318,8 @@ const translations = {
     ecuDetailsDesc: "Voer ECU-uitleesinformatie in",
     readMethodLabel: "Uitleesmethode",
     selectReadMethod: "Selecteer uitleesmethode",
+    hardwareNumber: "Hardwarenummer",
+    softwareNumber: "Softwarenummer",
   },
   fr: {
     welcomeBack: "Bon retour",
@@ -1742,6 +1748,8 @@ const translations = {
     ecuDetailsDesc: "Entrez les informations de lecture ECU",
     readMethodLabel: "Méthode de lecture",
     selectReadMethod: "Sélectionner la méthode de lecture",
+    hardwareNumber: "Numéro de matériel",
+    softwareNumber: "Numéro de logiciel",
   },
   tr: {
     welcomeBack: "Tekrar hoş geldiniz",
@@ -2170,6 +2178,8 @@ const translations = {
     ecuDetailsDesc: "ECU okuma bilgilerini girin",
     readMethodLabel: "Okuma Yöntemi",
     selectReadMethod: "Okuma yöntemi seçin",
+    hardwareNumber: "Donanım Numarası",
+    softwareNumber: "Yazılım Numarası",
   },
   bs: {
     welcomeBack: "Dobro došli nazad",
@@ -2598,6 +2608,8 @@ const translations = {
     ecuDetailsDesc: "Unesite informacije o čitanju ECU-a",
     readMethodLabel: "Metoda čitanja",
     selectReadMethod: "Odaberite metodu čitanja",
+    hardwareNumber: "Broj hardvera",
+    softwareNumber: "Broj softvera",
   },
   sr: {
     welcomeBack: "Добро дошли назад",
@@ -3026,6 +3038,8 @@ const translations = {
     ecuDetailsDesc: "Унесите информације о читању ЕЦУ-а",
     readMethodLabel: "Метода читања",
     selectReadMethod: "Изаберите методу читања",
+    hardwareNumber: "Број хардвера",
+    softwareNumber: "Број софтвера",
   },
 };
 

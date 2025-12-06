@@ -85,6 +85,8 @@ export default function NewFile() {
   const [octaneRating, setOctaneRating] = useState("");
   const [readMethod, setReadMethod] = useState("");
   const [customReadMethod, setCustomReadMethod] = useState("");
+  const [hardwareNumber, setHardwareNumber] = useState("");
+  const [softwareNumber, setSoftwareNumber] = useState("");
 
   const [makeComboOpen, setMakeComboOpen] = useState(false);
   const [modelComboOpen, setModelComboOpen] = useState(false);
@@ -311,6 +313,8 @@ export default function NewFile() {
     formData.append("octaneRating", octaneRating);
     const finalReadMethod = readMethod === OTHER_VALUE ? customReadMethod : readMethod;
     formData.append("readMethod", finalReadMethod);
+    formData.append("hardwareNumber", hardwareNumber);
+    formData.append("softwareNumber", softwareNumber);
 
     try {
       const res = await fetch("/api/files/upload", {
@@ -995,6 +999,29 @@ export default function NewFile() {
                       data-testid="input-custom-read-method"
                     />
                   )}
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>{t("hardwareNumber")} ({t("optional")})</Label>
+                    <Input
+                      placeholder="e.g. 1234567890"
+                      className="font-mono"
+                      value={hardwareNumber}
+                      onChange={(e) => setHardwareNumber(e.target.value)}
+                      data-testid="input-hardware-number"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("softwareNumber")} ({t("optional")})</Label>
+                    <Input
+                      placeholder="e.g. 1234567890"
+                      className="font-mono"
+                      value={softwareNumber}
+                      onChange={(e) => setSoftwareNumber(e.target.value)}
+                      data-testid="input-software-number"
+                    />
+                  </div>
                 </div>
               </CardContent>
             </Card>
