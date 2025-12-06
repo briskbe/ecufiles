@@ -139,6 +139,11 @@ export const systemUpdates = pgTable("system_updates", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
   description: text("description").notNull(),
+  publishedAt: timestamp("published_at").defaultNow().notNull(),
+  isHighlighted: boolean("is_highlighted").default(false).notNull(),
+  ctaLabel: text("cta_label"),
+  ctaUrl: text("cta_url"),
+  imageUrl: text("image_url"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

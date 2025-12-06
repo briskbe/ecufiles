@@ -211,7 +211,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getAllSystemUpdates(): Promise<SystemUpdate[]> {
-    return await db.select().from(systemUpdates).orderBy(desc(systemUpdates.createdAt));
+    return await db.select().from(systemUpdates).orderBy(desc(systemUpdates.isHighlighted), desc(systemUpdates.publishedAt));
   }
 
   async getSystemUpdate(id: number): Promise<SystemUpdate | undefined> {

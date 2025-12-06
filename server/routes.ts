@@ -589,12 +589,35 @@ export async function registerRoutes(
 
   app.put("/api/admin/system-updates/:id", isAdmin, async (req, res) => {
     try {
-      const { title, description } = req.body;
-      const update = await storage.updateSystemUpdate(parseInt(req.params.id), { title, description });
+      const { title, description, publishedAt, isHighlighted, ctaLabel, ctaUrl, imageUrl } = req.body;
+      const updateData: any = { title, description };
+      if (publishedAt !== undefined) updateData.publishedAt = new Date(publishedAt);
+      if (isHighlighted !== undefined) updateData.isHighlighted = isHighlighted;
+      if (ctaLabel !== undefined) updateData.ctaLabel = ctaLabel || null;
+      if (ctaUrl !== undefined) updateData.ctaUrl = ctaUrl || null;
+      if (imageUrl !== undefined) updateData.imageUrl = imageUrl || null;
+      
+      const update = await storage.updateSystemUpdate(parseInt(req.params.id), updateData);
       if (!update) {
         return res.status(404).json({ message: "Update not found" });
       }
       res.json(update);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/system-updates/:id/image", isAdmin, upload.single("image"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No image uploaded" });
+      }
+      const imageUrl = `/uploads/${req.file.filename}`;
+      const update = await storage.updateSystemUpdate(parseInt(req.params.id), { imageUrl });
+      if (!update) {
+        return res.status(404).json({ message: "Update not found" });
+      }
+      res.json({ imageUrl, update });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
