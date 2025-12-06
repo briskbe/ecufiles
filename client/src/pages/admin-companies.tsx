@@ -2,13 +2,18 @@ import { useEffect, useState, useMemo } from "react";
 import { Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Users, Search, Eye, Building2, UserCircle, TrendingUp, TrendingDown, Minus, CreditCard, Calendar } from "lucide-react";
+import { Users, Search, Eye, Building2, UserCircle, TrendingUp, TrendingDown, Minus, CreditCard, Calendar, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { 
+  PieChart, Pie, Cell, ResponsiveContainer, 
+  AreaChart, Area, XAxis, YAxis, Tooltip, 
+  BarChart, Bar, Legend
+} from "recharts";
 
 interface Company {
   id: number;
@@ -24,6 +29,15 @@ interface Company {
 }
 
 type StatFilter = "all" | "active" | "suspended" | "b2b" | "b2c" | "newThisMonth" | "newLastMonth";
+
+const COLORS = {
+  b2b: "#8b5cf6",
+  b2c: "#f97316",
+  active: "#22c55e",
+  suspended: "#ef4444",
+  primary: "#3b82f6",
+  cyan: "#06b6d4",
+};
 
 export default function AdminCompanies() {
   const { t } = useI18n();
@@ -57,14 +71,33 @@ export default function AdminCompanies() {
 
   const stats = useMemo(() => {
     const now = new Date();
+    const isB2B = (c: Company) => c.customerType === 'business' || c.customerType === 'company';
+    
+    const monthlyData: { month: string; b2b: number; b2c: number; total: number }[] = [];
+    for (let i = 5; i >= 0; i--) {
+      const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
+      const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
+      const monthName = monthStart.toLocaleDateString('en-US', { month: 'short' });
+      
+      const monthCompanies = companies.filter(c => {
+        const d = new Date(c.createdAt);
+        return d >= monthStart && d <= monthEnd;
+      });
+      
+      monthlyData.push({
+        month: monthName,
+        b2b: monthCompanies.filter(isB2B).length,
+        b2c: monthCompanies.filter(c => !isB2B(c)).length,
+        total: monthCompanies.length
+      });
+    }
+
     const thisMonthStart = new Date(now.getFullYear(), now.getMonth(), 1);
     const lastMonthStart = new Date(now.getFullYear(), now.getMonth() - 1, 1);
     const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
     const twoMonthsAgoStart = new Date(now.getFullYear(), now.getMonth() - 2, 1);
     const twoMonthsAgoEnd = new Date(now.getFullYear(), now.getMonth() - 1, 0);
 
-    const isB2B = (c: Company) => c.customerType === 'business' || c.customerType === 'company';
-    
     const newThisMonth = companies.filter(c => new Date(c.createdAt) >= thisMonthStart);
     const newLastMonth = companies.filter(c => {
       const d = new Date(c.createdAt);
@@ -86,10 +119,15 @@ export default function AdminCompanies() {
     const b2c = companies.filter(c => !isB2B(c));
     const totalCredits = companies.reduce((sum, c) => sum + c.creditBalance, 0);
 
-    const activeLastMonth = companies.filter(c => {
-      const d = new Date(c.createdAt);
-      return c.status === 'active' && d <= lastMonthEnd;
-    });
+    const typeData = [
+      { name: 'B2B', value: b2b.length, color: COLORS.b2b },
+      { name: 'B2C', value: b2c.length, color: COLORS.b2c },
+    ];
+
+    const statusData = [
+      { name: t("active"), value: active.length, color: COLORS.active },
+      { name: t("suspended"), value: suspended.length, color: COLORS.suspended },
+    ];
 
     return {
       total: companies.length,
@@ -98,14 +136,18 @@ export default function AdminCompanies() {
       b2b: b2b.length,
       b2c: b2c.length,
       totalCredits,
+      avgCredits: companies.length > 0 ? Math.round(totalCredits / companies.length) : 0,
       newThisMonth: newThisMonth.length,
       newLastMonth: newLastMonth.length,
       newThisMonthChange: calcChange(newThisMonth.length, newLastMonth.length),
       newLastMonthChange: calcChange(newLastMonth.length, newTwoMonthsAgo.length),
       b2bPercentage: companies.length > 0 ? Math.round((b2b.length / companies.length) * 100) : 0,
       activePercentage: companies.length > 0 ? Math.round((active.length / companies.length) * 100) : 0,
+      monthlyData,
+      typeData,
+      statusData,
     };
-  }, [companies]);
+  }, [companies, t]);
 
   const filteredCompanies = useMemo(() => {
     const now = new Date();
@@ -143,25 +185,49 @@ export default function AdminCompanies() {
     setStatusFilter("all");
   };
 
-  const ChangeIndicator = ({ value, suffix = "" }: { value: number; suffix?: string }) => {
+  const handlePieClick = (data: { name: string }) => {
+    if (data.name === 'B2B') handleStatClick('b2b');
+    else if (data.name === 'B2C') handleStatClick('b2c');
+    else if (data.name === t("active")) handleStatClick('active');
+    else if (data.name === t("suspended")) handleStatClick('suspended');
+  };
+
+  const ChangeIndicator = ({ value }: { value: number }) => {
     if (value === 0) return (
-      <div className="flex items-center gap-1 text-muted-foreground text-xs">
-        <Minus className="h-3 w-3" />
-        <span>0%{suffix}</span>
+      <div className="flex items-center gap-1 text-muted-foreground text-sm">
+        <Minus className="h-4 w-4" />
+        <span>0%</span>
       </div>
     );
     if (value > 0) return (
-      <div className="flex items-center gap-1 text-green-500 text-xs">
-        <TrendingUp className="h-3 w-3" />
-        <span>+{value}%{suffix}</span>
+      <div className="flex items-center gap-1 text-green-500 text-sm font-medium">
+        <TrendingUp className="h-4 w-4" />
+        <span>+{value}%</span>
       </div>
     );
     return (
-      <div className="flex items-center gap-1 text-red-500 text-xs">
-        <TrendingDown className="h-3 w-3" />
-        <span>{value}%{suffix}</span>
+      <div className="flex items-center gap-1 text-red-500 text-sm font-medium">
+        <TrendingDown className="h-4 w-4" />
+        <span>{value}%</span>
       </div>
     );
+  };
+
+  const CustomTooltip = ({ active, payload, label }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="bg-popover border border-border rounded-lg shadow-lg p-3">
+          <p className="font-medium mb-1">{label}</p>
+          {payload.map((entry: any, index: number) => (
+            <div key={index} className="flex items-center gap-2 text-sm">
+              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: entry.color }} />
+              <span>{entry.name}: {entry.value}</span>
+            </div>
+          ))}
+        </div>
+      );
+    }
+    return null;
   };
 
   return (
@@ -180,118 +246,182 @@ export default function AdminCompanies() {
             variant="outline" 
             size="sm" 
             onClick={() => setActiveStatFilter("all")}
+            className="gap-2"
             data-testid="button-clear-filter"
           >
+            <X className="h-4 w-4" />
             {t("clearFilter")}
           </Button>
         )}
       </div>
 
-      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
-        <Card 
-          className={`bg-card/50 backdrop-blur cursor-pointer transition-all hover:ring-2 hover:ring-primary/50 ${activeStatFilter === "all" ? "ring-2 ring-primary" : ""}`}
-          onClick={() => handleStatClick("all")}
-          data-testid="stat-total"
-        >
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-blue-500/10">
-                <Building2 className="h-5 w-5 text-blue-500" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm text-muted-foreground">{t("totalCompanies")}</p>
-                <div className="flex items-end justify-between">
-                  <p className="text-2xl font-bold">{stats.total}</p>
-                </div>
-              </div>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Card className="bg-card/50 backdrop-blur lg:col-span-1" data-testid="chart-customer-type">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base font-medium">B2B vs B2C</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[200px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={stats.typeData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={50}
+                    outerRadius={80}
+                    paddingAngle={4}
+                    dataKey="value"
+                    onClick={handlePieClick}
+                    className="cursor-pointer"
+                  >
+                    {stats.typeData.map((entry, index) => (
+                      <Cell 
+                        key={`cell-${index}`} 
+                        fill={entry.color}
+                        stroke={activeStatFilter === entry.name.toLowerCase() ? "#fff" : "transparent"}
+                        strokeWidth={3}
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip 
+                    content={({ active, payload }) => {
+                      if (active && payload && payload.length) {
+                        const data = payload[0].payload;
+                        return (
+                          <div className="bg-popover border border-border rounded-lg shadow-lg p-3">
+                            <p className="font-medium">{data.name}</p>
+                            <p className="text-sm text-muted-foreground">{data.value} {t("companies").toLowerCase()}</p>
+                          </div>
+                        );
+                      }
+                      return null;
+                    }}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="flex justify-center gap-6 mt-2">
+              {stats.typeData.map((item, index) => (
+                <button
+                  key={index}
+                  onClick={() => handleStatClick(item.name.toLowerCase() as StatFilter)}
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all ${
+                    activeStatFilter === item.name.toLowerCase() 
+                      ? 'bg-accent ring-2 ring-primary' 
+                      : 'hover:bg-accent/50'
+                  }`}
+                  data-testid={`legend-${item.name.toLowerCase()}`}
+                >
+                  <div className="w-3 h-3 rounded-full" style={{ backgroundColor: item.color }} />
+                  <span className="text-sm font-medium">{item.name}</span>
+                  <span className="text-sm text-muted-foreground">({item.value})</span>
+                </button>
+              ))}
             </div>
           </CardContent>
         </Card>
 
-        <Card 
-          className={`bg-card/50 backdrop-blur cursor-pointer transition-all hover:ring-2 hover:ring-green-500/50 ${activeStatFilter === "active" ? "ring-2 ring-green-500" : ""}`}
-          onClick={() => handleStatClick("active")}
-          data-testid="stat-active"
-        >
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-green-500/10">
-                <Users className="h-5 w-5 text-green-500" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm text-muted-foreground">{t("active")}</p>
-                <div className="flex items-end justify-between">
-                  <p className="text-2xl font-bold">{stats.active}</p>
-                  <span className="text-xs text-muted-foreground">{stats.activePercentage}%</span>
-                </div>
-              </div>
+        <Card className="bg-card/50 backdrop-blur lg:col-span-2" data-testid="chart-monthly-growth">
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base font-medium">{t("newThisMonth")} - 6 {t("months")}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="h-[200px]">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={stats.monthlyData} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
+                  <defs>
+                    <linearGradient id="colorB2B" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={COLORS.b2b} stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor={COLORS.b2b} stopOpacity={0}/>
+                    </linearGradient>
+                    <linearGradient id="colorB2C" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor={COLORS.b2c} stopOpacity={0.3}/>
+                      <stop offset="95%" stopColor={COLORS.b2c} stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <XAxis 
+                    dataKey="month" 
+                    axisLine={false} 
+                    tickLine={false}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                  />
+                  <YAxis 
+                    axisLine={false} 
+                    tickLine={false}
+                    tick={{ fill: 'hsl(var(--muted-foreground))', fontSize: 12 }}
+                    allowDecimals={false}
+                  />
+                  <Tooltip content={<CustomTooltip />} />
+                  <Area 
+                    type="monotone" 
+                    dataKey="b2b" 
+                    name="B2B"
+                    stroke={COLORS.b2b} 
+                    fillOpacity={1} 
+                    fill="url(#colorB2B)" 
+                    strokeWidth={2}
+                  />
+                  <Area 
+                    type="monotone" 
+                    dataKey="b2c" 
+                    name="B2C"
+                    stroke={COLORS.b2c} 
+                    fillOpacity={1} 
+                    fill="url(#colorB2C)" 
+                    strokeWidth={2}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             </div>
-          </CardContent>
-        </Card>
-
-        <Card 
-          className={`bg-card/50 backdrop-blur cursor-pointer transition-all hover:ring-2 hover:ring-red-500/50 ${activeStatFilter === "suspended" ? "ring-2 ring-red-500" : ""}`}
-          onClick={() => handleStatClick("suspended")}
-          data-testid="stat-suspended"
-        >
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-red-500/10">
-                <UserCircle className="h-5 w-5 text-red-500" />
+            <div className="flex justify-center gap-6 mt-2">
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS.b2b }} />
+                <span className="text-sm text-muted-foreground">B2B</span>
               </div>
-              <div className="flex-1">
-                <p className="text-sm text-muted-foreground">{t("suspended")}</p>
-                <div className="flex items-end justify-between">
-                  <p className="text-2xl font-bold">{stats.suspended}</p>
-                  <span className="text-xs text-muted-foreground">
-                    {stats.total > 0 ? Math.round((stats.suspended / stats.total) * 100) : 0}%
-                  </span>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card 
-          className={`bg-card/50 backdrop-blur cursor-pointer transition-all hover:ring-2 hover:ring-purple-500/50 ${activeStatFilter === "b2b" ? "ring-2 ring-purple-500" : ""}`}
-          onClick={() => handleStatClick("b2b")}
-          data-testid="stat-b2b"
-        >
-          <CardContent className="pt-6">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-purple-500/10">
-                <Building2 className="h-5 w-5 text-purple-500" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm text-muted-foreground">B2B</p>
-                <div className="flex items-end justify-between">
-                  <p className="text-2xl font-bold">{stats.b2b}</p>
-                  <span className="text-xs text-muted-foreground">{stats.b2bPercentage}%</span>
-                </div>
+              <div className="flex items-center gap-2">
+                <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS.b2c }} />
+                <span className="text-sm text-muted-foreground">B2C</span>
               </div>
             </div>
           </CardContent>
         </Card>
       </div>
 
-      <div className="grid gap-4 grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 grid-cols-2 lg:grid-cols-5">
         <Card 
-          className={`bg-card/50 backdrop-blur cursor-pointer transition-all hover:ring-2 hover:ring-orange-500/50 ${activeStatFilter === "b2c" ? "ring-2 ring-orange-500" : ""}`}
-          onClick={() => handleStatClick("b2c")}
-          data-testid="stat-b2c"
+          className={`bg-card/50 backdrop-blur cursor-pointer transition-all hover:scale-[1.02] ${activeStatFilter === "all" ? "ring-2 ring-primary" : "hover:ring-1 hover:ring-primary/50"}`}
+          onClick={() => handleStatClick("all")}
+          data-testid="stat-total"
         >
-          <CardContent className="pt-6">
+          <CardContent className="pt-5 pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-orange-500/10">
-                <UserCircle className="h-5 w-5 text-orange-500" />
+              <div className="p-2.5 rounded-xl bg-blue-500/10">
+                <Users className="h-5 w-5 text-blue-500" />
+              </div>
+              <div>
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">{t("totalCompanies")}</p>
+                <p className="text-2xl font-bold">{stats.total}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card 
+          className={`bg-card/50 backdrop-blur cursor-pointer transition-all hover:scale-[1.02] ${activeStatFilter === "active" ? "ring-2 ring-green-500" : "hover:ring-1 hover:ring-green-500/50"}`}
+          onClick={() => handleStatClick("active")}
+          data-testid="stat-active"
+        >
+          <CardContent className="pt-5 pb-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 rounded-xl bg-green-500/10">
+                <UserCircle className="h-5 w-5 text-green-500" />
               </div>
               <div className="flex-1">
-                <p className="text-sm text-muted-foreground">B2C</p>
-                <div className="flex items-end justify-between">
-                  <p className="text-2xl font-bold">{stats.b2c}</p>
-                  <span className="text-xs text-muted-foreground">
-                    {stats.total > 0 ? 100 - stats.b2bPercentage : 0}%
-                  </span>
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">{t("active")}</p>
+                <div className="flex items-baseline justify-between">
+                  <p className="text-2xl font-bold">{stats.active}</p>
+                  <span className="text-sm text-green-500 font-medium">{stats.activePercentage}%</span>
                 </div>
               </div>
             </div>
@@ -299,18 +429,18 @@ export default function AdminCompanies() {
         </Card>
 
         <Card 
-          className={`bg-card/50 backdrop-blur cursor-pointer transition-all hover:ring-2 hover:ring-cyan-500/50 ${activeStatFilter === "newThisMonth" ? "ring-2 ring-cyan-500" : ""}`}
+          className={`bg-card/50 backdrop-blur cursor-pointer transition-all hover:scale-[1.02] ${activeStatFilter === "newThisMonth" ? "ring-2 ring-cyan-500" : "hover:ring-1 hover:ring-cyan-500/50"}`}
           onClick={() => handleStatClick("newThisMonth")}
           data-testid="stat-new-this-month"
         >
-          <CardContent className="pt-6">
+          <CardContent className="pt-5 pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-cyan-500/10">
+              <div className="p-2.5 rounded-xl bg-cyan-500/10">
                 <Calendar className="h-5 w-5 text-cyan-500" />
               </div>
               <div className="flex-1">
-                <p className="text-sm text-muted-foreground">{t("newThisMonth")}</p>
-                <div className="flex items-end justify-between">
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">{t("newThisMonth")}</p>
+                <div className="flex items-baseline justify-between">
                   <p className="text-2xl font-bold">{stats.newThisMonth}</p>
                   <ChangeIndicator value={stats.newThisMonthChange} />
                 </div>
@@ -320,18 +450,18 @@ export default function AdminCompanies() {
         </Card>
 
         <Card 
-          className={`bg-card/50 backdrop-blur cursor-pointer transition-all hover:ring-2 hover:ring-slate-500/50 ${activeStatFilter === "newLastMonth" ? "ring-2 ring-slate-500" : ""}`}
+          className={`bg-card/50 backdrop-blur cursor-pointer transition-all hover:scale-[1.02] ${activeStatFilter === "newLastMonth" ? "ring-2 ring-slate-500" : "hover:ring-1 hover:ring-slate-500/50"}`}
           onClick={() => handleStatClick("newLastMonth")}
           data-testid="stat-new-last-month"
         >
-          <CardContent className="pt-6">
+          <CardContent className="pt-5 pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-slate-500/10">
+              <div className="p-2.5 rounded-xl bg-slate-500/10">
                 <Calendar className="h-5 w-5 text-slate-500" />
               </div>
               <div className="flex-1">
-                <p className="text-sm text-muted-foreground">{t("newLastMonth")}</p>
-                <div className="flex items-end justify-between">
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">{t("newLastMonth")}</p>
+                <div className="flex items-baseline justify-between">
                   <p className="text-2xl font-bold">{stats.newLastMonth}</p>
                   <ChangeIndicator value={stats.newLastMonthChange} />
                 </div>
@@ -341,18 +471,16 @@ export default function AdminCompanies() {
         </Card>
 
         <Card className="bg-card/50 backdrop-blur" data-testid="stat-total-credits">
-          <CardContent className="pt-6">
+          <CardContent className="pt-5 pb-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-lg bg-yellow-500/10">
+              <div className="p-2.5 rounded-xl bg-yellow-500/10">
                 <CreditCard className="h-5 w-5 text-yellow-500" />
               </div>
               <div className="flex-1">
-                <p className="text-sm text-muted-foreground">{t("totalCredits")}</p>
-                <div className="flex items-end justify-between">
+                <p className="text-xs text-muted-foreground uppercase tracking-wide">{t("totalCredits")}</p>
+                <div className="flex items-baseline justify-between">
                   <p className="text-2xl font-bold font-mono">{stats.totalCredits.toLocaleString()}</p>
-                  <span className="text-xs text-muted-foreground">
-                    Ø {stats.total > 0 ? Math.round(stats.totalCredits / stats.total) : 0}
-                  </span>
+                  <span className="text-sm text-muted-foreground">Ø {stats.avgCredits}</span>
                 </div>
               </div>
             </div>
@@ -361,11 +489,11 @@ export default function AdminCompanies() {
       </div>
 
       <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
-        <div className="relative w-full sm:w-64">
+        <div className="relative w-full sm:w-72">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
             placeholder={t("searchCompanies")}
-            className="pl-10 h-9"
+            className="pl-10"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             data-testid="input-search-companies"
@@ -382,7 +510,7 @@ export default function AdminCompanies() {
           </SelectContent>
         </Select>
         {activeStatFilter !== "all" && (
-          <Badge variant="secondary" className="text-sm">
+          <Badge variant="secondary" className="text-sm px-3 py-1.5">
             {activeStatFilter === "active" && t("active")}
             {activeStatFilter === "suspended" && t("suspended")}
             {activeStatFilter === "b2b" && "B2B"}
@@ -394,65 +522,74 @@ export default function AdminCompanies() {
         )}
       </div>
 
-      <div className="rounded-md border border-border bg-card overflow-x-auto">
+      <div className="rounded-xl border border-border bg-card overflow-hidden">
         {isLoading ? (
-          <div className="flex justify-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          <div className="flex justify-center py-12">
+            <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
           </div>
         ) : filteredCompanies.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <Users className="h-12 w-12 mx-auto mb-4 opacity-50" />
-            <p>{t("noCompaniesFound")}</p>
+          <div className="text-center py-12 text-muted-foreground">
+            <Users className="h-16 w-16 mx-auto mb-4 opacity-30" />
+            <p className="text-lg">{t("noCompaniesFound")}</p>
           </div>
         ) : (
-          <Table className="min-w-[800px]">
-            <TableHeader>
-              <TableRow>
-                <TableHead>{t("companyName2")}</TableHead>
-                <TableHead>{t("contactPerson")}</TableHead>
-                <TableHead>{t("email")}</TableHead>
-                <TableHead>{t("credits")}</TableHead>
-                <TableHead>{t("status")}</TableHead>
-                <TableHead>{t("joined")}</TableHead>
-                <TableHead className="text-right">{t("actions")}</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {filteredCompanies.map(company => (
-                <TableRow key={company.id} data-testid={`company-row-${company.id}`}>
-                  <TableCell className="font-medium">
-                    <div className="flex items-center gap-2">
-                      <Badge variant="outline" className="text-xs">
-                        {company.customerType === 'business' || company.customerType === 'company' ? 'B2B' : 'B2C'}
-                      </Badge>
-                      {company.name || '-'}
-                    </div>
-                  </TableCell>
-                  <TableCell>{company.firstName} {company.lastName}</TableCell>
-                  <TableCell className="text-muted-foreground">{company.email}</TableCell>
-                  <TableCell>
-                    <span className={`font-mono font-bold ${company.creditBalance > 50 ? 'text-green-500' : company.creditBalance > 10 ? 'text-primary' : 'text-orange-500'}`}>
-                      {company.creditBalance}
-                    </span>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={company.status === 'active' ? 'default' : 'destructive'}>
-                      {company.status}
-                    </Badge>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{formatDate(company.createdAt)}</TableCell>
-                  <TableCell className="text-right">
-                    <Link href={`/admin/companies/${company.id}`}>
-                      <Button variant="ghost" size="sm" data-testid={`button-view-${company.id}`}>
-                        <Eye className="h-4 w-4 mr-1" />
-                        {t("view")}
-                      </Button>
-                    </Link>
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader>
+                <TableRow className="bg-muted/30">
+                  <TableHead className="font-semibold">{t("companyName2")}</TableHead>
+                  <TableHead className="font-semibold">{t("contactPerson")}</TableHead>
+                  <TableHead className="font-semibold">{t("email")}</TableHead>
+                  <TableHead className="font-semibold">{t("credits")}</TableHead>
+                  <TableHead className="font-semibold">{t("status")}</TableHead>
+                  <TableHead className="font-semibold">{t("joined")}</TableHead>
+                  <TableHead className="text-right font-semibold">{t("actions")}</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredCompanies.map(company => (
+                  <TableRow key={company.id} className="hover:bg-muted/30" data-testid={`company-row-${company.id}`}>
+                    <TableCell className="font-medium">
+                      <div className="flex items-center gap-2">
+                        <Badge 
+                          variant="outline" 
+                          className={`text-xs ${
+                            company.customerType === 'business' || company.customerType === 'company' 
+                              ? 'border-purple-500/50 text-purple-500' 
+                              : 'border-orange-500/50 text-orange-500'
+                          }`}
+                        >
+                          {company.customerType === 'business' || company.customerType === 'company' ? 'B2B' : 'B2C'}
+                        </Badge>
+                        {company.name || '-'}
+                      </div>
+                    </TableCell>
+                    <TableCell>{company.firstName} {company.lastName}</TableCell>
+                    <TableCell className="text-muted-foreground">{company.email}</TableCell>
+                    <TableCell>
+                      <span className={`font-mono font-bold ${company.creditBalance > 50 ? 'text-green-500' : company.creditBalance > 10 ? 'text-primary' : 'text-orange-500'}`}>
+                        {company.creditBalance}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={company.status === 'active' ? 'default' : 'destructive'} className="font-medium">
+                        {company.status === 'active' ? t("active") : t("suspended")}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{formatDate(company.createdAt)}</TableCell>
+                    <TableCell className="text-right">
+                      <Link href={`/admin/companies/${company.id}`}>
+                        <Button variant="ghost" size="sm" className="gap-1.5" data-testid={`button-view-${company.id}`}>
+                          <Eye className="h-4 w-4" />
+                          {t("view")}
+                        </Button>
+                      </Link>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </div>
     </DashboardLayout>
