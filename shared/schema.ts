@@ -220,3 +220,21 @@ export const insertCreditPackageSchema = createInsertSchema(creditPackages).omit
 
 export type InsertCreditPackage = z.infer<typeof insertCreditPackageSchema>;
 export type CreditPackage = typeof creditPackages.$inferSelect;
+
+export const tuningGroups = pgTable("tuning_groups", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  credits: integer("credits").notNull(),
+  description: text("description"),
+  isActive: boolean("is_active").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertTuningGroupSchema = createInsertSchema(tuningGroups).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertTuningGroup = z.infer<typeof insertTuningGroupSchema>;
+export type TuningGroup = typeof tuningGroups.$inferSelect;
