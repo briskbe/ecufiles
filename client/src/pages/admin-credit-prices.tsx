@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { CreditCard, Plus, Edit2, Trash2, Star } from "lucide-react";
+import { CreditCard, Plus, Edit2, Trash2, Star, GripVertical } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -36,6 +36,134 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { CreditPackage } from "@shared/schema";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  verticalListSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
+
+interface SortableRowProps {
+  pkg: CreditPackage;
+  openEditDialog: (pkg: CreditPackage) => void;
+  setDeleteId: (id: number) => void;
+  t: ReturnType<typeof useI18n>["t"];
+}
+
+function SortableRow({ pkg, openEditDialog, setDeleteId, t }: SortableRowProps) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: pkg.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+  };
+
+  return (
+    <TableRow ref={setNodeRef} style={style} data-testid={`row-package-${pkg.id}`}>
+      <TableCell className="w-10">
+        <Button
+          variant="ghost"
+          size="icon"
+          className="cursor-grab active:cursor-grabbing"
+          {...attributes}
+          {...listeners}
+          data-testid={`drag-handle-${pkg.id}`}
+        >
+          <GripVertical className="h-4 w-4 text-muted-foreground" />
+        </Button>
+      </TableCell>
+      <TableCell className="font-medium">
+        <div className="flex items-center gap-2">
+          {pkg.credits}
+          {pkg.isPopular && (
+            <Badge variant="secondary" className="gap-1">
+              <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
+              {t("popular")}
+            </Badge>
+          )}
+        </div>
+      </TableCell>
+      <TableCell>
+        {(pkg.discountPercent || 0) > 0 ? (
+          <div className="flex flex-col">
+            <span className="line-through text-muted-foreground">€{pkg.pricePerCredit}</span>
+            <span className="text-green-600 font-medium">
+              €{(parseFloat(pkg.totalPrice) * (1 - (pkg.discountPercent || 0) / 100) / pkg.credits).toFixed(2)}
+            </span>
+          </div>
+        ) : (
+          <>€{pkg.pricePerCredit}</>
+        )}
+      </TableCell>
+      <TableCell>
+        {(pkg.discountPercent || 0) > 0 ? (
+          <div className="flex flex-col">
+            <span className="line-through text-muted-foreground">€{pkg.totalPrice}</span>
+            <span className="text-green-600 font-medium">
+              €{(parseFloat(pkg.totalPrice) * (1 - (pkg.discountPercent || 0) / 100)).toFixed(2)}
+            </span>
+          </div>
+        ) : (
+          <>€{pkg.totalPrice}</>
+        )}
+      </TableCell>
+      <TableCell>
+        {(pkg.discountPercent || 0) > 0 ? (
+          <Badge variant="secondary" className="bg-green-100 text-green-700">
+            {pkg.discountPercent}%
+          </Badge>
+        ) : (
+          <span className="text-muted-foreground">-</span>
+        )}
+      </TableCell>
+      <TableCell>
+        <Badge variant={pkg.isActive ? "default" : "secondary"}>
+          {pkg.isActive ? t("active") : t("inactive")}
+        </Badge>
+      </TableCell>
+      <TableCell>{pkg.sortOrder}</TableCell>
+      <TableCell className="text-right">
+        <div className="flex justify-end gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => openEditDialog(pkg)}
+            data-testid={`button-edit-${pkg.id}`}
+          >
+            <Edit2 className="h-4 w-4" />
+          </Button>
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setDeleteId(pkg.id)}
+            data-testid={`button-delete-${pkg.id}`}
+          >
+            <Trash2 className="h-4 w-4 text-destructive" />
+          </Button>
+        </div>
+      </TableCell>
+    </TableRow>
+  );
+}
 
 export default function AdminCreditPrices() {
   const { t } = useI18n();
@@ -53,6 +181,13 @@ export default function AdminCreditPrices() {
   const [sortOrder, setSortOrder] = useState("0");
   const [discountPercent, setDiscountPercent] = useState("0");
 
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
   const { data: packages = [], isLoading } = useQuery<CreditPackage[]>({
     queryKey: ["/api/admin/credit-packages"],
     queryFn: async () => {
@@ -61,6 +196,8 @@ export default function AdminCreditPrices() {
       return res.json();
     },
   });
+
+  const sortedPackages = [...packages].sort((a, b) => a.sortOrder - b.sortOrder);
 
   const createMutation = useMutation({
     mutationFn: async (data: { credits: number; pricePerCredit: string; totalPrice: string; isPopular: boolean; isActive: boolean; sortOrder: number; discountPercent: number }) => {
@@ -104,6 +241,27 @@ export default function AdminCreditPrices() {
     },
   });
 
+  const reorderMutation = useMutation({
+    mutationFn: async (updates: { id: number; sortOrder: number }[]) => {
+      const promises = updates.map(({ id, sortOrder }) =>
+        fetch(`/api/admin/credit-packages/${id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ sortOrder }),
+        })
+      );
+      await Promise.all(promises);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/credit-packages"] });
+      toast({ title: t("success"), description: t("creditPackageUpdated") });
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("creditPackageUpdateFailed"), variant: "destructive" });
+    },
+  });
+
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
       const res = await fetch(`/api/admin/credit-packages/${id}`, {
@@ -122,6 +280,24 @@ export default function AdminCreditPrices() {
       toast({ title: t("error"), description: t("creditPackageDeleteFailed"), variant: "destructive" });
     },
   });
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      const oldIndex = sortedPackages.findIndex((pkg) => pkg.id === active.id);
+      const newIndex = sortedPackages.findIndex((pkg) => pkg.id === over.id);
+
+      const newOrder = arrayMove(sortedPackages, oldIndex, newIndex);
+      
+      const updates = newOrder.map((pkg, index) => ({
+        id: pkg.id,
+        sortOrder: index,
+      }));
+
+      reorderMutation.mutate(updates);
+    }
+  };
 
   const openCreateDialog = () => {
     setEditingPackage(null);
@@ -228,95 +404,42 @@ export default function AdminCreditPrices() {
             <CardTitle>{t("creditPackages")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("credits")}</TableHead>
-                  <TableHead>{t("pricePerCredit")}</TableHead>
-                  <TableHead>{t("totalPrice")}</TableHead>
-                  <TableHead>{t("discountPercent")}</TableHead>
-                  <TableHead>{t("status")}</TableHead>
-                  <TableHead>{t("sortOrder")}</TableHead>
-                  <TableHead className="text-right">{t("actions")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {packages.map((pkg) => (
-                  <TableRow key={pkg.id} data-testid={`row-package-${pkg.id}`}>
-                    <TableCell className="font-medium">
-                      <div className="flex items-center gap-2">
-                        {pkg.credits}
-                        {pkg.isPopular && (
-                          <Badge variant="secondary" className="gap-1">
-                            <Star className="h-3 w-3 fill-yellow-500 text-yellow-500" />
-                            {t("popular")}
-                          </Badge>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {(pkg.discountPercent || 0) > 0 ? (
-                        <div className="flex flex-col">
-                          <span className="line-through text-muted-foreground">€{pkg.pricePerCredit}</span>
-                          <span className="text-green-600 font-medium">
-                            €{(parseFloat(pkg.totalPrice) * (1 - (pkg.discountPercent || 0) / 100) / pkg.credits).toFixed(2)}
-                          </span>
-                        </div>
-                      ) : (
-                        <>€{pkg.pricePerCredit}</>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {(pkg.discountPercent || 0) > 0 ? (
-                        <div className="flex flex-col">
-                          <span className="line-through text-muted-foreground">€{pkg.totalPrice}</span>
-                          <span className="text-green-600 font-medium">
-                            €{(parseFloat(pkg.totalPrice) * (1 - (pkg.discountPercent || 0) / 100)).toFixed(2)}
-                          </span>
-                        </div>
-                      ) : (
-                        <>€{pkg.totalPrice}</>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      {(pkg.discountPercent || 0) > 0 ? (
-                        <Badge variant="secondary" className="bg-green-100 text-green-700">
-                          {pkg.discountPercent}%
-                        </Badge>
-                      ) : (
-                        <span className="text-muted-foreground">-</span>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant={pkg.isActive ? "default" : "secondary"}>
-                        {pkg.isActive ? t("active") : t("inactive")}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>{pkg.sortOrder}</TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex justify-end gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => openEditDialog(pkg)}
-                          data-testid={`button-edit-${pkg.id}`}
-                        >
-                          <Edit2 className="h-4 w-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => setDeleteId(pkg.id)}
-                          data-testid={`button-delete-${pkg.id}`}
-                        >
-                          <Trash2 className="h-4 w-4 text-destructive" />
-                        </Button>
-                      </div>
-                    </TableCell>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-10"></TableHead>
+                    <TableHead>{t("credits")}</TableHead>
+                    <TableHead>{t("pricePerCredit")}</TableHead>
+                    <TableHead>{t("totalPrice")}</TableHead>
+                    <TableHead>{t("discountPercent")}</TableHead>
+                    <TableHead>{t("status")}</TableHead>
+                    <TableHead>{t("sortOrder")}</TableHead>
+                    <TableHead className="text-right">{t("actions")}</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  <SortableContext
+                    items={sortedPackages.map((pkg) => pkg.id)}
+                    strategy={verticalListSortingStrategy}
+                  >
+                    {sortedPackages.map((pkg) => (
+                      <SortableRow
+                        key={pkg.id}
+                        pkg={pkg}
+                        openEditDialog={openEditDialog}
+                        setDeleteId={setDeleteId}
+                        t={t}
+                      />
+                    ))}
+                  </SortableContext>
+                </TableBody>
+              </Table>
+            </DndContext>
           </CardContent>
         </Card>
       )}
