@@ -44,6 +44,7 @@ export default function NewFile() {
   const [tuningStage, setTuningStage] = useState("stage1");
   const [additionalComments, setAdditionalComments] = useState("");
 
+  const [customMake, setCustomMake] = useState("");
   const [customGeneration, setCustomGeneration] = useState("");
   const [customEngine, setCustomEngine] = useState("");
   const [customEcu, setCustomEcu] = useState("");
@@ -166,13 +167,14 @@ export default function NewFile() {
     setIsSubmitting(true);
     setError("");
 
+    const finalMake = vehicleMake === OTHER_VALUE ? customMake : vehicleMake;
     const finalGeneration = vehicleGeneration === OTHER_VALUE ? customGeneration : vehicleGeneration;
     const finalEngine = engine === OTHER_VALUE ? customEngine : engine;
     const finalEcu = ecuType === OTHER_VALUE ? customEcu : ecuType;
 
     const formData = new FormData();
     formData.append("file", selectedFile);
-    formData.append("vehicleMake", vehicleMake);
+    formData.append("vehicleMake", finalMake);
     formData.append("vehicleModel", vehicleModel);
     formData.append("vehicleGeneration", finalGeneration);
     formData.append("engine", finalEngine);
@@ -246,15 +248,19 @@ export default function NewFile() {
                               data-testid="select-make"
                             >
                               {vehicleMake ? (
-                                <div className="flex items-center gap-2">
-                                  <img 
-                                    src={getCarLogoUrl(vehicleMake)} 
-                                    alt="" 
-                                    className="h-5 w-5 object-contain"
-                                    onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                                  />
-                                  <span>{vehicleMake}</span>
-                                </div>
+                                vehicleMake === OTHER_VALUE ? (
+                                  <span>{t("otherwiseNamely")}</span>
+                                ) : (
+                                  <div className="flex items-center gap-2">
+                                    <img 
+                                      src={getCarLogoUrl(vehicleMake)} 
+                                      alt="" 
+                                      className="h-5 w-5 object-contain"
+                                      onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                    />
+                                    <span>{vehicleMake}</span>
+                                  </div>
+                                )
                               ) : (
                                 <span className="text-muted-foreground">{t("selectMake")}</span>
                               )}
@@ -273,6 +279,7 @@ export default function NewFile() {
                                       value={make}
                                       onSelect={() => {
                                         setVehicleMake(make);
+                                        setCustomMake("");
                                         setMakeComboOpen(false);
                                       }}
                                     >
@@ -293,11 +300,35 @@ export default function NewFile() {
                                       />
                                     </CommandItem>
                                   ))}
+                                  <CommandItem
+                                    key={OTHER_VALUE}
+                                    value={OTHER_VALUE}
+                                    onSelect={() => {
+                                      setVehicleMake(OTHER_VALUE);
+                                      setMakeComboOpen(false);
+                                    }}
+                                  >
+                                    <span>{t("otherwiseNamely")}</span>
+                                    <Check
+                                      className={cn(
+                                        "ml-auto h-4 w-4",
+                                        vehicleMake === OTHER_VALUE ? "opacity-100" : "opacity-0"
+                                      )}
+                                    />
+                                  </CommandItem>
                                 </CommandGroup>
                               </CommandList>
                             </Command>
                           </PopoverContent>
                         </Popover>
+                        {vehicleMake === OTHER_VALUE && (
+                          <Input
+                            placeholder={t("enterCustomValue")}
+                            value={customMake}
+                            onChange={(e) => setCustomMake(e.target.value)}
+                            data-testid="input-custom-make"
+                          />
+                        )}
                       </div>
                       <div className="space-y-2">
                         <Label>{t("model")} *</Label>
