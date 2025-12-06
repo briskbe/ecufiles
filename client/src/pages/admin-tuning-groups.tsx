@@ -292,7 +292,7 @@ export default function AdminTuningGroups() {
     
     const data = {
       name,
-      credits: parseFloat(credits),
+      credits: credits,
       description: description || null,
       isActive,
       sortOrder: parseInt(sortOrder),
