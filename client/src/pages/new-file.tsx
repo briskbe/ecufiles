@@ -571,24 +571,35 @@ export default function NewFile() {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>{t("ecuType")}</Label>
-                        <Select value={ecuType} onValueChange={(val) => { setEcuType(val); if (val !== OTHER_VALUE) setCustomEcu(""); }} disabled={!engine}>
-                          <SelectTrigger data-testid="select-ecu">
-                            <SelectValue placeholder={engine ? (ecus.length > 0 ? t("selectEcu") : t("noEcuData")) : t("selectEngineFirst")} />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {ecus.map((ecu) => (
-                              <SelectItem key={ecu} value={ecu}>{ecu}</SelectItem>
-                            ))}
-                            <SelectItem key={OTHER_VALUE} value={OTHER_VALUE}>{t("otherwiseNamely")}</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        {ecuType === OTHER_VALUE && (
+                        {vehicleMake === OTHER_VALUE ? (
                           <Input
                             placeholder={t("enterCustomValue")}
                             value={customEcu}
                             onChange={(e) => setCustomEcu(e.target.value)}
                             data-testid="input-custom-ecu"
                           />
+                        ) : (
+                          <>
+                            <Select value={ecuType} onValueChange={(val) => { setEcuType(val); if (val !== OTHER_VALUE) setCustomEcu(""); }} disabled={!engine}>
+                              <SelectTrigger data-testid="select-ecu">
+                                <SelectValue placeholder={engine ? (ecus.length > 0 ? t("selectEcu") : t("noEcuData")) : t("selectEngineFirst")} />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {ecus.map((ecu) => (
+                                  <SelectItem key={ecu} value={ecu}>{ecu}</SelectItem>
+                                ))}
+                                <SelectItem key={OTHER_VALUE} value={OTHER_VALUE}>{t("otherwiseNamely")}</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            {ecuType === OTHER_VALUE && (
+                              <Input
+                                placeholder={t("enterCustomValue")}
+                                value={customEcu}
+                                onChange={(e) => setCustomEcu(e.target.value)}
+                                data-testid="input-custom-ecu"
+                              />
+                            )}
+                          </>
                         )}
                       </div>
                       <div className="space-y-2">
