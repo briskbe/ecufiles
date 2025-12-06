@@ -958,7 +958,9 @@ export default function NewFile() {
                   onClick={() => setCurrentStep(1)} 
                   disabled={
                     !vehicleMake || 
-                    (vehicleMake === OTHER_VALUE ? (!customMake || !customModel) : !vehicleModel)
+                    (vehicleMake === OTHER_VALUE ? (!customMake || !customModel) : !vehicleModel) ||
+                    !ecuType ||
+                    (ecuType === OTHER_VALUE && !customEcu)
                   }
                   data-testid="button-next-step-0"
                 >
