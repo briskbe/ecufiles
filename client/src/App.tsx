@@ -20,6 +20,7 @@ import AdminMemos from "@/pages/admin-memos";
 import AdminCompanies from "@/pages/admin-companies";
 import AdminFileServices from "@/pages/admin-file-services";
 import AdminCompanyDetail from "@/pages/admin-company-detail";
+import AdminOrders from "@/pages/admin-orders";
 import PlaceholderPage from "@/pages/placeholder";
 
 function Router() {
@@ -72,7 +73,7 @@ function Router() {
       
       <Route path="/admin/orders">
         <RequireAuth adminOnly>
-          <AdminDashboard />
+          <AdminOrders />
         </RequireAuth>
       </Route>
 

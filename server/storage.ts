@@ -44,6 +44,8 @@ export interface IStorage {
   getFileOrder(id: number): Promise<FileOrder | undefined>;
   getCompanyFileOrders(companyId: number): Promise<FileOrder[]>;
   getAllFileOrders(): Promise<FileOrder[]>;
+  getFileOrdersWithCompany(): Promise<(FileOrder & { company: Company })[]>;
+  getFileOrderWithCompany(id: number): Promise<(FileOrder & { company: Company }) | undefined>;
   updateFileOrderStatus(id: number, status: string, modifiedFileUrl?: string): Promise<FileOrder | undefined>;
   
   getPricingConfig(): Promise<PricingConfig[]>;
@@ -173,6 +175,25 @@ export class DatabaseStorage implements IStorage {
       .select()
       .from(fileOrders)
       .orderBy(desc(fileOrders.createdAt));
+  }
+
+  async getFileOrdersWithCompany(): Promise<(FileOrder & { company: Company })[]> {
+    const results = await db
+      .select()
+      .from(fileOrders)
+      .innerJoin(companies, eq(fileOrders.companyId, companies.id))
+      .orderBy(desc(fileOrders.createdAt));
+    return results.map(r => ({ ...r.file_orders, company: r.companies }));
+  }
+
+  async getFileOrderWithCompany(id: number): Promise<(FileOrder & { company: Company }) | undefined> {
+    const [result] = await db
+      .select()
+      .from(fileOrders)
+      .innerJoin(companies, eq(fileOrders.companyId, companies.id))
+      .where(eq(fileOrders.id, id));
+    if (!result) return undefined;
+    return { ...result.file_orders, company: result.companies };
   }
 
   async updateFileOrderStatus(id: number, status: string, modifiedFileUrl?: string): Promise<FileOrder | undefined> {

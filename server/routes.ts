@@ -8,6 +8,7 @@ import bcrypt from "bcrypt";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import PDFDocument from "pdfkit";
 import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema } from "@shared/schema";
 import type { Company } from "@shared/schema";
 
@@ -728,6 +729,116 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Memo not found" });
       }
       res.status(204).send();
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/orders-with-company", isAdmin, async (req, res) => {
+    try {
+      const orders = await storage.getFileOrdersWithCompany();
+      res.json(orders);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/orders/:id/invoice", isAdmin, async (req, res) => {
+    try {
+      const order = await storage.getFileOrderWithCompany(parseInt(req.params.id));
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+
+      const doc = new PDFDocument({ margin: 50 });
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename=invoice-${order.id}.pdf`);
+
+      doc.pipe(res);
+
+      doc.fontSize(24).font("Helvetica-Bold").text("TunedFlow", { align: "center" });
+      doc.fontSize(10).font("Helvetica").text("Chiptuning File Service", { align: "center" });
+      doc.moveDown(2);
+
+      doc.fontSize(16).font("Helvetica-Bold").text("INVOICE", { align: "left" });
+      doc.fontSize(10).font("Helvetica");
+      doc.text(`Invoice #: INV-${order.id.toString().padStart(6, "0")}`);
+      doc.text(`Date: ${new Date().toLocaleDateString()}`);
+      doc.text(`Order Date: ${new Date(order.createdAt!).toLocaleDateString()}`);
+      doc.moveDown(1.5);
+
+      doc.fontSize(12).font("Helvetica-Bold").text("Bill To:");
+      doc.fontSize(10).font("Helvetica");
+      doc.text(order.company.name || "N/A");
+      if (order.company.street) {
+        doc.text(`${order.company.street} ${order.company.houseNumber || ""}`);
+      }
+      if (order.company.postalCode || order.company.city) {
+        doc.text(`${order.company.postalCode || ""} ${order.company.city || ""}`);
+      }
+      if (order.company.country) doc.text(order.company.country);
+      if (order.company.vatNumber) doc.text(`VAT: ${order.company.vatNumber}`);
+      doc.moveDown(1.5);
+
+      doc.fontSize(12).font("Helvetica-Bold").text("Vehicle Details:");
+      doc.fontSize(10).font("Helvetica");
+      doc.text(`Make: ${order.vehicleMake}`);
+      doc.text(`Model: ${order.vehicleModel}`);
+      if (order.vehicleGeneration) doc.text(`Generation: ${order.vehicleGeneration}`);
+      if (order.engine) doc.text(`Engine: ${order.engine}`);
+      if (order.vin) doc.text(`VIN: ${order.vin}`);
+      if (order.ecuType) doc.text(`ECU Type: ${order.ecuType}`);
+      doc.moveDown(1.5);
+
+      doc.fontSize(12).font("Helvetica-Bold").text("Service Details:");
+      doc.fontSize(10).font("Helvetica");
+      
+      const stageLabels: Record<string, string> = {
+        stage1: "Stage 1 Tuning",
+        stage2: "Stage 2 Tuning",
+        original: "Original File"
+      };
+      doc.text(`Service: ${stageLabels[order.tuningStage] || order.tuningStage}`);
+      
+      if (order.options && Array.isArray(order.options) && order.options.length > 0) {
+        doc.text(`Additional Options: ${(order.options as string[]).join(", ")}`);
+      }
+      doc.moveDown(1.5);
+
+      doc.moveTo(50, doc.y).lineTo(550, doc.y).stroke();
+      doc.moveDown(0.5);
+
+      doc.fontSize(12).font("Helvetica-Bold");
+      doc.text("Description", 50, doc.y, { width: 300, continued: false });
+      const headerY = doc.y - 14;
+      doc.text("Credits", 400, headerY, { width: 100, align: "right" });
+      doc.moveDown(0.5);
+
+      doc.moveTo(50, doc.y).lineTo(550, doc.y).stroke();
+      doc.moveDown(0.5);
+
+      doc.fontSize(10).font("Helvetica");
+      const serviceDesc = `${stageLabels[order.tuningStage] || order.tuningStage} - ${order.vehicleMake} ${order.vehicleModel}`;
+      doc.text(serviceDesc, 50, doc.y, { width: 300 });
+      const itemY = doc.y - 12;
+      doc.text(order.creditsUsed.toString(), 400, itemY, { width: 100, align: "right" });
+      doc.moveDown(1);
+
+      doc.moveTo(50, doc.y).lineTo(550, doc.y).stroke();
+      doc.moveDown(0.5);
+
+      doc.fontSize(12).font("Helvetica-Bold");
+      doc.text("Total Credits Used:", 50, doc.y, { width: 300 });
+      const totalY = doc.y - 14;
+      doc.text(order.creditsUsed.toString(), 400, totalY, { width: 100, align: "right" });
+      doc.moveDown(2);
+
+      doc.fontSize(8).font("Helvetica").fillColor("#666666");
+      doc.text("Thank you for choosing TunedFlow for your chiptuning needs.", { align: "center" });
+      doc.text("This invoice was generated automatically.", { align: "center" });
+
+      doc.end();
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

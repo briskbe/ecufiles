@@ -239,6 +239,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavItem href="/admin" icon={<LayoutDashboard />} label={t("navOverview")} active={location === "/admin"} testId="nav-admin-overview" onNavigate={closeSidebar} />
                   <NavItem href="/admin/companies" icon={<Building2 />} label={t("navCompanies")} active={location === "/admin/companies"} testId="nav-admin-companies" onNavigate={closeSidebar} />
                   <NavItem href="/admin/file-services" icon={<FileCode />} label={t("fileServices")} active={location === "/admin/file-services"} testId="nav-admin-file-services" onNavigate={closeSidebar} badgeCount={pendingOrdersCount} />
+                  <NavItem href="/admin/orders" icon={<ListOrdered />} label={t("orders")} active={location === "/admin/orders"} testId="nav-admin-orders" onNavigate={closeSidebar} />
                   <NavItem href="/admin/opening-hours" icon={<Clock />} label={t("navOpeningHours")} active={location === "/admin/opening-hours"} testId="nav-admin-opening-hours" onNavigate={closeSidebar} />
                   <NavItem href="/admin/updates" icon={<Bell />} label={t("navUpdates")} active={location === "/admin/updates"} testId="nav-admin-updates" onNavigate={closeSidebar} />
                   <NavItem href="/admin/memos" icon={<StickyNote />} label={t("memos")} active={location === "/admin/memos"} testId="nav-admin-memos" onNavigate={closeSidebar} />
