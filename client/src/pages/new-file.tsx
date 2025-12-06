@@ -83,6 +83,8 @@ export default function NewFile() {
   const [gearbox, setGearbox] = useState("");
   const [licensePlate, setLicensePlate] = useState("");
   const [octaneRating, setOctaneRating] = useState("");
+  const [readMethod, setReadMethod] = useState("");
+  const [customReadMethod, setCustomReadMethod] = useState("");
 
   const [makeComboOpen, setMakeComboOpen] = useState(false);
   const [modelComboOpen, setModelComboOpen] = useState(false);
@@ -91,6 +93,7 @@ export default function NewFile() {
   const [powerGainsModalOpen, setPowerGainsModalOpen] = useState(false);
   const [yearComboOpen, setYearComboOpen] = useState(false);
   const [octaneComboOpen, setOctaneComboOpen] = useState(false);
+  const [readMethodComboOpen, setReadMethodComboOpen] = useState(false);
 
   const years = useMemo(() => {
     const yearList = [];
@@ -105,6 +108,47 @@ export default function NewFile() {
     "93AKI / 98 RON",
     "95AKI / 102 RON",
     "Racegas 100+ RON / 105+ RON"
+  ];
+
+  const readMethodOptions = [
+    "Alientech Kess",
+    "Alientech KTAG",
+    "Alientech Powergate",
+    "Autoflasher",
+    "Autotuner Bench",
+    "Autotuner Bootmode",
+    "Autotuner OBD",
+    "bFlash Bench",
+    "bFlash Bootmode",
+    "bFlash OBD",
+    "BitBox",
+    "BS OBD",
+    "BS Toolbox",
+    "BS Tricore Boottool",
+    "CMD BDM",
+    "CMD Bench",
+    "CMD OBD",
+    "CMD Tricore Boottool",
+    "Dimsport Genius",
+    "Dimsport New Trasdata",
+    "Eprom Programmer",
+    "EVC BDM",
+    "EVC BSL",
+    "Femto (BMW Tool)",
+    "FGTech",
+    "Frieling i-Boot",
+    "Frieling i-Flash",
+    "Frieling SPI Wizard",
+    "Galetto",
+    "Hptuners",
+    "KT200",
+    "Magic Motorsport Magpro Bench/Flex",
+    "Magic Motorsport Magpro Bootmode",
+    "Magic Motorsport Magpro OBD",
+    "MPPS",
+    "PCM Flash",
+    "Pemicro Nexus Debugger",
+    "Plasini Serial Suite"
   ];
 
   const OTHER_VALUE = "___OTHER___";
@@ -265,6 +309,8 @@ export default function NewFile() {
     formData.append("gearbox", gearbox);
     formData.append("licensePlate", licensePlate);
     formData.append("octaneRating", octaneRating);
+    const finalReadMethod = readMethod === OTHER_VALUE ? customReadMethod : readMethod;
+    formData.append("readMethod", finalReadMethod);
 
     try {
       const res = await fetch("/api/files/upload", {
@@ -862,6 +908,93 @@ export default function NewFile() {
                       </PopoverContent>
                     </Popover>
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("ecuDetails")}</CardTitle>
+                <CardDescription>{t("ecuDetailsDesc")}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>{t("readMethodLabel")}</Label>
+                  <Popover open={readMethodComboOpen} onOpenChange={setReadMethodComboOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={readMethodComboOpen}
+                        className="w-full justify-between font-normal"
+                        data-testid="select-read-method"
+                      >
+                        {readMethod ? (
+                          readMethod === OTHER_VALUE ? (
+                            <span>{t("otherwiseNamely")}</span>
+                          ) : (
+                            <span>{readMethod}</span>
+                          )
+                        ) : (
+                          <span className="text-muted-foreground">{t("selectReadMethod")}</span>
+                        )}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                      <Command>
+                        <CommandInput placeholder={t("search")} />
+                        <CommandList>
+                          <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
+                          <CommandGroup>
+                            {readMethodOptions.map((method) => (
+                              <CommandItem
+                                key={method}
+                                value={method}
+                                onSelect={() => {
+                                  setReadMethod(method);
+                                  setCustomReadMethod("");
+                                  setReadMethodComboOpen(false);
+                                }}
+                              >
+                                <span>{method}</span>
+                                <Check
+                                  className={cn(
+                                    "ml-auto h-4 w-4",
+                                    readMethod === method ? "opacity-100" : "opacity-0"
+                                  )}
+                                />
+                              </CommandItem>
+                            ))}
+                            <CommandItem
+                              key={OTHER_VALUE}
+                              value={OTHER_VALUE}
+                              onSelect={() => {
+                                setReadMethod(OTHER_VALUE);
+                                setReadMethodComboOpen(false);
+                              }}
+                            >
+                              <span>{t("otherwiseNamely")}</span>
+                              <Check
+                                className={cn(
+                                  "ml-auto h-4 w-4",
+                                  readMethod === OTHER_VALUE ? "opacity-100" : "opacity-0"
+                                )}
+                              />
+                            </CommandItem>
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
+                  {readMethod === OTHER_VALUE && (
+                    <Input
+                      placeholder={t("enterCustomValue")}
+                      value={customReadMethod}
+                      onChange={(e) => setCustomReadMethod(e.target.value)}
+                      data-testid="input-custom-read-method"
+                    />
+                  )}
                 </div>
               </CardContent>
             </Card>

@@ -454,6 +454,10 @@ const translations = {
     selectYear: "Select year",
     selectOctane: "Select octane rating",
     selectGearbox: "Select gearbox",
+    ecuDetails: "ECU Details",
+    ecuDetailsDesc: "Enter ECU reading information",
+    readMethodLabel: "Read Method",
+    selectReadMethod: "Select read method",
   },
   de: {
     welcomeBack: "Willkommen zurück",
@@ -878,6 +882,10 @@ const translations = {
     selectYear: "Jahr auswählen",
     selectOctane: "Oktanzahl auswählen",
     selectGearbox: "Getriebe auswählen",
+    ecuDetails: "ECU-Details",
+    ecuDetailsDesc: "Geben Sie ECU-Ausleseinformationen ein",
+    readMethodLabel: "Auslesemethode",
+    selectReadMethod: "Auslesemethode auswählen",
   },
   nl: {
     welcomeBack: "Welkom terug",
@@ -1302,6 +1310,10 @@ const translations = {
     selectYear: "Selecteer jaar",
     selectOctane: "Selecteer octaanwaarde",
     selectGearbox: "Selecteer versnellingsbak",
+    ecuDetails: "ECU-details",
+    ecuDetailsDesc: "Voer ECU-uitleesinformatie in",
+    readMethodLabel: "Uitleesmethode",
+    selectReadMethod: "Selecteer uitleesmethode",
   },
   fr: {
     welcomeBack: "Bon retour",
@@ -1726,6 +1738,10 @@ const translations = {
     selectYear: "Sélectionner l'année",
     selectOctane: "Sélectionner l'indice d'octane",
     selectGearbox: "Sélectionner la boîte",
+    ecuDetails: "Détails ECU",
+    ecuDetailsDesc: "Entrez les informations de lecture ECU",
+    readMethodLabel: "Méthode de lecture",
+    selectReadMethod: "Sélectionner la méthode de lecture",
   },
   tr: {
     welcomeBack: "Tekrar hoş geldiniz",
@@ -2150,6 +2166,10 @@ const translations = {
     selectYear: "Yıl seçin",
     selectOctane: "Oktan değeri seçin",
     selectGearbox: "Şanzıman seçin",
+    ecuDetails: "ECU Detayları",
+    ecuDetailsDesc: "ECU okuma bilgilerini girin",
+    readMethodLabel: "Okuma Yöntemi",
+    selectReadMethod: "Okuma yöntemi seçin",
   },
   bs: {
     welcomeBack: "Dobro došli nazad",
@@ -2574,6 +2594,10 @@ const translations = {
     selectYear: "Odaberite godinu",
     selectOctane: "Odaberite oktanski broj",
     selectGearbox: "Odaberite mjenjač",
+    ecuDetails: "ECU Detalji",
+    ecuDetailsDesc: "Unesite informacije o čitanju ECU-a",
+    readMethodLabel: "Metoda čitanja",
+    selectReadMethod: "Odaberite metodu čitanja",
   },
   sr: {
     welcomeBack: "Добро дошли назад",
@@ -2998,6 +3022,10 @@ const translations = {
     selectYear: "Изаберите годину",
     selectOctane: "Изаберите октански број",
     selectGearbox: "Изаберите мењач",
+    ecuDetails: "ЕЦУ детаљи",
+    ecuDetailsDesc: "Унесите информације о читању ЕЦУ-а",
+    readMethodLabel: "Метода читања",
+    selectReadMethod: "Изаберите методу читања",
   },
 };
 
