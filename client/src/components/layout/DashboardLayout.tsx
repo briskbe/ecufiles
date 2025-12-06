@@ -58,7 +58,7 @@ export default function DashboardLayout({ children, isAdmin = false }: Dashboard
         } lg:relative lg:translate-x-0`}
       >
         <div className="h-full flex flex-col">
-          <div className="h-20 flex items-center px-6 border-b border-sidebar-border">
+          <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
             <div className="flex items-center gap-2">
               <img src={logoUrl} alt="HP Chiptuning Files" className="h-8 w-auto object-contain" />
             </div>
