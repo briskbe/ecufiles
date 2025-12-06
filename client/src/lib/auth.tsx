@@ -3,9 +3,17 @@ import { useLocation } from "wouter";
 
 interface User {
   id: number;
-  name: string;
+  customerType: string;
+  name: string | null;
+  vatNumber: string | null;
   email: string;
-  contactPerson: string | null;
+  firstName: string;
+  lastName: string;
+  country: string;
+  street: string;
+  houseNumber: string;
+  postalCode: string;
+  city: string;
   phone: string | null;
   isAdmin: boolean;
   status: string;
@@ -23,10 +31,18 @@ interface AuthContextType {
 }
 
 interface RegisterData {
-  name: string;
+  customerType: "private" | "company";
+  name?: string;
+  vatNumber?: string;
   email: string;
   password: string;
-  contactPerson?: string;
+  firstName: string;
+  lastName: string;
+  country: string;
+  street: string;
+  houseNumber: string;
+  postalCode: string;
+  city: string;
   phone?: string;
 }
 
