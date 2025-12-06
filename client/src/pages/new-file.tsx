@@ -351,8 +351,12 @@ export default function NewFile() {
   }, [tuningOptions, selectedGroups, validOptionIds]);
 
   useEffect(() => {
-    setSelectedOptions(prev => prev.filter(optId => validOptionIds.has(optId)));
-  }, [validOptionIds]);
+    setSelectedOptions(prev => {
+      const filtered = prev.filter(optId => validOptionIds.has(optId));
+      if (filtered.length === prev.length) return prev;
+      return filtered;
+    });
+  }, [selectedGroups, tuningOptionMappings]);
 
   const groupCredits = selectedGroups.reduce((sum, groupId) => {
     const group = tuningGroups.find(g => g.id === groupId);
