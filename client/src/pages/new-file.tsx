@@ -56,10 +56,12 @@ export default function NewFile() {
   const { user, refreshUser } = useAuth();
   const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const additionalFilesInputRef = useRef<HTMLInputElement>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [additionalFiles, setAdditionalFiles] = useState<File[]>([]);
 
   const [vehicleMake, setVehicleMake] = useState("");
   const [vehicleModel, setVehicleModel] = useState("");
@@ -67,7 +69,6 @@ export default function NewFile() {
   const [engine, setEngine] = useState("");
   const [vin, setVin] = useState("");
   const [ecuType, setEcuType] = useState("");
-  const [toolUsed, setToolUsed] = useState("");
   const [tuningStage, setTuningStage] = useState("stage1");
   const [additionalComments, setAdditionalComments] = useState("");
 
@@ -274,6 +275,27 @@ export default function NewFile() {
     }
   };
 
+  const handleAdditionalFilesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const newFiles = Array.from(e.target.files);
+      const combinedFiles = [...additionalFiles, ...newFiles].slice(0, 10);
+      setAdditionalFiles(combinedFiles);
+    }
+  };
+
+  const handleAdditionalFilesDrop = (e: React.DragEvent) => {
+    e.preventDefault();
+    if (e.dataTransfer.files) {
+      const newFiles = Array.from(e.dataTransfer.files);
+      const combinedFiles = [...additionalFiles, ...newFiles].slice(0, 10);
+      setAdditionalFiles(combinedFiles);
+    }
+  };
+
+  const removeAdditionalFile = (index: number) => {
+    setAdditionalFiles(prev => prev.filter((_, i) => i !== index));
+  };
+
   const handleSubmit = async () => {
     if (!vehicleMake || !vehicleModel || !tuningStage) {
       setError(t("fillRequiredFields"));
@@ -301,7 +323,6 @@ export default function NewFile() {
     formData.append("engine", finalEngine);
     formData.append("vin", vin);
     formData.append("ecuType", finalEcu);
-    formData.append("toolUsed", toolUsed);
     formData.append("tuningStage", tuningStage);
     formData.append("options", JSON.stringify(selectedOptions));
     formData.append("additionalComments", additionalComments);
@@ -315,6 +336,9 @@ export default function NewFile() {
     formData.append("readMethod", finalReadMethod);
     formData.append("hardwareNumber", hardwareNumber);
     formData.append("softwareNumber", softwareNumber);
+    additionalFiles.forEach((file, index) => {
+      formData.append(`additionalFile${index}`, file);
+    });
 
     try {
       const res = await fetch("/api/files/upload", {
@@ -1031,50 +1055,90 @@ export default function NewFile() {
                 <CardTitle>{t("ecuDetailsUpload")}</CardTitle>
                 <CardDescription>{t("uploadReadFile")}</CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-6">
                 <div className="space-y-2">
-                  <Label>{t("toolUsed")}</Label>
-                  <Select value={toolUsed} onValueChange={setToolUsed}>
-                    <SelectTrigger data-testid="select-tool"><SelectValue placeholder={t("selectTool")} /></SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="Alientech Kess V3">Alientech Kess V3</SelectItem>
-                      <SelectItem value="Autotuner">Autotuner</SelectItem>
-                      <SelectItem value="CMD Flash">CMD Flash</SelectItem>
-                      <SelectItem value="MagicMotorsport Flex">MagicMotorsport Flex</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <Label className="text-base font-medium">{t("filesToModify")} *</Label>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    accept=".bin,.ori,.dat"
+                    className="hidden"
+                    data-testid="input-file"
+                  />
+                  <div 
+                    className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:bg-muted/50 transition-colors cursor-pointer group"
+                    onClick={() => fileInputRef.current?.click()}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={handleDrop}
+                    data-testid="dropzone"
+                  >
+                    <div className="h-12 w-12 rounded-full bg-muted group-hover:bg-background flex items-center justify-center mx-auto mb-4 border border-border">
+                      <Upload className="h-6 w-6 text-muted-foreground" />
+                    </div>
+                    {selectedFile ? (
+                      <>
+                        <h3 className="font-medium text-primary">{selectedFile.name}</h3>
+                        <p className="text-sm text-muted-foreground mt-1">{(selectedFile.size / 1024 / 1024).toFixed(2)} MB</p>
+                      </>
+                    ) : (
+                      <>
+                        <h3 className="font-medium">{t("dragDropHere")}</h3>
+                        <p className="text-sm text-muted-foreground mt-1">{t("orClickBrowse")}</p>
+                      </>
+                    )}
+                    <p className="text-xs text-muted-foreground mt-4">{t("supportedFormats")}</p>
+                  </div>
                 </div>
 
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  onChange={handleFileChange}
-                  accept=".bin,.ori,.dat"
-                  className="hidden"
-                  data-testid="input-file"
-                />
-                <div 
-                  className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:bg-muted/50 transition-colors cursor-pointer group"
-                  onClick={() => fileInputRef.current?.click()}
-                  onDragOver={(e) => e.preventDefault()}
-                  onDrop={handleDrop}
-                  data-testid="dropzone"
-                >
-                  <div className="h-12 w-12 rounded-full bg-muted group-hover:bg-background flex items-center justify-center mx-auto mb-4 border border-border">
-                    <Upload className="h-6 w-6 text-muted-foreground" />
+                <Separator />
+
+                <div className="space-y-2">
+                  <Label className="text-base font-medium">{t("additionalAttachments")}</Label>
+                  <p className="text-sm text-muted-foreground">{t("maxAttachments")}</p>
+                  <input
+                    type="file"
+                    ref={additionalFilesInputRef}
+                    onChange={handleAdditionalFilesChange}
+                    multiple
+                    className="hidden"
+                    data-testid="input-additional-files"
+                  />
+                  <div 
+                    className="border-2 border-dashed border-border rounded-lg p-6 text-center hover:bg-muted/50 transition-colors cursor-pointer group"
+                    onClick={() => additionalFilesInputRef.current?.click()}
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={handleAdditionalFilesDrop}
+                    data-testid="dropzone-additional"
+                  >
+                    <div className="h-10 w-10 rounded-full bg-muted group-hover:bg-background flex items-center justify-center mx-auto mb-3 border border-border">
+                      <Upload className="h-5 w-5 text-muted-foreground" />
+                    </div>
+                    <h3 className="font-medium text-sm">{t("dragDropHere")}</h3>
+                    <p className="text-xs text-muted-foreground mt-1">{t("orClickBrowse")}</p>
                   </div>
-                  {selectedFile ? (
-                    <>
-                      <h3 className="font-medium text-primary">{selectedFile.name}</h3>
-                      <p className="text-sm text-muted-foreground mt-1">{(selectedFile.size / 1024 / 1024).toFixed(2)} MB</p>
-                    </>
-                  ) : (
-                    <>
-                      <h3 className="font-medium">{t("dragDropHere")}</h3>
-                      <p className="text-sm text-muted-foreground mt-1">{t("orClickBrowse")}</p>
-                    </>
+                  {additionalFiles.length > 0 && (
+                    <div className="space-y-2 mt-3">
+                      {additionalFiles.map((file, index) => (
+                        <div key={index} className="flex items-center justify-between bg-muted/50 rounded-md px-3 py-2" data-testid={`additional-file-${index}`}>
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="text-sm font-medium truncate">{file.name}</span>
+                            <span className="text-xs text-muted-foreground flex-shrink-0">({(file.size / 1024 / 1024).toFixed(2)} MB)</span>
+                          </div>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                            onClick={() => removeAdditionalFile(index)}
+                            data-testid={`remove-additional-file-${index}`}
+                          >
+                            ×
+                          </Button>
+                        </div>
+                      ))}
+                    </div>
                   )}
-                  <p className="text-xs text-muted-foreground mt-4">{t("supportedFormats")}</p>
                 </div>
               </CardContent>
             </Card>

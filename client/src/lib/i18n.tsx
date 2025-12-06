@@ -460,6 +460,9 @@ const translations = {
     selectReadMethod: "Select read method",
     hardwareNumber: "Hardware Number",
     softwareNumber: "Software Number",
+    filesToModify: "Files to modify",
+    additionalAttachments: "Additional attachment(s)",
+    maxAttachments: "Upload up to 10 additional files (optional)",
   },
   de: {
     welcomeBack: "Willkommen zurück",
@@ -890,6 +893,9 @@ const translations = {
     selectReadMethod: "Auslesemethode auswählen",
     hardwareNumber: "Hardwarenummer",
     softwareNumber: "Softwarenummer",
+    filesToModify: "Zu modifizierende Dateien",
+    additionalAttachments: "Zusätzliche Anhänge",
+    maxAttachments: "Laden Sie bis zu 10 zusätzliche Dateien hoch (optional)",
   },
   nl: {
     welcomeBack: "Welkom terug",
@@ -1320,6 +1326,9 @@ const translations = {
     selectReadMethod: "Selecteer uitleesmethode",
     hardwareNumber: "Hardwarenummer",
     softwareNumber: "Softwarenummer",
+    filesToModify: "Bestanden om te wijzigen",
+    additionalAttachments: "Extra bijlagen",
+    maxAttachments: "Upload maximaal 10 extra bestanden (optioneel)",
   },
   fr: {
     welcomeBack: "Bon retour",
@@ -1750,6 +1759,9 @@ const translations = {
     selectReadMethod: "Sélectionner la méthode de lecture",
     hardwareNumber: "Numéro de matériel",
     softwareNumber: "Numéro de logiciel",
+    filesToModify: "Fichiers à modifier",
+    additionalAttachments: "Pièces jointes supplémentaires",
+    maxAttachments: "Téléchargez jusqu'à 10 fichiers supplémentaires (optionnel)",
   },
   tr: {
     welcomeBack: "Tekrar hoş geldiniz",
@@ -2180,6 +2192,9 @@ const translations = {
     selectReadMethod: "Okuma yöntemi seçin",
     hardwareNumber: "Donanım Numarası",
     softwareNumber: "Yazılım Numarası",
+    filesToModify: "Değiştirilecek dosyalar",
+    additionalAttachments: "Ek dosyalar",
+    maxAttachments: "En fazla 10 ek dosya yükleyin (isteğe bağlı)",
   },
   bs: {
     welcomeBack: "Dobro došli nazad",
@@ -2610,6 +2625,9 @@ const translations = {
     selectReadMethod: "Odaberite metodu čitanja",
     hardwareNumber: "Broj hardvera",
     softwareNumber: "Broj softvera",
+    filesToModify: "Datoteke za izmjenu",
+    additionalAttachments: "Dodatni prilozi",
+    maxAttachments: "Učitajte do 10 dodatnih datoteka (opcionalno)",
   },
   sr: {
     welcomeBack: "Добро дошли назад",
@@ -3040,6 +3058,9 @@ const translations = {
     selectReadMethod: "Изаберите методу читања",
     hardwareNumber: "Број хардвера",
     softwareNumber: "Број софтвера",
+    filesToModify: "Датотеке за измену",
+    additionalAttachments: "Додатни прилози",
+    maxAttachments: "Отпремите до 10 додатних датотека (опционално)",
   },
 };
 
