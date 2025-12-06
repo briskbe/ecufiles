@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect, useMemo } from "react";
 import { useLocation } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,9 @@ import { Separator } from "@/components/ui/separator";
 import { Upload, AlertCircle, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { useQuery } from "@tanstack/react-query";
+
+type VehicleData = Record<string, Record<string, Record<string, Record<string, string[]>>>>;
 
 export default function NewFile() {
   const [, setLocation] = useLocation();
@@ -39,6 +42,78 @@ export default function NewFile() {
     adblue: false,
     vmax: false,
   });
+
+  const { data: vehicleData, isLoading: vehicleDataLoading } = useQuery<VehicleData>({
+    queryKey: ["/api/vehicles"],
+    queryFn: async () => {
+      const res = await fetch("/api/vehicles", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load vehicle data");
+      return res.json();
+    },
+  });
+
+  const makes = useMemo(() => {
+    if (!vehicleData) return [];
+    return Object.keys(vehicleData).sort();
+  }, [vehicleData]);
+
+  const models = useMemo(() => {
+    if (!vehicleData || !vehicleMake || !vehicleData[vehicleMake]) return [];
+    return Object.keys(vehicleData[vehicleMake]).sort();
+  }, [vehicleData, vehicleMake]);
+
+  const generations = useMemo(() => {
+    if (!vehicleData || !vehicleMake || !vehicleModel) return [];
+    const makeData = vehicleData[vehicleMake];
+    if (!makeData || !makeData[vehicleModel]) return [];
+    return Object.keys(makeData[vehicleModel]).sort();
+  }, [vehicleData, vehicleMake, vehicleModel]);
+
+  const engines = useMemo(() => {
+    if (!vehicleData || !vehicleMake || !vehicleModel || !vehicleGeneration) return [];
+    const makeData = vehicleData[vehicleMake];
+    if (!makeData) return [];
+    const modelData = makeData[vehicleModel];
+    if (!modelData) return [];
+    const genData = modelData[vehicleGeneration];
+    if (!genData) return [];
+    return Object.keys(genData).sort();
+  }, [vehicleData, vehicleMake, vehicleModel, vehicleGeneration]);
+
+  const ecus = useMemo(() => {
+    if (!vehicleData || !vehicleMake || !vehicleModel || !vehicleGeneration || !engine) return [];
+    const makeData = vehicleData[vehicleMake];
+    if (!makeData) return [];
+    const modelData = makeData[vehicleModel];
+    if (!modelData) return [];
+    const genData = modelData[vehicleGeneration];
+    if (!genData) return [];
+    const ecuList = genData[engine];
+    if (!ecuList || ecuList.length === 0) return [];
+    return ecuList;
+  }, [vehicleData, vehicleMake, vehicleModel, vehicleGeneration, engine]);
+
+  useEffect(() => {
+    setVehicleModel("");
+    setVehicleGeneration("");
+    setEngine("");
+    setEcuType("");
+  }, [vehicleMake]);
+
+  useEffect(() => {
+    setVehicleGeneration("");
+    setEngine("");
+    setEcuType("");
+  }, [vehicleModel]);
+
+  useEffect(() => {
+    setEngine("");
+    setEcuType("");
+  }, [vehicleGeneration]);
+
+  useEffect(() => {
+    setEcuType("");
+  }, [engine]);
 
   const stagePrices: Record<string, number> = { stage1: 3, stage2: 5, original: 2 };
   const optionPrice = 1;
@@ -128,43 +203,92 @@ export default function NewFile() {
                 <CardDescription>{t("enterVehicleDetails")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>{t("vehicleMake")} *</Label>
-                    <Select value={vehicleMake} onValueChange={setVehicleMake}>
-                      <SelectTrigger data-testid="select-make"><SelectValue placeholder={t("selectMake")} /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Audi">Audi</SelectItem>
-                        <SelectItem value="BMW">BMW</SelectItem>
-                        <SelectItem value="Volkswagen">Volkswagen</SelectItem>
-                        <SelectItem value="Mercedes-Benz">Mercedes-Benz</SelectItem>
-                        <SelectItem value="Porsche">Porsche</SelectItem>
-                        <SelectItem value="Ford">Ford</SelectItem>
-                        <SelectItem value="Other">Other</SelectItem>
-                      </SelectContent>
-                    </Select>
+                {vehicleDataLoading ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                    <span className="ml-2 text-muted-foreground">Loading vehicle data...</span>
                   </div>
-                  <div className="space-y-2">
-                    <Label>{t("model")} *</Label>
-                    <Input placeholder="e.g. 330d" value={vehicleModel} onChange={(e) => setVehicleModel(e.target.value)} data-testid="input-model" />
-                  </div>
-                </div>
+                ) : (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>{t("vehicleMake")} *</Label>
+                        <Select value={vehicleMake} onValueChange={setVehicleMake}>
+                          <SelectTrigger data-testid="select-make">
+                            <SelectValue placeholder={t("selectMake")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {makes.map((make) => (
+                              <SelectItem key={make} value={make}>{make}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>{t("model")} *</Label>
+                        <Select value={vehicleModel} onValueChange={setVehicleModel} disabled={!vehicleMake}>
+                          <SelectTrigger data-testid="select-model">
+                            <SelectValue placeholder={vehicleMake ? t("selectModel") : t("selectMakeFirst")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {models.map((model) => (
+                              <SelectItem key={model} value={model}>{model}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>{t("generationYear")}</Label>
-                    <Input placeholder="e.g. F30 / 2015" value={vehicleGeneration} onChange={(e) => setVehicleGeneration(e.target.value)} data-testid="input-generation" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>{t("engine")}</Label>
-                    <Input placeholder="e.g. 3.0L N57" value={engine} onChange={(e) => setEngine(e.target.value)} data-testid="input-engine" />
-                  </div>
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>{t("generationYear")}</Label>
+                        <Select value={vehicleGeneration} onValueChange={setVehicleGeneration} disabled={!vehicleModel}>
+                          <SelectTrigger data-testid="select-generation">
+                            <SelectValue placeholder={vehicleModel ? t("selectGeneration") : t("selectModelFirst")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {generations.map((gen) => (
+                              <SelectItem key={gen} value={gen}>{gen}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>{t("engine")}</Label>
+                        <Select value={engine} onValueChange={setEngine} disabled={!vehicleGeneration}>
+                          <SelectTrigger data-testid="select-engine">
+                            <SelectValue placeholder={vehicleGeneration ? t("selectEngine") : t("selectGenerationFirst")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {engines.map((eng) => (
+                              <SelectItem key={eng} value={eng}>{eng}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
 
-                <div className="space-y-2">
-                  <Label>{t("vinOptional")}</Label>
-                  <Input placeholder="Vehicle Identification Number" className="font-mono uppercase" value={vin} onChange={(e) => setVin(e.target.value)} data-testid="input-vin" />
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>{t("ecuType")}</Label>
+                        <Select value={ecuType} onValueChange={setEcuType} disabled={!engine || ecus.length === 0}>
+                          <SelectTrigger data-testid="select-ecu">
+                            <SelectValue placeholder={engine ? (ecus.length > 0 ? t("selectEcu") : t("noEcuData")) : t("selectEngineFirst")} />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {ecus.map((ecu) => (
+                              <SelectItem key={ecu} value={ecu}>{ecu}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>{t("vinOptional")}</Label>
+                        <Input placeholder="Vehicle Identification Number" className="font-mono uppercase" value={vin} onChange={(e) => setVin(e.target.value)} data-testid="input-vin" />
+                      </div>
+                    </div>
+                  </>
+                )}
               </CardContent>
             </Card>
 
@@ -174,23 +298,17 @@ export default function NewFile() {
                 <CardDescription>{t("uploadReadFile")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>{t("ecuType")}</Label>
-                    <Input placeholder="e.g. Bosch EDC17C50" value={ecuType} onChange={(e) => setEcuType(e.target.value)} data-testid="input-ecu" />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>{t("toolUsed")}</Label>
-                    <Select value={toolUsed} onValueChange={setToolUsed}>
-                      <SelectTrigger data-testid="select-tool"><SelectValue placeholder={t("selectTool")} /></SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="Alientech Kess V3">Alientech Kess V3</SelectItem>
-                        <SelectItem value="Autotuner">Autotuner</SelectItem>
-                        <SelectItem value="CMD Flash">CMD Flash</SelectItem>
-                        <SelectItem value="MagicMotorsport Flex">MagicMotorsport Flex</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
+                <div className="space-y-2">
+                  <Label>{t("toolUsed")}</Label>
+                  <Select value={toolUsed} onValueChange={setToolUsed}>
+                    <SelectTrigger data-testid="select-tool"><SelectValue placeholder={t("selectTool")} /></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Alientech Kess V3">Alientech Kess V3</SelectItem>
+                      <SelectItem value="Autotuner">Autotuner</SelectItem>
+                      <SelectItem value="CMD Flash">CMD Flash</SelectItem>
+                      <SelectItem value="MagicMotorsport Flex">MagicMotorsport Flex</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </div>
 
                 <input

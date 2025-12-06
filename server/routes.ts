@@ -844,5 +844,16 @@ export async function registerRoutes(
     }
   });
 
+  // Vehicle data endpoint for cascading dropdowns
+  app.get("/api/vehicles", async (req, res) => {
+    try {
+      const vehicleDataPath = path.join(process.cwd(), "server", "vehicle-data.json");
+      const vehicleData = JSON.parse(fs.readFileSync(vehicleDataPath, "utf-8"));
+      res.json(vehicleData);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }
