@@ -1568,7 +1568,7 @@ export default function NewFile() {
                   disabled={selectedGroups.length === 0}
                   data-testid="button-next-step-5"
                 >
-                  {t("nextStep")}
+                  {t("selectOptions")}
                 </Button>
               </CardFooter>
             </Card>
