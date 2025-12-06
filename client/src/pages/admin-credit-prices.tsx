@@ -51,6 +51,7 @@ export default function AdminCreditPrices() {
   const [isPopular, setIsPopular] = useState(false);
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState("0");
+  const [discountPercent, setDiscountPercent] = useState("0");
 
   const { data: packages = [], isLoading } = useQuery<CreditPackage[]>({
     queryKey: ["/api/admin/credit-packages"],
@@ -62,7 +63,7 @@ export default function AdminCreditPrices() {
   });
 
   const createMutation = useMutation({
-    mutationFn: async (data: { credits: number; pricePerCredit: string; totalPrice: string; isPopular: boolean; isActive: boolean; sortOrder: number }) => {
+    mutationFn: async (data: { credits: number; pricePerCredit: string; totalPrice: string; isPopular: boolean; isActive: boolean; sortOrder: number; discountPercent: number }) => {
       const res = await fetch("/api/admin/credit-packages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -83,7 +84,7 @@ export default function AdminCreditPrices() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: { credits: number; pricePerCredit: string; totalPrice: string; isPopular: boolean; isActive: boolean; sortOrder: number } }) => {
+    mutationFn: async ({ id, data }: { id: number; data: { credits: number; pricePerCredit: string; totalPrice: string; isPopular: boolean; isActive: boolean; sortOrder: number; discountPercent: number } }) => {
       const res = await fetch(`/api/admin/credit-packages/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -130,6 +131,7 @@ export default function AdminCreditPrices() {
     setIsPopular(false);
     setIsActive(true);
     setSortOrder("0");
+    setDiscountPercent("0");
     setIsDialogOpen(true);
   };
 
@@ -141,6 +143,7 @@ export default function AdminCreditPrices() {
     setIsPopular(pkg.isPopular);
     setIsActive(pkg.isActive);
     setSortOrder(pkg.sortOrder.toString());
+    setDiscountPercent((pkg.discountPercent || 0).toString());
     setIsDialogOpen(true);
   };
 
@@ -153,6 +156,7 @@ export default function AdminCreditPrices() {
     setIsPopular(false);
     setIsActive(true);
     setSortOrder("0");
+    setDiscountPercent("0");
   };
 
   const handleCreditsChange = (value: string) => {
@@ -174,6 +178,9 @@ export default function AdminCreditPrices() {
   const handleSubmit = () => {
     if (!credits || !pricePerCredit || !totalPrice) return;
     
+    const parsedDiscount = parseInt(discountPercent) || 0;
+    const validatedDiscount = Math.min(100, Math.max(0, parsedDiscount));
+    
     const data = {
       credits: parseInt(credits),
       pricePerCredit,
@@ -181,6 +188,7 @@ export default function AdminCreditPrices() {
       isPopular,
       isActive,
       sortOrder: parseInt(sortOrder),
+      discountPercent: validatedDiscount,
     };
     
     if (editingPackage) {
@@ -226,6 +234,7 @@ export default function AdminCreditPrices() {
                   <TableHead>{t("credits")}</TableHead>
                   <TableHead>{t("pricePerCredit")}</TableHead>
                   <TableHead>{t("totalPrice")}</TableHead>
+                  <TableHead>{t("discountPercent")}</TableHead>
                   <TableHead>{t("status")}</TableHead>
                   <TableHead>{t("sortOrder")}</TableHead>
                   <TableHead className="text-right">{t("actions")}</TableHead>
@@ -245,8 +254,39 @@ export default function AdminCreditPrices() {
                         )}
                       </div>
                     </TableCell>
-                    <TableCell>€{pkg.pricePerCredit}</TableCell>
-                    <TableCell>€{pkg.totalPrice}</TableCell>
+                    <TableCell>
+                      {(pkg.discountPercent || 0) > 0 ? (
+                        <div className="flex flex-col">
+                          <span className="line-through text-muted-foreground">€{pkg.pricePerCredit}</span>
+                          <span className="text-green-600 font-medium">
+                            €{(parseFloat(pkg.totalPrice) * (1 - (pkg.discountPercent || 0) / 100) / pkg.credits).toFixed(2)}
+                          </span>
+                        </div>
+                      ) : (
+                        <>€{pkg.pricePerCredit}</>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {(pkg.discountPercent || 0) > 0 ? (
+                        <div className="flex flex-col">
+                          <span className="line-through text-muted-foreground">€{pkg.totalPrice}</span>
+                          <span className="text-green-600 font-medium">
+                            €{(parseFloat(pkg.totalPrice) * (1 - (pkg.discountPercent || 0) / 100)).toFixed(2)}
+                          </span>
+                        </div>
+                      ) : (
+                        <>€{pkg.totalPrice}</>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {(pkg.discountPercent || 0) > 0 ? (
+                        <Badge variant="secondary" className="bg-green-100 text-green-700">
+                          {pkg.discountPercent}%
+                        </Badge>
+                      ) : (
+                        <span className="text-muted-foreground">-</span>
+                      )}
+                    </TableCell>
                     <TableCell>
                       <Badge variant={pkg.isActive ? "default" : "secondary"}>
                         {pkg.isActive ? t("active") : t("inactive")}
@@ -337,6 +377,19 @@ export default function AdminCreditPrices() {
                 onChange={(e) => setSortOrder(e.target.value)}
                 placeholder="0"
                 data-testid="input-sort-order"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="discountPercent">{t("discountPercent")}</Label>
+              <Input
+                id="discountPercent"
+                type="number"
+                min="0"
+                max="100"
+                value={discountPercent}
+                onChange={(e) => setDiscountPercent(e.target.value)}
+                placeholder="0"
+                data-testid="input-discount-percent"
               />
             </div>
             <div className="flex items-center justify-between">

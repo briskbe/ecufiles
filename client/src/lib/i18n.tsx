@@ -507,6 +507,8 @@ const translations = {
     deletePackageConfirm: "Delete this credit package?",
     deletePackageWarning: "This action cannot be undone. The credit package will be permanently deleted.",
     navCreditPrices: "Credit Prices",
+    discountPercent: "Discount (%)",
+    discountedPrice: "After Discount",
   },
   de: {
     welcomeBack: "Willkommen zurück",
@@ -984,6 +986,8 @@ const translations = {
     deletePackageConfirm: "Dieses Kreditpaket löschen?",
     deletePackageWarning: "Diese Aktion kann nicht rückgängig gemacht werden. Das Kreditpaket wird dauerhaft gelöscht.",
     navCreditPrices: "Kreditpreise",
+    discountPercent: "Rabatt (%)",
+    discountedPrice: "Nach Rabatt",
   },
   nl: {
     welcomeBack: "Welkom terug",
@@ -1461,6 +1465,8 @@ const translations = {
     deletePackageConfirm: "Dit kredietpakket verwijderen?",
     deletePackageWarning: "Deze actie kan niet ongedaan worden gemaakt. Het kredietpakket wordt permanent verwijderd.",
     navCreditPrices: "Kredietprijzen",
+    discountPercent: "Korting (%)",
+    discountedPrice: "Na Korting",
   },
   fr: {
     welcomeBack: "Bon retour",
@@ -1938,6 +1944,8 @@ const translations = {
     deletePackageConfirm: "Supprimer ce forfait de crédits?",
     deletePackageWarning: "Cette action est irréversible. Le forfait sera définitivement supprimé.",
     navCreditPrices: "Prix des crédits",
+    discountPercent: "Réduction (%)",
+    discountedPrice: "Après Réduction",
   },
   tr: {
     welcomeBack: "Tekrar hoş geldiniz",
@@ -2415,6 +2423,8 @@ const translations = {
     deletePackageConfirm: "Bu kredi paketini sil?",
     deletePackageWarning: "Bu işlem geri alınamaz. Kredi paketi kalıcı olarak silinecektir.",
     navCreditPrices: "Kredi Fiyatları",
+    discountPercent: "İndirim (%)",
+    discountedPrice: "İndirimli Fiyat",
   },
   bs: {
     welcomeBack: "Dobro došli nazad",
@@ -2892,6 +2902,8 @@ const translations = {
     deletePackageConfirm: "Obrisati ovaj paket kredita?",
     deletePackageWarning: "Ova radnja se ne može poništiti. Paket kredita će biti trajno obrisan.",
     navCreditPrices: "Cijene Kredita",
+    discountPercent: "Popust (%)",
+    discountedPrice: "Nakon Popusta",
   },
   sr: {
     welcomeBack: "Добро дошли назад",
@@ -3369,6 +3381,8 @@ const translations = {
     deletePackageConfirm: "Обрисати овај пакет кредита?",
     deletePackageWarning: "Ова радња се не може поништити. Пакет кредита ће бити трајно обрисан.",
     navCreditPrices: "Цене кредита",
+    discountPercent: "Попуст (%)",
+    discountedPrice: "После попуста",
   },
 };
 
