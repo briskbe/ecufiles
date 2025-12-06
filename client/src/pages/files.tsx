@@ -1,92 +1,182 @@
+import { useEffect, useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Search, Filter, Download, Eye, FileText } from "lucide-react";
+import { Search, Filter, Download, Eye, FileText, Plus } from "lucide-react";
+import { Link } from "wouter";
+
+interface FileOrder {
+  id: number;
+  vehicleMake: string;
+  vehicleModel: string;
+  vehicleGeneration: string | null;
+  engine: string | null;
+  vin: string | null;
+  ecuType: string | null;
+  tuningStage: string;
+  options: string[];
+  status: string;
+  creditsUsed: number;
+  createdAt: string;
+  modifiedFileUrl: string | null;
+}
 
 export default function FileHistory() {
+  const [files, setFiles] = useState<FileOrder[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState("");
+
+  useEffect(() => {
+    const fetchFiles = async () => {
+      try {
+        const res = await fetch("/api/files", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          setFiles(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch files:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+    fetchFiles();
+  }, []);
+
+  const filteredFiles = files.filter((file) => {
+    const searchLower = searchTerm.toLowerCase();
+    return (
+      file.vehicleMake.toLowerCase().includes(searchLower) ||
+      file.vehicleModel.toLowerCase().includes(searchLower) ||
+      file.vin?.toLowerCase().includes(searchLower) ||
+      file.id.toString().includes(searchLower)
+    );
+  });
+
+  const formatDate = (dateStr: string) => {
+    const date = new Date(dateStr);
+    return date.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "pending":
+        return <Badge variant="outline" className="text-orange-500 border-orange-500/30 bg-orange-500/10">Pending</Badge>;
+      case "processing":
+        return <Badge variant="outline" className="text-blue-500 border-blue-500/30 bg-blue-500/10">Processing</Badge>;
+      case "completed":
+        return <Badge variant="outline" className="text-green-500 border-green-500/30 bg-green-500/10">Completed</Badge>;
+      case "cancelled":
+        return <Badge variant="outline" className="text-red-500 border-red-500/30 bg-red-500/10">Cancelled</Badge>;
+      default:
+        return <Badge variant="secondary">{status}</Badge>;
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="flex items-center justify-between mb-8">
         <div>
-          <h1 className="text-3xl font-bold">File History</h1>
+          <h1 className="text-3xl font-bold" data-testid="page-title">File History</h1>
           <p className="text-muted-foreground mt-1">Manage and download your tuning files</p>
         </div>
+        <Link href="/files/new">
+          <Button className="gap-2" data-testid="button-new-file">
+            <Plus className="h-4 w-4" />
+            New File
+          </Button>
+        </Link>
       </div>
 
       <div className="space-y-4">
-        {/* Filters */}
         <div className="flex flex-col sm:flex-row gap-4 justify-between bg-card p-4 rounded-lg border border-border">
           <div className="relative w-full sm:w-96">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input placeholder="Search by vehicle, VIN, or ID..." className="pl-10" />
-          </div>
-          <div className="flex gap-2">
-            <Button variant="outline" className="gap-2">
-              <Filter className="h-4 w-4" />
-              Filter
-            </Button>
+            <Input
+              placeholder="Search by vehicle, VIN, or ID..."
+              className="pl-10"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              data-testid="input-search"
+            />
           </div>
         </div>
 
-        {/* Table */}
         <div className="rounded-md border border-border bg-card">
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead>ID</TableHead>
-                <TableHead>Vehicle Info</TableHead>
-                <TableHead className="hidden md:table-cell">Details</TableHead>
-                <TableHead>Service</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Date</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {[1, 2, 3, 4, 5, 6].map((i) => (
-                <TableRow key={i}>
-                  <TableCell className="font-mono text-xs text-muted-foreground">#102{i}</TableCell>
-                  <TableCell>
-                    <div className="flex flex-col">
-                      <span className="font-medium">Audi A4 B9</span>
-                      <span className="text-xs text-muted-foreground">2.0 TDI 190HP</span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="hidden md:table-cell">
-                    <div className="flex flex-col text-xs text-muted-foreground">
-                      <span>EDC17C74</span>
-                      <span className="font-mono">WAUZZZ...992</span>
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant="secondary">Stage 1 + EGR</Badge>
-                  </TableCell>
-                  <TableCell>
-                    {i === 1 ? (
-                      <Badge variant="outline" className="text-orange-500 border-orange-500/30 bg-orange-500/10">Processing</Badge>
-                    ) : (
-                      <Badge variant="outline" className="text-green-500 border-green-500/30 bg-green-500/10">Completed</Badge>
-                    )}
-                  </TableCell>
-                  <TableCell className="text-sm text-muted-foreground">
-                    Today, 10:2{i} AM
-                  </TableCell>
-                  <TableCell className="text-right">
-                    <div className="flex justify-end gap-2">
-                      <Button size="sm" variant="ghost">
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                      <Button size="sm" variant="outline" disabled={i === 1}>
-                        <Download className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  </TableCell>
+          {isLoading ? (
+            <div className="flex items-center justify-center py-12">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+            </div>
+          ) : filteredFiles.length === 0 ? (
+            <div className="text-center py-12 text-muted-foreground">
+              <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <p>{searchTerm ? "No files match your search" : "No files yet"}</p>
+              <Link href="/files/new">
+                <Button variant="outline" className="mt-4">Upload Your First File</Button>
+              </Link>
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow className="hover:bg-transparent">
+                  <TableHead>ID</TableHead>
+                  <TableHead>Vehicle Info</TableHead>
+                  <TableHead className="hidden md:table-cell">Details</TableHead>
+                  <TableHead>Service</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Date</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {filteredFiles.map((file) => (
+                  <TableRow key={file.id} data-testid={`file-row-${file.id}`}>
+                    <TableCell className="font-mono text-xs text-muted-foreground">#{file.id}</TableCell>
+                    <TableCell>
+                      <div className="flex flex-col">
+                        <span className="font-medium">{file.vehicleMake} {file.vehicleModel}</span>
+                        <span className="text-xs text-muted-foreground">{file.engine || file.vehicleGeneration}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="hidden md:table-cell">
+                      <div className="flex flex-col text-xs text-muted-foreground">
+                        <span>{file.ecuType || '-'}</span>
+                        <span className="font-mono">{file.vin ? `${file.vin.slice(0, 8)}...` : '-'}</span>
+                      </div>
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="secondary">
+                        {file.tuningStage}{file.options?.length > 0 ? ` + ${file.options.length} opts` : ''}
+                      </Badge>
+                    </TableCell>
+                    <TableCell>{getStatusBadge(file.status)}</TableCell>
+                    <TableCell className="text-sm text-muted-foreground">
+                      {formatDate(file.createdAt)}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <div className="flex justify-end gap-2">
+                        {file.status === "completed" && file.modifiedFileUrl && (
+                          <a href={`/api/files/${file.id}/download`}>
+                            <Button size="sm" variant="outline" data-testid={`button-download-${file.id}`}>
+                              <Download className="h-4 w-4" />
+                            </Button>
+                          </a>
+                        )}
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
         </div>
       </div>
     </DashboardLayout>

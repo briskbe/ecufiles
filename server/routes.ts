@@ -1,16 +1,432 @@
-import type { Express } from "express";
+import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import session from "express-session";
+import passport from "passport";
+import { Strategy as LocalStrategy } from "passport-local";
+import bcrypt from "bcrypt";
+import multer from "multer";
+import path from "path";
+import fs from "fs";
+import { insertCompanySchema, loginSchema, insertFileOrderSchema } from "@shared/schema";
+import type { Company } from "@shared/schema";
+
+declare global {
+  namespace Express {
+    interface User extends Company {}
+  }
+}
+
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => {
+      const uploadDir = "./uploads";
+      if (!fs.existsSync(uploadDir)) {
+        fs.mkdirSync(uploadDir, { recursive: true });
+      }
+      cb(null, uploadDir);
+    },
+    filename: (req, file, cb) => {
+      const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
+      cb(null, uniqueSuffix + "-" + file.originalname);
+    },
+  }),
+  limits: { fileSize: 50 * 1024 * 1024 },
+});
+
+function isAuthenticated(req: Request, res: Response, next: NextFunction) {
+  if (req.isAuthenticated()) {
+    return next();
+  }
+  res.status(401).json({ message: "Unauthorized" });
+}
+
+function isAdmin(req: Request, res: Response, next: NextFunction) {
+  if (req.isAuthenticated() && req.user?.isAdmin) {
+    return next();
+  }
+  res.status(403).json({ message: "Forbidden: Admin access required" });
+}
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  app.use(
+    session({
+      secret: process.env.SESSION_SECRET || "hp-chiptuning-secret-key-change-in-production",
+      resave: false,
+      saveUninitialized: false,
+      cookie: {
+        secure: process.env.NODE_ENV === "production",
+        httpOnly: true,
+        maxAge: 24 * 60 * 60 * 1000,
+      },
+    })
+  );
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.use(passport.initialize());
+  app.use(passport.session());
+
+  passport.use(
+    new LocalStrategy(
+      { usernameField: "email" },
+      async (email, password, done) => {
+        try {
+          const company = await storage.getCompanyByEmail(email);
+          if (!company) {
+            return done(null, false, { message: "Invalid email or password" });
+          }
+          if (company.status !== "active") {
+            return done(null, false, { message: "Account is suspended" });
+          }
+          const isValid = await bcrypt.compare(password, company.password);
+          if (!isValid) {
+            return done(null, false, { message: "Invalid email or password" });
+          }
+          return done(null, company);
+        } catch (error) {
+          return done(error);
+        }
+      }
+    )
+  );
+
+  passport.serializeUser((user: Company, done) => {
+    done(null, user.id);
+  });
+
+  passport.deserializeUser(async (id: number, done) => {
+    try {
+      const company = await storage.getCompany(id);
+      done(null, company || null);
+    } catch (error) {
+      done(error);
+    }
+  });
+
+  app.post("/api/auth/register", async (req, res) => {
+    try {
+      const validatedData = insertCompanySchema.parse(req.body);
+      const existing = await storage.getCompanyByEmail(validatedData.email);
+      if (existing) {
+        return res.status(400).json({ message: "Email already registered" });
+      }
+      const hashedPassword = await bcrypt.hash(validatedData.password, 10);
+      const company = await storage.createCompany({
+        ...validatedData,
+        password: hashedPassword,
+      });
+      const { password, ...safeCompany } = company;
+      req.login(company, (err) => {
+        if (err) {
+          return res.status(500).json({ message: "Login failed after registration" });
+        }
+        res.status(201).json(safeCompany);
+      });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message || "Registration failed" });
+    }
+  });
+
+  app.post("/api/auth/login", (req, res, next) => {
+    try {
+      loginSchema.parse(req.body);
+    } catch (error: any) {
+      return res.status(400).json({ message: "Invalid email or password format" });
+    }
+
+    passport.authenticate("local", (err: any, user: Company | false, info: any) => {
+      if (err) {
+        return res.status(500).json({ message: "Authentication error" });
+      }
+      if (!user) {
+        return res.status(401).json({ message: info?.message || "Invalid credentials" });
+      }
+      req.login(user, (loginErr) => {
+        if (loginErr) {
+          return res.status(500).json({ message: "Login failed" });
+        }
+        const { password, ...safeUser } = user;
+        res.json(safeUser);
+      });
+    })(req, res, next);
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.logout((err) => {
+      if (err) {
+        return res.status(500).json({ message: "Logout failed" });
+      }
+      res.json({ message: "Logged out successfully" });
+    });
+  });
+
+  app.get("/api/auth/me", isAuthenticated, (req, res) => {
+    const { password, ...safeUser } = req.user!;
+    res.json(safeUser);
+  });
+
+  app.get("/api/credits/transactions", isAuthenticated, async (req, res) => {
+    try {
+      const transactions = await storage.getCompanyTransactions(req.user!.id);
+      res.json(transactions);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/credits/purchase", isAuthenticated, async (req, res) => {
+    try {
+      const { packageType } = req.body;
+      const packages: Record<string, { credits: number; price: number }> = {
+        basic: { credits: 10, price: 50 },
+        standard: { credits: 50, price: 200 },
+        premium: { credits: 100, price: 350 },
+      };
+
+      const selectedPackage = packages[packageType];
+      if (!selectedPackage) {
+        return res.status(400).json({ message: "Invalid package type" });
+      }
+
+      const company = await storage.getCompany(req.user!.id);
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+
+      const newBalance = company.creditBalance + selectedPackage.credits;
+      await storage.updateCompanyCredits(company.id, newBalance);
+
+      const transaction = await storage.createCreditTransaction({
+        companyId: company.id,
+        amount: selectedPackage.credits,
+        type: "purchase",
+        description: `Purchased ${packageType} package (${selectedPackage.credits} credits for €${selectedPackage.price})`,
+        balanceAfter: newBalance,
+      });
+
+      res.json({ transaction, newBalance });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/files", isAuthenticated, async (req, res) => {
+    try {
+      const orders = await storage.getCompanyFileOrders(req.user!.id);
+      res.json(orders);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/files/:id", isAuthenticated, async (req, res) => {
+    try {
+      const order = await storage.getFileOrder(parseInt(req.params.id));
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      if (order.companyId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      res.json(order);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/files/upload", isAuthenticated, upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const {
+        vehicleMake,
+        vehicleModel,
+        vehicleGeneration,
+        engine,
+        vin,
+        ecuType,
+        toolUsed,
+        tuningStage,
+        options,
+        additionalComments,
+      } = req.body;
+
+      const stagePrices: Record<string, number> = {
+        stage1: 3,
+        stage2: 5,
+        original: 2,
+      };
+      const optionPrice = 1;
+
+      const parsedOptions = options ? JSON.parse(options) : [];
+      const creditsRequired = (stagePrices[tuningStage] || 3) + parsedOptions.length * optionPrice;
+
+      const company = await storage.getCompany(req.user!.id);
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+
+      if (company.creditBalance < creditsRequired) {
+        fs.unlinkSync(req.file.path);
+        return res.status(400).json({ 
+          message: `Insufficient credits. Required: ${creditsRequired}, Available: ${company.creditBalance}` 
+        });
+      }
+
+      const newBalance = company.creditBalance - creditsRequired;
+      await storage.updateCompanyCredits(company.id, newBalance);
+
+      await storage.createCreditTransaction({
+        companyId: company.id,
+        amount: -creditsRequired,
+        type: "usage",
+        description: `File order: ${vehicleMake} ${vehicleModel} - ${tuningStage}`,
+        balanceAfter: newBalance,
+      });
+
+      const order = await storage.createFileOrder({
+        companyId: company.id,
+        vehicleMake,
+        vehicleModel,
+        vehicleGeneration: vehicleGeneration || null,
+        engine: engine || null,
+        vin: vin || null,
+        ecuType: ecuType || null,
+        toolUsed: toolUsed || null,
+        tuningStage,
+        options: parsedOptions,
+        additionalComments: additionalComments || null,
+        originalFileName: req.file.originalname,
+        originalFileUrl: req.file.path,
+        modifiedFileUrl: null,
+        status: "pending",
+        creditsUsed: creditsRequired,
+      });
+
+      res.status(201).json({ order, newBalance });
+    } catch (error: any) {
+      if (req.file) {
+        fs.unlinkSync(req.file.path);
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/files/:id/download", isAuthenticated, async (req, res) => {
+    try {
+      const order = await storage.getFileOrder(parseInt(req.params.id));
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      if (order.companyId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      if (order.status !== "completed" || !order.modifiedFileUrl) {
+        return res.status(400).json({ message: "Modified file not available" });
+      }
+      res.download(order.modifiedFileUrl);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/companies", isAdmin, async (req, res) => {
+    try {
+      const companies = await storage.getAllCompanies();
+      const safeCompanies = companies.map(({ password, ...c }) => c);
+      res.json(safeCompanies);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/companies/:id/status", isAdmin, async (req, res) => {
+    try {
+      const { status } = req.body;
+      if (!["active", "suspended"].includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+      const company = await storage.updateCompanyStatus(parseInt(req.params.id), status);
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      const { password, ...safeCompany } = company;
+      res.json(safeCompany);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/companies/:id/credits", isAdmin, async (req, res) => {
+    try {
+      const { amount, description } = req.body;
+      if (typeof amount !== "number" || amount <= 0) {
+        return res.status(400).json({ message: "Invalid credit amount" });
+      }
+
+      const company = await storage.getCompany(parseInt(req.params.id));
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+
+      const newBalance = company.creditBalance + amount;
+      await storage.updateCompanyCredits(company.id, newBalance);
+
+      const transaction = await storage.createCreditTransaction({
+        companyId: company.id,
+        amount,
+        type: "admin_grant",
+        description: description || `Admin granted ${amount} credits`,
+        balanceAfter: newBalance,
+      });
+
+      res.json({ transaction, newBalance });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/orders", isAdmin, async (req, res) => {
+    try {
+      const orders = await storage.getAllFileOrders();
+      res.json(orders);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/orders/:id/status", isAdmin, upload.single("modifiedFile"), async (req, res) => {
+    try {
+      const { status } = req.body;
+      if (!["pending", "processing", "completed", "cancelled"].includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+
+      const modifiedFileUrl = req.file ? req.file.path : undefined;
+      const order = await storage.updateFileOrderStatus(parseInt(req.params.id), status, modifiedFileUrl);
+      
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+
+      res.json(order);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/pricing", async (req, res) => {
+    try {
+      const pricing = await storage.getPricingConfig();
+      res.json(pricing);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
 
   return httpServer;
 }

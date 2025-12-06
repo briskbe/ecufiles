@@ -3,6 +3,7 @@ import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { AuthProvider, RequireAuth } from "@/lib/auth";
 import NotFound from "@/pages/not-found";
 
 import AuthPage from "@/pages/auth";
@@ -16,26 +17,79 @@ import PlaceholderPage from "@/pages/placeholder";
 function Router() {
   return (
     <Switch>
-      <Route path="/auth" component={AuthPage} />
-      <Route path="/dashboard" component={Dashboard} />
-      <Route path="/files/new" component={NewFile} />
-      <Route path="/files" component={FileHistory} />
-      <Route path="/credits" component={BuyCredits} />
+      <Route path="/" component={AuthPage} />
       
-      {/* Admin Routes */}
-      <Route path="/admin" component={AdminDashboard} />
-      <Route path="/admin/companies" component={AdminDashboard} />
-      <Route path="/admin/billing" component={AdminDashboard} />
+      <Route path="/dashboard">
+        <RequireAuth>
+          <Dashboard />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/files/new">
+        <RequireAuth>
+          <NewFile />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/files">
+        <RequireAuth>
+          <FileHistory />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/credits">
+        <RequireAuth>
+          <BuyCredits />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/admin">
+        <RequireAuth adminOnly>
+          <AdminDashboard />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/admin/companies">
+        <RequireAuth adminOnly>
+          <AdminDashboard />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/admin/orders">
+        <RequireAuth adminOnly>
+          <AdminDashboard />
+        </RequireAuth>
+      </Route>
 
-      {/* Placeholders for remaining nav items */}
-      <Route path="/orders" component={PlaceholderPage} />
-      <Route path="/database" component={PlaceholderPage} />
-      <Route path="/tools/iframe" component={PlaceholderPage} />
-      <Route path="/tools/api" component={PlaceholderPage} />
-      <Route path="/account" component={PlaceholderPage} />
-
-      {/* Redirects */}
-      <Route path="/" component={() => <Redirect to="/auth" />} />
+      <Route path="/orders">
+        <RequireAuth>
+          <PlaceholderPage />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/database">
+        <RequireAuth>
+          <PlaceholderPage />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/tools/iframe">
+        <RequireAuth>
+          <PlaceholderPage />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/tools/api">
+        <RequireAuth>
+          <PlaceholderPage />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/account">
+        <RequireAuth>
+          <PlaceholderPage />
+        </RequireAuth>
+      </Route>
       
       <Route component={NotFound} />
     </Switch>
@@ -45,10 +99,12 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <Toaster />
-        <Router />
-      </TooltipProvider>
+      <AuthProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Router />
+        </TooltipProvider>
+      </AuthProvider>
     </QueryClientProvider>
   );
 }
