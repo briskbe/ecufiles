@@ -75,7 +75,7 @@ export default function Dashboard() {
         
         if (updatesRes.ok) {
           const updatesData = await updatesRes.json();
-          setSystemUpdates(updatesData.slice(0, 3));
+          setSystemUpdates(updatesData.slice(0, 2));
         }
       } catch (error) {
         console.error("Failed to fetch data:", error);
@@ -243,7 +243,7 @@ export default function Dashboard() {
                       data-testid={`dashboard-update-image-${update.id}`}
                     />
                   )}
-                  <p className="text-sm text-muted-foreground leading-relaxed">
+                  <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
                     {update.description}
                   </p>
                   {update.ctaLabel && update.ctaUrl && (
