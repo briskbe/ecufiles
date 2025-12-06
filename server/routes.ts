@@ -579,8 +579,15 @@ export async function registerRoutes(
 
   app.post("/api/admin/system-updates", isAdmin, async (req, res) => {
     try {
-      const validatedData = insertSystemUpdateSchema.parse(req.body);
-      const update = await storage.createSystemUpdate(validatedData);
+      const { title, description, publishedAt, isHighlighted, ctaLabel, ctaUrl, imageUrl } = req.body;
+      const insertData: any = { title, description };
+      if (publishedAt) insertData.publishedAt = new Date(publishedAt);
+      if (isHighlighted !== undefined) insertData.isHighlighted = isHighlighted;
+      if (ctaLabel) insertData.ctaLabel = ctaLabel;
+      if (ctaUrl) insertData.ctaUrl = ctaUrl;
+      if (imageUrl) insertData.imageUrl = imageUrl;
+      
+      const update = await storage.createSystemUpdate(insertData);
       res.status(201).json(update);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
