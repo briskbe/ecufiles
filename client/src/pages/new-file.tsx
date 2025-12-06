@@ -1031,7 +1031,11 @@ export default function NewFile() {
                 <Button variant="outline" onClick={() => setCurrentStep(0)} data-testid="button-back-step-1">
                   {t("previousStep")}
                 </Button>
-                <Button onClick={() => setCurrentStep(2)} data-testid="button-next-step-1">
+                <Button 
+                  onClick={() => setCurrentStep(2)} 
+                  disabled={!vehicleYear || !gearbox}
+                  data-testid="button-next-step-1"
+                >
                   {t("nextStep")}
                 </Button>
               </CardFooter>
