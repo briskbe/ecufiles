@@ -1155,7 +1155,11 @@ export default function NewFile() {
                 <Button variant="outline" onClick={() => setCurrentStep(1)} data-testid="button-back-step-2">
                   {t("previousStep")}
                 </Button>
-                <Button onClick={() => setCurrentStep(3)} data-testid="button-next-step-2">
+                <Button 
+                  onClick={() => setCurrentStep(3)} 
+                  disabled={!readMethod || (readMethod === OTHER_VALUE && !customReadMethod)}
+                  data-testid="button-next-step-2"
+                >
                   {t("nextStep")}
                 </Button>
               </CardFooter>
