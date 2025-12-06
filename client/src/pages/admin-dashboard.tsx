@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
+import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { useToast } from "@/hooks/use-toast";
 
 interface Company {
@@ -41,6 +42,7 @@ export default function AdminDashboard() {
   const [location] = useLocation();
   const { t } = useI18n();
   const { toast } = useToast();
+  const { resolveStage } = useTuningGroupResolver();
   const [companies, setCompanies] = useState<Company[]>([]);
   const [orders, setOrders] = useState<FileOrder[]>([]);
   const [isLoadingCompanies, setIsLoadingCompanies] = useState(true);
@@ -298,7 +300,7 @@ export default function AdminDashboard() {
                       <div key={order.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
                         <div>
                           <p className="font-medium">{order.vehicleMake} {order.vehicleModel}</p>
-                          <p className="text-sm text-muted-foreground">{order.tuningStage} - #{order.id}</p>
+                          <p className="text-sm text-muted-foreground">{resolveStage(order.tuningStage)} - #{order.id}</p>
                         </div>
                         <Badge variant={order.status === 'completed' ? 'default' : order.status === 'pending' ? 'secondary' : 'outline'}>
                           {order.status}
@@ -447,7 +449,7 @@ export default function AdminDashboard() {
                       <TableCell className="font-medium">{order.vehicleMake} {order.vehicleModel}</TableCell>
                       <TableCell>
                         <Badge variant="secondary">
-                          {order.tuningStage}{order.options?.length > 0 ? ` + ${order.options.length}` : ''}
+                          {resolveStage(order.tuningStage)}{order.options?.length > 0 ? ` + ${order.options.length}` : ''}
                         </Badge>
                       </TableCell>
                       <TableCell className="font-mono">{order.creditsUsed}</TableCell>

@@ -262,15 +262,51 @@ export async function registerRoutes(
         additionalComments,
       } = req.body;
 
-      const stagePrices: Record<string, number> = {
-        stage1: 3,
-        stage2: 5,
-        original: 2,
-      };
-      const optionPrice = 1;
+      // Parse tuningStage - support both new JSON array format and legacy single string
+      let parsedGroups: number[] = [];
+      let tuningStageToStore = tuningStage;
+      let isLegacyFormat = false;
+      
+      try {
+        const parsed = JSON.parse(tuningStage);
+        if (Array.isArray(parsed)) {
+          parsedGroups = parsed.map((id: any) => parseInt(id)).filter((id: number) => !isNaN(id));
+        }
+      } catch {
+        // Legacy format - treat as single stage string (backward compatibility)
+        isLegacyFormat = true;
+      }
 
+      // Fetch tuning groups for credit calculation
+      const allTuningGroups = await storage.getAllTuningGroups();
+      
+      // Handle legacy format by keeping the string as-is with hardcoded prices
+      let groupCredits = 0;
+      let selectedGroups: typeof allTuningGroups = [];
+      
+      if (isLegacyFormat || parsedGroups.length === 0) {
+        // Legacy format - use hardcoded stage prices
+        const legacyStagePrices: Record<string, number> = { stage1: 3, stage2: 5, original: 2 };
+        groupCredits = legacyStagePrices[tuningStage] || 3;
+        tuningStageToStore = tuningStage; // Keep original string format
+      } else {
+        // New format - calculate from selected groups
+        selectedGroups = allTuningGroups.filter(g => parsedGroups.includes(g.id));
+        groupCredits = selectedGroups.reduce((sum, g) => sum + parseFloat(g.credits), 0);
+        
+        if (selectedGroups.length === 0) {
+          if (req.file) fs.unlinkSync(req.file.path);
+          return res.status(400).json({ message: "At least one tuning group must be selected" });
+        }
+      }
+      
+      // Fetch tuning options to calculate option credits
       const parsedOptions = options ? JSON.parse(options) : [];
-      const creditsRequired = (stagePrices[tuningStage] || 3) + parsedOptions.length * optionPrice;
+      const allTuningOptions = await storage.getAllTuningOptions();
+      const selectedOptionObjs = allTuningOptions.filter(o => parsedOptions.includes(o.id));
+      const optionCredits = selectedOptionObjs.reduce((sum, o) => sum + parseFloat(o.credits), 0);
+      
+      const creditsRequired = groupCredits + optionCredits;
 
       const company = await storage.getCompany(req.user!.id);
       if (!company) {
@@ -287,11 +323,19 @@ export async function registerRoutes(
       const newBalance = company.creditBalance - creditsRequired;
       await storage.updateCompanyCredits(company.id, newBalance);
 
+      // Create description with selected group names or legacy stage label
+      let serviceDescription: string;
+      if (isLegacyFormat) {
+        const stageLabels: Record<string, string> = { stage1: "Stage 1", stage2: "Stage 2", original: "Original" };
+        serviceDescription = stageLabels[tuningStage] || tuningStage;
+      } else {
+        serviceDescription = selectedGroups.map(g => g.name).join(", ");
+      }
       await storage.createCreditTransaction({
         companyId: company.id,
         amount: -creditsRequired,
         type: "usage",
-        description: `File order: ${vehicleMake} ${vehicleModel} - ${tuningStage}`,
+        description: `File order: ${vehicleMake} ${vehicleModel} - ${serviceDescription}`,
         balanceAfter: newBalance,
       });
 
@@ -800,15 +844,38 @@ export async function registerRoutes(
       doc.fontSize(12).font("Helvetica-Bold").text("Service Details:");
       doc.fontSize(10).font("Helvetica");
       
-      const stageLabels: Record<string, string> = {
-        stage1: "Stage 1 Tuning",
-        stage2: "Stage 2 Tuning",
-        original: "Original File"
-      };
-      doc.text(`Service: ${stageLabels[order.tuningStage] || order.tuningStage}`);
+      // Parse tuning stage - handle new JSON array format or legacy string
+      let serviceLabel = order.tuningStage;
+      try {
+        const parsedStage = JSON.parse(order.tuningStage);
+        if (Array.isArray(parsedStage)) {
+          // New format: lookup group names
+          const allGroups = await storage.getAllTuningGroups();
+          const groupNames = parsedStage
+            .map((id: number) => allGroups.find(g => g.id === id)?.name)
+            .filter(Boolean);
+          serviceLabel = groupNames.length > 0 ? groupNames.join(", ") : order.tuningStage;
+        }
+      } catch {
+        // Legacy format - use stage labels
+        const stageLabels: Record<string, string> = {
+          stage1: "Stage 1 Tuning",
+          stage2: "Stage 2 Tuning",
+          original: "Original File"
+        };
+        serviceLabel = stageLabels[order.tuningStage] || order.tuningStage;
+      }
+      doc.text(`Service: ${serviceLabel}`);
       
+      // Parse options - handle array of IDs or legacy string array
       if (order.options && Array.isArray(order.options) && order.options.length > 0) {
-        doc.text(`Additional Options: ${(order.options as string[]).join(", ")}`);
+        const allOptions = await storage.getAllTuningOptions();
+        const optionNames = (order.options as (number | string)[])
+          .map(opt => typeof opt === 'number' ? allOptions.find(o => o.id === opt)?.name : opt)
+          .filter(Boolean);
+        if (optionNames.length > 0) {
+          doc.text(`Additional Options: ${optionNames.join(", ")}`);
+        }
       }
       doc.moveDown(1.5);
 
@@ -825,7 +892,7 @@ export async function registerRoutes(
       doc.moveDown(0.5);
 
       doc.fontSize(10).font("Helvetica");
-      const serviceDesc = `${stageLabels[order.tuningStage] || order.tuningStage} - ${order.vehicleMake} ${order.vehicleModel}`;
+      const serviceDesc = `${serviceLabel} - ${order.vehicleMake} ${order.vehicleModel}`;
       doc.text(serviceDesc, 50, doc.y, { width: 300 });
       const itemY = doc.y - 12;
       doc.text(order.creditsUsed.toString(), 400, itemY, { width: 100, align: "right" });

@@ -20,6 +20,7 @@ import {
   Eye
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { useTuningGroupResolver } from "@/lib/tuning-utils";
 
 interface FileOrder {
   id: number;
@@ -78,6 +79,7 @@ const getDateRange = (preset: DatePreset): { start: Date | null; end: Date | nul
 
 export default function AdminFileServices() {
   const { t } = useI18n();
+  const { resolveStage } = useTuningGroupResolver();
   const [orders, setOrders] = useState<FileOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -387,7 +389,7 @@ export default function AdminFileServices() {
                       </TableCell>
                       <TableCell>
                         <Badge variant="secondary">
-                          {order.tuningStage}
+                          {resolveStage(order.tuningStage)}
                           {order.options?.length > 0 && ` +${order.options.length}`}
                         </Badge>
                       </TableCell>

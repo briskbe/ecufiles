@@ -152,7 +152,8 @@ export default function NewFile() {
     { key: "stepEcu", label: t("stepEcu") },
     { key: "stepUpload", label: t("stepUpload") },
     { key: "stepService", label: t("stepService") },
-    { key: "stepOptions", label: t("stepOptions") },
+    { key: "stepTuningGroups", label: t("tuningStage") },
+    { key: "stepTuningOptions", label: t("additionalOptions") },
   ];
 
   const years = useMemo(() => {
@@ -325,6 +326,11 @@ export default function NewFile() {
   useEffect(() => {
     setEcuType("");
   }, [engine]);
+
+  const filteredTuningOptions = useMemo(() => {
+    if (selectedGroups.length === 0) return [];
+    return tuningOptions;
+  }, [tuningOptions, selectedGroups]);
 
   const groupCredits = selectedGroups.reduce((sum, groupId) => {
     const group = tuningGroups.find(g => g.id === groupId);
@@ -1467,7 +1473,7 @@ export default function NewFile() {
             {currentStep === 5 && (
             <Card>
               <CardHeader>
-                <CardTitle>{t("modificationOptions")}</CardTitle>
+                <CardTitle>{t("tuningStage")}</CardTitle>
                 <CardDescription>{t("selectTuningServices")}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -1524,62 +1530,85 @@ export default function NewFile() {
                     <p className="text-sm text-muted-foreground">{t("noTuningGroupsAvailable")}</p>
                   )}
                 </div>
+              </CardContent>
+              <CardFooter className="flex justify-between">
+                <Button variant="outline" onClick={() => setCurrentStep(4)} data-testid="button-back-step-5">
+                  {t("previousStep")}
+                </Button>
+                <Button 
+                  onClick={() => setCurrentStep(6)} 
+                  disabled={selectedGroups.length === 0}
+                  data-testid="button-next-step-5"
+                >
+                  {t("nextStep")}
+                </Button>
+              </CardFooter>
+            </Card>
+            )}
 
-                {tuningOptions.length > 0 && (
-                  <>
-                    <Separator />
-                    <div className="space-y-4">
-                      <Label className="text-base">{t("additionalOptions")}</Label>
-                      <TooltipProvider>
-                        <div className="space-y-1">
-                          {tuningOptions.map((opt) => (
-                            <div 
-                              key={opt.id} 
-                              className={cn(
-                                "flex items-center justify-between py-3 px-4 border-l-4 bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer",
-                                selectedOptions.includes(opt.id) ? "border-l-primary bg-primary/5" : "border-l-transparent"
-                              )}
-                              onClick={() => {
-                                if (selectedOptions.includes(opt.id)) {
-                                  setSelectedOptions(selectedOptions.filter(id => id !== opt.id));
-                                } else {
-                                  setSelectedOptions([...selectedOptions, opt.id]);
-                                }
-                              }}
-                            >
-                              <span className="font-medium">{opt.name}</span>
-                              <div className="flex items-center gap-3">
-                                <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                                  <Tooltip>
-                                    <TooltipTrigger asChild>
-                                      <Info className="h-4 w-4 cursor-help hover:text-primary" onClick={(e) => e.stopPropagation()} />
-                                    </TooltipTrigger>
-                                    <TooltipContent side="left" className="max-w-xs">
-                                      <p>{opt.description || opt.name}</p>
-                                    </TooltipContent>
-                                  </Tooltip>
-                                  <span className="font-medium">{opt.credits} credits</span>
-                                </div>
-                                <Checkbox
-                                  checked={selectedOptions.includes(opt.id)}
-                                  onCheckedChange={(checked) => {
-                                    if (checked) {
-                                      setSelectedOptions([...selectedOptions, opt.id]);
-                                    } else {
-                                      setSelectedOptions(selectedOptions.filter(id => id !== opt.id));
-                                    }
-                                  }}
-                                  className="h-5 w-5"
-                                  data-testid={`checkbox-option-${opt.id}`}
-                                />
+            {currentStep === 6 && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("additionalOptions")}</CardTitle>
+                <CardDescription>{t("selectAdditionalTuningOptions")}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-6">
+                {filteredTuningOptions.length > 0 ? (
+                  <div className="space-y-4">
+                    <Label className="text-base">{t("additionalOptions")}</Label>
+                    <TooltipProvider>
+                      <div className="space-y-1">
+                        {filteredTuningOptions.map((opt) => (
+                          <div 
+                            key={opt.id} 
+                            className={cn(
+                              "flex items-center justify-between py-3 px-4 border-l-4 bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer",
+                              selectedOptions.includes(opt.id) ? "border-l-primary bg-primary/5" : "border-l-transparent"
+                            )}
+                            onClick={() => {
+                              if (selectedOptions.includes(opt.id)) {
+                                setSelectedOptions(selectedOptions.filter(id => id !== opt.id));
+                              } else {
+                                setSelectedOptions([...selectedOptions, opt.id]);
+                              }
+                            }}
+                          >
+                            <span className="font-medium">{opt.name}</span>
+                            <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Info className="h-4 w-4 cursor-help hover:text-primary" onClick={(e) => e.stopPropagation()} />
+                                  </TooltipTrigger>
+                                  <TooltipContent side="left" className="max-w-xs">
+                                    <p>{opt.description || opt.name}</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                                <span className="font-medium">{opt.credits} credits</span>
                               </div>
+                              <Checkbox
+                                checked={selectedOptions.includes(opt.id)}
+                                onCheckedChange={(checked) => {
+                                  if (checked) {
+                                    setSelectedOptions([...selectedOptions, opt.id]);
+                                  } else {
+                                    setSelectedOptions(selectedOptions.filter(id => id !== opt.id));
+                                  }
+                                }}
+                                className="h-5 w-5"
+                                data-testid={`checkbox-option-${opt.id}`}
+                              />
                             </div>
-                          ))}
-                        </div>
-                      </TooltipProvider>
-                    </div>
-                  </>
+                          </div>
+                        ))}
+                      </div>
+                    </TooltipProvider>
+                  </div>
+                ) : (
+                  <p className="text-sm text-muted-foreground py-4">{t("noAdditionalOptionsAvailable")}</p>
                 )}
+
+                <Separator />
 
                 <div className="space-y-2">
                   <Label>{t("additionalComments")}</Label>
@@ -1593,7 +1622,7 @@ export default function NewFile() {
                 </div>
               </CardContent>
               <CardFooter className="flex justify-start">
-                <Button variant="outline" onClick={() => setCurrentStep(4)} data-testid="button-back-step-5">
+                <Button variant="outline" onClick={() => setCurrentStep(5)} data-testid="button-back-step-6">
                   {t("previousStep")}
                 </Button>
               </CardFooter>

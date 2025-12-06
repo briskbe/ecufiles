@@ -24,6 +24,7 @@ import {
   Building2
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import type { Company } from "@shared/schema";
 
 interface FileOrderWithCompany {
@@ -88,6 +89,7 @@ const getDateRange = (preset: DatePreset): { start: Date | null; end: Date | nul
 
 export default function AdminOrders() {
   const { t } = useI18n();
+  const { resolveStage } = useTuningGroupResolver();
   const [orders, setOrders] = useState<FileOrderWithCompany[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -250,14 +252,6 @@ export default function AdminOrders() {
     setDetailsOpen(true);
   };
 
-  const getStageLabel = (stage: string) => {
-    const labels: Record<string, string> = {
-      stage1: "Stage 1",
-      stage2: "Stage 2",
-      original: t("original")
-    };
-    return labels[stage] || stage;
-  };
 
   return (
     <DashboardLayout>
@@ -449,7 +443,7 @@ export default function AdminOrders() {
                       </TableCell>
                       <TableCell>
                         <Badge variant="secondary">
-                          {getStageLabel(order.tuningStage)}
+                          {resolveStage(order.tuningStage)}
                           {order.options?.length > 0 && ` +${order.options.length}`}
                         </Badge>
                       </TableCell>
@@ -581,7 +575,7 @@ export default function AdminOrders() {
                 <CardContent className="text-sm space-y-2">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">{t("tuningStage")}:</span>
-                    <Badge variant="secondary">{getStageLabel(selectedOrder.tuningStage)}</Badge>
+                    <Badge variant="secondary">{resolveStage(selectedOrder.tuningStage)}</Badge>
                   </div>
                   {selectedOrder.options && selectedOrder.options.length > 0 && (
                     <div className="flex justify-between items-start">

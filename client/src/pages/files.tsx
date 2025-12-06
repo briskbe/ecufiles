@@ -6,6 +6,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Search, Filter, Download, Eye, FileText, Plus } from "lucide-react";
 import { Link } from "wouter";
+import { useTuningGroupResolver } from "@/lib/tuning-utils";
 
 interface FileOrder {
   id: number;
@@ -24,6 +25,7 @@ interface FileOrder {
 }
 
 export default function FileHistory() {
+  const { resolveStage } = useTuningGroupResolver();
   const [files, setFiles] = useState<FileOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -154,7 +156,7 @@ export default function FileHistory() {
                     </TableCell>
                     <TableCell>
                       <Badge variant="secondary">
-                        {file.tuningStage}{file.options?.length > 0 ? ` + ${file.options.length} opts` : ''}
+                        {resolveStage(file.tuningStage)}{file.options?.length > 0 ? ` + ${file.options.length} opts` : ''}
                       </Badge>
                     </TableCell>
                     <TableCell>{getStatusBadge(file.status)}</TableCell>

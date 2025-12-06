@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { 
   FileCode, 
   Clock, 
@@ -48,6 +49,7 @@ interface SystemUpdate {
 export default function Dashboard() {
   const { user } = useAuth();
   const { t } = useI18n();
+  const { resolveStage } = useTuningGroupResolver();
   const [recentFiles, setRecentFiles] = useState<FileOrder[]>([]);
   const [systemUpdates, setSystemUpdates] = useState<SystemUpdate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -199,7 +201,7 @@ export default function Dashboard() {
                         <span className="font-bold text-xs">{file.vehicleMake.slice(0, 3).toUpperCase()}</span>
                       </div>
                       <div className="min-w-0">
-                        <p className="font-medium text-sm truncate">{file.vehicleMake} {file.vehicleModel} {file.tuningStage}</p>
+                        <p className="font-medium text-sm truncate">{file.vehicleMake} {file.vehicleModel} {resolveStage(file.tuningStage)}</p>
                         <p className="text-xs text-muted-foreground">{t("orderNumber")} #{file.id} • {formatTimeAgo(file.createdAt)}</p>
                       </div>
                     </div>

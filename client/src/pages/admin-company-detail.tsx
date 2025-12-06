@@ -14,6 +14,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { ArrowLeft, Save, Plus, Minus, CheckCircle, XCircle, Building2, CreditCard, FileCode, History, Loader2, ChevronsUpDown, Check, Trash2, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
+import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { useToast } from "@/hooks/use-toast";
 
 const COUNTRIES = [
@@ -261,6 +262,7 @@ export default function AdminCompanyDetail() {
   const [, navigate] = useLocation();
   const { t } = useI18n();
   const { toast } = useToast();
+  const { resolveStage } = useTuningGroupResolver();
   
   const [company, setCompany] = useState<Company | null>(null);
   const [transactions, setTransactions] = useState<CreditTransaction[]>([]);
@@ -879,7 +881,7 @@ export default function AdminCompanyDetail() {
                           <TableCell className="font-medium">{order.vehicleMake} {order.vehicleModel}</TableCell>
                           <TableCell>
                             <Badge variant="secondary">
-                              {order.tuningStage}{order.options?.length > 0 ? ` + ${order.options.length}` : ''}
+                              {resolveStage(order.tuningStage)}{order.options?.length > 0 ? ` + ${order.options.length}` : ''}
                             </Badge>
                           </TableCell>
                           <TableCell className="font-mono">{order.creditsUsed}</TableCell>
