@@ -858,7 +858,11 @@ export default function NewFile() {
                 )}
               </CardContent>
               <CardFooter className="flex justify-end">
-                <Button onClick={() => setCurrentStep(1)} data-testid="button-next-step-0">
+                <Button 
+                  onClick={() => setCurrentStep(1)} 
+                  disabled={!vehicleMake || !vehicleModel || (vehicleMake === OTHER_VALUE && !customMake) || (vehicleMake === OTHER_VALUE && !customModel)}
+                  data-testid="button-next-step-0"
+                >
                   {t("nextStep")}
                 </Button>
               </CardFooter>
@@ -1289,7 +1293,11 @@ export default function NewFile() {
                 <Button variant="outline" onClick={() => setCurrentStep(2)} data-testid="button-back-step-3">
                   {t("previousStep")}
                 </Button>
-                <Button onClick={() => setCurrentStep(4)} data-testid="button-next-step-3">
+                <Button 
+                  onClick={() => setCurrentStep(4)} 
+                  disabled={!selectedFile}
+                  data-testid="button-next-step-3"
+                >
                   {t("nextStep")}
                 </Button>
               </CardFooter>
