@@ -238,3 +238,29 @@ export const insertTuningGroupSchema = createInsertSchema(tuningGroups).omit({
 
 export type InsertTuningGroup = z.infer<typeof insertTuningGroupSchema>;
 export type TuningGroup = typeof tuningGroups.$inferSelect;
+
+export const tuningOptions = pgTable("tuning_options", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  credits: numeric("credits", { precision: 10, scale: 2 }).notNull(),
+  priceEuro: numeric("price_euro", { precision: 10, scale: 2 }).notNull(),
+  description: text("description"),
+  isActive: boolean("is_active").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const tuningOptionGroups = pgTable("tuning_option_groups", {
+  id: serial("id").primaryKey(),
+  tuningOptionId: integer("tuning_option_id").notNull().references(() => tuningOptions.id, { onDelete: "cascade" }),
+  tuningGroupId: integer("tuning_group_id").notNull().references(() => tuningGroups.id, { onDelete: "cascade" }),
+});
+
+export const insertTuningOptionSchema = createInsertSchema(tuningOptions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertTuningOption = z.infer<typeof insertTuningOptionSchema>;
+export type TuningOption = typeof tuningOptions.$inferSelect;
+export type TuningOptionGroup = typeof tuningOptionGroups.$inferSelect;

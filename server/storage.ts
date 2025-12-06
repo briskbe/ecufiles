@@ -9,6 +9,8 @@ import {
   memos,
   creditPackages,
   tuningGroups,
+  tuningOptions,
+  tuningOptionGroups,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -28,7 +30,10 @@ import {
   type CreditPackage,
   type InsertCreditPackage,
   type TuningGroup,
-  type InsertTuningGroup
+  type InsertTuningGroup,
+  type TuningOption,
+  type InsertTuningOption,
+  type TuningOptionGroup
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -92,6 +97,15 @@ export interface IStorage {
   createTuningGroup(group: InsertTuningGroup): Promise<TuningGroup>;
   updateTuningGroup(id: number, data: Partial<InsertTuningGroup>): Promise<TuningGroup | undefined>;
   deleteTuningGroup(id: number): Promise<boolean>;
+  
+  getAllTuningOptions(): Promise<TuningOption[]>;
+  getActiveTuningOptions(): Promise<TuningOption[]>;
+  getTuningOption(id: number): Promise<TuningOption | undefined>;
+  createTuningOption(option: InsertTuningOption): Promise<TuningOption>;
+  updateTuningOption(id: number, data: Partial<InsertTuningOption>): Promise<TuningOption | undefined>;
+  deleteTuningOption(id: number): Promise<boolean>;
+  getTuningOptionGroups(tuningOptionId: number): Promise<TuningOptionGroup[]>;
+  setTuningOptionGroups(tuningOptionId: number, groupIds: number[]): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -422,6 +436,47 @@ export class DatabaseStorage implements IStorage {
   async deleteTuningGroup(id: number): Promise<boolean> {
     const result = await db.delete(tuningGroups).where(eq(tuningGroups.id, id)).returning();
     return result.length > 0;
+  }
+
+  async getAllTuningOptions(): Promise<TuningOption[]> {
+    return await db.select().from(tuningOptions).orderBy(tuningOptions.sortOrder);
+  }
+
+  async getActiveTuningOptions(): Promise<TuningOption[]> {
+    return await db.select().from(tuningOptions).where(eq(tuningOptions.isActive, true)).orderBy(tuningOptions.sortOrder);
+  }
+
+  async getTuningOption(id: number): Promise<TuningOption | undefined> {
+    const [option] = await db.select().from(tuningOptions).where(eq(tuningOptions.id, id));
+    return option || undefined;
+  }
+
+  async createTuningOption(option: InsertTuningOption): Promise<TuningOption> {
+    const [created] = await db.insert(tuningOptions).values(option).returning();
+    return created;
+  }
+
+  async updateTuningOption(id: number, data: Partial<InsertTuningOption>): Promise<TuningOption | undefined> {
+    const [updated] = await db.update(tuningOptions).set(data).where(eq(tuningOptions.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteTuningOption(id: number): Promise<boolean> {
+    const result = await db.delete(tuningOptions).where(eq(tuningOptions.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getTuningOptionGroups(tuningOptionId: number): Promise<TuningOptionGroup[]> {
+    return await db.select().from(tuningOptionGroups).where(eq(tuningOptionGroups.tuningOptionId, tuningOptionId));
+  }
+
+  async setTuningOptionGroups(tuningOptionId: number, groupIds: number[]): Promise<void> {
+    await db.delete(tuningOptionGroups).where(eq(tuningOptionGroups.tuningOptionId, tuningOptionId));
+    if (groupIds.length > 0) {
+      await db.insert(tuningOptionGroups).values(
+        groupIds.map(groupId => ({ tuningOptionId, tuningGroupId: groupId }))
+      );
+    }
   }
 }
 
