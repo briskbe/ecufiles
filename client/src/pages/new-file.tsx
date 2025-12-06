@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Upload, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings } from "lucide-react";
+import { Upload, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
@@ -863,6 +863,18 @@ export default function NewFile() {
                   </Button>
                 </CardFooter>
               </Card>
+
+              <div className="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 rounded-lg p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex-shrink-0 w-10 h-10 bg-emerald-500/20 rounded-full flex items-center justify-center">
+                    <Clock className="h-5 w-5 text-emerald-600" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">{t("estimatedDelivery")}</p>
+                    <p className="text-xs text-emerald-600/80 dark:text-emerald-500/80">{t("deliveryTimeRange")}</p>
+                  </div>
+                </div>
+              </div>
 
               <div className="bg-muted/50 rounded-lg p-4 flex gap-3 text-sm text-muted-foreground">
                 <AlertCircle className="h-5 w-5 flex-shrink-0 text-orange-500" />

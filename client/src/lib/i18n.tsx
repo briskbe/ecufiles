@@ -438,6 +438,8 @@ const translations = {
     readMethods: "Read Methods",
     availableOptions: "Available Options",
     noDataAvailable: "No data available for this vehicle.",
+    estimatedDelivery: "Estimated Delivery Time",
+    deliveryTimeRange: "15 - 45 minutes",
   },
   de: {
     welcomeBack: "Willkommen zurück",
@@ -846,6 +848,8 @@ const translations = {
     readMethods: "Auslesemethoden",
     availableOptions: "Verfügbare Optionen",
     noDataAvailable: "Keine Daten für dieses Fahrzeug verfügbar.",
+    estimatedDelivery: "Geschätzte Lieferzeit",
+    deliveryTimeRange: "15 - 45 Minuten",
   },
   nl: {
     welcomeBack: "Welkom terug",
@@ -1254,6 +1258,8 @@ const translations = {
     readMethods: "Uitleesmethoden",
     availableOptions: "Beschikbare Opties",
     noDataAvailable: "Geen gegevens beschikbaar voor dit voertuig.",
+    estimatedDelivery: "Geschatte levertijd",
+    deliveryTimeRange: "15 - 45 minuten",
   },
   fr: {
     welcomeBack: "Bon retour",
@@ -1662,6 +1668,8 @@ const translations = {
     readMethods: "Méthodes de lecture",
     availableOptions: "Options disponibles",
     noDataAvailable: "Aucune donnée disponible pour ce véhicule.",
+    estimatedDelivery: "Délai de livraison estimé",
+    deliveryTimeRange: "15 - 45 minutes",
   },
   tr: {
     welcomeBack: "Tekrar hoş geldiniz",
@@ -2070,6 +2078,8 @@ const translations = {
     readMethods: "Okuma Yöntemleri",
     availableOptions: "Mevcut Seçenekler",
     noDataAvailable: "Bu araç için veri bulunamadı.",
+    estimatedDelivery: "Tahmini Teslimat Süresi",
+    deliveryTimeRange: "15 - 45 dakika",
   },
   bs: {
     welcomeBack: "Dobro došli nazad",
@@ -2478,6 +2488,8 @@ const translations = {
     readMethods: "Metode čitanja",
     availableOptions: "Dostupne opcije",
     noDataAvailable: "Nema dostupnih podataka za ovo vozilo.",
+    estimatedDelivery: "Procijenjeno vrijeme isporuke",
+    deliveryTimeRange: "15 - 45 minuta",
   },
   sr: {
     welcomeBack: "Добро дошли назад",
@@ -2886,6 +2898,8 @@ const translations = {
     readMethods: "Методе читања",
     availableOptions: "Доступне опције",
     noDataAvailable: "Нема доступних података за ово возило.",
+    estimatedDelivery: "Процењено време испоруке",
+    deliveryTimeRange: "15 - 45 минута",
   },
 };
 
