@@ -8,7 +8,7 @@ import bcrypt from "bcrypt";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
-import { insertCompanySchema, loginSchema, insertFileOrderSchema } from "@shared/schema";
+import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema } from "@shared/schema";
 import type { Company } from "@shared/schema";
 
 declare global {
@@ -554,6 +554,59 @@ export async function registerRoutes(
       });
 
       res.json(hours);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/system-updates", async (req, res) => {
+    try {
+      const updates = await storage.getAllSystemUpdates();
+      res.json(updates);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/system-updates", isAdmin, async (req, res) => {
+    try {
+      const updates = await storage.getAllSystemUpdates();
+      res.json(updates);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/system-updates", isAdmin, async (req, res) => {
+    try {
+      const validatedData = insertSystemUpdateSchema.parse(req.body);
+      const update = await storage.createSystemUpdate(validatedData);
+      res.status(201).json(update);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/system-updates/:id", isAdmin, async (req, res) => {
+    try {
+      const { title, description } = req.body;
+      const update = await storage.updateSystemUpdate(parseInt(req.params.id), { title, description });
+      if (!update) {
+        return res.status(404).json({ message: "Update not found" });
+      }
+      res.json(update);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/system-updates/:id", isAdmin, async (req, res) => {
+    try {
+      const deleted = await storage.deleteSystemUpdate(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ message: "Update not found" });
+      }
+      res.json({ success: true, message: "Update deleted successfully" });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

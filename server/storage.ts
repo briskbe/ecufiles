@@ -4,6 +4,7 @@ import {
   fileOrders, 
   pricingConfig,
   openingHours,
+  systemUpdates,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -13,7 +14,9 @@ import {
   type PricingConfig,
   type InsertPricingConfig,
   type OpeningHours,
-  type InsertOpeningHours
+  type InsertOpeningHours,
+  type SystemUpdate,
+  type InsertSystemUpdate
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -42,6 +45,12 @@ export interface IStorage {
   
   getOpeningHours(): Promise<OpeningHours[]>;
   upsertOpeningHours(hours: InsertOpeningHours): Promise<OpeningHours>;
+  
+  getAllSystemUpdates(): Promise<SystemUpdate[]>;
+  getSystemUpdate(id: number): Promise<SystemUpdate | undefined>;
+  createSystemUpdate(data: InsertSystemUpdate): Promise<SystemUpdate>;
+  updateSystemUpdate(id: number, data: Partial<InsertSystemUpdate>): Promise<SystemUpdate | undefined>;
+  deleteSystemUpdate(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -199,6 +208,30 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return created;
     }
+  }
+
+  async getAllSystemUpdates(): Promise<SystemUpdate[]> {
+    return await db.select().from(systemUpdates).orderBy(desc(systemUpdates.createdAt));
+  }
+
+  async getSystemUpdate(id: number): Promise<SystemUpdate | undefined> {
+    const [update] = await db.select().from(systemUpdates).where(eq(systemUpdates.id, id));
+    return update || undefined;
+  }
+
+  async createSystemUpdate(data: InsertSystemUpdate): Promise<SystemUpdate> {
+    const [update] = await db.insert(systemUpdates).values(data).returning();
+    return update;
+  }
+
+  async updateSystemUpdate(id: number, data: Partial<InsertSystemUpdate>): Promise<SystemUpdate | undefined> {
+    const [update] = await db.update(systemUpdates).set(data).where(eq(systemUpdates.id, id)).returning();
+    return update || undefined;
+  }
+
+  async deleteSystemUpdate(id: number): Promise<boolean> {
+    const result = await db.delete(systemUpdates).where(eq(systemUpdates.id, id)).returning();
+    return result.length > 0;
   }
 }
 
