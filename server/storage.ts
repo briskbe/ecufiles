@@ -7,6 +7,7 @@ import {
   systemUpdates,
   notifications,
   memos,
+  creditPackages,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -22,7 +23,9 @@ import {
   type Notification,
   type InsertNotification,
   type Memo,
-  type InsertMemo
+  type InsertMemo,
+  type CreditPackage,
+  type InsertCreditPackage
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -72,6 +75,13 @@ export interface IStorage {
   createMemo(memo: InsertMemo): Promise<Memo>;
   updateMemo(id: number, data: Partial<InsertMemo>): Promise<Memo | undefined>;
   deleteMemo(id: number): Promise<boolean>;
+  
+  getAllCreditPackages(): Promise<CreditPackage[]>;
+  getActiveCreditPackages(): Promise<CreditPackage[]>;
+  getCreditPackage(id: number): Promise<CreditPackage | undefined>;
+  createCreditPackage(pkg: InsertCreditPackage): Promise<CreditPackage>;
+  updateCreditPackage(id: number, data: Partial<InsertCreditPackage>): Promise<CreditPackage | undefined>;
+  deleteCreditPackage(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -345,6 +355,34 @@ export class DatabaseStorage implements IStorage {
 
   async deleteMemo(id: number): Promise<boolean> {
     const result = await db.delete(memos).where(eq(memos.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getAllCreditPackages(): Promise<CreditPackage[]> {
+    return await db.select().from(creditPackages).orderBy(creditPackages.sortOrder);
+  }
+
+  async getActiveCreditPackages(): Promise<CreditPackage[]> {
+    return await db.select().from(creditPackages).where(eq(creditPackages.isActive, true)).orderBy(creditPackages.sortOrder);
+  }
+
+  async getCreditPackage(id: number): Promise<CreditPackage | undefined> {
+    const [pkg] = await db.select().from(creditPackages).where(eq(creditPackages.id, id));
+    return pkg || undefined;
+  }
+
+  async createCreditPackage(pkg: InsertCreditPackage): Promise<CreditPackage> {
+    const [created] = await db.insert(creditPackages).values(pkg).returning();
+    return created;
+  }
+
+  async updateCreditPackage(id: number, data: Partial<InsertCreditPackage>): Promise<CreditPackage | undefined> {
+    const [updated] = await db.update(creditPackages).set(data).where(eq(creditPackages.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteCreditPackage(id: number): Promise<boolean> {
+    const result = await db.delete(creditPackages).where(eq(creditPackages.id, id)).returning();
     return result.length > 0;
   }
 }
