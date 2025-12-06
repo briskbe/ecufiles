@@ -9,7 +9,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import PDFDocument from "pdfkit";
-import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema } from "@shared/schema";
+import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema } from "@shared/schema";
 import type { Company } from "@shared/schema";
 
 declare global {
@@ -888,6 +888,60 @@ export async function registerRoutes(
       }
       
       res.json(engineData);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Credit Packages - Admin routes
+  app.get("/api/admin/credit-packages", isAdmin, async (req, res) => {
+    try {
+      const packages = await storage.getAllCreditPackages();
+      res.json(packages);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/credit-packages", isAdmin, async (req, res) => {
+    try {
+      const data = insertCreditPackageSchema.parse(req.body);
+      const pkg = await storage.createCreditPackage(data);
+      res.status(201).json(pkg);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/credit-packages/:id", isAdmin, async (req, res) => {
+    try {
+      const pkg = await storage.updateCreditPackage(parseInt(req.params.id), req.body);
+      if (!pkg) {
+        return res.status(404).json({ message: "Credit package not found" });
+      }
+      res.json(pkg);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/credit-packages/:id", isAdmin, async (req, res) => {
+    try {
+      const deleted = await storage.deleteCreditPackage(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ message: "Credit package not found" });
+      }
+      res.json({ success: true, message: "Credit package deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Credit Packages - Public route for active packages
+  app.get("/api/credit-packages", async (req, res) => {
+    try {
+      const packages = await storage.getActiveCreditPackages();
+      res.json(packages);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

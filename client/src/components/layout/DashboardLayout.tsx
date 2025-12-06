@@ -243,6 +243,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavItem href="/admin/opening-hours" icon={<Clock />} label={t("navOpeningHours")} active={location === "/admin/opening-hours"} testId="nav-admin-opening-hours" onNavigate={closeSidebar} />
                   <NavItem href="/admin/updates" icon={<Bell />} label={t("navUpdates")} active={location === "/admin/updates"} testId="nav-admin-updates" onNavigate={closeSidebar} />
                   <NavItem href="/admin/memos" icon={<StickyNote />} label={t("memos")} active={location === "/admin/memos"} testId="nav-admin-memos" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/credit-prices" icon={<CreditCard />} label={t("navCreditPrices")} active={location === "/admin/credit-prices"} testId="nav-admin-credit-prices" onNavigate={closeSidebar} />
                 </>
               ) : (
                 <>
