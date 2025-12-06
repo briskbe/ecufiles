@@ -177,7 +177,7 @@ export default function AdminCompanies() {
                   <TableCell className="font-medium">
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="text-xs">
-                        {company.customerType === 'business' ? 'B2B' : 'B2C'}
+                        {company.customerType === 'business' || company.customerType === 'company' ? 'B2B' : 'B2C'}
                       </Badge>
                       {company.name || '-'}
                     </div>
