@@ -371,6 +371,7 @@ const translations = {
     ctaLabel: "Button Text",
     ctaLabelPlaceholder: "Learn More",
     ctaUrl: "Button URL",
+    readMore: "Read more",
   },
   de: {
     welcomeBack: "Willkommen zurück",
@@ -712,6 +713,7 @@ const translations = {
     ctaLabel: "Button-Text",
     ctaLabelPlaceholder: "Mehr erfahren",
     ctaUrl: "Button-URL",
+    readMore: "Mehr lesen",
   },
   nl: {
     welcomeBack: "Welkom terug",
@@ -1053,6 +1055,7 @@ const translations = {
     ctaLabel: "Knoptekst",
     ctaLabelPlaceholder: "Meer informatie",
     ctaUrl: "Knop-URL",
+    readMore: "Lees meer",
   },
   fr: {
     welcomeBack: "Bon retour",
@@ -1394,6 +1397,7 @@ const translations = {
     ctaLabel: "Texte du bouton",
     ctaLabelPlaceholder: "En savoir plus",
     ctaUrl: "URL du bouton",
+    readMore: "Lire la suite",
   },
   tr: {
     welcomeBack: "Tekrar hoş geldiniz",
@@ -1735,6 +1739,7 @@ const translations = {
     ctaLabel: "Düğme Metni",
     ctaLabelPlaceholder: "Daha Fazla",
     ctaUrl: "Düğme URL'si",
+    readMore: "Devamını oku",
   },
   bs: {
     welcomeBack: "Dobro došli nazad",
@@ -2076,6 +2081,7 @@ const translations = {
     ctaLabel: "Tekst dugmeta",
     ctaLabelPlaceholder: "Saznaj više",
     ctaUrl: "URL dugmeta",
+    readMore: "Pročitaj više",
   },
   sr: {
     welcomeBack: "Добро дошли назад",
@@ -2417,6 +2423,7 @@ const translations = {
     ctaLabel: "Текст дугмета",
     ctaLabelPlaceholder: "Сазнај више",
     ctaUrl: "URL дугмета",
+    readMore: "Прочитај више",
   },
 };
 

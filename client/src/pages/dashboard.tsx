@@ -3,6 +3,7 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { 
@@ -49,6 +50,7 @@ export default function Dashboard() {
   const [recentFiles, setRecentFiles] = useState<FileOrder[]>([]);
   const [systemUpdates, setSystemUpdates] = useState<SystemUpdate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedUpdate, setSelectedUpdate] = useState<SystemUpdate | null>(null);
   const [stats, setStats] = useState({
     total: 0,
     processing: 0,
@@ -246,18 +248,27 @@ export default function Dashboard() {
                   <p className="text-sm text-muted-foreground leading-relaxed line-clamp-2">
                     {update.description}
                   </p>
-                  {update.ctaLabel && update.ctaUrl && (
-                    <a 
-                      href={update.ctaUrl} 
-                      target="_blank" 
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-primary hover:underline text-sm font-medium"
-                      data-testid={`dashboard-update-cta-${update.id}`}
+                  <div className="flex items-center gap-3">
+                    <button
+                      onClick={() => setSelectedUpdate(update)}
+                      className="text-primary hover:underline text-sm font-medium"
+                      data-testid={`button-read-more-${update.id}`}
                     >
-                      {update.ctaLabel}
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
+                      {t("readMore") || "Read more"}
+                    </button>
+                    {update.ctaLabel && update.ctaUrl && (
+                      <a 
+                        href={update.ctaUrl} 
+                        target="_blank" 
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-primary hover:underline text-sm font-medium"
+                        data-testid={`dashboard-update-cta-${update.id}`}
+                      >
+                        {update.ctaLabel}
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    )}
+                  </div>
                 </div>
               ))
             )}
@@ -266,6 +277,39 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={selectedUpdate !== null} onOpenChange={() => setSelectedUpdate(null)}>
+        <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>{selectedUpdate?.title}</DialogTitle>
+          </DialogHeader>
+          {selectedUpdate && (
+            <div className="space-y-4">
+              {selectedUpdate.imageUrl && (
+                <img 
+                  src={selectedUpdate.imageUrl} 
+                  alt={selectedUpdate.title} 
+                  className="w-full rounded-lg"
+                />
+              )}
+              <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">
+                {selectedUpdate.description}
+              </p>
+              {selectedUpdate.ctaLabel && selectedUpdate.ctaUrl && (
+                <a 
+                  href={selectedUpdate.ctaUrl} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-primary hover:underline text-sm font-medium"
+                >
+                  {selectedUpdate.ctaLabel}
+                  <ExternalLink className="h-3 w-3" />
+                </a>
+              )}
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <CompanyInfoCard />
     </DashboardLayout>
