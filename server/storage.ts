@@ -26,6 +26,7 @@ export interface IStorage {
   getAllCompanies(): Promise<Company[]>;
   updateCompanyStatus(id: number, status: string): Promise<Company | undefined>;
   updateCompanyProfile(id: number, data: Partial<Omit<Company, 'id' | 'password' | 'createdAt'>>): Promise<Company | undefined>;
+  deleteCompany(id: number): Promise<boolean>;
   
   createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction>;
   getCompanyTransactions(companyId: number, limit?: number): Promise<CreditTransaction[]>;
@@ -91,6 +92,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(companies.id, id))
       .returning();
     return company || undefined;
+  }
+
+  async deleteCompany(id: number): Promise<boolean> {
+    await db.delete(creditTransactions).where(eq(creditTransactions.companyId, id));
+    await db.delete(fileOrders).where(eq(fileOrders.companyId, id));
+    const result = await db.delete(companies).where(eq(companies.id, id)).returning();
+    return result.length > 0;
   }
 
   async createCreditTransaction(insertTransaction: InsertCreditTransaction): Promise<CreditTransaction> {

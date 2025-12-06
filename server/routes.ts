@@ -461,6 +461,27 @@ export async function registerRoutes(
     }
   });
 
+  app.delete("/api/admin/companies/:id", isAdmin, async (req, res) => {
+    try {
+      const companyId = parseInt(req.params.id);
+      const company = await storage.getCompany(companyId);
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      if (company.isAdmin) {
+        return res.status(400).json({ message: "Cannot delete admin users" });
+      }
+      const deleted = await storage.deleteCompany(companyId);
+      if (deleted) {
+        res.json({ success: true, message: "Company deleted successfully" });
+      } else {
+        res.status(500).json({ message: "Failed to delete company" });
+      }
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/admin/orders", isAdmin, async (req, res) => {
     try {
       const orders = await storage.getAllFileOrders();

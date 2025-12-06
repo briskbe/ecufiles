@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { ArrowLeft, Save, Plus, Minus, CheckCircle, XCircle, Building2, CreditCard, FileCode, History, Loader2, ChevronsUpDown, Check } from "lucide-react";
+import { ArrowLeft, Save, Plus, Minus, CheckCircle, XCircle, Building2, CreditCard, FileCode, History, Loader2, ChevronsUpDown, Check, Trash2, AlertTriangle } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
@@ -275,6 +275,9 @@ export default function AdminCompanyDetail() {
   const [creditDescription, setCreditDescription] = useState("");
   const [creditOperation, setCreditOperation] = useState<"add" | "remove">("add");
   const [countryOpen, setCountryOpen] = useState(false);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -433,6 +436,33 @@ export default function AdminCompanyDetail() {
     }
   };
 
+  const handleDeleteCompany = async () => {
+    if (!company || deleteConfirmText !== "DELETE") return;
+    
+    setIsDeleting(true);
+    try {
+      const res = await fetch(`/api/admin/companies/${id}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      
+      if (res.ok) {
+        toast({ title: t("success"), description: t("userDeleted") });
+        setDeleteDialogOpen(false);
+        setDeleteConfirmText("");
+        navigate("/admin/companies");
+      } else {
+        const error = await res.json();
+        toast({ title: t("error"), description: error.message || "Failed to delete user", variant: "destructive" });
+      }
+    } catch (error) {
+      console.error("Failed to delete company:", error);
+      toast({ title: t("error"), description: "Failed to delete user", variant: "destructive" });
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
   if (isLoading) {
     return (
       <DashboardLayout>
@@ -498,6 +528,16 @@ export default function AdminCompanyDetail() {
               {t("activate")}
             </Button>
           )}
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={() => setDeleteDialogOpen(true)}
+            className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
+            data-testid="button-delete-user"
+          >
+            <Trash2 className="h-4 w-4 mr-1" />
+            {t("delete")}
+          </Button>
         </div>
       </div>
 
@@ -861,6 +901,46 @@ export default function AdminCompanyDetail() {
               data-testid="button-confirm-credit"
             >
               {creditOperation === "add" ? t("addCredits") : t("removeCredits")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-destructive">
+              <AlertTriangle className="h-5 w-5" />
+              {t("deleteUser")}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4">
+              <p className="text-sm text-destructive font-medium">{t("deleteUserWarning")}</p>
+            </div>
+            <p className="text-sm text-muted-foreground">{t("deleteUserConfirm")}</p>
+            <div className="space-y-2">
+              <Label>{t("typeDeleteToConfirm")}</Label>
+              <Input
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                placeholder="DELETE"
+                data-testid="input-delete-confirm"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setDeleteDialogOpen(false); setDeleteConfirmText(""); }}>
+              {t("cancel")}
+            </Button>
+            <Button 
+              variant="destructive" 
+              onClick={handleDeleteCompany}
+              disabled={deleteConfirmText !== "DELETE" || isDeleting}
+              data-testid="button-confirm-delete"
+            >
+              {isDeleting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Trash2 className="h-4 w-4 mr-1" />}
+              {t("delete")}
             </Button>
           </DialogFooter>
         </DialogContent>
