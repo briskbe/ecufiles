@@ -13,11 +13,12 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Upload, Download, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock, X, Info } from "lucide-react";
+import { Upload, Download, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock, X, Info, PartyPopper } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
+import confetti from "canvas-confetti";
 import type { TuningGroup, TuningOption } from "@shared/schema";
 
 type VehicleDetails = {
@@ -106,6 +107,7 @@ export default function NewFile() {
   const [error, setError] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [additionalFiles, setAdditionalFiles] = useState<File[]>([]);
+  const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
   const [vehicleMake, setVehicleMake] = useState("");
   const [vehicleModel, setVehicleModel] = useState("");
@@ -512,7 +514,36 @@ export default function NewFile() {
       }
 
       await refreshUser();
-      setLocation("/files");
+      
+      // Show success dialog with confetti
+      setShowSuccessDialog(true);
+      
+      // Trigger confetti animation
+      const duration = 3000;
+      const animationEnd = Date.now() + duration;
+      const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+      const randomInRange = (min: number, max: number) => Math.random() * (max - min) + min;
+
+      const interval = setInterval(() => {
+        const timeLeft = animationEnd - Date.now();
+        if (timeLeft <= 0) {
+          clearInterval(interval);
+          return;
+        }
+        const particleCount = 50 * (timeLeft / duration);
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+        });
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+        });
+      }, 250);
+
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -1904,6 +1935,33 @@ export default function NewFile() {
               {t("noDataAvailable")}
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Success Dialog with Confetti */}
+      <Dialog open={showSuccessDialog} onOpenChange={setShowSuccessDialog}>
+        <DialogContent className="sm:max-w-md text-center">
+          <DialogHeader>
+            <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+              <PartyPopper className="h-8 w-8 text-green-600 dark:text-green-400" />
+            </div>
+            <DialogTitle className="text-2xl">{t("orderSuccess") || "Order Placed Successfully!"}</DialogTitle>
+            <DialogDescription className="text-base">
+              {t("orderSuccessMessage") || "Your tuning file request has been submitted. We'll process it as soon as possible."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-6">
+            <Button 
+              onClick={() => {
+                setShowSuccessDialog(false);
+                setLocation("/files");
+              }}
+              className="w-full"
+              data-testid="button-go-to-orders"
+            >
+              {t("viewOrders") || "View My Orders"}
+            </Button>
+          </div>
         </DialogContent>
       </Dialog>
     </DashboardLayout>

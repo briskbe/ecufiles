@@ -320,7 +320,9 @@ export async function registerRoutes(
         });
       }
 
-      const newBalance = company.creditBalance - creditsRequired;
+      // Round credits up to ensure minimum charge (schema uses integer type)
+      const creditsRounded = Math.ceil(creditsRequired);
+      const newBalance = company.creditBalance - creditsRounded;
       await storage.updateCompanyCredits(company.id, newBalance);
 
       // Create description with selected group names or legacy stage label
@@ -333,7 +335,7 @@ export async function registerRoutes(
       }
       await storage.createCreditTransaction({
         companyId: company.id,
-        amount: -creditsRequired,
+        amount: -creditsRounded,
         type: "usage",
         description: `File order: ${vehicleMake} ${vehicleModel} - ${serviceDescription}`,
         balanceAfter: newBalance,
@@ -355,7 +357,7 @@ export async function registerRoutes(
         originalFileUrl: req.file.path,
         modifiedFileUrl: null,
         status: "pending",
-        creditsUsed: creditsRequired,
+        creditsUsed: creditsRounded,
       });
 
       res.status(201).json({ order, newBalance });
