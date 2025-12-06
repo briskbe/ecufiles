@@ -3,39 +3,45 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth";
-import { ArrowRight, Check, X } from "lucide-react";
+import { ArrowRight, Check, X, ChevronsUpDown } from "lucide-react";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
 import generatedImage from "@assets/generated_images/dark_abstract_automotive_carbon_fiber_background_with_neon_accents.png";
 import logoUrl from '@assets/logoo_1765022925784.png';
 
 const EUROPEAN_COUNTRIES = [
-  "Germany",
-  "Netherlands",
-  "Belgium",
-  "France",
-  "Austria",
-  "Switzerland",
-  "Poland",
-  "Czech Republic",
-  "Italy",
-  "Spain",
-  "Portugal",
-  "United Kingdom",
-  "Ireland",
-  "Denmark",
-  "Sweden",
-  "Norway",
-  "Finland",
-  "Luxembourg",
-  "Greece",
-  "Hungary",
-  "Romania",
-  "Bulgaria",
-  "Croatia",
-  "Slovakia",
-  "Slovenia",
+  { name: "Germany", code: "DE" },
+  { name: "Netherlands", code: "NL" },
+  { name: "Belgium", code: "BE" },
+  { name: "France", code: "FR" },
+  { name: "Austria", code: "AT" },
+  { name: "Switzerland", code: "CH" },
+  { name: "Poland", code: "PL" },
+  { name: "Czech Republic", code: "CZ" },
+  { name: "Italy", code: "IT" },
+  { name: "Spain", code: "ES" },
+  { name: "Portugal", code: "PT" },
+  { name: "United Kingdom", code: "GB" },
+  { name: "Ireland", code: "IE" },
+  { name: "Denmark", code: "DK" },
+  { name: "Sweden", code: "SE" },
+  { name: "Norway", code: "NO" },
+  { name: "Finland", code: "FI" },
+  { name: "Luxembourg", code: "LU" },
+  { name: "Greece", code: "GR" },
+  { name: "Hungary", code: "HU" },
+  { name: "Romania", code: "RO" },
+  { name: "Bulgaria", code: "BG" },
+  { name: "Croatia", code: "HR" },
+  { name: "Slovakia", code: "SK" },
+  { name: "Slovenia", code: "SI" },
 ];
+
+function getFlagUrl(code: string) {
+  return `https://flagcdn.com/24x18/${code.toLowerCase()}.png`;
+}
 
 export default function AuthPage() {
   const { login, register, user, isLoading: authLoading } = useAuth();
@@ -60,6 +66,7 @@ export default function AuthPage() {
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [countryOpen, setCountryOpen] = useState(false);
 
   // Password validation
   const hasNumber = /\d/.test(password);
@@ -221,18 +228,61 @@ export default function AuthPage() {
                 {/* Country */}
                 <div className="space-y-2">
                   <Label htmlFor="country">Country *</Label>
-                  <Select value={country} onValueChange={setCountry} required>
-                    <SelectTrigger className="bg-muted/50" data-testid="select-country">
-                      <SelectValue placeholder="Select your country" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {EUROPEAN_COUNTRIES.map((c) => (
-                        <SelectItem key={c} value={c} data-testid={`option-country-${c.toLowerCase().replace(/\s+/g, '-')}`}>
-                          {c}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
+                  <Popover open={countryOpen} onOpenChange={setCountryOpen}>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        role="combobox"
+                        aria-expanded={countryOpen}
+                        className="w-full justify-between bg-muted/50 font-normal"
+                        data-testid="select-country"
+                      >
+                        {country ? (
+                          <span className="flex items-center gap-2">
+                            <img 
+                              src={getFlagUrl(EUROPEAN_COUNTRIES.find(c => c.name === country)?.code || '')} 
+                              alt="" 
+                              className="h-4 w-6 object-cover rounded-sm"
+                            />
+                            {country}
+                          </span>
+                        ) : (
+                          <span className="text-muted-foreground">Select your country</span>
+                        )}
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-full p-0" align="start">
+                      <Command>
+                        <CommandInput placeholder="Search country..." data-testid="input-country-search" />
+                        <CommandList>
+                          <CommandEmpty>No country found.</CommandEmpty>
+                          <CommandGroup>
+                            {EUROPEAN_COUNTRIES.map((c) => (
+                              <CommandItem
+                                key={c.code}
+                                value={c.name}
+                                onSelect={(currentValue) => {
+                                  setCountry(currentValue === country ? "" : currentValue);
+                                  setCountryOpen(false);
+                                }}
+                                className="flex items-center gap-2"
+                                data-testid={`option-country-${c.name.toLowerCase().replace(/\s+/g, '-')}`}
+                              >
+                                <img 
+                                  src={getFlagUrl(c.code)} 
+                                  alt={`${c.name} flag`} 
+                                  className="h-4 w-6 object-cover rounded-sm"
+                                />
+                                <span className={cn(country === c.name && "font-medium")}>{c.name}</span>
+                                {country === c.name && <Check className="ml-auto h-4 w-4" />}
+                              </CommandItem>
+                            ))}
+                          </CommandGroup>
+                        </CommandList>
+                      </Command>
+                    </PopoverContent>
+                  </Popover>
                 </div>
 
                 {/* Name fields */}
