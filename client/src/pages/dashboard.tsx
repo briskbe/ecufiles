@@ -16,7 +16,8 @@ import {
   Phone,
   MapPin,
   ExternalLink,
-  MessageCircle
+  MessageCircle,
+  Star
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -34,6 +35,11 @@ interface SystemUpdate {
   id: number;
   title: string;
   description: string;
+  publishedAt: string;
+  isHighlighted: boolean;
+  ctaLabel: string | null;
+  ctaUrl: string | null;
+  imageUrl: string | null;
   createdAt: string;
 }
 
@@ -212,14 +218,46 @@ export default function Dashboard() {
               <p className="text-sm text-muted-foreground text-center py-4">{t("noUpdatesYet")}</p>
             ) : (
               systemUpdates.map((update) => (
-                <div key={update.id} className="space-y-2" data-testid={`dashboard-update-${update.id}`}>
-                  <span className="text-xs font-mono text-primary">
-                    {new Date(update.createdAt).toLocaleDateString(undefined, { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase()}
-                  </span>
+                <div 
+                  key={update.id} 
+                  className={`space-y-2 p-3 rounded-lg ${update.isHighlighted ? 'bg-primary/10 border border-primary/30' : ''}`}
+                  data-testid={`dashboard-update-${update.id}`}
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-mono text-primary">
+                      {new Date(update.publishedAt).toLocaleDateString(undefined, { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase()}
+                    </span>
+                    {update.isHighlighted && (
+                      <Badge variant="secondary" className="bg-primary/20 text-primary text-xs gap-1">
+                        <Star className="h-3 w-3 fill-primary" />
+                        {t("highlightedPost") || "Pinned"}
+                      </Badge>
+                    )}
+                  </div>
                   <h4 className="font-medium">{update.title}</h4>
+                  {update.imageUrl && (
+                    <img 
+                      src={update.imageUrl} 
+                      alt={update.title} 
+                      className="w-full h-32 object-cover rounded-lg"
+                      data-testid={`dashboard-update-image-${update.id}`}
+                    />
+                  )}
                   <p className="text-sm text-muted-foreground leading-relaxed">
                     {update.description}
                   </p>
+                  {update.ctaLabel && update.ctaUrl && (
+                    <a 
+                      href={update.ctaUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1 text-primary hover:underline text-sm font-medium"
+                      data-testid={`dashboard-update-cta-${update.id}`}
+                    >
+                      {update.ctaLabel}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  )}
                 </div>
               ))
             )}
