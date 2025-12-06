@@ -19,6 +19,7 @@ export const companies = pgTable("companies", {
   postalCode: text("postal_code").notNull(),
   city: text("city").notNull(),
   phone: text("phone"),
+  contactPerson: text("contact_person"),
   isAdmin: boolean("is_admin").default(false).notNull(),
   status: text("status").default("active").notNull(),
   creditBalance: integer("credit_balance").default(0).notNull(),
@@ -28,6 +29,7 @@ export const companies = pgTable("companies", {
 export const companiesRelations = relations(companies, ({ many }) => ({
   creditTransactions: many(creditTransactions),
   fileOrders: many(fileOrders),
+  notifications: many(notifications),
 }));
 
 export const insertCompanySchema = createInsertSchema(companies).omit({
@@ -154,3 +156,29 @@ export const insertSystemUpdateSchema = createInsertSchema(systemUpdates).omit({
 
 export type InsertSystemUpdate = z.infer<typeof insertSystemUpdateSchema>;
 export type SystemUpdate = typeof systemUpdates.$inferSelect;
+
+export const notifications = pgTable("notifications", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id").notNull().references(() => companies.id),
+  title: text("title").notNull(),
+  message: text("message").notNull(),
+  type: text("type").notNull(),
+  isRead: boolean("is_read").default(false).notNull(),
+  relatedId: integer("related_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  company: one(companies, {
+    fields: [notifications.companyId],
+    references: [companies.id],
+  }),
+}));
+
+export const insertNotificationSchema = createInsertSchema(notifications).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Notification = typeof notifications.$inferSelect;

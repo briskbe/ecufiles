@@ -5,6 +5,7 @@ import {
   pricingConfig,
   openingHours,
   systemUpdates,
+  notifications,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -16,7 +17,9 @@ import {
   type OpeningHours,
   type InsertOpeningHours,
   type SystemUpdate,
-  type InsertSystemUpdate
+  type InsertSystemUpdate,
+  type Notification,
+  type InsertNotification
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -51,6 +54,13 @@ export interface IStorage {
   createSystemUpdate(data: InsertSystemUpdate): Promise<SystemUpdate>;
   updateSystemUpdate(id: number, data: Partial<InsertSystemUpdate>): Promise<SystemUpdate | undefined>;
   deleteSystemUpdate(id: number): Promise<boolean>;
+  
+  getCompanyNotifications(companyId: number): Promise<Notification[]>;
+  getUnreadNotificationCount(companyId: number): Promise<number>;
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  createNotificationsForAllCompanies(notification: Omit<InsertNotification, 'companyId'>): Promise<void>;
+  markNotificationAsRead(id: number, companyId: number): Promise<Notification | undefined>;
+  markAllNotificationsAsRead(companyId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -106,6 +116,7 @@ export class DatabaseStorage implements IStorage {
   async deleteCompany(id: number): Promise<boolean> {
     await db.delete(creditTransactions).where(eq(creditTransactions.companyId, id));
     await db.delete(fileOrders).where(eq(fileOrders.companyId, id));
+    await db.delete(notifications).where(eq(notifications.companyId, id));
     const result = await db.delete(companies).where(eq(companies.id, id)).returning();
     return result.length > 0;
   }
@@ -232,6 +243,55 @@ export class DatabaseStorage implements IStorage {
   async deleteSystemUpdate(id: number): Promise<boolean> {
     const result = await db.delete(systemUpdates).where(eq(systemUpdates.id, id)).returning();
     return result.length > 0;
+  }
+
+  async getCompanyNotifications(companyId: number): Promise<Notification[]> {
+    return await db
+      .select()
+      .from(notifications)
+      .where(eq(notifications.companyId, companyId))
+      .orderBy(desc(notifications.createdAt))
+      .limit(50);
+  }
+
+  async getUnreadNotificationCount(companyId: number): Promise<number> {
+    const result = await db
+      .select()
+      .from(notifications)
+      .where(and(eq(notifications.companyId, companyId), eq(notifications.isRead, false)));
+    return result.length;
+  }
+
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [created] = await db.insert(notifications).values(notification).returning();
+    return created;
+  }
+
+  async createNotificationsForAllCompanies(notification: Omit<InsertNotification, 'companyId'>): Promise<void> {
+    const allCompanies = await db.select({ id: companies.id }).from(companies).where(eq(companies.isAdmin, false));
+    if (allCompanies.length > 0) {
+      const notificationsToInsert = allCompanies.map(company => ({
+        ...notification,
+        companyId: company.id,
+      }));
+      await db.insert(notifications).values(notificationsToInsert);
+    }
+  }
+
+  async markNotificationAsRead(id: number, companyId: number): Promise<Notification | undefined> {
+    const [updated] = await db
+      .update(notifications)
+      .set({ isRead: true })
+      .where(and(eq(notifications.id, id), eq(notifications.companyId, companyId)))
+      .returning();
+    return updated || undefined;
+  }
+
+  async markAllNotificationsAsRead(companyId: number): Promise<void> {
+    await db
+      .update(notifications)
+      .set({ isRead: true })
+      .where(eq(notifications.companyId, companyId));
   }
 }
 

@@ -588,6 +588,15 @@ export async function registerRoutes(
       if (imageUrl) insertData.imageUrl = imageUrl;
       
       const update = await storage.createSystemUpdate(insertData);
+      
+      await storage.createNotificationsForAllCompanies({
+        title: title,
+        message: description.substring(0, 200) + (description.length > 200 ? '...' : ''),
+        type: 'system_update',
+        isRead: false,
+        relatedId: update.id,
+      });
+      
       res.status(201).json(update);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -637,6 +646,45 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Update not found" });
       }
       res.json({ success: true, message: "Update deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/notifications", isAuthenticated, async (req, res) => {
+    try {
+      const notifications = await storage.getCompanyNotifications(req.user!.id);
+      res.json(notifications);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/notifications/unread-count", isAuthenticated, async (req, res) => {
+    try {
+      const count = await storage.getUnreadNotificationCount(req.user!.id);
+      res.json({ count });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/notifications/:id/read", isAuthenticated, async (req, res) => {
+    try {
+      const notification = await storage.markNotificationAsRead(parseInt(req.params.id), req.user!.id);
+      if (!notification) {
+        return res.status(404).json({ message: "Notification not found" });
+      }
+      res.json(notification);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/notifications/read-all", isAuthenticated, async (req, res) => {
+    try {
+      await storage.markAllNotificationsAsRead(req.user!.id);
+      res.json({ success: true });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

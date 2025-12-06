@@ -56,6 +56,17 @@ interface OpeningHoursData {
   isClosed: boolean;
 }
 
+interface NotificationData {
+  id: number;
+  companyId: number;
+  title: string;
+  message: string;
+  type: string;
+  isRead: boolean;
+  relatedId: number | null;
+  createdAt: string;
+}
+
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [location] = useLocation();
@@ -63,6 +74,56 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const { t } = useI18n();
   const [openingHours, setOpeningHours] = useState<OpeningHoursData[]>([]);
   const [isOpen, setIsOpen] = useState<boolean | null>(null);
+  const [notifications, setNotifications] = useState<NotificationData[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [notificationOpen, setNotificationOpen] = useState(false);
+  
+  const isAdmin = user?.isAdmin || false;
+
+  useEffect(() => {
+    const fetchNotifications = async () => {
+      if (user?.isAdmin) return;
+      try {
+        const [notifRes, countRes] = await Promise.all([
+          fetch("/api/notifications", { credentials: "include" }),
+          fetch("/api/notifications/unread-count", { credentials: "include" })
+        ]);
+        if (notifRes.ok) {
+          const data = await notifRes.json();
+          setNotifications(data);
+        }
+        if (countRes.ok) {
+          const data = await countRes.json();
+          setUnreadCount(data.count);
+        }
+      } catch (error) {
+        console.error("Failed to fetch notifications:", error);
+      }
+    };
+    fetchNotifications();
+    const interval = setInterval(fetchNotifications, 60000);
+    return () => clearInterval(interval);
+  }, [user?.isAdmin]);
+
+  const markAsRead = async (id: number) => {
+    try {
+      await fetch(`/api/notifications/${id}/read`, { method: "PUT", credentials: "include" });
+      setNotifications(prev => prev.map(n => n.id === id ? { ...n, isRead: true } : n));
+      setUnreadCount(prev => Math.max(0, prev - 1));
+    } catch (error) {
+      console.error("Failed to mark notification as read:", error);
+    }
+  };
+
+  const markAllAsRead = async () => {
+    try {
+      await fetch("/api/notifications/read-all", { method: "PUT", credentials: "include" });
+      setNotifications(prev => prev.map(n => ({ ...n, isRead: true })));
+      setUnreadCount(0);
+    } catch (error) {
+      console.error("Failed to mark all notifications as read:", error);
+    }
+  };
 
   useEffect(() => {
     const fetchOpeningHours = async () => {
@@ -106,10 +167,24 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
   const closeSidebar = () => setIsSidebarOpen(false);
-  const isAdmin = user?.isAdmin || false;
 
-  const getInitials = (name: string) => {
+  const getInitials = (name: string | null | undefined) => {
+    if (!name) return 'U';
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+  };
+  
+  const formatNotificationTime = (dateStr: string) => {
+    const date = new Date(dateStr);
+    const now = new Date();
+    const diffMs = now.getTime() - date.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+    
+    if (diffMins < 1) return t("justNow") || "Just now";
+    if (diffMins < 60) return `${diffMins}m`;
+    if (diffHours < 24) return `${diffHours}h`;
+    return `${diffDays}d`;
   };
 
   return (
@@ -210,6 +285,60 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               </Badge>
             )}
             <LanguageSwitcher />
+            
+            {!isAdmin && (
+              <DropdownMenu open={notificationOpen} onOpenChange={setNotificationOpen}>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" className="relative" data-testid="button-notifications">
+                    <Bell className="h-5 w-5" />
+                    {unreadCount > 0 && (
+                      <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-medium">
+                        {unreadCount > 9 ? "9+" : unreadCount}
+                      </span>
+                    )}
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-80">
+                  <DropdownMenuLabel className="flex items-center justify-between">
+                    <span>{t("notifications")}</span>
+                    {unreadCount > 0 && (
+                      <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={markAllAsRead} data-testid="button-mark-all-read">
+                        {t("markAllAsRead")}
+                      </Button>
+                    )}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <ScrollArea className="max-h-80">
+                    {notifications.length === 0 ? (
+                      <div className="p-4 text-center text-muted-foreground text-sm">
+                        {t("noNotifications")}
+                      </div>
+                    ) : (
+                      notifications.map((notification) => (
+                        <DropdownMenuItem
+                          key={notification.id}
+                          className={`flex flex-col items-start gap-1 p-3 cursor-pointer ${!notification.isRead ? "bg-primary/5" : ""}`}
+                          onClick={() => {
+                            if (!notification.isRead) markAsRead(notification.id);
+                          }}
+                          data-testid={`notification-item-${notification.id}`}
+                        >
+                          <div className="flex items-center gap-2 w-full">
+                            {!notification.isRead && (
+                              <span className="h-2 w-2 rounded-full bg-primary flex-shrink-0" />
+                            )}
+                            <span className="font-medium text-sm flex-1">{notification.title}</span>
+                            <span className="text-xs text-muted-foreground">{formatNotificationTime(notification.createdAt)}</span>
+                          </div>
+                          <p className="text-xs text-muted-foreground line-clamp-2 pl-4">{notification.message}</p>
+                        </DropdownMenuItem>
+                      ))
+                    )}
+                  </ScrollArea>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+            
             <div className="h-6 w-px bg-border hidden sm:block" />
 
             <DropdownMenu>
