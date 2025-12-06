@@ -193,20 +193,24 @@ export default function AdminTuningOptions() {
 
   const handleCreditsChange = (value: string) => {
     setCredits(value);
-    const numCredits = parseFloat(value);
-    if (!isNaN(numCredits) && numCredits > 0) {
-      const activePackages = creditPackages.filter(p => p.isActive);
-      if (activePackages.length > 0) {
-        const sortedPackages = [...activePackages].sort((a, b) => a.sortOrder - b.sortOrder);
-        const basePricePerCredit = parseFloat(sortedPackages[0].pricePerCredit);
-        if (basePricePerCredit > 0) {
-          const calculatedPrice = (numCredits * basePricePerCredit).toFixed(2);
-          setPriceEuro(calculatedPrice);
+  };
+
+  useEffect(() => {
+    if (credits && creditPackages.length > 0) {
+      const numCredits = parseFloat(credits);
+      if (!isNaN(numCredits) && numCredits > 0) {
+        const activePackages = creditPackages.filter(p => p.isActive);
+        if (activePackages.length > 0) {
+          const sortedPackages = [...activePackages].sort((a, b) => a.sortOrder - b.sortOrder);
+          const basePricePerCredit = parseFloat(sortedPackages[0].pricePerCredit);
+          if (basePricePerCredit > 0) {
+            const calculatedPrice = (numCredits * basePricePerCredit).toFixed(2);
+            setPriceEuro(calculatedPrice);
+          }
         }
       }
     }
-  };
-
+  }, [credits, creditPackages]);
 
   useEffect(() => {
     const fetchGroupsForOptions = async () => {
