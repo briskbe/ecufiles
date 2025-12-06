@@ -16,6 +16,7 @@ import BuyCredits from "@/pages/credits";
 import AdminDashboard from "@/pages/admin-dashboard";
 import AdminOpeningHours from "@/pages/admin-opening-hours";
 import AdminUpdates from "@/pages/admin-updates";
+import AdminMemos from "@/pages/admin-memos";
 import AdminCompanies from "@/pages/admin-companies";
 import AdminFileServices from "@/pages/admin-file-services";
 import AdminCompanyDetail from "@/pages/admin-company-detail";
@@ -90,6 +91,12 @@ function Router() {
       <Route path="/admin/updates">
         <RequireAuth adminOnly>
           <AdminUpdates />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/memos">
+        <RequireAuth adminOnly>
+          <AdminMemos />
         </RequireAuth>
       </Route>
 
