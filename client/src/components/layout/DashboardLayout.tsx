@@ -19,7 +19,8 @@ import {
   ListOrdered,
   Settings,
   Shield,
-  Building2
+  Building2,
+  Clock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -91,6 +92,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavItem href="/admin" icon={<LayoutDashboard />} label={t("navOverview")} active={location === "/admin"} testId="nav-admin-overview" onNavigate={closeSidebar} />
                   <NavItem href="/admin/companies" icon={<Building2 />} label={t("navCompanies")} active={location === "/admin/companies"} testId="nav-admin-companies" onNavigate={closeSidebar} />
                   <NavItem href="/admin/orders" icon={<FileCode />} label={t("navFileOrders")} active={location === "/admin/orders"} testId="nav-admin-orders" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/opening-hours" icon={<Clock />} label={t("navOpeningHours")} active={location === "/admin/opening-hours"} testId="nav-admin-opening-hours" onNavigate={closeSidebar} />
                 </>
               ) : (
                 <>

@@ -13,6 +13,7 @@ import NewFile from "@/pages/new-file";
 import FileHistory from "@/pages/files";
 import BuyCredits from "@/pages/credits";
 import AdminDashboard from "@/pages/admin-dashboard";
+import AdminOpeningHours from "@/pages/admin-opening-hours";
 import PlaceholderPage from "@/pages/placeholder";
 
 function Router() {
@@ -59,6 +60,12 @@ function Router() {
       <Route path="/admin/orders">
         <RequireAuth adminOnly>
           <AdminDashboard />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/opening-hours">
+        <RequireAuth adminOnly>
+          <AdminOpeningHours />
         </RequireAuth>
       </Route>
 

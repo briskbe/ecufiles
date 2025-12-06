@@ -3,6 +3,7 @@ import {
   creditTransactions, 
   fileOrders, 
   pricingConfig,
+  openingHours,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -10,7 +11,9 @@ import {
   type FileOrder,
   type InsertFileOrder,
   type PricingConfig,
-  type InsertPricingConfig
+  type InsertPricingConfig,
+  type OpeningHours,
+  type InsertOpeningHours
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -34,6 +37,9 @@ export interface IStorage {
   
   getPricingConfig(): Promise<PricingConfig[]>;
   createPricingConfig(config: InsertPricingConfig): Promise<PricingConfig>;
+  
+  getOpeningHours(): Promise<OpeningHours[]>;
+  upsertOpeningHours(hours: InsertOpeningHours): Promise<OpeningHours>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -149,6 +155,32 @@ export class DatabaseStorage implements IStorage {
       .values(insertConfig)
       .returning();
     return config;
+  }
+
+  async getOpeningHours(): Promise<OpeningHours[]> {
+    return await db.select().from(openingHours).orderBy(openingHours.dayOfWeek);
+  }
+
+  async upsertOpeningHours(hours: InsertOpeningHours): Promise<OpeningHours> {
+    const existing = await db
+      .select()
+      .from(openingHours)
+      .where(eq(openingHours.dayOfWeek, hours.dayOfWeek));
+    
+    if (existing.length > 0) {
+      const [updated] = await db
+        .update(openingHours)
+        .set(hours)
+        .where(eq(openingHours.dayOfWeek, hours.dayOfWeek))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db
+        .insert(openingHours)
+        .values(hours)
+        .returning();
+      return created;
+    }
   }
 }
 

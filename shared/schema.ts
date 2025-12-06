@@ -119,3 +119,18 @@ export const insertPricingConfigSchema = createInsertSchema(pricingConfig).omit(
 
 export type InsertPricingConfig = z.infer<typeof insertPricingConfigSchema>;
 export type PricingConfig = typeof pricingConfig.$inferSelect;
+
+export const openingHours = pgTable("opening_hours", {
+  id: serial("id").primaryKey(),
+  dayOfWeek: integer("day_of_week").notNull().unique(),
+  openTime: text("open_time"),
+  closeTime: text("close_time"),
+  isClosed: boolean("is_closed").default(false).notNull(),
+});
+
+export const insertOpeningHoursSchema = createInsertSchema(openingHours).omit({
+  id: true,
+});
+
+export type InsertOpeningHours = z.infer<typeof insertOpeningHoursSchema>;
+export type OpeningHours = typeof openingHours.$inferSelect;

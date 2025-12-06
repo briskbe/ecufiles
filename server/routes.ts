@@ -437,5 +437,35 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/admin/opening-hours", isAdmin, async (req, res) => {
+    try {
+      const hours = await storage.getOpeningHours();
+      res.json(hours);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/opening-hours", isAdmin, async (req, res) => {
+    try {
+      const { dayOfWeek, openTime, closeTime, isClosed } = req.body;
+      
+      if (dayOfWeek === undefined || dayOfWeek < 0 || dayOfWeek > 6) {
+        return res.status(400).json({ message: "Invalid day of week (0-6)" });
+      }
+
+      const hours = await storage.upsertOpeningHours({
+        dayOfWeek,
+        openTime: isClosed ? null : openTime,
+        closeTime: isClosed ? null : closeTime,
+        isClosed: isClosed || false,
+      });
+
+      res.json(hours);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }
