@@ -77,11 +77,35 @@ export default function NewFile() {
   const [customEngine, setCustomEngine] = useState("");
   const [customEcu, setCustomEcu] = useState("");
 
+  const [engineHP, setEngineHP] = useState("");
+  const [engineKW, setEngineKW] = useState("");
+  const [vehicleYear, setVehicleYear] = useState("");
+  const [gearbox, setGearbox] = useState("");
+  const [licensePlate, setLicensePlate] = useState("");
+  const [octaneRating, setOctaneRating] = useState("");
+
   const [makeComboOpen, setMakeComboOpen] = useState(false);
   const [modelComboOpen, setModelComboOpen] = useState(false);
   const [generationComboOpen, setGenerationComboOpen] = useState(false);
   const [engineComboOpen, setEngineComboOpen] = useState(false);
   const [powerGainsModalOpen, setPowerGainsModalOpen] = useState(false);
+  const [yearComboOpen, setYearComboOpen] = useState(false);
+  const [octaneComboOpen, setOctaneComboOpen] = useState(false);
+
+  const years = useMemo(() => {
+    const yearList = [];
+    for (let y = 2026; y >= 1990; y--) {
+      yearList.push(y.toString());
+    }
+    return yearList;
+  }, []);
+
+  const octaneOptions = [
+    "91AKI / 95 RON",
+    "93AKI / 98 RON",
+    "95AKI / 102 RON",
+    "Racegas 100+ RON / 105+ RON"
+  ];
 
   const OTHER_VALUE = "___OTHER___";
 
@@ -235,6 +259,12 @@ export default function NewFile() {
     formData.append("tuningStage", tuningStage);
     formData.append("options", JSON.stringify(selectedOptions));
     formData.append("additionalComments", additionalComments);
+    formData.append("engineHP", engineHP);
+    formData.append("engineKW", engineKW);
+    formData.append("vehicleYear", vehicleYear);
+    formData.append("gearbox", gearbox);
+    formData.append("licensePlate", licensePlate);
+    formData.append("octaneRating", octaneRating);
 
     try {
       const res = await fetch("/api/files/upload", {
@@ -677,6 +707,162 @@ export default function NewFile() {
                     </div>
                   </>
                 )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("extraInformation")}</CardTitle>
+                <CardDescription>{t("extraInfoDesc")}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>{t("engineHP")} ({t("optional")})</Label>
+                    <Input
+                      placeholder="e.g. 150"
+                      value={engineHP}
+                      onChange={(e) => setEngineHP(e.target.value)}
+                      data-testid="input-engine-hp"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("engineKW")} ({t("optional")})</Label>
+                    <Input
+                      placeholder="e.g. 110"
+                      value={engineKW}
+                      onChange={(e) => setEngineKW(e.target.value)}
+                      data-testid="input-engine-kw"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>{t("year")}</Label>
+                    <Popover open={yearComboOpen} onOpenChange={setYearComboOpen}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={yearComboOpen}
+                          className="w-full justify-between font-normal"
+                          data-testid="select-year"
+                        >
+                          {vehicleYear ? (
+                            <span>{vehicleYear}</span>
+                          ) : (
+                            <span className="text-muted-foreground">{t("selectYear")}</span>
+                          )}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                        <Command>
+                          <CommandInput placeholder={t("search")} />
+                          <CommandList>
+                            <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
+                            <CommandGroup>
+                              {years.map((year) => (
+                                <CommandItem
+                                  key={year}
+                                  value={year}
+                                  onSelect={() => {
+                                    setVehicleYear(year);
+                                    setYearComboOpen(false);
+                                  }}
+                                >
+                                  <span>{year}</span>
+                                  <Check
+                                    className={cn(
+                                      "ml-auto h-4 w-4",
+                                      vehicleYear === year ? "opacity-100" : "opacity-0"
+                                    )}
+                                  />
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("gearboxType")}</Label>
+                    <Select value={gearbox} onValueChange={setGearbox}>
+                      <SelectTrigger data-testid="select-gearbox">
+                        <SelectValue placeholder={t("selectGearbox")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="manual">{t("manual")}</SelectItem>
+                        <SelectItem value="automatic">{t("automatic")}</SelectItem>
+                        <SelectItem value="semi-automatic">{t("semiAutomatic")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>{t("licensePlate")} ({t("optional")})</Label>
+                    <Input
+                      placeholder="e.g. AB-123-CD"
+                      className="font-mono uppercase"
+                      value={licensePlate}
+                      onChange={(e) => setLicensePlate(e.target.value)}
+                      data-testid="input-license-plate"
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("octaneRating")} ({t("optional")})</Label>
+                    <Popover open={octaneComboOpen} onOpenChange={setOctaneComboOpen}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={octaneComboOpen}
+                          className="w-full justify-between font-normal"
+                          data-testid="select-octane"
+                        >
+                          {octaneRating ? (
+                            <span>{octaneRating}</span>
+                          ) : (
+                            <span className="text-muted-foreground">{t("selectOctane")}</span>
+                          )}
+                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                        <Command>
+                          <CommandInput placeholder={t("search")} />
+                          <CommandList>
+                            <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
+                            <CommandGroup>
+                              {octaneOptions.map((option) => (
+                                <CommandItem
+                                  key={option}
+                                  value={option}
+                                  onSelect={() => {
+                                    setOctaneRating(option);
+                                    setOctaneComboOpen(false);
+                                  }}
+                                >
+                                  <span>{option}</span>
+                                  <Check
+                                    className={cn(
+                                      "ml-auto h-4 w-4",
+                                      octaneRating === option ? "opacity-100" : "opacity-0"
+                                    )}
+                                  />
+                                </CommandItem>
+                              ))}
+                            </CommandGroup>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
+                  </div>
+                </div>
               </CardContent>
             </Card>
 
