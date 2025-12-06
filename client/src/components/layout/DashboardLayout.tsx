@@ -41,6 +41,8 @@ interface DashboardLayoutProps {
   isAdmin?: boolean;
 }
 
+import logoUrl from '@assets/logoo_1765022925784.png';
+
 export default function DashboardLayout({ children, isAdmin = false }: DashboardLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [location] = useLocation();
@@ -56,14 +58,9 @@ export default function DashboardLayout({ children, isAdmin = false }: Dashboard
         } lg:relative lg:translate-x-0`}
       >
         <div className="h-full flex flex-col">
-          <div className="h-16 flex items-center px-6 border-b border-sidebar-border">
+          <div className="h-20 flex items-center px-6 border-b border-sidebar-border">
             <div className="flex items-center gap-2">
-              <div className="h-8 w-8 rounded-lg bg-primary flex items-center justify-center">
-                <Cpu className="h-5 w-5 text-primary-foreground" />
-              </div>
-              <span className="text-xl font-display font-bold tracking-wider text-sidebar-foreground">
-                TUNED<span className="text-primary">FLOW</span>
-              </span>
+              <img src={logoUrl} alt="HP Chiptuning Files" className="h-8 w-auto object-contain" />
             </div>
           </div>
 

@@ -7,6 +7,8 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Cpu, ArrowRight } from "lucide-react";
 import generatedImage from "@assets/generated_images/dark_abstract_automotive_carbon_fiber_background_with_neon_accents.png";
 
+import logoUrl from '@assets/logoo_1765022925784.png';
+
 export default function AuthPage() {
   const [, setLocation] = useLocation();
   const [isLoading, setIsLoading] = useState(false);
@@ -26,13 +28,8 @@ export default function AuthPage() {
       <div className="flex items-center justify-center p-8 bg-background">
         <div className="w-full max-w-md space-y-8">
           <div className="flex flex-col space-y-2 text-center lg:text-left">
-            <div className="flex items-center justify-center lg:justify-start gap-2 mb-4">
-              <div className="h-10 w-10 rounded-xl bg-primary flex items-center justify-center">
-                <Cpu className="h-6 w-6 text-primary-foreground" />
-              </div>
-              <span className="text-2xl font-display font-bold tracking-wider">
-                TUNED<span className="text-primary">FLOW</span>
-              </span>
+            <div className="flex items-center justify-center lg:justify-start gap-2 mb-8">
+               <img src={logoUrl} alt="HP Chiptuning Files" className="h-12 w-auto object-contain" />
             </div>
             <h1 className="text-3xl font-bold tracking-tight">Welcome back</h1>
             <p className="text-muted-foreground">Enter your credentials to access your dashboard</p>

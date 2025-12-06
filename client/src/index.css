@@ -50,52 +50,52 @@
 }
 
 :root {
-  /* Defaulting to Dark Mode aesthetic given the "Automotive/Tech" vibe */
-  --background: 222 47% 11%; /* Slate 950 */
-  --foreground: 210 40% 98%; /* Slate 50 */
+  /* Updated color scheme based on user request */
+  --background: 0 0% 13.7%; /* #232323 - Neutral Dark Grey */
+  --foreground: 0 0% 100%; /* White text for contrast */
 
-  --card: 222 47% 11%;
-  --card-foreground: 210 40% 98%;
+  --card: 0 0% 17%; /* Slightly lighter than bg for cards */
+  --card-foreground: 0 0% 100%;
 
-  --popover: 222 47% 11%;
-  --popover-foreground: 210 40% 98%;
+  --popover: 0 0% 13.7%;
+  --popover-foreground: 0 0% 100%;
 
-  --primary: 217 91% 60%; /* Blue 500 */
-  --primary-foreground: 222 47% 11%;
+  --primary: 46 100% 50%; /* #FFC300 - Vivid Yellow */
+  --primary-foreground: 0 0% 0%; /* Black text on yellow for legibility */
 
-  --secondary: 217 33% 17%; /* Slate 900 */
-  --secondary-foreground: 210 40% 98%;
+  --secondary: 0 0% 25%; /* Darker grey for secondary actions */
+  --secondary-foreground: 0 0% 100%;
 
-  --muted: 217 33% 17%;
-  --muted-foreground: 215 20% 65%;
+  --muted: 0 0% 20%;
+  --muted-foreground: 0 0% 65%;
 
-  --accent: 217 33% 17%;
-  --accent-foreground: 210 40% 98%;
+  --accent: 46 100% 50%;
+  --accent-foreground: 0 0% 0%;
 
   --destructive: 0 62.8% 30.6%;
-  --destructive-foreground: 210 40% 98%;
+  --destructive-foreground: 0 0% 100%;
 
-  --border: 217 33% 17%;
-  --input: 217 33% 17%;
-  --ring: 224.3 76.3% 48%;
+  --border: 0 0% 25%;
+  --input: 0 0% 20%;
+  --ring: 46 100% 50%;
 
   --radius: 0.5rem;
 
-  --sidebar: 222 47% 10%; /* Slightly darker than bg */
-  --sidebar-foreground: 210 40% 98%;
-  --sidebar-primary: 217 91% 60%;
-  --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-accent: 217 33% 17%;
-  --sidebar-accent-foreground: 210 40% 98%;
-  --sidebar-border: 217 33% 17%;
-  --sidebar-ring: 217 91% 60%;
+  --sidebar: 0 0% 11%; /* Slightly darker sidebar */
+  --sidebar-foreground: 0 0% 100%;
+  --sidebar-primary: 46 100% 50%;
+  --sidebar-primary-foreground: 0 0% 0%;
+  --sidebar-accent: 0 0% 20%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-border: 0 0% 20%;
+  --sidebar-ring: 46 100% 50%;
 
-  /* Chart colors for dashboards */
-  --chart-1: 220 70% 50%;
-  --chart-2: 160 60% 45%;
-  --chart-3: 30 80% 55%;
-  --chart-4: 280 65% 60%;
-  --chart-5: 340 75% 55%;
+  /* Chart colors adapted to yellow theme */
+  --chart-1: 46 100% 50%;
+  --chart-2: 0 0% 60%;
+  --chart-3: 0 0% 80%;
+  --chart-4: 0 0% 40%;
+  --chart-5: 0 0% 30%;
 }
 
 @layer base {
