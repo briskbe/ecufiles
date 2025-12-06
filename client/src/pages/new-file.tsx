@@ -88,6 +88,9 @@ export default function NewFile() {
   const [customReadMethod, setCustomReadMethod] = useState("");
   const [hardwareNumber, setHardwareNumber] = useState("");
   const [softwareNumber, setSoftwareNumber] = useState("");
+  const [serviceTimeframe, setServiceTimeframe] = useState("");
+  const [onDyno, setOnDyno] = useState("");
+  const [serviceInfo, setServiceInfo] = useState("");
 
   const [makeComboOpen, setMakeComboOpen] = useState(false);
   const [modelComboOpen, setModelComboOpen] = useState(false);
@@ -347,6 +350,9 @@ export default function NewFile() {
     formData.append("readMethod", finalReadMethod);
     formData.append("hardwareNumber", hardwareNumber);
     formData.append("softwareNumber", softwareNumber);
+    formData.append("serviceTimeframe", serviceTimeframe);
+    formData.append("onDyno", onDyno);
+    formData.append("serviceInfo", serviceInfo);
     additionalFiles.forEach((file, index) => {
       formData.append(`additionalFile${index}`, file);
     });
@@ -1192,6 +1198,52 @@ export default function NewFile() {
                       ))}
                     </div>
                   )}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>{t("serviceSection")}</CardTitle>
+                <CardDescription>{t("serviceSectionDesc")}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>{t("timeframe")}</Label>
+                    <Select value={serviceTimeframe} onValueChange={setServiceTimeframe}>
+                      <SelectTrigger data-testid="select-timeframe">
+                        <SelectValue placeholder={t("selectTimeframe")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="asap">{t("timeframeAsap")}</SelectItem>
+                        <SelectItem value="2-3hours">{t("timeframe2to3hours")}</SelectItem>
+                        <SelectItem value="5-6hours">{t("timeframe5to6hours")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("onDyno")}</Label>
+                    <Select value={onDyno} onValueChange={setOnDyno}>
+                      <SelectTrigger data-testid="select-on-dyno">
+                        <SelectValue placeholder={t("selectOnDyno")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="yes">{t("yes")}</SelectItem>
+                        <SelectItem value="no">{t("no")}</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>{t("serviceInfoLabel")} ({t("optional")})</Label>
+                  <Textarea
+                    placeholder={t("serviceInfoPlaceholder")}
+                    className="min-h-[100px]"
+                    value={serviceInfo}
+                    onChange={(e) => setServiceInfo(e.target.value)}
+                    data-testid="input-service-info"
+                  />
                 </div>
               </CardContent>
             </Card>
