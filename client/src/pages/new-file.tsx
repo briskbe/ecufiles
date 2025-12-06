@@ -860,7 +860,10 @@ export default function NewFile() {
               <CardFooter className="flex justify-end">
                 <Button 
                   onClick={() => setCurrentStep(1)} 
-                  disabled={!vehicleMake || !vehicleModel || (vehicleMake === OTHER_VALUE && !customMake) || (vehicleMake === OTHER_VALUE && !customModel)}
+                  disabled={
+                    !vehicleMake || 
+                    (vehicleMake === OTHER_VALUE ? (!customMake || !customModel) : !vehicleModel)
+                  }
                   data-testid="button-next-step-0"
                 >
                   {t("nextStep")}
