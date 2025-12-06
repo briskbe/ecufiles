@@ -364,7 +364,7 @@ export async function registerRoutes(
   app.post("/api/admin/companies/:id/credits", isAdmin, async (req, res) => {
     try {
       const { amount, description } = req.body;
-      if (typeof amount !== "number" || amount <= 0) {
+      if (typeof amount !== "number" || amount === 0) {
         return res.status(400).json({ message: "Invalid credit amount" });
       }
 
@@ -374,13 +374,22 @@ export async function registerRoutes(
       }
 
       const newBalance = company.creditBalance + amount;
+      if (newBalance < 0) {
+        return res.status(400).json({ message: "Cannot reduce balance below zero" });
+      }
+      
       await storage.updateCompanyCredits(company.id, newBalance);
+
+      const transactionType = amount > 0 ? "admin_grant" : "admin_deduction";
+      const defaultDescription = amount > 0 
+        ? `Admin granted ${amount} credits` 
+        : `Admin deducted ${Math.abs(amount)} credits`;
 
       const transaction = await storage.createCreditTransaction({
         companyId: company.id,
         amount,
-        type: "admin_grant",
-        description: description || `Admin granted ${amount} credits`,
+        type: transactionType,
+        description: description || defaultDescription,
         balanceAfter: newBalance,
       });
 

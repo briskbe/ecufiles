@@ -6,10 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
-import { Users, FileCode, Activity, Search, MoreHorizontal, CheckCircle, XCircle, Building2 } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Users, FileCode, Activity, Search, MoreHorizontal, CheckCircle, XCircle, Building2, Settings, Plus, Minus, Save, Clock, Phone, MapPin } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
+import { useToast } from "@/hooks/use-toast";
 
 interface Company {
   id: number;
@@ -37,13 +40,19 @@ interface FileOrder {
 export default function AdminDashboard() {
   const [location] = useLocation();
   const { t } = useI18n();
+  const { toast } = useToast();
   const [companies, setCompanies] = useState<Company[]>([]);
   const [orders, setOrders] = useState<FileOrder[]>([]);
   const [isLoadingCompanies, setIsLoadingCompanies] = useState(true);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  
+  const [creditDialogOpen, setCreditDialogOpen] = useState(false);
+  const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
+  const [creditAmount, setCreditAmount] = useState("");
+  const [creditOperation, setCreditOperation] = useState<"add" | "remove">("add");
 
-  const activeTab = location.includes("/orders") ? "orders" : location.includes("/companies") ? "companies" : "overview";
+  const activeTab = location.includes("/orders") ? "orders" : location.includes("/companies") ? "companies" : location.includes("/settings") ? "settings" : "overview";
 
   useEffect(() => {
     const fetchCompanies = async () => {
@@ -109,6 +118,53 @@ export default function AdminDashboard() {
       }
     } catch (error) {
       console.error("Failed to update order status:", error);
+    }
+  };
+
+  const openCreditDialog = (company: Company, operation: "add" | "remove") => {
+    setSelectedCompany(company);
+    setCreditOperation(operation);
+    setCreditAmount("");
+    setCreditDialogOpen(true);
+  };
+
+  const handleCreditChange = async () => {
+    if (!selectedCompany || !creditAmount) return;
+    
+    const amount = parseInt(creditAmount);
+    if (isNaN(amount) || amount <= 0) {
+      toast({ title: t("error"), description: "Please enter a valid amount", variant: "destructive" });
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/admin/companies/${selectedCompany.id}/credits`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ 
+          amount: creditOperation === "add" ? amount : -amount,
+          description: creditOperation === "add" ? "Admin credit addition" : "Admin credit deduction"
+        }),
+      });
+      
+      if (res.ok) {
+        const data = await res.json();
+        setCompanies(companies.map(c => 
+          c.id === selectedCompany.id ? { ...c, creditBalance: data.newBalance } : c
+        ));
+        toast({ 
+          title: t("success"), 
+          description: `${creditOperation === "add" ? "Added" : "Removed"} ${amount} credits ${creditOperation === "add" ? "to" : "from"} ${selectedCompany.name}` 
+        });
+        setCreditDialogOpen(false);
+      } else {
+        const error = await res.json();
+        toast({ title: t("error"), description: error.message || "Failed to update credits", variant: "destructive" });
+      }
+    } catch (error) {
+      console.error("Failed to update credits:", error);
+      toast({ title: t("error"), description: "Failed to update credits", variant: "destructive" });
     }
   };
 
@@ -191,6 +247,7 @@ export default function AdminDashboard() {
           <TabsTrigger value="overview">{t("overview")}</TabsTrigger>
           <TabsTrigger value="companies">{t("companies")}</TabsTrigger>
           <TabsTrigger value="orders">{t("fileOrders")}</TabsTrigger>
+          <TabsTrigger value="settings"><Settings className="h-4 w-4 mr-1" />{t("settings")}</TabsTrigger>
         </TabsList>
 
         <TabsContent value="overview" className="space-y-4">
@@ -315,6 +372,15 @@ export default function AdminDashboard() {
                             </Button>
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
+                            <DropdownMenuItem onClick={() => openCreditDialog(company, "add")}>
+                              <Plus className="mr-2 h-4 w-4" />
+                              {t("addCredits")}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem onClick={() => openCreditDialog(company, "remove")}>
+                              <Minus className="mr-2 h-4 w-4" />
+                              {t("removeCredits")}
+                            </DropdownMenuItem>
+                            <DropdownMenuSeparator />
                             {company.status === 'active' ? (
                               <DropdownMenuItem onClick={() => handleStatusChange(company.id, 'suspended')} className="text-destructive">
                                 <XCircle className="mr-2 h-4 w-4" />
@@ -427,7 +493,182 @@ export default function AdminDashboard() {
             )}
           </div>
         </TabsContent>
+
+        <TabsContent value="settings" className="space-y-4">
+          <div className="grid gap-6 md:grid-cols-2">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <FileCode className="h-5 w-5" />
+                  {t("servicePricing")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>{t("stage1Price")}</Label>
+                  <div className="flex items-center gap-2">
+                    <Input type="number" defaultValue="3" className="w-24" data-testid="input-stage1-price" />
+                    <span className="text-muted-foreground">{t("credits")}</span>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>{t("stage2Price")}</Label>
+                  <div className="flex items-center gap-2">
+                    <Input type="number" defaultValue="5" className="w-24" data-testid="input-stage2-price" />
+                    <span className="text-muted-foreground">{t("credits")}</span>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>{t("originalFilePrice")}</Label>
+                  <div className="flex items-center gap-2">
+                    <Input type="number" defaultValue="2" className="w-24" data-testid="input-original-price" />
+                    <span className="text-muted-foreground">{t("credits")}</span>
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>{t("additionalOptionPrice")}</Label>
+                  <div className="flex items-center gap-2">
+                    <Input type="number" defaultValue="1" className="w-24" data-testid="input-option-price" />
+                    <span className="text-muted-foreground">{t("creditsPerOption")}</span>
+                  </div>
+                </div>
+                <Button className="mt-4" data-testid="button-save-pricing">
+                  <Save className="mr-2 h-4 w-4" />
+                  {t("savePricing")}
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Clock className="h-5 w-5" />
+                  {t("openingHours")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>{t("weekdays")}</Label>
+                  <div className="flex items-center gap-2">
+                    <Input type="time" defaultValue="09:00" className="w-32" data-testid="input-weekday-open" />
+                    <span className="text-muted-foreground">-</span>
+                    <Input type="time" defaultValue="18:00" className="w-32" data-testid="input-weekday-close" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>{t("saturday")}</Label>
+                  <div className="flex items-center gap-2">
+                    <Input type="time" defaultValue="10:00" className="w-32" data-testid="input-saturday-open" />
+                    <span className="text-muted-foreground">-</span>
+                    <Input type="time" defaultValue="14:00" className="w-32" data-testid="input-saturday-close" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>{t("sunday")}</Label>
+                  <p className="text-sm text-muted-foreground">{t("closed")}</p>
+                </div>
+                <Button className="mt-4" data-testid="button-save-hours">
+                  <Save className="mr-2 h-4 w-4" />
+                  {t("saveHours")}
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Phone className="h-5 w-5" />
+                  {t("contactInfo")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>{t("phone")}</Label>
+                  <Input type="tel" defaultValue="+31 6 12345678" data-testid="input-phone" />
+                </div>
+                <div className="space-y-2">
+                  <Label>{t("email")}</Label>
+                  <Input type="email" defaultValue="info@tunedflow.com" data-testid="input-contact-email" />
+                </div>
+                <div className="space-y-2">
+                  <Label>{t("whatsapp")}</Label>
+                  <Input type="tel" defaultValue="+31 6 12345678" data-testid="input-whatsapp" />
+                </div>
+                <Button className="mt-4" data-testid="button-save-contact">
+                  <Save className="mr-2 h-4 w-4" />
+                  {t("saveContact")}
+                </Button>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MapPin className="h-5 w-5" />
+                  {t("address")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="space-y-2">
+                  <Label>{t("street")}</Label>
+                  <Input defaultValue="Industrieweg 123" data-testid="input-street" />
+                </div>
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label>{t("postalCode")}</Label>
+                    <Input defaultValue="1234 AB" data-testid="input-postal" />
+                  </div>
+                  <div className="space-y-2">
+                    <Label>{t("city")}</Label>
+                    <Input defaultValue="Amsterdam" data-testid="input-city" />
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <Label>{t("country")}</Label>
+                  <Input defaultValue="Netherlands" data-testid="input-country" />
+                </div>
+                <Button className="mt-4" data-testid="button-save-address">
+                  <Save className="mr-2 h-4 w-4" />
+                  {t("saveAddress")}
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </TabsContent>
       </Tabs>
+
+      <Dialog open={creditDialogOpen} onOpenChange={setCreditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {creditOperation === "add" ? t("addCredits") : t("removeCredits")} - {selectedCompany?.name}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>{t("currentBalance")}: <span className="font-mono font-bold">{selectedCompany?.creditBalance}</span> {t("credits")}</Label>
+            </div>
+            <div className="space-y-2">
+              <Label>{t("amount")}</Label>
+              <Input 
+                type="number" 
+                value={creditAmount} 
+                onChange={(e) => setCreditAmount(e.target.value)} 
+                placeholder={t("enterAmount")}
+                data-testid="input-credit-amount"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCreditDialogOpen(false)} data-testid="button-cancel-credits">
+              {t("cancel")}
+            </Button>
+            <Button onClick={handleCreditChange} data-testid="button-confirm-credits">
+              {creditOperation === "add" ? t("addCredits") : t("removeCredits")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }
