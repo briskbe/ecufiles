@@ -771,7 +771,7 @@ export default function AdminCompanyDetail() {
             <CardContent>
               {(() => {
                 const adminTransactions = transactions.filter(tx => 
-                  tx.type === 'admin_add' || tx.type === 'admin_remove'
+                  tx.type === 'admin_grant' || tx.type === 'admin_deduction'
                 ).slice(0, 10);
                 
                 if (adminTransactions.length === 0) {
