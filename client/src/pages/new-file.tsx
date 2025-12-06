@@ -1364,7 +1364,11 @@ export default function NewFile() {
                 <Button variant="outline" onClick={() => setCurrentStep(3)} data-testid="button-back-step-4">
                   {t("previousStep")}
                 </Button>
-                <Button onClick={() => setCurrentStep(5)} data-testid="button-next-step-4">
+                <Button 
+                  onClick={() => setCurrentStep(5)} 
+                  disabled={!serviceTimeframe || !onDyno}
+                  data-testid="button-next-step-4"
+                >
                   {t("nextStep")}
                 </Button>
               </CardFooter>
