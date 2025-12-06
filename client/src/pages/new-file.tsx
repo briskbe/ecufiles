@@ -440,14 +440,14 @@ export default function NewFile() {
                 <div className="flex items-center w-full">
                   <div
                     className={cn(
-                      "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium border-2 transition-colors cursor-pointer hover:scale-110",
+                      "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium border-2 transition-colors",
                       index < currentStep
-                        ? "bg-primary border-primary text-primary-foreground"
+                        ? "bg-primary border-primary text-primary-foreground cursor-pointer hover:scale-110"
                         : index === currentStep
                         ? "border-primary text-primary bg-primary/10"
                         : "border-muted-foreground/30 text-muted-foreground"
                     )}
-                    onClick={() => setCurrentStep(index)}
+                    onClick={() => index < currentStep && setCurrentStep(index)}
                     data-testid={`step-indicator-${index}`}
                   >
                     {index < currentStep ? (
