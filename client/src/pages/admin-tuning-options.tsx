@@ -207,22 +207,6 @@ export default function AdminTuningOptions() {
     }
   };
 
-  useEffect(() => {
-    if (credits && creditPackages.length > 0 && !editingOption) {
-      const numCredits = parseFloat(credits);
-      if (!isNaN(numCredits) && numCredits > 0) {
-        const activePackages = creditPackages.filter(p => p.isActive);
-        if (activePackages.length > 0) {
-          const sortedPackages = [...activePackages].sort((a, b) => a.sortOrder - b.sortOrder);
-          const basePricePerCredit = parseFloat(sortedPackages[0].pricePerCredit);
-          if (basePricePerCredit > 0) {
-            const calculatedPrice = (numCredits * basePricePerCredit).toFixed(2);
-            setPriceEuro(calculatedPrice);
-          }
-        }
-      }
-    }
-  }, [creditPackages, credits, editingOption]);
 
   useEffect(() => {
     const fetchGroupsForOptions = async () => {
