@@ -17,6 +17,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
+import type { TuningGroup, TuningOption } from "@shared/schema";
 
 type VehicleDetails = {
   name: string;
@@ -232,11 +233,24 @@ export default function NewFile() {
     enabled: !!canShowPowerGains,
   });
 
-  const [options, setOptions] = useState({
-    dpf: false,
-    egr: false,
-    adblue: false,
-    vmax: false,
+  const [selectedOptions, setSelectedOptions] = useState<number[]>([]);
+
+  const { data: tuningGroups = [] } = useQuery<TuningGroup[]>({
+    queryKey: ["/api/tuning-groups"],
+    queryFn: async () => {
+      const res = await fetch("/api/tuning-groups", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch tuning groups");
+      return res.json();
+    },
+  });
+
+  const { data: tuningOptions = [] } = useQuery<TuningOption[]>({
+    queryKey: ["/api/tuning-options"],
+    queryFn: async () => {
+      const res = await fetch("/api/tuning-options", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch tuning options");
+      return res.json();
+    },
   });
 
   const { data: vehicleData, isLoading: vehicleDataLoading } = useQuery<VehicleData>({
@@ -311,11 +325,13 @@ export default function NewFile() {
     setEcuType("");
   }, [engine]);
 
-  const stagePrices: Record<string, number> = { stage1: 3, stage2: 5, original: 2 };
-  const optionPrice = 1;
-
-  const selectedOptions = Object.entries(options).filter(([, v]) => v).map(([k]) => k);
-  const totalCredits = (stagePrices[tuningStage] || 3) + selectedOptions.length * optionPrice;
+  const selectedGroup = tuningGroups.find(g => g.id.toString() === tuningStage);
+  const groupCredits = selectedGroup ? parseFloat(selectedGroup.credits) : 0;
+  const optionsCredits = selectedOptions.reduce((sum, optId) => {
+    const opt = tuningOptions.find(o => o.id === optId);
+    return sum + (opt ? parseFloat(opt.credits) : 0);
+  }, 0);
+  const totalCredits = groupCredits + optionsCredits;
 
   const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
 
@@ -1454,65 +1470,74 @@ export default function NewFile() {
               <CardContent className="space-y-6">
                 <div className="space-y-4">
                   <Label className="text-base">{t("tuningStage")} *</Label>
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                    {[
-                      { id: "stage1", label: t("stage1"), desc: t("softwareOptimization"), credits: 3 },
-                      { id: "stage2", label: t("stage2"), desc: t("exhaustIntakeMods"), credits: 5 },
-                      { id: "original", label: t("originalFile"), desc: t("restoreStock"), credits: 2 },
-                    ].map((stage) => (
-                      <div key={stage.id} className="relative">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                    {tuningGroups.map((group) => (
+                      <div key={group.id} className="relative">
                         <input
                           type="radio"
                           name="stage"
-                          id={stage.id}
+                          id={`group-${group.id}`}
                           className="peer sr-only"
-                          checked={tuningStage === stage.id}
-                          onChange={() => setTuningStage(stage.id)}
+                          checked={tuningStage === group.id.toString()}
+                          onChange={() => setTuningStage(group.id.toString())}
                         />
                         <Label
-                          htmlFor={stage.id}
+                          htmlFor={`group-${group.id}`}
                           className={`flex flex-col sm:items-center justify-between rounded-md border-2 bg-popover p-3 sm:p-4 hover:bg-accent hover:text-accent-foreground cursor-pointer h-full ${
-                            tuningStage === stage.id ? "border-primary" : "border-muted"
+                            tuningStage === group.id.toString() ? "border-primary" : "border-muted"
                           }`}
-                          data-testid={`radio-${stage.id}`}
+                          data-testid={`radio-group-${group.id}`}
                         >
                           <div className="flex sm:flex-col items-center sm:items-center gap-3 sm:gap-0 w-full">
-                            <span className="font-bold text-base sm:text-lg sm:mb-1">{stage.label}</span>
-                            <span className="text-xs text-muted-foreground sm:text-center hidden sm:block">{stage.desc}</span>
-                            <span className="ml-auto sm:ml-0 sm:mt-2 text-sm font-bold text-primary">{stage.credits} Credits</span>
+                            <span className="font-bold text-base sm:text-lg sm:mb-1 text-center">{group.name}</span>
+                            {group.description && (
+                              <span className="text-xs text-muted-foreground sm:text-center hidden sm:block">{group.description}</span>
+                            )}
+                            <span className="ml-auto sm:ml-0 sm:mt-2 text-sm font-bold text-primary">{group.credits} Credits</span>
                           </div>
                         </Label>
                       </div>
                     ))}
                   </div>
+                  {tuningGroups.length === 0 && (
+                    <p className="text-sm text-muted-foreground">{t("noTuningGroupsAvailable")}</p>
+                  )}
                 </div>
 
-                <Separator />
-
-                <div className="space-y-4">
-                  <Label className="text-base">{t("additionalOptions")} ({t("perCreditEach")})</Label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    {[
-                      { id: "dpf", label: t("dpfOff"), desc: t("dpfDesc") },
-                      { id: "egr", label: t("egrOff"), desc: t("egrDesc") },
-                      { id: "adblue", label: t("adblueOff"), desc: t("adblueDesc") },
-                      { id: "vmax", label: t("vmaxOff"), desc: t("vmaxDesc") },
-                    ].map((opt) => (
-                      <div key={opt.id} className="flex items-start space-x-3 space-y-0">
-                        <Checkbox
-                          id={opt.id}
-                          checked={options[opt.id as keyof typeof options]}
-                          onCheckedChange={(checked) => setOptions({ ...options, [opt.id]: checked })}
-                          data-testid={`checkbox-${opt.id}`}
-                        />
-                        <div className="grid gap-1.5 leading-none">
-                          <Label htmlFor={opt.id} className="font-medium cursor-pointer">{opt.label}</Label>
-                          <p className="text-xs text-muted-foreground">{opt.desc}</p>
-                        </div>
+                {tuningOptions.length > 0 && (
+                  <>
+                    <Separator />
+                    <div className="space-y-4">
+                      <Label className="text-base">{t("additionalOptions")}</Label>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        {tuningOptions.map((opt) => (
+                          <div key={opt.id} className="flex items-start space-x-3 space-y-0">
+                            <Checkbox
+                              id={`option-${opt.id}`}
+                              checked={selectedOptions.includes(opt.id)}
+                              onCheckedChange={(checked) => {
+                                if (checked) {
+                                  setSelectedOptions([...selectedOptions, opt.id]);
+                                } else {
+                                  setSelectedOptions(selectedOptions.filter(id => id !== opt.id));
+                                }
+                              }}
+                              data-testid={`checkbox-option-${opt.id}`}
+                            />
+                            <div className="grid gap-1.5 leading-none">
+                              <Label htmlFor={`option-${opt.id}`} className="font-medium cursor-pointer">
+                                {opt.name} <span className="text-primary font-bold">({opt.credits} Credits)</span>
+                              </Label>
+                              {opt.description && (
+                                <p className="text-xs text-muted-foreground">{opt.description}</p>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    ))}
-                  </div>
-                </div>
+                    </div>
+                  </>
+                )}
 
                 <div className="space-y-2">
                   <Label>{t("additionalComments")}</Label>
@@ -1543,15 +1568,15 @@ export default function NewFile() {
                 <CardContent className="space-y-4">
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">{t("service")}</span>
-                    <span>{tuningStage.charAt(0).toUpperCase() + tuningStage.slice(1)} {t("tuning")}</span>
+                    <span>{selectedGroup?.name || t("selectTuningStage")}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">{t("baseCost")}</span>
-                    <span>{stagePrices[tuningStage] || 3} {t("credits")}</span>
+                    <span>{groupCredits} {t("credits")}</span>
                   </div>
                   <div className="flex justify-between text-sm">
                     <span className="text-muted-foreground">{t("options")} ({selectedOptions.length})</span>
-                    <span>{selectedOptions.length * optionPrice} {t("credits")}</span>
+                    <span>{optionsCredits.toFixed(2)} {t("credits")}</span>
                   </div>
                   <Separator />
                   <div className="flex justify-between font-bold text-lg">
