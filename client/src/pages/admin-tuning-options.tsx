@@ -37,7 +37,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { TuningOption, TuningGroup } from "@shared/schema";
+import type { TuningOption, TuningGroup, CreditPackage } from "@shared/schema";
 import {
   DndContext,
   closestCenter,
@@ -174,6 +174,33 @@ export default function AdminTuningOptions() {
       return res.json();
     },
   });
+
+  const { data: creditPackages = [] } = useQuery<CreditPackage[]>({
+    queryKey: ["/api/admin/credit-prices"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/credit-prices", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch credit prices");
+      return res.json();
+    },
+  });
+
+  const getBasePricePerCredit = (): number => {
+    const activePackages = creditPackages.filter(p => p.isActive);
+    if (activePackages.length === 0) return 0;
+    const sortedPackages = [...activePackages].sort((a, b) => a.sortOrder - b.sortOrder);
+    return parseFloat(sortedPackages[0].pricePerCredit);
+  };
+
+  const handleCreditsChange = (value: string) => {
+    setCredits(value);
+    if (value) {
+      const basePricePerCredit = getBasePricePerCredit();
+      if (basePricePerCredit > 0) {
+        const calculatedPrice = (parseFloat(value) * basePricePerCredit).toFixed(2);
+        setPriceEuro(calculatedPrice);
+      }
+    }
+  };
 
   useEffect(() => {
     const fetchGroupsForOptions = async () => {
@@ -481,7 +508,7 @@ export default function AdminTuningOptions() {
                   min="0"
                   step="0.01"
                   value={credits}
-                  onChange={(e) => setCredits(e.target.value)}
+                  onChange={(e) => handleCreditsChange(e.target.value)}
                   placeholder="1.5"
                   data-testid="input-credits"
                 />
