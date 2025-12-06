@@ -1,18 +1,113 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean, jsonb, serial } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
+export const companies = pgTable("companies", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
   password: text("password").notNull(),
+  contactPerson: text("contact_person"),
+  phone: text("phone"),
+  isAdmin: boolean("is_admin").default(false).notNull(),
+  status: text("status").default("active").notNull(),
+  creditBalance: integer("credit_balance").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const companiesRelations = relations(companies, ({ many }) => ({
+  creditTransactions: many(creditTransactions),
+  fileOrders: many(fileOrders),
+}));
+
+export const insertCompanySchema = createInsertSchema(companies).omit({
+  id: true,
+  createdAt: true,
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(1),
+});
+
+export type InsertCompany = z.infer<typeof insertCompanySchema>;
+export type Company = typeof companies.$inferSelect;
+
+export const creditTransactions = pgTable("credit_transactions", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id").notNull().references(() => companies.id),
+  amount: integer("amount").notNull(),
+  type: text("type").notNull(),
+  description: text("description"),
+  balanceAfter: integer("balance_after").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const creditTransactionsRelations = relations(creditTransactions, ({ one }) => ({
+  company: one(companies, {
+    fields: [creditTransactions.companyId],
+    references: [companies.id],
+  }),
+}));
+
+export const insertCreditTransactionSchema = createInsertSchema(creditTransactions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertCreditTransaction = z.infer<typeof insertCreditTransactionSchema>;
+export type CreditTransaction = typeof creditTransactions.$inferSelect;
+
+export const fileOrders = pgTable("file_orders", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id").notNull().references(() => companies.id),
+  vehicleMake: text("vehicle_make").notNull(),
+  vehicleModel: text("vehicle_model").notNull(),
+  vehicleGeneration: text("vehicle_generation"),
+  engine: text("engine"),
+  vin: text("vin"),
+  ecuType: text("ecu_type"),
+  toolUsed: text("tool_used"),
+  tuningStage: text("tuning_stage").notNull(),
+  options: jsonb("options").$type<string[]>().default([]),
+  additionalComments: text("additional_comments"),
+  originalFileName: text("original_file_name"),
+  originalFileUrl: text("original_file_url"),
+  modifiedFileUrl: text("modified_file_url"),
+  status: text("status").default("pending").notNull(),
+  creditsUsed: integer("credits_used").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  completedAt: timestamp("completed_at"),
+});
+
+export const fileOrdersRelations = relations(fileOrders, ({ one }) => ({
+  company: one(companies, {
+    fields: [fileOrders.companyId],
+    references: [companies.id],
+  }),
+}));
+
+export const insertFileOrderSchema = createInsertSchema(fileOrders).omit({
+  id: true,
+  createdAt: true,
+  completedAt: true,
+});
+
+export type InsertFileOrder = z.infer<typeof insertFileOrderSchema>;
+export type FileOrder = typeof fileOrders.$inferSelect;
+
+export const pricingConfig = pgTable("pricing_config", {
+  id: serial("id").primaryKey(),
+  serviceType: text("service_type").notNull().unique(),
+  credits: integer("credits").notNull(),
+  description: text("description"),
+});
+
+export const insertPricingConfigSchema = createInsertSchema(pricingConfig).omit({
+  id: true,
+});
+
+export type InsertPricingConfig = z.infer<typeof insertPricingConfigSchema>;
+export type PricingConfig = typeof pricingConfig.$inferSelect;

@@ -1,38 +1,155 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { 
+  companies, 
+  creditTransactions, 
+  fileOrders, 
+  pricingConfig,
+  type Company, 
+  type InsertCompany,
+  type CreditTransaction,
+  type InsertCreditTransaction,
+  type FileOrder,
+  type InsertFileOrder,
+  type PricingConfig,
+  type InsertPricingConfig
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  getCompany(id: number): Promise<Company | undefined>;
+  getCompanyByEmail(email: string): Promise<Company | undefined>;
+  createCompany(company: InsertCompany): Promise<Company>;
+  updateCompanyCredits(id: number, newBalance: number): Promise<Company | undefined>;
+  getAllCompanies(): Promise<Company[]>;
+  updateCompanyStatus(id: number, status: string): Promise<Company | undefined>;
+  
+  createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction>;
+  getCompanyTransactions(companyId: number, limit?: number): Promise<CreditTransaction[]>;
+  
+  createFileOrder(order: InsertFileOrder): Promise<FileOrder>;
+  getFileOrder(id: number): Promise<FileOrder | undefined>;
+  getCompanyFileOrders(companyId: number): Promise<FileOrder[]>;
+  getAllFileOrders(): Promise<FileOrder[]>;
+  updateFileOrderStatus(id: number, status: string, modifiedFileUrl?: string): Promise<FileOrder | undefined>;
+  
+  getPricingConfig(): Promise<PricingConfig[]>;
+  createPricingConfig(config: InsertPricingConfig): Promise<PricingConfig>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  async getCompany(id: number): Promise<Company | undefined> {
+    const [company] = await db.select().from(companies).where(eq(companies.id, id));
+    return company || undefined;
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async getCompanyByEmail(email: string): Promise<Company | undefined> {
+    const [company] = await db.select().from(companies).where(eq(companies.email, email));
+    return company || undefined;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  async createCompany(insertCompany: InsertCompany): Promise<Company> {
+    const [company] = await db
+      .insert(companies)
+      .values(insertCompany)
+      .returning();
+    return company;
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async updateCompanyCredits(id: number, newBalance: number): Promise<Company | undefined> {
+    const [company] = await db
+      .update(companies)
+      .set({ creditBalance: newBalance })
+      .where(eq(companies.id, id))
+      .returning();
+    return company || undefined;
+  }
+
+  async getAllCompanies(): Promise<Company[]> {
+    return await db.select().from(companies).orderBy(desc(companies.createdAt));
+  }
+
+  async updateCompanyStatus(id: number, status: string): Promise<Company | undefined> {
+    const [company] = await db
+      .update(companies)
+      .set({ status })
+      .where(eq(companies.id, id))
+      .returning();
+    return company || undefined;
+  }
+
+  async createCreditTransaction(insertTransaction: InsertCreditTransaction): Promise<CreditTransaction> {
+    const [transaction] = await db
+      .insert(creditTransactions)
+      .values(insertTransaction)
+      .returning();
+    return transaction;
+  }
+
+  async getCompanyTransactions(companyId: number, limit: number = 50): Promise<CreditTransaction[]> {
+    return await db
+      .select()
+      .from(creditTransactions)
+      .where(eq(creditTransactions.companyId, companyId))
+      .orderBy(desc(creditTransactions.createdAt))
+      .limit(limit);
+  }
+
+  async createFileOrder(insertOrder: InsertFileOrder): Promise<FileOrder> {
+    const [order] = await db
+      .insert(fileOrders)
+      .values(insertOrder)
+      .returning();
+    return order;
+  }
+
+  async getFileOrder(id: number): Promise<FileOrder | undefined> {
+    const [order] = await db.select().from(fileOrders).where(eq(fileOrders.id, id));
+    return order || undefined;
+  }
+
+  async getCompanyFileOrders(companyId: number): Promise<FileOrder[]> {
+    return await db
+      .select()
+      .from(fileOrders)
+      .where(eq(fileOrders.companyId, companyId))
+      .orderBy(desc(fileOrders.createdAt));
+  }
+
+  async getAllFileOrders(): Promise<FileOrder[]> {
+    return await db
+      .select()
+      .from(fileOrders)
+      .orderBy(desc(fileOrders.createdAt));
+  }
+
+  async updateFileOrderStatus(id: number, status: string, modifiedFileUrl?: string): Promise<FileOrder | undefined> {
+    const updateData: Partial<typeof fileOrders.$inferInsert> = { status };
+    if (status === 'completed') {
+      updateData.completedAt = new Date();
+      if (modifiedFileUrl) {
+        updateData.modifiedFileUrl = modifiedFileUrl;
+      }
+    }
+    
+    const [order] = await db
+      .update(fileOrders)
+      .set(updateData)
+      .where(eq(fileOrders.id, id))
+      .returning();
+    return order || undefined;
+  }
+
+  async getPricingConfig(): Promise<PricingConfig[]> {
+    return await db.select().from(pricingConfig);
+  }
+
+  async createPricingConfig(insertConfig: InsertPricingConfig): Promise<PricingConfig> {
+    const [config] = await db
+      .insert(pricingConfig)
+      .values(insertConfig)
+      .returning();
+    return config;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
