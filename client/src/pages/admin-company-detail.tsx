@@ -788,7 +788,7 @@ export default function AdminCompanyDetail() {
                     {adminTransactions.map(tx => (
                       <div key={tx.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50" data-testid={`admin-tx-${tx.id}`}>
                         <div className="flex-1">
-                          <p className="text-sm font-medium">{tx.description || (tx.amount > 0 ? t("addCredits") : t("removeCredits"))}</p>
+                          <p className="text-sm font-medium">{tx.description || (tx.amount > 0 ? t("adminCreditAddition") : t("adminCreditDeduction"))}</p>
                           <p className="text-xs text-muted-foreground">{formatDate(tx.createdAt)}</p>
                         </div>
                         <div className={`font-mono font-bold ${tx.amount > 0 ? 'text-green-500' : 'text-red-500'}`}>

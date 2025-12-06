@@ -346,6 +346,8 @@ const translations = {
     userDeleted: "User deleted successfully",
     recentCreditChanges: "Recent Credit Changes",
     noAdminCreditHistory: "No credit adjustments yet",
+    adminCreditAddition: "Admin credit addition",
+    adminCreditDeduction: "Admin credit deduction",
   },
   de: {
     welcomeBack: "Willkommen zurück",
@@ -662,6 +664,8 @@ const translations = {
     userDeleted: "Benutzer erfolgreich gelöscht",
     recentCreditChanges: "Letzte Guthabenänderungen",
     noAdminCreditHistory: "Noch keine Guthabenanpassungen",
+    adminCreditAddition: "Admin Guthaben hinzugefügt",
+    adminCreditDeduction: "Admin Guthaben abgezogen",
   },
   nl: {
     welcomeBack: "Welkom terug",
@@ -978,6 +982,8 @@ const translations = {
     userDeleted: "Gebruiker succesvol verwijderd",
     recentCreditChanges: "Recente creditwijzigingen",
     noAdminCreditHistory: "Nog geen creditaanpassingen",
+    adminCreditAddition: "Admin credit toevoeging",
+    adminCreditDeduction: "Admin credit aftrek",
   },
   fr: {
     welcomeBack: "Bon retour",
@@ -1294,6 +1300,8 @@ const translations = {
     userDeleted: "Utilisateur supprimé avec succès",
     recentCreditChanges: "Modifications de crédits récentes",
     noAdminCreditHistory: "Aucun ajustement de crédit",
+    adminCreditAddition: "Ajout de crédits admin",
+    adminCreditDeduction: "Déduction de crédits admin",
   },
   tr: {
     welcomeBack: "Tekrar hoş geldiniz",
@@ -1610,6 +1618,8 @@ const translations = {
     userDeleted: "Kullanıcı başarıyla silindi",
     recentCreditChanges: "Son Kredi Değişiklikleri",
     noAdminCreditHistory: "Henüz kredi düzenlemesi yok",
+    adminCreditAddition: "Admin kredi ekleme",
+    adminCreditDeduction: "Admin kredi kesinti",
   },
   bs: {
     welcomeBack: "Dobro došli nazad",
@@ -1926,6 +1936,8 @@ const translations = {
     userDeleted: "Korisnik uspješno obrisan",
     recentCreditChanges: "Nedavne promjene kredita",
     noAdminCreditHistory: "Još nema promjena kredita",
+    adminCreditAddition: "Admin dodavanje kredita",
+    adminCreditDeduction: "Admin oduzimanje kredita",
   },
   sr: {
     welcomeBack: "Добро дошли назад",
@@ -2242,6 +2254,8 @@ const translations = {
     userDeleted: "Корисник успешно обрисан",
     recentCreditChanges: "Недавне промене кредита",
     noAdminCreditHistory: "Још нема промена кредита",
+    adminCreditAddition: "Админ додавање кредита",
+    adminCreditDeduction: "Админ одузимање кредита",
   },
 };
 
