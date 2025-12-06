@@ -101,6 +101,16 @@ export default function NewFile() {
   const [octaneComboOpen, setOctaneComboOpen] = useState(false);
   const [readMethodComboOpen, setReadMethodComboOpen] = useState(false);
 
+  const [currentStep, setCurrentStep] = useState(0);
+  const steps = [
+    { key: "stepVehicle", label: t("stepVehicle") },
+    { key: "stepExtra", label: t("stepExtra") },
+    { key: "stepEcu", label: t("stepEcu") },
+    { key: "stepUpload", label: t("stepUpload") },
+    { key: "stepService", label: t("stepService") },
+    { key: "stepOptions", label: t("stepOptions") },
+  ];
+
   const years = useMemo(() => {
     const yearList = [];
     for (let y = 2026; y >= 1990; y--) {
@@ -392,8 +402,56 @@ export default function NewFile() {
           </div>
         )}
 
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-sm text-muted-foreground">{currentStep + 1} {t("stepOf")} {steps.length}</span>
+          </div>
+          <div className="flex items-center gap-2">
+            {steps.map((step, index) => (
+              <div key={step.key} className="flex-1 flex flex-col items-center">
+                <div className="flex items-center w-full">
+                  <div
+                    className={cn(
+                      "w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium border-2 transition-colors",
+                      index < currentStep
+                        ? "bg-primary border-primary text-primary-foreground"
+                        : index === currentStep
+                        ? "border-primary text-primary bg-primary/10"
+                        : "border-muted-foreground/30 text-muted-foreground"
+                    )}
+                    data-testid={`step-indicator-${index}`}
+                  >
+                    {index < currentStep ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      index + 1
+                    )}
+                  </div>
+                  {index < steps.length - 1 && (
+                    <div
+                      className={cn(
+                        "flex-1 h-0.5 mx-2",
+                        index < currentStep ? "bg-primary" : "bg-muted-foreground/30"
+                      )}
+                    />
+                  )}
+                </div>
+                <span
+                  className={cn(
+                    "text-xs mt-1 hidden sm:block",
+                    index === currentStep ? "text-primary font-medium" : "text-muted-foreground"
+                  )}
+                >
+                  {step.label}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="grid gap-6 md:gap-8 lg:grid-cols-3">
           <div className="lg:col-span-2 space-y-4 md:space-y-6">
+            {currentStep === 0 && (
             <Card>
               <CardHeader>
                 <CardTitle>{t("vehicleInformation")}</CardTitle>
@@ -799,8 +857,15 @@ export default function NewFile() {
                   </>
                 )}
               </CardContent>
+              <CardFooter className="flex justify-end">
+                <Button onClick={() => setCurrentStep(1)} data-testid="button-next-step-0">
+                  {t("nextStep")}
+                </Button>
+              </CardFooter>
             </Card>
+            )}
 
+            {currentStep === 1 && (
             <Card>
               <CardHeader>
                 <CardTitle>{t("extraInformation")}</CardTitle>
@@ -955,8 +1020,18 @@ export default function NewFile() {
                   </div>
                 </div>
               </CardContent>
+              <CardFooter className="flex justify-between">
+                <Button variant="outline" onClick={() => setCurrentStep(0)} data-testid="button-back-step-1">
+                  {t("previousStep")}
+                </Button>
+                <Button onClick={() => setCurrentStep(2)} data-testid="button-next-step-1">
+                  {t("nextStep")}
+                </Button>
+              </CardFooter>
             </Card>
+            )}
 
+            {currentStep === 2 && (
             <Card>
               <CardHeader>
                 <CardTitle>{t("ecuDetails")}</CardTitle>
@@ -1065,8 +1140,18 @@ export default function NewFile() {
                   </div>
                 </div>
               </CardContent>
+              <CardFooter className="flex justify-between">
+                <Button variant="outline" onClick={() => setCurrentStep(1)} data-testid="button-back-step-2">
+                  {t("previousStep")}
+                </Button>
+                <Button onClick={() => setCurrentStep(3)} data-testid="button-next-step-2">
+                  {t("nextStep")}
+                </Button>
+              </CardFooter>
             </Card>
+            )}
 
+            {currentStep === 3 && (
             <Card>
               <CardHeader>
                 <CardTitle>{t("ecuDetailsUpload")}</CardTitle>
@@ -1200,8 +1285,18 @@ export default function NewFile() {
                   )}
                 </div>
               </CardContent>
+              <CardFooter className="flex justify-between">
+                <Button variant="outline" onClick={() => setCurrentStep(2)} data-testid="button-back-step-3">
+                  {t("previousStep")}
+                </Button>
+                <Button onClick={() => setCurrentStep(4)} data-testid="button-next-step-3">
+                  {t("nextStep")}
+                </Button>
+              </CardFooter>
             </Card>
+            )}
 
+            {currentStep === 4 && (
             <Card>
               <CardHeader>
                 <CardTitle>{t("serviceSection")}</CardTitle>
@@ -1246,8 +1341,18 @@ export default function NewFile() {
                   />
                 </div>
               </CardContent>
+              <CardFooter className="flex justify-between">
+                <Button variant="outline" onClick={() => setCurrentStep(3)} data-testid="button-back-step-4">
+                  {t("previousStep")}
+                </Button>
+                <Button onClick={() => setCurrentStep(5)} data-testid="button-next-step-4">
+                  {t("nextStep")}
+                </Button>
+              </CardFooter>
             </Card>
+            )}
 
+            {currentStep === 5 && (
             <Card>
               <CardHeader>
                 <CardTitle>{t("modificationOptions")}</CardTitle>
@@ -1327,7 +1432,13 @@ export default function NewFile() {
                   />
                 </div>
               </CardContent>
+              <CardFooter className="flex justify-start">
+                <Button variant="outline" onClick={() => setCurrentStep(4)} data-testid="button-back-step-5">
+                  {t("previousStep")}
+                </Button>
+              </CardFooter>
             </Card>
+            )}
           </div>
 
           <div className="lg:col-span-1">
