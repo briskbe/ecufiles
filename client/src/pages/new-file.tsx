@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Upload, Download, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock, X } from "lucide-react";
+import { Upload, Download, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock, X, Info } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
@@ -1470,32 +1470,29 @@ export default function NewFile() {
               <CardContent className="space-y-6">
                 <div className="space-y-4">
                   <Label className="text-base">{t("tuningStage")} *</Label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                  <div className="space-y-1">
                     {tuningGroups.map((group) => (
-                      <div key={group.id} className="relative">
-                        <input
-                          type="radio"
-                          name="stage"
-                          id={`group-${group.id}`}
-                          className="peer sr-only"
-                          checked={tuningStage === group.id.toString()}
-                          onChange={() => setTuningStage(group.id.toString())}
-                        />
-                        <Label
-                          htmlFor={`group-${group.id}`}
-                          className={`flex flex-col sm:items-center justify-between rounded-md border-2 bg-popover p-3 sm:p-4 hover:bg-accent hover:text-accent-foreground cursor-pointer h-full ${
-                            tuningStage === group.id.toString() ? "border-primary" : "border-muted"
-                          }`}
-                          data-testid={`radio-group-${group.id}`}
-                        >
-                          <div className="flex sm:flex-col items-center sm:items-center gap-3 sm:gap-0 w-full">
-                            <span className="font-bold text-base sm:text-lg sm:mb-1 text-center">{group.name}</span>
-                            {group.description && (
-                              <span className="text-xs text-muted-foreground sm:text-center hidden sm:block">{group.description}</span>
-                            )}
-                            <span className="ml-auto sm:ml-0 sm:mt-2 text-sm font-bold text-primary">{group.credits} Credits</span>
+                      <div 
+                        key={group.id} 
+                        className={cn(
+                          "flex items-center justify-between py-3 px-4 border-l-4 bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer",
+                          tuningStage === group.id.toString() ? "border-l-primary bg-primary/5" : "border-l-transparent"
+                        )}
+                        onClick={() => setTuningStage(group.id.toString())}
+                        data-testid={`radio-group-${group.id}`}
+                      >
+                        <span className="font-medium">{group.name}</span>
+                        <div className="flex items-center gap-3">
+                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                            <Info className="h-4 w-4" />
+                            <span className="font-medium">{group.credits} credits</span>
                           </div>
-                        </Label>
+                          <Checkbox
+                            checked={tuningStage === group.id.toString()}
+                            onCheckedChange={() => setTuningStage(group.id.toString())}
+                            className="h-5 w-5"
+                          />
+                        </div>
                       </div>
                     ))}
                   </div>
@@ -1509,28 +1506,40 @@ export default function NewFile() {
                     <Separator />
                     <div className="space-y-4">
                       <Label className="text-base">{t("additionalOptions")}</Label>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="space-y-1">
                         {tuningOptions.map((opt) => (
-                          <div key={opt.id} className="flex items-start space-x-3 space-y-0">
-                            <Checkbox
-                              id={`option-${opt.id}`}
-                              checked={selectedOptions.includes(opt.id)}
-                              onCheckedChange={(checked) => {
-                                if (checked) {
-                                  setSelectedOptions([...selectedOptions, opt.id]);
-                                } else {
-                                  setSelectedOptions(selectedOptions.filter(id => id !== opt.id));
-                                }
-                              }}
-                              data-testid={`checkbox-option-${opt.id}`}
-                            />
-                            <div className="grid gap-1.5 leading-none">
-                              <Label htmlFor={`option-${opt.id}`} className="font-medium cursor-pointer">
-                                {opt.name} <span className="text-primary font-bold">({opt.credits} Credits)</span>
-                              </Label>
-                              {opt.description && (
-                                <p className="text-xs text-muted-foreground">{opt.description}</p>
-                              )}
+                          <div 
+                            key={opt.id} 
+                            className={cn(
+                              "flex items-center justify-between py-3 px-4 border-l-4 bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer",
+                              selectedOptions.includes(opt.id) ? "border-l-primary bg-primary/5" : "border-l-transparent"
+                            )}
+                            onClick={() => {
+                              if (selectedOptions.includes(opt.id)) {
+                                setSelectedOptions(selectedOptions.filter(id => id !== opt.id));
+                              } else {
+                                setSelectedOptions([...selectedOptions, opt.id]);
+                              }
+                            }}
+                          >
+                            <span className="font-medium">{opt.name}</span>
+                            <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <Info className="h-4 w-4" />
+                                <span className="font-medium">{opt.credits} credits</span>
+                              </div>
+                              <Checkbox
+                                checked={selectedOptions.includes(opt.id)}
+                                onCheckedChange={(checked) => {
+                                  if (checked) {
+                                    setSelectedOptions([...selectedOptions, opt.id]);
+                                  } else {
+                                    setSelectedOptions(selectedOptions.filter(id => id !== opt.id));
+                                  }
+                                }}
+                                className="h-5 w-5"
+                                data-testid={`checkbox-option-${opt.id}`}
+                              />
                             </div>
                           </div>
                         ))}
