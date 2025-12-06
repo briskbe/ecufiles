@@ -225,7 +225,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         <div className="h-full flex flex-col">
           <div className="h-16 flex items-center justify-between px-6 border-b border-sidebar-border">
             <a href="/" className="flex items-center gap-2" data-testid="link-logo-home">
-              <img src={logoUrl} alt="HP Chiptuning Files" className="h-6 w-auto object-contain" />
+              <img src={logoUrl} alt="HP Chiptuning Files" className="h-5 w-auto object-contain" />
             </a>
             <Button variant="ghost" size="icon" className="lg:hidden" onClick={closeSidebar} data-testid="button-close-sidebar">
               <X className="h-5 w-5" />
