@@ -30,10 +30,18 @@ interface FileOrder {
   modifiedFileUrl: string | null;
 }
 
+interface SystemUpdate {
+  id: number;
+  title: string;
+  description: string;
+  createdAt: string;
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const { t } = useI18n();
   const [recentFiles, setRecentFiles] = useState<FileOrder[]>([]);
+  const [systemUpdates, setSystemUpdates] = useState<SystemUpdate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [stats, setStats] = useState({
     total: 0,
@@ -44,9 +52,13 @@ export default function Dashboard() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const res = await fetch("/api/files", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
+        const [filesRes, updatesRes] = await Promise.all([
+          fetch("/api/files", { credentials: "include" }),
+          fetch("/api/system-updates", { credentials: "include" })
+        ]);
+        
+        if (filesRes.ok) {
+          const data = await filesRes.json();
           setRecentFiles(data.slice(0, 5));
           setStats({
             total: data.length,
@@ -54,8 +66,13 @@ export default function Dashboard() {
             completed: data.filter((f: FileOrder) => f.status === "completed").length
           });
         }
+        
+        if (updatesRes.ok) {
+          const updatesData = await updatesRes.json();
+          setSystemUpdates(updatesData.slice(0, 3));
+        }
       } catch (error) {
-        console.error("Failed to fetch files:", error);
+        console.error("Failed to fetch data:", error);
       } finally {
         setIsLoading(false);
       }
@@ -191,21 +208,21 @@ export default function Dashboard() {
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <span className="text-xs font-mono text-primary">DEC 06, 2025</span>
-              <h4 className="font-medium">{t("updateTitle1")}</h4>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {t("updateDesc1")}
-              </p>
-            </div>
-            
-            <div className="space-y-2">
-              <span className="text-xs font-mono text-primary">DEC 01, 2025</span>
-              <h4 className="font-medium">{t("updateTitle2")}</h4>
-              <p className="text-sm text-muted-foreground leading-relaxed">
-                {t("updateDesc2")}
-              </p>
-            </div>
+            {systemUpdates.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">{t("noUpdatesYet")}</p>
+            ) : (
+              systemUpdates.map((update) => (
+                <div key={update.id} className="space-y-2" data-testid={`dashboard-update-${update.id}`}>
+                  <span className="text-xs font-mono text-primary">
+                    {new Date(update.createdAt).toLocaleDateString(undefined, { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase()}
+                  </span>
+                  <h4 className="font-medium">{update.title}</h4>
+                  <p className="text-sm text-muted-foreground leading-relaxed">
+                    {update.description}
+                  </p>
+                </div>
+              ))
+            )}
 
             <Button variant="outline" className="w-full">{t("viewAllUpdates")}</Button>
           </CardContent>
