@@ -12,7 +12,11 @@ import {
   AlertCircle,
   TrendingUp,
   Download,
-  Plus
+  Plus,
+  Phone,
+  MapPin,
+  ExternalLink,
+  MessageCircle
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -207,6 +211,8 @@ export default function Dashboard() {
           </CardContent>
         </Card>
       </div>
+
+      <CompanyInfoCard />
     </DashboardLayout>
   );
 }
@@ -221,6 +227,127 @@ function StatsCard({ title, value, change, icon, testId }: { title: string, valu
       <CardContent>
         <div className="text-2xl font-bold font-mono">{value}</div>
         <p className="text-xs text-muted-foreground mt-1">{change}</p>
+      </CardContent>
+    </Card>
+  );
+}
+
+function CompanyInfoCard() {
+  const [currentTime, setCurrentTime] = useState(new Date());
+  const { t } = useI18n();
+
+  useEffect(() => {
+    const timer = setInterval(() => setCurrentTime(new Date()), 60000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const openingHours = [
+    { day: "Monday", hours: "00:00 - 23:59" },
+    { day: "Tuesday", hours: "00:00 - 23:59" },
+    { day: "Wednesday", hours: "00:00 - 23:59" },
+    { day: "Thursday", hours: "00:00 - 23:59" },
+    { day: "Friday", hours: "00:00 - 23:59" },
+    { day: "Saturday", hours: "00:00 - 23:59" },
+    { day: "Sunday", hours: "00:00 - 23:59" },
+  ];
+
+  const isOpen = true;
+  const timeString = currentTime.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+  return (
+    <Card className="bg-card/50 backdrop-blur" data-testid="card-company-info">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Clock className="h-5 w-5 text-primary" />
+          {t("companyInfo") || "Company Information"}
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="space-y-4">
+            <div className="flex flex-col items-center text-center p-4 rounded-lg bg-muted/40 border border-border">
+              <div className={`h-14 w-14 rounded-full flex items-center justify-center mb-3 ${isOpen ? 'bg-green-500/20 text-green-500' : 'bg-red-500/20 text-red-500'}`}>
+                <Clock className="h-7 w-7" />
+              </div>
+              <p className="text-sm text-muted-foreground mb-1">{t("currentTime") || "The current time is"} {timeString}</p>
+              <Badge className={isOpen ? "bg-green-500 hover:bg-green-600" : "bg-red-500 hover:bg-red-600"}>
+                {isOpen ? (t("currentlyOpen") || "Currently open") : (t("currentlyClosed") || "Currently closed")}
+              </Badge>
+            </div>
+
+            <div className="rounded-lg border border-border overflow-hidden">
+              <table className="w-full text-sm">
+                <tbody>
+                  {openingHours.map((item, index) => (
+                    <tr key={item.day} className={index % 2 === 0 ? "bg-muted/30" : "bg-transparent"}>
+                      <td className="px-4 py-2.5 font-medium">{t(item.day.toLowerCase()) || item.day}</td>
+                      <td className="px-4 py-2.5 text-muted-foreground text-right font-mono text-xs">{item.hours}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div className="space-y-4">
+            <div className="p-4 rounded-lg bg-muted/40 border border-border text-center space-y-3">
+              <div className="flex items-center justify-center gap-2 text-primary">
+                <MapPin className="h-4 w-4" />
+                <span className="font-semibold">HP Chiptuningfiles</span>
+              </div>
+              <div className="text-sm text-muted-foreground space-y-0.5">
+                <p>Jan habexlaan 17/17</p>
+                <p>3600 Genk</p>
+                <p>Belgium</p>
+              </div>
+              <a href="tel:+32486699937" className="inline-flex items-center gap-2 text-primary hover:underline text-sm">
+                <Phone className="h-4 w-4" />
+                +32486699937
+              </a>
+            </div>
+
+            <div className="flex items-center justify-center gap-3">
+              <a 
+                href="https://facebook.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="h-10 w-10 rounded-full border-2 border-primary/50 flex items-center justify-center text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                data-testid="link-facebook"
+              >
+                <svg className="h-5 w-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18 2h-3a5 5 0 00-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 011-1h3z"/></svg>
+              </a>
+              <a 
+                href="https://instagram.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="h-10 w-10 rounded-full border-2 border-primary/50 flex items-center justify-center text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                data-testid="link-instagram"
+              >
+                <svg className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="18" cy="6" r="1.5" fill="currentColor"/></svg>
+              </a>
+              <a 
+                href="https://hpchiptuningfiles.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="h-10 w-10 rounded-full border-2 border-primary/50 flex items-center justify-center text-primary hover:bg-primary hover:text-primary-foreground transition-colors"
+                data-testid="link-website"
+              >
+                <ExternalLink className="h-5 w-5" />
+              </a>
+            </div>
+
+            <a 
+              href="https://wa.me/32486699937" 
+              target="_blank" 
+              rel="noopener noreferrer"
+              className="flex items-center justify-center gap-2 w-full py-3 px-4 rounded-lg bg-green-500 hover:bg-green-600 text-white font-medium transition-colors"
+              data-testid="button-whatsapp"
+            >
+              <MessageCircle className="h-5 w-5" />
+              {t("chatOnWhatsapp") || "Chat on WhatsApp"}
+            </a>
+          </div>
+        </div>
       </CardContent>
     </Card>
   );
