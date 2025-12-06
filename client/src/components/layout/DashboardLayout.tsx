@@ -77,8 +77,28 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [notifications, setNotifications] = useState<NotificationData[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationOpen, setNotificationOpen] = useState(false);
+  const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
   
   const isAdmin = user?.isAdmin || false;
+
+  useEffect(() => {
+    const fetchPendingOrders = async () => {
+      if (!user?.isAdmin) return;
+      try {
+        const res = await fetch("/api/admin/file-orders", { credentials: "include" });
+        if (res.ok) {
+          const orders = await res.json();
+          const pendingCount = orders.filter((order: any) => order.status === "pending").length;
+          setPendingOrdersCount(pendingCount);
+        }
+      } catch (error) {
+        console.error("Failed to fetch pending orders:", error);
+      }
+    };
+    fetchPendingOrders();
+    const interval = setInterval(fetchPendingOrders, 60000);
+    return () => clearInterval(interval);
+  }, [user?.isAdmin]);
 
   useEffect(() => {
     const fetchNotifications = async () => {
@@ -217,7 +237,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 <>
                   <NavItem href="/admin" icon={<LayoutDashboard />} label={t("navOverview")} active={location === "/admin"} testId="nav-admin-overview" onNavigate={closeSidebar} />
                   <NavItem href="/admin/companies" icon={<Building2 />} label={t("navCompanies")} active={location === "/admin/companies"} testId="nav-admin-companies" onNavigate={closeSidebar} />
-                  <NavItem href="/admin/file-services" icon={<FileCode />} label={t("fileServices")} active={location === "/admin/file-services"} testId="nav-admin-file-services" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/file-services" icon={<FileCode />} label={t("fileServices")} active={location === "/admin/file-services"} testId="nav-admin-file-services" onNavigate={closeSidebar} badgeCount={pendingOrdersCount} />
                   <NavItem href="/admin/opening-hours" icon={<Clock />} label={t("navOpeningHours")} active={location === "/admin/opening-hours"} testId="nav-admin-opening-hours" onNavigate={closeSidebar} />
                   <NavItem href="/admin/updates" icon={<Bell />} label={t("navUpdates")} active={location === "/admin/updates"} testId="nav-admin-updates" onNavigate={closeSidebar} />
                 </>
@@ -379,7 +399,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   );
 }
 
-function NavItem({ href, icon, label, active, isChild = false, testId, onNavigate }: { href: string; icon?: React.ReactNode; label: string; active: boolean; isChild?: boolean; testId?: string; onNavigate?: () => void }) {
+function NavItem({ href, icon, label, active, isChild = false, testId, onNavigate, badgeCount }: { href: string; icon?: React.ReactNode; label: string; active: boolean; isChild?: boolean; testId?: string; onNavigate?: () => void; badgeCount?: number }) {
   return (
     <Link href={href} onClick={onNavigate}>
       <div 
@@ -391,7 +411,12 @@ function NavItem({ href, icon, label, active, isChild = false, testId, onNavigat
         data-testid={testId || `nav-item`}
       >
         {icon && <span className={active ? "text-primary" : "text-sidebar-foreground/50"}>{icon}</span>}
-        {label}
+        <span className="flex-1">{label}</span>
+        {badgeCount !== undefined && badgeCount > 0 && (
+          <span className="h-5 min-w-5 px-1.5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center font-medium" data-testid="badge-pending-orders">
+            {badgeCount > 99 ? "99+" : badgeCount}
+          </span>
+        )}
       </div>
     </Link>
   );
