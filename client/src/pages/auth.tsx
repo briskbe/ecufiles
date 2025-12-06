@@ -338,7 +338,7 @@ export default function AuthPage() {
               </a>
             </Link>
             <div className="flex items-center justify-center lg:justify-start gap-2 mb-6">
-              <img src={logoUrl} alt="HP Chiptuning Files" className="h-12 w-auto object-contain" />
+              <img src={logoUrl} alt="HP Chiptuning Files" className="h-8 w-auto object-contain" />
             </div>
             <h1 className="text-3xl font-bold tracking-tight" data-testid="auth-title">
               {isRegister ? t("createAccount") : t("welcomeBack")}
