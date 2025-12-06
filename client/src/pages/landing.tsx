@@ -104,9 +104,12 @@ export default function LandingPage() {
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
             <Link href="/">
-              <a className="flex items-center gap-2" data-testid="link-logo">
-                <span className="text-primary font-bold text-lg">HP</span>
-                <span className="font-semibold text-white tracking-wide">CHIPTUNINGFILES</span>
+              <a className="flex items-center" data-testid="link-logo">
+                <img 
+                  src="/attached_assets/logoo_1765035066147.png" 
+                  alt="HP Chiptuningfiles" 
+                  className="h-8 sm:h-10"
+                />
               </a>
             </Link>
 
