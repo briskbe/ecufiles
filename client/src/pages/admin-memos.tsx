@@ -106,7 +106,7 @@ export default function AdminMemos() {
         credentials: "include",
       });
       if (!res.ok) throw new Error("Failed to delete memo");
-      return res.json();
+      return true;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/memos"] });
