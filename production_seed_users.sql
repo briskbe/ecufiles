@@ -1,0 +1,4 @@
+INSERT INTO companies (id, name, email, password, contact_person, phone, is_admin, status, credit_balance, customer_type, vat_number, first_name, last_name, country, street, house_number, postal_code, city) VALUES
+(1, 'ECU Group BV', 'garipsedat@gmail.com', '$2b$10$eZWp7HJbGPN8oWS3qZVKeu0IiAoqn3QHxdUQhCMawZsL5LSuwMv6m', '', '', false, 'active', 0, 'company', 'BE1021559062', 'Sedat', 'Garip', 'Belgium', 'Jan Habexlaan', '17/17', '3600', 'Genk'),
+(2, 'Super Admin', 'info@hp-chiptuningfiles.com', '$2b$10$hZNVzaM.5o375tMcZRLN6.wdN/AoGILCvpGTXjlZ0DKrPFyVyjl9e', 'Administrator', '', true, 'active', 0, 'private', '', 'Unknown', 'Unknown', 'Unknown', 'Unknown', 'Unknown', 'Unknown', 'Unknown')
+ON CONFLICT (id) DO NOTHING;
