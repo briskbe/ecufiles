@@ -1730,9 +1730,9 @@ export default function NewFile() {
                     {t("yourBalance")} <span className="font-bold">{user?.creditBalance || 0}</span> {t("credits")}
                   </div>
                   {!hasEnoughCredits && totalCredits > 0 && (
-                    <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3 text-sm">
-                      <p className="text-destructive font-medium">{t("notEnoughCredits")}</p>
-                      <p className="text-destructive/80 text-xs mt-1">{t("purchaseCreditsFirst")}</p>
+                    <div className="bg-red-500/20 border-2 border-red-500 rounded-lg p-4 text-sm animate-pulse">
+                      <p className="text-red-500 font-bold text-base">{t("notEnoughCredits")}</p>
+                      <p className="text-red-400 text-sm mt-1">{t("purchaseCreditsFirst")}</p>
                     </div>
                   )}
                 </CardContent>
@@ -1755,14 +1755,14 @@ export default function NewFile() {
                 </CardFooter>
               </Card>
 
-              <div className="bg-gradient-to-r from-emerald-500/10 to-teal-500/10 border border-emerald-500/20 rounded-lg p-4">
+              <div className="bg-gradient-to-r from-green-500/30 to-emerald-500/30 border-2 border-green-500 rounded-lg p-4 shadow-lg shadow-green-500/20">
                 <div className="flex items-center gap-3">
-                  <div className="flex-shrink-0 w-10 h-10 bg-emerald-500/20 rounded-full flex items-center justify-center">
-                    <Clock className="h-5 w-5 text-emerald-600" />
+                  <div className="flex-shrink-0 w-12 h-12 bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-500/40">
+                    <Clock className="h-6 w-6 text-white" />
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">{t("estimatedDelivery")}</p>
-                    <p className="text-xs text-emerald-600/80 dark:text-emerald-500/80">{t("deliveryTimeRange")}</p>
+                    <p className="text-base font-bold text-green-500">{t("estimatedDelivery")}</p>
+                    <p className="text-sm font-semibold text-green-400">{t("deliveryTimeRange")}</p>
                   </div>
                 </div>
               </div>
