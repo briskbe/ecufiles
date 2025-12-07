@@ -323,3 +323,32 @@ export const insertSupportTicketSchema = createInsertSchema(supportTickets).omit
 
 export type InsertSupportTicket = z.infer<typeof insertSupportTicketSchema>;
 export type SupportTicket = typeof supportTickets.$inferSelect;
+
+export const ticketMessages = pgTable("ticket_messages", {
+  id: serial("id").primaryKey(),
+  ticketId: integer("ticket_id").notNull().references(() => supportTickets.id),
+  senderId: integer("sender_id").notNull().references(() => companies.id),
+  isAdmin: boolean("is_admin").default(false).notNull(),
+  message: text("message").notNull(),
+  attachments: jsonb("attachments").$type<{name: string, url: string}[]>().default([]),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const ticketMessagesRelations = relations(ticketMessages, ({ one }) => ({
+  ticket: one(supportTickets, {
+    fields: [ticketMessages.ticketId],
+    references: [supportTickets.id],
+  }),
+  sender: one(companies, {
+    fields: [ticketMessages.senderId],
+    references: [companies.id],
+  }),
+}));
+
+export const insertTicketMessageSchema = createInsertSchema(ticketMessages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertTicketMessage = z.infer<typeof insertTicketMessageSchema>;
+export type TicketMessage = typeof ticketMessages.$inferSelect;
