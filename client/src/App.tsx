@@ -30,6 +30,7 @@ import PlaceholderPage from "@/pages/placeholder";
 import OrderDetail from "@/pages/order-detail";
 import Tickets from "@/pages/tickets";
 import CreateTicket from "@/pages/create-ticket";
+import TicketDetail from "@/pages/ticket-detail";
 
 function Router() {
   return (
@@ -178,6 +179,12 @@ function Router() {
       <Route path="/tickets/new">
         <RequireAuth>
           <CreateTicket />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/tickets/:id">
+        <RequireAuth>
+          <TicketDetail />
         </RequireAuth>
       </Route>
       
