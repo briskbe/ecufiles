@@ -26,6 +26,7 @@ import AdminCompanyDetail from "@/pages/admin-company-detail";
 import AdminOrderDetail from "@/pages/admin-order-detail";
 import AdminOrders from "@/pages/admin-orders";
 import PlaceholderPage from "@/pages/placeholder";
+import OrderDetail from "@/pages/order-detail";
 
 function Router() {
   return (
@@ -48,6 +49,12 @@ function Router() {
       <Route path="/files">
         <RequireAuth>
           <FileHistory />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/files/:id">
+        <RequireAuth>
+          <OrderDetail />
         </RequireAuth>
       </Route>
       

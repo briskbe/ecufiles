@@ -1,0 +1,395 @@
+import { useEffect, useState } from "react";
+import { useParams, Link } from "wouter";
+import DashboardLayout from "@/components/layout/DashboardLayout";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Separator } from "@/components/ui/separator";
+import { 
+  ArrowLeft, 
+  Car, 
+  Cpu, 
+  FileText, 
+  Download, 
+  Wrench,
+  MessageSquare,
+  CreditCard,
+  Image,
+  Clock,
+  CheckCircle2,
+  AlertCircle
+} from "lucide-react";
+import { useI18n } from "@/lib/i18n";
+import { useTuningGroupResolver } from "@/lib/tuning-utils";
+import type { TuningOption } from "@shared/schema";
+
+interface ExtraFile {
+  name: string;
+  url: string;
+}
+
+interface FileOrder {
+  id: number;
+  companyId: number;
+  vehicleMake: string;
+  vehicleModel: string;
+  vehicleGeneration: string | null;
+  engine: string | null;
+  vin: string | null;
+  ecuType: string | null;
+  toolUsed: string | null;
+  tuningStage: string;
+  options: string[];
+  additionalComments: string | null;
+  originalFileName: string | null;
+  originalFileUrl: string | null;
+  modifiedFileUrl: string | null;
+  modifiedFileName: string | null;
+  extraFiles: ExtraFile[] | null;
+  dynographUrl: string | null;
+  dynographName: string | null;
+  status: string;
+  creditsUsed: number;
+  createdAt: string;
+  completedAt: string | null;
+}
+
+export default function OrderDetail() {
+  const { id } = useParams<{ id: string }>();
+  const { t } = useI18n();
+  const { resolveStage } = useTuningGroupResolver();
+  const [order, setOrder] = useState<FileOrder | null>(null);
+  const [tuningOptions, setTuningOptions] = useState<TuningOption[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const [orderRes, optionsRes] = await Promise.all([
+          fetch(`/api/files/${id}`, { credentials: "include" }),
+          fetch("/api/tuning-options", { credentials: "include" })
+        ]);
+        
+        if (optionsRes.ok) {
+          const optionsData = await optionsRes.json();
+          setTuningOptions(optionsData);
+        }
+        
+        if (orderRes.ok) {
+          const orderData = await orderRes.json();
+          setOrder(orderData);
+        }
+      } catch (error) {
+        console.error("Failed to fetch order:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    if (id) {
+      fetchData();
+    }
+  }, [id]);
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "pending":
+        return (
+          <Badge variant="outline" className="text-orange-500 border-orange-500/30 bg-orange-500/10 gap-1">
+            <Clock className="h-3 w-3" />
+            {t("pending")}
+          </Badge>
+        );
+      case "processing":
+        return (
+          <Badge variant="outline" className="text-blue-500 border-blue-500/30 bg-blue-500/10 gap-1">
+            <AlertCircle className="h-3 w-3" />
+            {t("processing")}
+          </Badge>
+        );
+      case "completed":
+        return (
+          <Badge variant="outline" className="text-green-500 border-green-500/30 bg-green-500/10 gap-1">
+            <CheckCircle2 className="h-3 w-3" />
+            {t("completed")}
+          </Badge>
+        );
+      case "cancelled":
+        return (
+          <Badge variant="outline" className="text-red-500 border-red-500/30 bg-red-500/10 gap-1">
+            {t("cancelled")}
+          </Badge>
+        );
+      default:
+        return <Badge variant="secondary">{status}</Badge>;
+    }
+  };
+
+  const formatDate = (dateStr: string) => {
+    return new Date(dateStr).toLocaleString(undefined, {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const resolveOptionName = (optionId: string): string => {
+    const option = tuningOptions.find(o => o.id.toString() === optionId);
+    return option?.name || optionId;
+  };
+
+  if (isLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex items-center justify-center py-12">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  if (!order) {
+    return (
+      <DashboardLayout>
+        <div className="text-center py-12">
+          <FileText className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+          <h2 className="text-xl font-semibold mb-2">{t("orderNotFound")}</h2>
+          <p className="text-muted-foreground mb-4">{t("orderNotFoundDesc")}</p>
+          <Link href="/files">
+            <Button>{t("backToOrders")}</Button>
+          </Link>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  return (
+    <DashboardLayout>
+      <div className="space-y-6">
+        <div className="flex items-center gap-4">
+          <Link href="/files">
+            <Button variant="ghost" size="icon" data-testid="button-back">
+              <ArrowLeft className="h-4 w-4" />
+            </Button>
+          </Link>
+          <div className="flex-1">
+            <div className="flex items-center gap-3">
+              <h1 className="text-2xl font-bold" data-testid="order-title">
+                {t("order")} #{order.id}
+              </h1>
+              {getStatusBadge(order.status)}
+            </div>
+            <p className="text-muted-foreground text-sm mt-1">
+              {t("submitted")}: {formatDate(order.createdAt)}
+              {order.completedAt && ` • ${t("completed")}: ${formatDate(order.completedAt)}`}
+            </p>
+          </div>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Car className="h-5 w-5" />
+                {t("vehicleDetails")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <p className="text-sm text-muted-foreground">{t("make")}</p>
+                  <p className="font-medium">{order.vehicleMake}</p>
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">{t("model")}</p>
+                  <p className="font-medium">{order.vehicleModel}</p>
+                </div>
+                {order.vehicleGeneration && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("generation")}</p>
+                    <p className="font-medium">{order.vehicleGeneration}</p>
+                  </div>
+                )}
+                {order.engine && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("engine")}</p>
+                    <p className="font-medium">{order.engine}</p>
+                  </div>
+                )}
+              </div>
+              {order.vin && (
+                <>
+                  <Separator />
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("vin")}</p>
+                    <p className="font-mono text-sm">{order.vin}</p>
+                  </div>
+                </>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Cpu className="h-5 w-5" />
+                {t("ecuDetails")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                {order.ecuType && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("ecuType")}</p>
+                    <p className="font-medium">{order.ecuType}</p>
+                  </div>
+                )}
+                {order.toolUsed && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("readingTool")}</p>
+                    <p className="font-medium">{order.toolUsed}</p>
+                  </div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Wrench className="h-5 w-5" />
+                {t("tuningConfiguration")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div>
+                <p className="text-sm text-muted-foreground">{t("stage")}</p>
+                <Badge variant="secondary" className="mt-1">
+                  {resolveStage(order.tuningStage)}
+                </Badge>
+              </div>
+              {order.options && order.options.length > 0 && (
+                <div>
+                  <p className="text-sm text-muted-foreground mb-2">{t("additionalOptions")}</p>
+                  <div className="flex flex-wrap gap-2">
+                    {order.options.map((optionId, index) => (
+                      <Badge key={index} variant="outline">
+                        {resolveOptionName(optionId)}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <Separator />
+              <div className="flex items-center gap-2">
+                <CreditCard className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm text-muted-foreground">{t("creditsUsed")}:</span>
+                <span className="font-bold">{order.creditsUsed}</span>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="h-5 w-5" />
+                {t("files")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {order.originalFileName && (
+                <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <FileText className="h-5 w-5 text-muted-foreground" />
+                    <div>
+                      <p className="text-sm font-medium">{t("originalFile")}</p>
+                      <p className="text-xs text-muted-foreground">{order.originalFileName}</p>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {order.status === "completed" && order.modifiedFileUrl && (
+                <div className="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
+                  <div className="flex items-center gap-3">
+                    <FileText className="h-5 w-5 text-green-500" />
+                    <div>
+                      <p className="text-sm font-medium text-green-500">{t("modifiedFile")}</p>
+                      <p className="text-xs text-muted-foreground">{order.modifiedFileName || t("readyForDownload")}</p>
+                    </div>
+                  </div>
+                  <a href={`/api/files/${order.id}/download`}>
+                    <Button size="sm" className="gap-2" data-testid="button-download-modified">
+                      <Download className="h-4 w-4" />
+                      {t("download")}
+                    </Button>
+                  </a>
+                </div>
+              )}
+
+              {order.extraFiles && order.extraFiles.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">{t("extraFiles")}</p>
+                  {order.extraFiles.map((file, index) => (
+                    <div key={index} className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
+                      <div className="flex items-center gap-3">
+                        <FileText className="h-4 w-4 text-muted-foreground" />
+                        <span className="text-sm">{file.name}</span>
+                      </div>
+                      <a href={`/api/admin/orders/${order.id}/download-extra/${index}`}>
+                        <Button size="sm" variant="outline" data-testid={`button-download-extra-${index}`}>
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      </a>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {order.dynographUrl && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">{t("dynograph")}</p>
+                  <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
+                    <div className="flex items-center gap-3">
+                      <Image className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-sm">{order.dynographName || "Dynograph"}</span>
+                    </div>
+                    <a href={`/api/admin/orders/${order.id}/download-dynograph`}>
+                      <Button size="sm" variant="outline" data-testid="button-download-dynograph">
+                        <Download className="h-4 w-4" />
+                      </Button>
+                    </a>
+                  </div>
+                </div>
+              )}
+
+              {order.status !== "completed" && (
+                <div className="text-center py-4 text-muted-foreground">
+                  <Clock className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                  <p className="text-sm">{t("noFilesAvailable")}</p>
+                  <p className="text-xs">{t("processing")}...</p>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+
+        {order.additionalComments && (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <MessageSquare className="h-5 w-5" />
+                {t("comments")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm whitespace-pre-wrap">{order.additionalComments}</p>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </DashboardLayout>
+  );
+}

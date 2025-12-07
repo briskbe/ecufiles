@@ -165,6 +165,11 @@ export default function FileHistory() {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex justify-end gap-2">
+                        <Link href={`/files/${file.id}`}>
+                          <Button size="sm" variant="outline" data-testid={`button-view-${file.id}`}>
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </Link>
                         {file.status === "completed" && file.modifiedFileUrl && (
                           <a href={`/api/files/${file.id}/download`}>
                             <Button size="sm" variant="outline" data-testid={`button-download-${file.id}`}>

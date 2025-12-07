@@ -20,7 +20,8 @@ import {
   ExternalLink,
   MessageCircle,
   Star,
-  CreditCard
+  CreditCard,
+  Eye
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -207,13 +208,20 @@ export default function Dashboard() {
                     </div>
                     <div className="flex items-center gap-2 sm:gap-4 justify-between sm:justify-end">
                       {getStatusBadge(file.status)}
-                      {file.status === "completed" && file.modifiedFileUrl && (
-                        <a href={`/api/files/${file.id}/download`}>
-                          <Button size="icon" variant="ghost" className="h-8 w-8" data-testid={`button-download-${file.id}`}>
-                            <Download className="h-4 w-4" />
+                      <div className="flex items-center gap-1">
+                        <Link href={`/files/${file.id}`}>
+                          <Button size="icon" variant="ghost" className="h-8 w-8" data-testid={`button-view-${file.id}`}>
+                            <Eye className="h-4 w-4" />
                           </Button>
-                        </a>
-                      )}
+                        </Link>
+                        {file.status === "completed" && file.modifiedFileUrl && (
+                          <a href={`/api/files/${file.id}/download`}>
+                            <Button size="icon" variant="ghost" className="h-8 w-8" data-testid={`button-download-${file.id}`}>
+                              <Download className="h-4 w-4" />
+                            </Button>
+                          </a>
+                        )}
+                      </div>
                     </div>
                   </div>
                 ))}
