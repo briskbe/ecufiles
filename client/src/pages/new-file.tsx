@@ -372,11 +372,11 @@ export default function NewFile() {
 
   const groupEuros = selectedGroups.reduce((sum, groupId) => {
     const group = tuningGroups.find(g => g.id === groupId);
-    return sum + (group ? parseFloat((group as any).priceEuro || group.credits) : 0);
+    return sum + (group ? (parseFloat((group as any).priceEuro) || parseFloat(group.credits)) : 0);
   }, 0);
   const optionsEuros = selectedOptions.reduce((sum, optId) => {
     const opt = tuningOptions.find(o => o.id === optId);
-    return sum + (opt ? parseFloat((opt as any).priceEuro || opt.credits) : 0);
+    return sum + (opt ? (parseFloat((opt as any).priceEuro) || parseFloat(opt.credits)) : 0);
   }, 0);
   const totalEuros = groupEuros + optionsEuros;
   const hasEnoughCredits = (user?.creditBalance || 0) >= totalCredits;
@@ -1605,7 +1605,7 @@ export default function NewFile() {
                                   <p>{group.description || group.name}</p>
                                 </TooltipContent>
                               </Tooltip>
-                              <span className="font-medium">{group.credits} credits / €{parseFloat((group as any).priceEuro || group.credits).toFixed(2)}</span>
+                              <span className="font-medium">{group.credits} credits / €{(parseFloat((group as any).priceEuro) || parseFloat(group.credits)).toFixed(2)}</span>
                             </div>
                             <Checkbox
                               checked={selectedGroups.includes(group.id)}
@@ -1681,7 +1681,7 @@ export default function NewFile() {
                                     <p>{opt.description || opt.name}</p>
                                   </TooltipContent>
                                 </Tooltip>
-                                <span className="font-medium">{opt.credits} credits / €{parseFloat((opt as any).priceEuro || opt.credits).toFixed(2)}</span>
+                                <span className="font-medium">{opt.credits} credits / €{(parseFloat((opt as any).priceEuro) || parseFloat(opt.credits)).toFixed(2)}</span>
                               </div>
                               <Checkbox
                                 checked={selectedOptions.includes(opt.id)}
