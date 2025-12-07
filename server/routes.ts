@@ -1503,7 +1503,7 @@ export async function registerRoutes(
   });
   
   app.get("/api/payments/return", (req, res) => {
-    res.redirect("/credits?payment=success");
+    res.redirect("/files?payment=success");
   });
 
   return httpServer;

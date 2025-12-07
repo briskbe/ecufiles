@@ -4,9 +4,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { Search, Filter, Download, Eye, FileText, Plus } from "lucide-react";
-import { Link } from "wouter";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Search, Filter, Download, Eye, FileText, Plus, CheckCircle, Sparkles } from "lucide-react";
+import { Link, useLocation } from "wouter";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
+import confetti from "canvas-confetti";
 
 interface FileOrder {
   id: number;
@@ -26,9 +28,42 @@ interface FileOrder {
 
 export default function FileHistory() {
   const { resolveStage } = useTuningGroupResolver();
+  const [location, setLocation] = useLocation();
   const [files, setFiles] = useState<FileOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  const [showPaymentSuccess, setShowPaymentSuccess] = useState(false);
+
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("payment") === "success") {
+      setShowPaymentSuccess(true);
+      window.history.replaceState({}, "", "/files");
+      
+      setTimeout(() => {
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#22c55e", "#16a34a", "#15803d", "#fbbf24", "#f59e0b"],
+        });
+        confetti({
+          particleCount: 50,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+          colors: ["#22c55e", "#16a34a", "#15803d"],
+        });
+        confetti({
+          particleCount: 50,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+          colors: ["#22c55e", "#16a34a", "#15803d"],
+        });
+      }, 300);
+    }
+  }, []);
 
   useEffect(() => {
     const fetchFiles = async () => {
@@ -186,6 +221,31 @@ export default function FileHistory() {
           )}
         </div>
       </div>
+
+      <Dialog open={showPaymentSuccess} onOpenChange={setShowPaymentSuccess}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="text-center">
+            <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-green-500/20">
+              <CheckCircle className="h-10 w-10 text-green-500" />
+            </div>
+            <DialogTitle className="text-2xl font-bold text-center">Payment Successful!</DialogTitle>
+            <DialogDescription className="text-center text-base mt-2">
+              Your credits have been added to your account. You can now submit tuning file requests.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex flex-col gap-3 mt-4">
+            <Link href="/files/new">
+              <Button className="w-full gap-2 bg-green-600 hover:bg-green-700" data-testid="button-new-file-modal">
+                <Sparkles className="h-4 w-4" />
+                Submit New File Request
+              </Button>
+            </Link>
+            <Button variant="outline" onClick={() => setShowPaymentSuccess(false)} data-testid="button-close-modal">
+              View File History
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }
