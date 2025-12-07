@@ -266,6 +266,22 @@ export default function NewFile() {
     },
   });
 
+  const { data: creditPackages = [] } = useQuery<{ id: number; credits: number; pricePerCredit: string; isActive: boolean; sortOrder: number }[]>({
+    queryKey: ["/api/credit-packages"],
+    queryFn: async () => {
+      const res = await fetch("/api/credit-packages", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch credit packages");
+      return res.json();
+    },
+  });
+
+  const basePricePerCredit = useMemo(() => {
+    const activePackages = creditPackages.filter(p => p.isActive);
+    if (activePackages.length === 0) return 1;
+    const sortedPackages = [...activePackages].sort((a, b) => a.sortOrder - b.sortOrder);
+    return parseFloat(sortedPackages[0].pricePerCredit) || 1;
+  }, [creditPackages]);
+
   const { data: vehicleData, isLoading: vehicleDataLoading } = useQuery<VehicleData>({
     queryKey: ["/api/vehicles"],
     queryFn: async () => {
@@ -372,11 +388,11 @@ export default function NewFile() {
 
   const groupEuros = selectedGroups.reduce((sum, groupId) => {
     const group = tuningGroups.find(g => g.id === groupId);
-    return sum + (group ? (parseFloat((group as any).priceEuro) || parseFloat(group.credits)) : 0);
+    return sum + (group ? parseFloat(group.credits) * basePricePerCredit : 0);
   }, 0);
   const optionsEuros = selectedOptions.reduce((sum, optId) => {
     const opt = tuningOptions.find(o => o.id === optId);
-    return sum + (opt ? (parseFloat((opt as any).priceEuro) || parseFloat(opt.credits)) : 0);
+    return sum + (opt ? parseFloat(opt.credits) * basePricePerCredit : 0);
   }, 0);
   const totalEuros = groupEuros + optionsEuros;
   const hasEnoughCredits = (user?.creditBalance || 0) >= totalCredits;
@@ -1605,7 +1621,7 @@ export default function NewFile() {
                                   <p>{group.description || group.name}</p>
                                 </TooltipContent>
                               </Tooltip>
-                              <span className="font-medium">{group.credits} credits / €{(parseFloat((group as any).priceEuro) || parseFloat(group.credits)).toFixed(2)}</span>
+                              <span className="font-medium">{group.credits} credits / €{(parseFloat(group.credits) * basePricePerCredit).toFixed(2)}</span>
                             </div>
                             <Checkbox
                               checked={selectedGroups.includes(group.id)}
@@ -1681,7 +1697,7 @@ export default function NewFile() {
                                     <p>{opt.description || opt.name}</p>
                                   </TooltipContent>
                                 </Tooltip>
-                                <span className="font-medium">{opt.credits} credits / €{(parseFloat((opt as any).priceEuro) || parseFloat(opt.credits)).toFixed(2)}</span>
+                                <span className="font-medium">{opt.credits} credits / €{(parseFloat(opt.credits) * basePricePerCredit).toFixed(2)}</span>
                               </div>
                               <Checkbox
                                 checked={selectedOptions.includes(opt.id)}
