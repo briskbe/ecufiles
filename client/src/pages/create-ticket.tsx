@@ -110,9 +110,9 @@ export default function CreateTicket() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { data: fileOrders = [], isLoading: loadingOrders } = useQuery<FileOrder[]>({
-    queryKey: ["/api/file-orders"],
+    queryKey: ["/api/files"],
     queryFn: async () => {
-      const res = await fetch("/api/file-orders", { credentials: "include" });
+      const res = await fetch("/api/files", { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch file orders");
       return res.json();
     },
