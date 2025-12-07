@@ -21,7 +21,9 @@ import {
   MessageCircle,
   Star,
   CreditCard,
-  Eye
+  Eye,
+  Loader2,
+  ArrowRight
 } from "lucide-react";
 import { Link } from "wouter";
 
@@ -62,6 +64,7 @@ export default function Dashboard() {
     processing: 0,
     completed: 0
   });
+  const [pendingFiles, setPendingFiles] = useState<FileOrder[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -74,9 +77,11 @@ export default function Dashboard() {
         if (filesRes.ok) {
           const data = await filesRes.json();
           setRecentFiles(data.slice(0, 5));
+          const inProgress = data.filter((f: FileOrder) => f.status === "pending" || f.status === "processing");
+          setPendingFiles(inProgress);
           setStats({
             total: data.length,
-            processing: data.filter((f: FileOrder) => f.status === "pending" || f.status === "processing").length,
+            processing: inProgress.length,
             completed: data.filter((f: FileOrder) => f.status === "completed").length
           });
         }
@@ -143,6 +148,62 @@ export default function Dashboard() {
           </Link>
         </div>
       </div>
+
+      {pendingFiles.length > 0 && (
+        <Card className="bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-yellow-500/10 border-orange-500/30 shadow-lg shadow-orange-500/10" data-testid="card-files-in-progress">
+          <CardContent className="p-6">
+            <div className="flex flex-col lg:flex-row lg:items-center gap-6">
+              <div className="flex items-center gap-4">
+                <div className="h-16 w-16 rounded-full bg-orange-500/20 flex items-center justify-center animate-pulse">
+                  <Loader2 className="h-8 w-8 text-orange-500 animate-spin" />
+                </div>
+                <div>
+                  <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
+                    <Clock className="h-5 w-5 text-orange-500" />
+                    {t("filesInProgress") || "Files in Progress"}
+                  </h2>
+                  <p className="text-muted-foreground">
+                    {pendingFiles.length === 1 
+                      ? (t("oneFileBeingProcessed") || "1 file is being processed") 
+                      : `${pendingFiles.length} ${t("filesBeingProcessed") || "files are being processed"}`}
+                  </p>
+                </div>
+              </div>
+              
+              <div className="flex-1 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                {pendingFiles.slice(0, 3).map((file) => (
+                  <div 
+                    key={file.id} 
+                    className="flex items-center gap-3 p-3 rounded-lg bg-background/60 border border-orange-500/20"
+                    data-testid={`pending-file-${file.id}`}
+                  >
+                    <div className="h-10 w-10 rounded-lg bg-orange-500/10 flex items-center justify-center border border-orange-500/20">
+                      <span className="font-bold text-xs text-orange-600">{file.vehicleMake.slice(0, 3).toUpperCase()}</span>
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium text-sm truncate">{file.vehicleMake} {file.vehicleModel}</p>
+                      <p className="text-xs text-orange-600">{t("orderNumber") || "Order"} #{file.id}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              <Link href="/files">
+                <Button variant="outline" className="gap-2 border-orange-500/30 hover:bg-orange-500/10 shrink-0" data-testid="button-view-all-pending">
+                  {t("viewAll") || "View All"}
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
+              </Link>
+            </div>
+            
+            {pendingFiles.length > 3 && (
+              <p className="text-sm text-muted-foreground mt-4 text-center">
+                +{pendingFiles.length - 3} {t("moreFilesInQueue") || "more files in queue"}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <StatsCard 
