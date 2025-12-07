@@ -58,6 +58,14 @@ export interface IStorage {
   getFileOrdersWithCompany(): Promise<(FileOrder & { company: Company })[]>;
   getFileOrderWithCompany(id: number): Promise<(FileOrder & { company: Company }) | undefined>;
   updateFileOrderStatus(id: number, status: string, modifiedFileUrl?: string): Promise<FileOrder | undefined>;
+  updateFileOrderAdminData(id: number, data: {
+    modifiedFileUrl?: string;
+    modifiedFileName?: string;
+    extraFiles?: { name: string; url: string }[];
+    dynographUrl?: string;
+    dynographName?: string;
+    adminRemarks?: string;
+  }): Promise<FileOrder | undefined>;
   
   getPricingConfig(): Promise<PricingConfig[]>;
   createPricingConfig(config: InsertPricingConfig): Promise<PricingConfig>;
@@ -239,6 +247,30 @@ export class DatabaseStorage implements IStorage {
         updateData.modifiedFileUrl = modifiedFileUrl;
       }
     }
+    
+    const [order] = await db
+      .update(fileOrders)
+      .set(updateData)
+      .where(eq(fileOrders.id, id))
+      .returning();
+    return order || undefined;
+  }
+
+  async updateFileOrderAdminData(id: number, data: {
+    modifiedFileUrl?: string;
+    modifiedFileName?: string;
+    extraFiles?: { name: string; url: string }[];
+    dynographUrl?: string;
+    dynographName?: string;
+    adminRemarks?: string;
+  }): Promise<FileOrder | undefined> {
+    const updateData: Partial<typeof fileOrders.$inferInsert> = {};
+    if (data.modifiedFileUrl !== undefined) updateData.modifiedFileUrl = data.modifiedFileUrl;
+    if (data.modifiedFileName !== undefined) updateData.modifiedFileName = data.modifiedFileName;
+    if (data.extraFiles !== undefined) updateData.extraFiles = data.extraFiles;
+    if (data.dynographUrl !== undefined) updateData.dynographUrl = data.dynographUrl;
+    if (data.dynographName !== undefined) updateData.dynographName = data.dynographName;
+    if (data.adminRemarks !== undefined) updateData.adminRemarks = data.adminRemarks;
     
     const [order] = await db
       .update(fileOrders)

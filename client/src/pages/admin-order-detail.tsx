@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
 import { 
   ArrowLeft, 
   Car, 
@@ -12,16 +13,25 @@ import {
   FileText, 
   Download, 
   User,
-  Calendar,
-  Hash,
   Wrench,
   MessageSquare,
   CreditCard,
-  Upload
+  Upload,
+  Trash2,
+  Image,
+  Plus,
+  Save,
+  Loader2
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import type { TuningOption } from "@shared/schema";
+import { useToast } from "@/hooks/use-toast";
+
+interface ExtraFile {
+  name: string;
+  url: string;
+}
 
 interface FileOrder {
   id: number;
@@ -39,6 +49,11 @@ interface FileOrder {
   originalFileName: string | null;
   originalFileUrl: string | null;
   modifiedFileUrl: string | null;
+  modifiedFileName: string | null;
+  extraFiles: ExtraFile[] | null;
+  dynographUrl: string | null;
+  dynographName: string | null;
+  adminRemarks: string | null;
   status: string;
   creditsUsed: number;
   createdAt: string;
@@ -63,11 +78,21 @@ interface Company {
 export default function AdminOrderDetail() {
   const { id } = useParams<{ id: string }>();
   const { t } = useI18n();
+  const { toast } = useToast();
   const { resolveStage } = useTuningGroupResolver();
   const [order, setOrder] = useState<FileOrder | null>(null);
   const [company, setCompany] = useState<Company | null>(null);
   const [tuningOptions, setTuningOptions] = useState<TuningOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [adminRemarks, setAdminRemarks] = useState("");
+  const [isSavingRemarks, setIsSavingRemarks] = useState(false);
+  const [isUploadingModified, setIsUploadingModified] = useState(false);
+  const [isUploadingExtra, setIsUploadingExtra] = useState(false);
+  const [isUploadingDynograph, setIsUploadingDynograph] = useState(false);
+  
+  const modifiedFileRef = useRef<HTMLInputElement>(null);
+  const extraFileRef = useRef<HTMLInputElement>(null);
+  const dynographFileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -85,6 +110,7 @@ export default function AdminOrderDetail() {
         if (orderRes.ok) {
           const orderData = await orderRes.json();
           setOrder(orderData);
+          setAdminRemarks(orderData.adminRemarks || "");
 
           const companyRes = await fetch(`/api/admin/companies/${orderData.companyId}`, { credentials: "include" });
           if (companyRes.ok) {
@@ -103,6 +129,139 @@ export default function AdminOrderDetail() {
       fetchData();
     }
   }, [id]);
+
+  const handleUploadModified = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setIsUploadingModified(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    
+    try {
+      const res = await fetch(`/api/admin/orders/${id}/upload-modified`, {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+      if (res.ok) {
+        const updatedOrder = await res.json();
+        setOrder(updatedOrder);
+        toast({ title: t("uploadSuccess"), description: t("modifiedFileUploaded") });
+      } else {
+        const err = await res.json();
+        toast({ title: t("error"), description: err.message, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: t("error"), description: String(error), variant: "destructive" });
+    } finally {
+      setIsUploadingModified(false);
+      if (modifiedFileRef.current) modifiedFileRef.current.value = "";
+    }
+  };
+
+  const handleUploadExtra = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setIsUploadingExtra(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    
+    try {
+      const res = await fetch(`/api/admin/orders/${id}/upload-extra`, {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+      if (res.ok) {
+        const updatedOrder = await res.json();
+        setOrder(updatedOrder);
+        toast({ title: t("uploadSuccess"), description: t("extraFileUploaded") });
+      } else {
+        const err = await res.json();
+        toast({ title: t("error"), description: err.message, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: t("error"), description: String(error), variant: "destructive" });
+    } finally {
+      setIsUploadingExtra(false);
+      if (extraFileRef.current) extraFileRef.current.value = "";
+    }
+  };
+
+  const handleDeleteExtra = async (index: number) => {
+    try {
+      const res = await fetch(`/api/admin/orders/${id}/extra/${index}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      if (res.ok) {
+        const updatedOrder = await res.json();
+        setOrder(updatedOrder);
+        toast({ title: t("success"), description: t("fileDeleted") });
+      } else {
+        const err = await res.json();
+        toast({ title: t("error"), description: err.message, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: t("error"), description: String(error), variant: "destructive" });
+    }
+  };
+
+  const handleUploadDynograph = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setIsUploadingDynograph(true);
+    const formData = new FormData();
+    formData.append("file", file);
+    
+    try {
+      const res = await fetch(`/api/admin/orders/${id}/upload-dynograph`, {
+        method: "POST",
+        credentials: "include",
+        body: formData,
+      });
+      if (res.ok) {
+        const updatedOrder = await res.json();
+        setOrder(updatedOrder);
+        toast({ title: t("uploadSuccess"), description: t("dynographUploaded") });
+      } else {
+        const err = await res.json();
+        toast({ title: t("error"), description: err.message, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: t("error"), description: String(error), variant: "destructive" });
+    } finally {
+      setIsUploadingDynograph(false);
+      if (dynographFileRef.current) dynographFileRef.current.value = "";
+    }
+  };
+
+  const handleSaveRemarks = async () => {
+    setIsSavingRemarks(true);
+    try {
+      const res = await fetch(`/api/admin/orders/${id}/remarks`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ adminRemarks }),
+      });
+      if (res.ok) {
+        const updatedOrder = await res.json();
+        setOrder(updatedOrder);
+        toast({ title: t("success"), description: t("remarksSaved") });
+      } else {
+        const err = await res.json();
+        toast({ title: t("error"), description: err.message, variant: "destructive" });
+      }
+    } catch (error) {
+      toast({ title: t("error"), description: String(error), variant: "destructive" });
+    } finally {
+      setIsSavingRemarks(false);
+    }
+  };
 
   const formatDate = (dateStr: string) => {
     return new Date(dateStr).toLocaleDateString('en-US', { 
@@ -161,6 +320,8 @@ export default function AdminOrderDetail() {
     const opt = tuningOptions.find(o => o.id.toString() === optId);
     return opt?.name || optId;
   });
+
+  const extraFiles = order.extraFiles || [];
 
   return (
     <DashboardLayout>
@@ -328,26 +489,196 @@ export default function AdminOrderDetail() {
                     </a>
                   </div>
                 )}
-                {order.modifiedFileUrl && (
-                  <div className="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/20 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <FileText className="h-5 w-5 text-green-500" />
-                      <div>
-                        <p className="font-medium text-sm text-green-500">{t("modifiedFile")}</p>
-                        <p className="text-xs text-muted-foreground">{t("tuningApplied")}</p>
+                
+                <Separator />
+                
+                <div>
+                  <label className="text-xs text-muted-foreground uppercase tracking-wide">{t("modifiedFile")}</label>
+                  {order.modifiedFileUrl ? (
+                    <div className="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/20 rounded-lg mt-2">
+                      <div className="flex items-center gap-3">
+                        <FileText className="h-5 w-5 text-green-500" />
+                        <div>
+                          <p className="font-medium text-sm text-green-500">{order.modifiedFileName || t("modifiedFile")}</p>
+                          <p className="text-xs text-muted-foreground">{t("tuningApplied")}</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <a href={`/api/files/${order.id}/download`}>
+                          <Button variant="outline" size="sm" className="gap-2 border-green-500/30 text-green-500 hover:bg-green-500/10" data-testid="button-download-modified">
+                            <Download className="h-4 w-4" />
+                            {t("download")}
+                          </Button>
+                        </a>
                       </div>
                     </div>
-                    <a href={`/api/files/${order.id}/download`}>
-                      <Button variant="outline" size="sm" className="gap-2 border-green-500/30 text-green-500 hover:bg-green-500/10" data-testid="button-download-modified">
-                        <Download className="h-4 w-4" />
-                        {t("download")}
+                  ) : (
+                    <div className="mt-2">
+                      <input
+                        type="file"
+                        ref={modifiedFileRef}
+                        onChange={handleUploadModified}
+                        className="hidden"
+                        data-testid="input-upload-modified"
+                      />
+                      <Button 
+                        variant="outline" 
+                        size="sm" 
+                        className="gap-2"
+                        onClick={() => modifiedFileRef.current?.click()}
+                        disabled={isUploadingModified}
+                        data-testid="button-upload-modified"
+                      >
+                        {isUploadingModified ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                        {t("uploadModifiedFile")}
                       </Button>
-                    </a>
+                    </div>
+                  )}
+                  {order.modifiedFileUrl && (
+                    <div className="mt-2">
+                      <input
+                        type="file"
+                        ref={modifiedFileRef}
+                        onChange={handleUploadModified}
+                        className="hidden"
+                        data-testid="input-replace-modified"
+                      />
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        className="gap-2 text-muted-foreground"
+                        onClick={() => modifiedFileRef.current?.click()}
+                        disabled={isUploadingModified}
+                        data-testid="button-replace-modified"
+                      >
+                        {isUploadingModified ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+                        {t("replaceFile")}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+
+                <Separator />
+
+                <div>
+                  <label className="text-xs text-muted-foreground uppercase tracking-wide">{t("extraFiles")}</label>
+                  <div className="mt-2 space-y-2">
+                    {extraFiles.map((file, idx) => (
+                      <div key={idx} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                        <div className="flex items-center gap-3">
+                          <FileText className="h-5 w-5 text-muted-foreground" />
+                          <p className="font-medium text-sm">{file.name}</p>
+                        </div>
+                        <div className="flex gap-2">
+                          <a href={`/api/admin/orders/${order.id}/download-extra/${idx}`}>
+                            <Button variant="outline" size="sm" className="gap-2" data-testid={`button-download-extra-${idx}`}>
+                              <Download className="h-4 w-4" />
+                            </Button>
+                          </a>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="gap-2 text-red-500 border-red-500/30 hover:bg-red-500/10"
+                            onClick={() => handleDeleteExtra(idx)}
+                            data-testid={`button-delete-extra-${idx}`}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </div>
+                      </div>
+                    ))}
+                    <input
+                      type="file"
+                      ref={extraFileRef}
+                      onChange={handleUploadExtra}
+                      className="hidden"
+                      data-testid="input-upload-extra"
+                    />
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="gap-2"
+                      onClick={() => extraFileRef.current?.click()}
+                      disabled={isUploadingExtra}
+                      data-testid="button-upload-extra"
+                    >
+                      {isUploadingExtra ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}
+                      {t("addExtraFile")}
+                    </Button>
                   </div>
-                )}
-                {!order.originalFileUrl && !order.modifiedFileUrl && (
-                  <p className="text-muted-foreground text-sm">{t("noFilesAvailable")}</p>
-                )}
+                </div>
+
+                <Separator />
+
+                <div>
+                  <label className="text-xs text-muted-foreground uppercase tracking-wide">{t("dynograph")}</label>
+                  {order.dynographUrl ? (
+                    <div className="flex items-center justify-between p-3 bg-purple-500/10 border border-purple-500/20 rounded-lg mt-2">
+                      <div className="flex items-center gap-3">
+                        <Image className="h-5 w-5 text-purple-500" />
+                        <div>
+                          <p className="font-medium text-sm text-purple-500">{order.dynographName || t("dynograph")}</p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <a href={`/api/admin/orders/${order.id}/download-dynograph`}>
+                          <Button variant="outline" size="sm" className="gap-2 border-purple-500/30 text-purple-500 hover:bg-purple-500/10" data-testid="button-download-dynograph">
+                            <Download className="h-4 w-4" />
+                            {t("download")}
+                          </Button>
+                        </a>
+                      </div>
+                    </div>
+                  ) : null}
+                  <div className="mt-2">
+                    <input
+                      type="file"
+                      ref={dynographFileRef}
+                      onChange={handleUploadDynograph}
+                      accept="image/*"
+                      className="hidden"
+                      data-testid="input-upload-dynograph"
+                    />
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="gap-2"
+                      onClick={() => dynographFileRef.current?.click()}
+                      disabled={isUploadingDynograph}
+                      data-testid="button-upload-dynograph"
+                    >
+                      {isUploadingDynograph ? <Loader2 className="h-4 w-4 animate-spin" /> : <Image className="h-4 w-4" />}
+                      {order.dynographUrl ? t("replaceDynograph") : t("uploadDynograph")}
+                    </Button>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-card/50 backdrop-blur">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <MessageSquare className="h-5 w-5 text-primary" />
+                  {t("adminRemarks")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <Textarea
+                  value={adminRemarks}
+                  onChange={(e) => setAdminRemarks(e.target.value)}
+                  placeholder={t("adminRemarksPlaceholder")}
+                  rows={4}
+                  data-testid="textarea-admin-remarks"
+                />
+                <Button 
+                  onClick={handleSaveRemarks}
+                  disabled={isSavingRemarks}
+                  className="gap-2"
+                  data-testid="button-save-remarks"
+                >
+                  {isSavingRemarks ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                  {t("saveRemarks")}
+                </Button>
               </CardContent>
             </Card>
           </div>

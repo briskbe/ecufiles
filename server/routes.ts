@@ -583,6 +583,142 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/admin/orders/:id/upload-modified", isAdmin, upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+      const order = await storage.updateFileOrderAdminData(parseInt(req.params.id), {
+        modifiedFileUrl: req.file.path,
+        modifiedFileName: req.file.originalname,
+      });
+      if (!order) {
+        fs.unlinkSync(req.file.path);
+        return res.status(404).json({ message: "Order not found" });
+      }
+      res.json(order);
+    } catch (error: any) {
+      if (req.file) fs.unlinkSync(req.file.path);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/orders/:id/upload-extra", isAdmin, upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+      const existingOrder = await storage.getFileOrder(parseInt(req.params.id));
+      if (!existingOrder) {
+        fs.unlinkSync(req.file.path);
+        return res.status(404).json({ message: "Order not found" });
+      }
+      const existingFiles = (existingOrder.extraFiles as { name: string; url: string }[]) || [];
+      const newFile = { name: req.file.originalname, url: req.file.path };
+      const order = await storage.updateFileOrderAdminData(parseInt(req.params.id), {
+        extraFiles: [...existingFiles, newFile],
+      });
+      res.json(order);
+    } catch (error: any) {
+      if (req.file) fs.unlinkSync(req.file.path);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/orders/:id/extra/:index", isAdmin, async (req, res) => {
+    try {
+      const existingOrder = await storage.getFileOrder(parseInt(req.params.id));
+      if (!existingOrder) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      const existingFiles = (existingOrder.extraFiles as { name: string; url: string }[]) || [];
+      const index = parseInt(req.params.index);
+      if (index < 0 || index >= existingFiles.length) {
+        return res.status(400).json({ message: "Invalid file index" });
+      }
+      const fileToDelete = existingFiles[index];
+      if (fileToDelete.url && fs.existsSync(fileToDelete.url)) {
+        fs.unlinkSync(fileToDelete.url);
+      }
+      const newFiles = existingFiles.filter((_, i) => i !== index);
+      const order = await storage.updateFileOrderAdminData(parseInt(req.params.id), {
+        extraFiles: newFiles,
+      });
+      res.json(order);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/orders/:id/download-extra/:index", isAdmin, async (req, res) => {
+    try {
+      const order = await storage.getFileOrder(parseInt(req.params.id));
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      const extraFiles = (order.extraFiles as { name: string; url: string }[]) || [];
+      const index = parseInt(req.params.index);
+      if (index < 0 || index >= extraFiles.length) {
+        return res.status(400).json({ message: "Invalid file index" });
+      }
+      const file = extraFiles[index];
+      res.download(file.url, file.name);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/orders/:id/upload-dynograph", isAdmin, upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+      const order = await storage.updateFileOrderAdminData(parseInt(req.params.id), {
+        dynographUrl: req.file.path,
+        dynographName: req.file.originalname,
+      });
+      if (!order) {
+        fs.unlinkSync(req.file.path);
+        return res.status(404).json({ message: "Order not found" });
+      }
+      res.json(order);
+    } catch (error: any) {
+      if (req.file) fs.unlinkSync(req.file.path);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/orders/:id/download-dynograph", isAdmin, async (req, res) => {
+    try {
+      const order = await storage.getFileOrder(parseInt(req.params.id));
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      if (!order.dynographUrl) {
+        return res.status(400).json({ message: "Dynograph not available" });
+      }
+      const filename = order.dynographName || "dynograph.png";
+      res.download(order.dynographUrl, filename);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/orders/:id/remarks", isAdmin, async (req, res) => {
+    try {
+      const { adminRemarks } = req.body;
+      const order = await storage.updateFileOrderAdminData(parseInt(req.params.id), {
+        adminRemarks: adminRemarks || null,
+      });
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      res.json(order);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/pricing", async (req, res) => {
     try {
       const pricing = await storage.getPricingConfig();
