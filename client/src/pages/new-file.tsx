@@ -1605,7 +1605,7 @@ export default function NewFile() {
                                   <p>{group.description || group.name}</p>
                                 </TooltipContent>
                               </Tooltip>
-                              <span className="font-medium">{group.credits} credits</span>
+                              <span className="font-medium">{group.credits} credits / €{parseFloat((group as any).priceEuro || group.credits).toFixed(2)}</span>
                             </div>
                             <Checkbox
                               checked={selectedGroups.includes(group.id)}
@@ -1681,7 +1681,7 @@ export default function NewFile() {
                                     <p>{opt.description || opt.name}</p>
                                   </TooltipContent>
                                 </Tooltip>
-                                <span className="font-medium">{opt.credits} credits</span>
+                                <span className="font-medium">{opt.credits} credits / €{parseFloat((opt as any).priceEuro || opt.credits).toFixed(2)}</span>
                               </div>
                               <Checkbox
                                 checked={selectedOptions.includes(opt.id)}
