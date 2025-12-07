@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
+import { Link } from "wouter";
 
 interface FileOrder {
   id: number;
@@ -399,9 +400,11 @@ export default function AdminFileServices() {
                         {formatDate(order.createdAt)}
                       </TableCell>
                       <TableCell className="text-right">
-                        <Button variant="ghost" size="icon" className="h-8 w-8" data-testid={`button-view-${order.id}`}>
-                          <Eye className="h-4 w-4" />
-                        </Button>
+                        <Link href={`/admin/file-services/${order.id}`}>
+                          <Button variant="ghost" size="icon" className="h-8 w-8" data-testid={`button-view-${order.id}`}>
+                            <Eye className="h-4 w-4" />
+                          </Button>
+                        </Link>
                       </TableCell>
                     </TableRow>
                   ))}

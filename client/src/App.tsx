@@ -23,6 +23,7 @@ import AdminTuningOptions from "@/pages/admin-tuning-options";
 import AdminCompanies from "@/pages/admin-companies";
 import AdminFileServices from "@/pages/admin-file-services";
 import AdminCompanyDetail from "@/pages/admin-company-detail";
+import AdminOrderDetail from "@/pages/admin-order-detail";
 import AdminOrders from "@/pages/admin-orders";
 import PlaceholderPage from "@/pages/placeholder";
 
@@ -89,6 +90,12 @@ function Router() {
       <Route path="/admin/file-services">
         <RequireAuth adminOnly>
           <AdminFileServices />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/file-services/:id">
+        <RequireAuth adminOnly>
+          <AdminOrderDetail />
         </RequireAuth>
       </Route>
 
