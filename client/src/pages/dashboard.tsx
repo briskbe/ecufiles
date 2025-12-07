@@ -203,9 +203,10 @@ export default function Dashboard() {
                       <span className="truncate">{t("filesInProgress") || "Files in Progress"}</span>
                     </h2>
                     <p className="text-sm text-muted-foreground">
-                      {pendingFiles.length === 1 
-                        ? (t("oneFileBeingProcessed") || "1 file is being processed") 
-                        : `${pendingFiles.length} ${t("filesBeingProcessed") || "files are being processed"}`}
+                      {t("engineersWorkingOnFile") || "Our engineers are working on your file"}
+                    </p>
+                    <p className="text-xs text-muted-foreground/70 mt-0.5">
+                      {t("estimatedDelivery") || "Estimated delivery time"}: 15-45 min
                     </p>
                   </div>
                 </div>
