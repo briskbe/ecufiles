@@ -1654,6 +1654,109 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/tickets/:id/full", isAuthenticated, async (req, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const ticket = await storage.getSupportTicketFull(ticketId);
+      
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket not found" });
+      }
+      
+      if (ticket.companyId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      res.json(ticket);
+    } catch (error: any) {
+      console.error("Get full ticket error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/tickets/:id/messages", isAuthenticated, upload.array("attachments", 5), async (req, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const { message } = req.body;
+      
+      if (!message) {
+        return res.status(400).json({ message: "Message is required" });
+      }
+      
+      const ticket = await storage.getSupportTicket(ticketId);
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket not found" });
+      }
+      
+      if (ticket.companyId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const attachments: { name: string; url: string }[] = [];
+      if (req.files && Array.isArray(req.files)) {
+        for (const file of req.files as Express.Multer.File[]) {
+          attachments.push({
+            name: file.originalname,
+            url: `/uploads/${file.filename}`,
+          });
+        }
+      }
+      
+      const ticketMessage = await storage.createTicketMessage({
+        ticketId,
+        senderId: req.user!.id,
+        isAdmin: req.user!.isAdmin || false,
+        message,
+        attachments,
+      });
+      
+      if (req.user!.isAdmin) {
+        await storage.createNotification({
+          companyId: ticket.companyId,
+          title: "New Reply on Your Ticket",
+          message: `Admin replied to your ticket: ${ticket.subject}`,
+          type: "support_ticket",
+          isRead: false,
+          relatedId: ticketId,
+        });
+      } else {
+        await storage.createNotificationsForAdmins({
+          title: "New Reply on Ticket",
+          message: `Customer replied to ticket: ${ticket.subject}`,
+          type: "support_ticket",
+          isRead: false,
+          relatedId: ticketId,
+        });
+      }
+      
+      res.status(201).json(ticketMessage);
+    } catch (error: any) {
+      console.error("Create ticket message error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/tickets/:id/messages", isAuthenticated, async (req, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const ticket = await storage.getSupportTicket(ticketId);
+      
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket not found" });
+      }
+      
+      if (ticket.companyId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const messages = await storage.getTicketMessages(ticketId);
+      res.json(messages);
+    } catch (error: any) {
+      console.error("Get ticket messages error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // WebSocket server for admin real-time notifications
   const wss = new WebSocketServer({ server: httpServer, path: "/ws/admin" });
   
