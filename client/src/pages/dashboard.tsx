@@ -151,33 +151,44 @@ export default function Dashboard() {
 
       {pendingFiles.length > 0 && (
         <Card className="bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-yellow-500/10 border-orange-500/30 shadow-lg shadow-orange-500/10" data-testid="card-files-in-progress">
-          <CardContent className="p-6">
-            <div className="flex flex-col lg:flex-row lg:items-center gap-6">
-              <div className="flex items-center gap-4">
-                <div className="h-16 w-16 rounded-full bg-orange-500/20 flex items-center justify-center animate-pulse">
-                  <Loader2 className="h-8 w-8 text-orange-500 animate-spin" />
+          <CardContent className="p-4 md:p-6">
+            <div className="flex flex-col gap-4">
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                  <div className="h-12 w-12 md:h-16 md:w-16 rounded-full bg-orange-500/20 flex items-center justify-center animate-pulse shrink-0">
+                    <Loader2 className="h-6 w-6 md:h-8 md:w-8 text-orange-500 animate-spin" />
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="text-base md:text-xl font-bold text-foreground flex items-center gap-2">
+                      <Clock className="h-4 w-4 md:h-5 md:w-5 text-orange-500 shrink-0" />
+                      <span className="truncate">{t("filesInProgress") || "Files in Progress"}</span>
+                    </h2>
+                    <p className="text-sm text-muted-foreground">
+                      {pendingFiles.length === 1 
+                        ? (t("oneFileBeingProcessed") || "1 file is being processed") 
+                        : `${pendingFiles.length} ${t("filesBeingProcessed") || "files are being processed"}`}
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h2 className="text-xl font-bold text-foreground flex items-center gap-2">
-                    <Clock className="h-5 w-5 text-orange-500" />
-                    {t("filesInProgress") || "Files in Progress"}
-                  </h2>
-                  <p className="text-muted-foreground">
-                    {pendingFiles.length === 1 
-                      ? (t("oneFileBeingProcessed") || "1 file is being processed") 
-                      : `${pendingFiles.length} ${t("filesBeingProcessed") || "files are being processed"}`}
-                  </p>
-                </div>
+                <Link href="/files" className="shrink-0">
+                  <Button variant="outline" size="sm" className="gap-2 border-orange-500/30 hover:bg-orange-500/10 md:hidden" data-testid="button-view-all-pending-mobile">
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                  <Button variant="outline" className="gap-2 border-orange-500/30 hover:bg-orange-500/10 hidden md:flex" data-testid="button-view-all-pending">
+                    {t("viewAll") || "View All"}
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
               </div>
               
-              <div className="flex-1 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
                 {pendingFiles.slice(0, 3).map((file) => (
                   <div 
                     key={file.id} 
                     className="flex items-center gap-3 p-3 rounded-lg bg-background/60 border border-orange-500/20"
                     data-testid={`pending-file-${file.id}`}
                   >
-                    <div className="h-10 w-10 rounded-lg bg-orange-500/10 flex items-center justify-center border border-orange-500/20">
+                    <div className="h-10 w-10 rounded-lg bg-orange-500/10 flex items-center justify-center border border-orange-500/20 shrink-0">
                       <span className="font-bold text-xs text-orange-600">{file.vehicleMake.slice(0, 3).toUpperCase()}</span>
                     </div>
                     <div className="min-w-0 flex-1">
@@ -187,20 +198,13 @@ export default function Dashboard() {
                   </div>
                 ))}
               </div>
-
-              <Link href="/files">
-                <Button variant="outline" className="gap-2 border-orange-500/30 hover:bg-orange-500/10 shrink-0" data-testid="button-view-all-pending">
-                  {t("viewAll") || "View All"}
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </Link>
+              
+              {pendingFiles.length > 3 && (
+                <p className="text-sm text-muted-foreground text-center">
+                  +{pendingFiles.length - 3} {t("moreFilesInQueue") || "more files in queue"}
+                </p>
+              )}
             </div>
-            
-            {pendingFiles.length > 3 && (
-              <p className="text-sm text-muted-foreground mt-4 text-center">
-                +{pendingFiles.length - 3} {t("moreFilesInQueue") || "more files in queue"}
-              </p>
-            )}
           </CardContent>
         </Card>
       )}
