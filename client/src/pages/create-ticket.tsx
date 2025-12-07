@@ -39,7 +39,7 @@ function RichTextEditor({ content, onChange, placeholder }: { content: string; o
     },
     editorProps: {
       attributes: {
-        class: "prose prose-sm max-w-none min-h-[200px] focus:outline-none p-4",
+        class: "prose prose-sm prose-invert dark:prose-invert max-w-none min-h-[200px] focus:outline-none p-4 [&_strong]:font-bold [&_em]:italic [&_ul]:list-disc [&_ul]:ml-4 [&_ol]:list-decimal [&_ol]:ml-4 [&_li]:my-1",
       },
     },
   });
@@ -239,15 +239,13 @@ export default function CreateTicket() {
                 }}
                 className="grid grid-cols-1 md:grid-cols-2 gap-4"
               >
-                {hasFileOrders && (
-                  <div className="flex items-start space-x-3">
-                    <RadioGroupItem value="fileservice" id="fileservice" data-testid="radio-fileservice" />
-                    <Label htmlFor="fileservice" className="cursor-pointer">
-                      <div className="font-medium">{t("ticketAboutFileservice")}</div>
-                      <div className="text-sm text-muted-foreground">{t("ticketAboutFileserviceDesc")}</div>
-                    </Label>
-                  </div>
-                )}
+                <div className="flex items-start space-x-3">
+                  <RadioGroupItem value="fileservice" id="fileservice" data-testid="radio-fileservice" />
+                  <Label htmlFor="fileservice" className="cursor-pointer">
+                    <div className="font-medium">{t("ticketAboutFileservice")}</div>
+                    <div className="text-sm text-muted-foreground">{t("ticketAboutFileserviceDesc")}</div>
+                  </Label>
+                </div>
                 <div className="flex items-start space-x-3">
                   <RadioGroupItem value="general" id="general" data-testid="radio-general" />
                   <Label htmlFor="general" className="cursor-pointer">
@@ -259,81 +257,99 @@ export default function CreateTicket() {
             </CardContent>
           </Card>
 
-          {ticketType === "fileservice" && hasFileOrders && (
+          {ticketType === "fileservice" && (
             <Card className="mb-6">
               <CardHeader>
                 <CardTitle>{t("selectFileOrder")}</CardTitle>
                 <CardDescription>{t("selectFileOrderDescription")}</CardDescription>
               </CardHeader>
               <CardContent>
-                <Select value={selectedFileOrder} onValueChange={setSelectedFileOrder}>
-                  <SelectTrigger data-testid="select-file-order">
-                    <SelectValue placeholder={t("selectFileOrderPlaceholder")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {fileOrders.map((order) => (
-                      <SelectItem key={order.id} value={order.id.toString()}>
-                        <div className="flex items-center gap-2">
-                          <Car className="h-4 w-4" />
-                          <span>#{order.id} - {order.vehicleMake} {order.vehicleModel}</span>
-                          <span className="text-muted-foreground">({order.status})</span>
-                        </div>
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-
-                {selectedOrder && (
-                  <div className="mt-4 p-4 bg-muted/50 rounded-lg space-y-4">
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h4 className="font-medium">{selectedOrder.vehicleMake} {selectedOrder.vehicleModel}</h4>
-                        <p className="text-sm text-muted-foreground">
-                          {selectedOrder.vehicleGeneration} • {selectedOrder.engine}
-                        </p>
-                      </div>
-                      <Link href={`/files/${selectedOrder.id}`}>
-                        <Button variant="outline" size="sm" data-testid="button-view-file-order">
-                          <ExternalLink className="h-4 w-4 mr-2" />
-                          {t("viewOrder")}
-                        </Button>
-                      </Link>
-                    </div>
-
-                    <Separator />
-
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      {selectedOrder.originalFileUrl && (
-                        <div className="flex items-center gap-3 p-3 bg-background rounded-lg border">
-                          <FileText className="h-8 w-8 text-blue-500" />
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-sm truncate">{t("originalFile")}</p>
-                            <p className="text-xs text-muted-foreground truncate">{selectedOrder.originalFileName}</p>
-                          </div>
-                          <a href={selectedOrder.originalFileUrl} download>
-                            <Button variant="ghost" size="icon" data-testid="button-download-original">
-                              <Download className="h-4 w-4" />
-                            </Button>
-                          </a>
-                        </div>
-                      )}
-
-                      {selectedOrder.modifiedFileUrl && (
-                        <div className="flex items-center gap-3 p-3 bg-background rounded-lg border">
-                          <FileText className="h-8 w-8 text-green-500" />
-                          <div className="flex-1 min-w-0">
-                            <p className="font-medium text-sm truncate">{t("modifiedFile")}</p>
-                            <p className="text-xs text-muted-foreground truncate">{selectedOrder.modifiedFileName}</p>
-                          </div>
-                          <a href={selectedOrder.modifiedFileUrl} download>
-                            <Button variant="ghost" size="icon" data-testid="button-download-modified">
-                              <Download className="h-4 w-4" />
-                            </Button>
-                          </a>
-                        </div>
-                      )}
-                    </div>
+                {loadingOrders ? (
+                  <div className="flex items-center justify-center py-8">
+                    <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
                   </div>
+                ) : !hasFileOrders ? (
+                  <div className="text-center py-8">
+                    <Car className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
+                    <p className="text-muted-foreground">{t("noFileOrdersYet")}</p>
+                    <Link href="/new-file">
+                      <Button variant="outline" className="mt-4" data-testid="button-create-file-order">
+                        {t("createFileOrder")}
+                      </Button>
+                    </Link>
+                  </div>
+                ) : (
+                  <>
+                    <Select value={selectedFileOrder} onValueChange={setSelectedFileOrder}>
+                      <SelectTrigger data-testid="select-file-order">
+                        <SelectValue placeholder={t("selectFileOrderPlaceholder")} />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {fileOrders.map((order) => (
+                          <SelectItem key={order.id} value={order.id.toString()}>
+                            <div className="flex items-center gap-2">
+                              <Car className="h-4 w-4" />
+                              <span>#{order.id} - {order.vehicleMake} {order.vehicleModel}</span>
+                              <span className="text-muted-foreground">({order.status})</span>
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+
+                    {selectedOrder && (
+                      <div className="mt-4 p-4 bg-muted/50 rounded-lg space-y-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h4 className="font-medium">{selectedOrder.vehicleMake} {selectedOrder.vehicleModel}</h4>
+                            <p className="text-sm text-muted-foreground">
+                              {selectedOrder.vehicleGeneration} • {selectedOrder.engine}
+                            </p>
+                          </div>
+                          <Link href={`/files/${selectedOrder.id}`}>
+                            <Button variant="outline" size="sm" data-testid="button-view-file-order">
+                              <ExternalLink className="h-4 w-4 mr-2" />
+                              {t("viewOrder")}
+                            </Button>
+                          </Link>
+                        </div>
+
+                        <Separator />
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {selectedOrder.originalFileUrl && (
+                            <div className="flex items-center gap-3 p-3 bg-background rounded-lg border">
+                              <FileText className="h-8 w-8 text-blue-500" />
+                              <div className="flex-1 min-w-0">
+                                <p className="font-medium text-sm truncate">{t("originalFile")}</p>
+                                <p className="text-xs text-muted-foreground truncate">{selectedOrder.originalFileName}</p>
+                              </div>
+                              <a href={selectedOrder.originalFileUrl} download>
+                                <Button variant="ghost" size="icon" data-testid="button-download-original">
+                                  <Download className="h-4 w-4" />
+                                </Button>
+                              </a>
+                            </div>
+                          )}
+
+                          {selectedOrder.modifiedFileUrl && (
+                            <div className="flex items-center gap-3 p-3 bg-background rounded-lg border">
+                              <FileText className="h-8 w-8 text-green-500" />
+                              <div className="flex-1 min-w-0">
+                                <p className="font-medium text-sm truncate">{t("modifiedFile")}</p>
+                                <p className="text-xs text-muted-foreground truncate">{selectedOrder.modifiedFileName}</p>
+                              </div>
+                              <a href={selectedOrder.modifiedFileUrl} download>
+                                <Button variant="ghost" size="icon" data-testid="button-download-modified">
+                                  <Download className="h-4 w-4" />
+                                </Button>
+                              </a>
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                    )}
+                  </>
                 )}
               </CardContent>
             </Card>
