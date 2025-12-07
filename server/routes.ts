@@ -9,6 +9,7 @@ import multer from "multer";
 import path from "path";
 import fs from "fs";
 import PDFDocument from "pdfkit";
+import { createMollieClient } from "@mollie/api-client";
 import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema } from "@shared/schema";
 import type { Company } from "@shared/schema";
 
@@ -1342,6 +1343,102 @@ export async function registerRoutes(
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
+  });
+
+  // Mollie Payment Routes
+  const mollieApiKey = process.env.MOLLIE_API_KEY;
+  
+  app.post("/api/payments/create", isAuthenticated, async (req, res) => {
+    try {
+      if (!mollieApiKey) {
+        return res.status(500).json({ message: "Payment system not configured" });
+      }
+      
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+      const { amount, credits, description } = req.body;
+      
+      if (!amount || !credits) {
+        return res.status(400).json({ message: "Amount and credits are required" });
+      }
+      
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
+        : process.env.REPLIT_DEPLOYMENT_URL || "http://localhost:5000";
+      
+      const payment = await mollieClient.payments.create({
+        amount: {
+          currency: "EUR",
+          value: parseFloat(amount).toFixed(2),
+        },
+        description: description || `Purchase ${credits} credits`,
+        redirectUrl: `${baseUrl}/api/payments/return`,
+        webhookUrl: `${baseUrl}/api/payments/webhook`,
+        metadata: {
+          companyId: req.user!.id.toString(),
+          credits: credits.toString(),
+        },
+      });
+      
+      res.json({ checkoutUrl: payment.getCheckoutUrl() });
+    } catch (error: any) {
+      console.error("Mollie payment creation error:", error);
+      res.status(500).json({ message: error.message || "Failed to create payment" });
+    }
+  });
+  
+  app.post("/api/payments/webhook", async (req, res) => {
+    try {
+      if (!mollieApiKey) {
+        return res.status(500).json({ message: "Payment system not configured" });
+      }
+      
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+      const { id } = req.body;
+      
+      if (!id) {
+        return res.status(400).json({ message: "Payment ID required" });
+      }
+      
+      const payment = await mollieClient.payments.get(id);
+      
+      if (payment.status === "paid") {
+        const companyId = parseInt(payment.metadata?.companyId as string);
+        const credits = parseInt(payment.metadata?.credits as string);
+        
+        if (companyId && credits) {
+          const company = await storage.getCompany(companyId);
+          if (company) {
+            const newBalance = company.creditBalance + credits;
+            await storage.updateCompanyCredits(companyId, newBalance);
+            
+            await storage.createCreditTransaction({
+              companyId,
+              amount: credits,
+              type: "purchase",
+              description: `Purchased ${credits} credits via Mollie (Payment: ${id})`,
+              balanceAfter: newBalance,
+            });
+            
+            await storage.createNotification({
+              companyId,
+              title: "Credits Added",
+              message: `${credits} credits have been added to your account.`,
+              type: "credit_purchase",
+              isRead: false,
+            });
+          }
+        }
+      }
+      
+      res.status(200).send("OK");
+    } catch (error: any) {
+      console.error("Mollie webhook error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.get("/api/payments/return", (req, res) => {
+    res.redirect("/credits?payment=success");
   });
 
   return httpServer;

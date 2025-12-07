@@ -13,7 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Upload, Download, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock, X, Info, PartyPopper } from "lucide-react";
+import { Upload, Download, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock, X, Info, PartyPopper, CreditCard } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
@@ -546,6 +546,34 @@ export default function NewFile() {
 
     } catch (err: any) {
       setError(err.message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleBuyCredits = async () => {
+    setIsSubmitting(true);
+    setError("");
+    try {
+      const res = await fetch("/api/payments/create", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          amount: totalEuros,
+          credits: totalCredits,
+          description: `${totalCredits} credits for tuning order`
+        }),
+      });
+      if (res.ok) {
+        const { checkoutUrl } = await res.json();
+        window.location.href = checkoutUrl;
+      } else {
+        const data = await res.json();
+        setError(data.message || "Payment initialization failed");
+      }
+    } catch (err: any) {
+      setError(err.message || "Payment failed");
     } finally {
       setIsSubmitting(false);
     }
@@ -1736,22 +1764,43 @@ export default function NewFile() {
                     </div>
                   )}
                 </CardContent>
-                <CardFooter>
-                  <Button
-                    className="w-full h-11 text-base shadow-lg shadow-primary/25"
-                    onClick={handleSubmit}
-                    disabled={isSubmitting || !hasEnoughCredits || selectedGroups.length === 0 || (filteredTuningOptions.length > 0 && selectedOptions.length === 0)}
-                    data-testid="button-submit"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {t("uploading")}
-                      </>
-                    ) : (
-                      t("submitRequest")
-                    )}
-                  </Button>
+                <CardFooter className="flex-col gap-2">
+                  {!hasEnoughCredits && totalCredits > 0 ? (
+                    <Button
+                      className="w-full h-11 text-base bg-green-600 hover:bg-green-700 shadow-lg shadow-green-500/25"
+                      onClick={handleBuyCredits}
+                      disabled={isSubmitting}
+                      data-testid="button-buy-credits"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          {t("loading")}
+                        </>
+                      ) : (
+                        <>
+                          <CreditCard className="mr-2 h-4 w-4" />
+                          {t("buyCreditsNow")} (€{totalEuros.toFixed(2)})
+                        </>
+                      )}
+                    </Button>
+                  ) : (
+                    <Button
+                      className="w-full h-11 text-base shadow-lg shadow-primary/25"
+                      onClick={handleSubmit}
+                      disabled={isSubmitting || !hasEnoughCredits || selectedGroups.length === 0 || (filteredTuningOptions.length > 0 && selectedOptions.length === 0)}
+                      data-testid="button-submit"
+                    >
+                      {isSubmitting ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          {t("uploading")}
+                        </>
+                      ) : (
+                        t("submitRequest")
+                      )}
+                    </Button>
+                  )}
                 </CardFooter>
               </Card>
 
