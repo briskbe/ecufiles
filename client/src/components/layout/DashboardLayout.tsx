@@ -24,7 +24,10 @@ import {
   Bell,
   StickyNote,
   Layers,
-  ToggleLeft
+  ToggleLeft,
+  Ticket,
+  Plus,
+  List
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -350,6 +353,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavGroup label={t("navTools")} icon={<Wrench />}>
                     <NavItem href="/tools/iframe" label={t("navIframe")} active={location === "/tools/iframe"} isChild testId="nav-tools-iframe" onNavigate={closeSidebar} />
                     <NavItem href="/tools/api" label={t("navHpApi")} active={location === "/tools/api"} isChild testId="nav-tools-api" onNavigate={closeSidebar} />
+                  </NavGroup>
+
+                  <NavGroup label={t("navSupportTickets")} icon={<Ticket />}>
+                    <NavItem href="/tickets/new" label={t("navCreateTicket")} icon={<Plus className="h-4 w-4" />} active={location === "/tickets/new"} isChild testId="nav-create-ticket" onNavigate={closeSidebar} />
+                    <NavItem href="/tickets" label={t("navAllTickets")} icon={<List className="h-4 w-4" />} active={location === "/tickets"} isChild testId="nav-all-tickets" onNavigate={closeSidebar} />
                   </NavGroup>
 
                   <NavItem href="/account" icon={<User />} label={t("navAccount")} active={location === "/account"} testId="nav-account" onNavigate={closeSidebar} />
