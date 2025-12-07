@@ -48,6 +48,7 @@ interface FileOrder {
   extraFiles: ExtraFile[] | null;
   dynographUrl: string | null;
   dynographName: string | null;
+  adminRemarks: string | null;
   status: string;
   creditsUsed: number;
   createdAt: string;
@@ -386,6 +387,20 @@ export default function OrderDetail() {
             </CardHeader>
             <CardContent>
               <p className="text-sm whitespace-pre-wrap">{order.additionalComments}</p>
+            </CardContent>
+          </Card>
+        )}
+
+        {order.adminRemarks && (
+          <Card className="border-primary/30 bg-primary/5">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-primary">
+                <AlertCircle className="h-5 w-5" />
+                {t("adminRemarks") || "Admin Remarks"}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <p className="text-sm whitespace-pre-wrap">{order.adminRemarks}</p>
             </CardContent>
           </Card>
         )}
