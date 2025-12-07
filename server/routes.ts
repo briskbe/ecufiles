@@ -588,15 +588,43 @@ export async function registerRoutes(
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
       }
-      const order = await storage.updateFileOrderAdminData(parseInt(req.params.id), {
-        modifiedFileUrl: req.file.path,
-        modifiedFileName: req.file.originalname,
-      });
-      if (!order) {
+      const orderId = parseInt(req.params.id);
+      
+      // Get existing order to check current status
+      const existingOrder = await storage.getFileOrder(orderId);
+      if (!existingOrder) {
         fs.unlinkSync(req.file.path);
         return res.status(404).json({ message: "Order not found" });
       }
-      res.json(order);
+      
+      const wasNotCompleted = existingOrder.status !== 'completed';
+      
+      // Update order with modified file
+      const order = await storage.updateFileOrderAdminData(orderId, {
+        modifiedFileUrl: req.file.path,
+        modifiedFileName: req.file.originalname,
+      });
+      
+      // Mark order as completed (pass the file path to preserve it)
+      const completedOrder = await storage.updateFileOrderStatus(orderId, 'completed', req.file.path);
+      if (!completedOrder) {
+        fs.unlinkSync(req.file.path);
+        return res.status(500).json({ message: "Failed to update order status" });
+      }
+      
+      // Only send notification if transitioning to completed for the first time
+      if (wasNotCompleted) {
+        await storage.createNotification({
+          companyId: completedOrder.companyId,
+          title: "File Ready for Download",
+          message: `Your tuning file for ${completedOrder.vehicleMake} ${completedOrder.vehicleModel} (Order #${completedOrder.id}) is ready for download.`,
+          type: "order_completed",
+          isRead: false,
+          relatedId: completedOrder.id,
+        });
+      }
+      
+      res.json(completedOrder);
     } catch (error: any) {
       if (req.file) fs.unlinkSync(req.file.path);
       res.status(500).json({ message: error.message });
