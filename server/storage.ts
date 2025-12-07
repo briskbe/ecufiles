@@ -11,6 +11,7 @@ import {
   tuningGroups,
   tuningOptions,
   tuningOptionGroups,
+  pendingPayments,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -33,7 +34,9 @@ import {
   type InsertTuningGroup,
   type TuningOption,
   type InsertTuningOption,
-  type TuningOptionGroup
+  type TuningOptionGroup,
+  type PendingPayment,
+  type InsertPendingPayment
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -115,6 +118,10 @@ export interface IStorage {
   getTuningOptionGroups(tuningOptionId: number): Promise<TuningOptionGroup[]>;
   setTuningOptionGroups(tuningOptionId: number, groupIds: number[]): Promise<void>;
   getAllTuningOptionMappings(): Promise<TuningOptionGroup[]>;
+  
+  createPendingPayment(payment: InsertPendingPayment): Promise<PendingPayment>;
+  getPendingPaymentByMollieId(molliePaymentId: string): Promise<PendingPayment | undefined>;
+  markPendingPaymentProcessed(molliePaymentId: string): Promise<PendingPayment | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -514,6 +521,25 @@ export class DatabaseStorage implements IStorage {
 
   async getAllTuningOptionMappings(): Promise<TuningOptionGroup[]> {
     return await db.select().from(tuningOptionGroups);
+  }
+
+  async createPendingPayment(payment: InsertPendingPayment): Promise<PendingPayment> {
+    const [created] = await db.insert(pendingPayments).values(payment).returning();
+    return created;
+  }
+
+  async getPendingPaymentByMollieId(molliePaymentId: string): Promise<PendingPayment | undefined> {
+    const [payment] = await db.select().from(pendingPayments).where(eq(pendingPayments.molliePaymentId, molliePaymentId));
+    return payment || undefined;
+  }
+
+  async markPendingPaymentProcessed(molliePaymentId: string): Promise<PendingPayment | undefined> {
+    const [updated] = await db
+      .update(pendingPayments)
+      .set({ status: "processed", processedAt: new Date() })
+      .where(and(eq(pendingPayments.molliePaymentId, molliePaymentId), eq(pendingPayments.status, "pending")))
+      .returning();
+    return updated || undefined;
   }
 }
 

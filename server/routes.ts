@@ -1355,10 +1355,33 @@ export async function registerRoutes(
       }
       
       const mollieClient = createMollieClient({ apiKey: mollieApiKey });
-      const { amount, credits, description } = req.body;
+      const { tuningGroupIds, tuningOptionIds } = req.body;
       
-      if (!amount || !credits) {
-        return res.status(400).json({ message: "Amount and credits are required" });
+      // Server-side validation: calculate price from ACTIVE services only
+      const allGroups = await storage.getActiveTuningGroups();
+      const allOptions = await storage.getActiveTuningOptions();
+      
+      const parsedGroupIds = Array.isArray(tuningGroupIds) ? tuningGroupIds.map((id: any) => parseInt(id)) : [];
+      const parsedOptionIds = Array.isArray(tuningOptionIds) ? tuningOptionIds.map((id: any) => parseInt(id)) : [];
+      
+      const selectedGroups = allGroups.filter(g => parsedGroupIds.includes(g.id));
+      const selectedOptions = allOptions.filter(o => parsedOptionIds.includes(o.id));
+      
+      if (selectedGroups.length === 0 && selectedOptions.length === 0) {
+        return res.status(400).json({ message: "No valid services selected" });
+      }
+      
+      // Calculate credits and euros from server-side data
+      const groupCredits = selectedGroups.reduce((sum, g) => sum + parseFloat(g.credits), 0);
+      const optionCredits = selectedOptions.reduce((sum, o) => sum + parseFloat(o.credits), 0);
+      const totalCredits = Math.ceil(groupCredits + optionCredits);
+      
+      const groupEuros = selectedGroups.reduce((sum, g) => sum + parseFloat(g.priceEuro), 0);
+      const optionEuros = selectedOptions.reduce((sum, o) => sum + parseFloat(o.priceEuro), 0);
+      const totalEuros = groupEuros + optionEuros;
+      
+      if (totalCredits <= 0 || totalEuros <= 0) {
+        return res.status(400).json({ message: "Invalid payment amount" });
       }
       
       const baseUrl = process.env.REPLIT_DEV_DOMAIN 
@@ -1368,15 +1391,24 @@ export async function registerRoutes(
       const payment = await mollieClient.payments.create({
         amount: {
           currency: "EUR",
-          value: parseFloat(amount).toFixed(2),
+          value: totalEuros.toFixed(2),
         },
-        description: description || `Purchase ${credits} credits`,
+        description: `Purchase ${totalCredits} credits for TunedFlow`,
         redirectUrl: `${baseUrl}/api/payments/return`,
         webhookUrl: `${baseUrl}/api/payments/webhook`,
         metadata: {
           companyId: req.user!.id.toString(),
-          credits: credits.toString(),
+          credits: totalCredits.toString(),
         },
+      });
+      
+      // Store pending payment in database for verification
+      await storage.createPendingPayment({
+        molliePaymentId: payment.id,
+        companyId: req.user!.id,
+        credits: totalCredits,
+        amountEuros: totalEuros.toFixed(2),
+        status: "pending",
       });
       
       res.json({ checkoutUrl: payment.getCheckoutUrl() });
@@ -1399,34 +1431,51 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Payment ID required" });
       }
       
+      // Verify payment with Mollie API
       const payment = await mollieClient.payments.get(id);
       
       if (payment.status === "paid") {
-        const companyId = parseInt(payment.metadata?.companyId as string);
-        const credits = parseInt(payment.metadata?.credits as string);
+        // Look up the pending payment in our database (not from request body)
+        const pendingPayment = await storage.getPendingPaymentByMollieId(id);
         
-        if (companyId && credits) {
-          const company = await storage.getCompany(companyId);
-          if (company) {
-            const newBalance = company.creditBalance + credits;
-            await storage.updateCompanyCredits(companyId, newBalance);
-            
-            await storage.createCreditTransaction({
-              companyId,
-              amount: credits,
-              type: "purchase",
-              description: `Purchased ${credits} credits via Mollie (Payment: ${id})`,
-              balanceAfter: newBalance,
-            });
-            
-            await storage.createNotification({
-              companyId,
-              title: "Credits Added",
-              message: `${credits} credits have been added to your account.`,
-              type: "credit_purchase",
-              isRead: false,
-            });
-          }
+        if (!pendingPayment) {
+          console.error(`No pending payment found for Mollie ID: ${id}`);
+          return res.status(200).send("OK");
+        }
+        
+        // Idempotency check: only process if still pending
+        const processedPayment = await storage.markPendingPaymentProcessed(id);
+        
+        if (!processedPayment) {
+          // Already processed, skip
+          console.log(`Payment ${id} already processed, skipping`);
+          return res.status(200).send("OK");
+        }
+        
+        // Use data from our database, not from Mollie metadata (more secure)
+        const companyId = pendingPayment.companyId;
+        const credits = pendingPayment.credits;
+        
+        const company = await storage.getCompany(companyId);
+        if (company) {
+          const newBalance = company.creditBalance + credits;
+          await storage.updateCompanyCredits(companyId, newBalance);
+          
+          await storage.createCreditTransaction({
+            companyId,
+            amount: credits,
+            type: "purchase",
+            description: `Purchased ${credits} credits via Mollie (Payment: ${id})`,
+            balanceAfter: newBalance,
+          });
+          
+          await storage.createNotification({
+            companyId,
+            title: "Credits Added",
+            message: `${credits} credits have been added to your account.`,
+            type: "credit_purchase",
+            isRead: false,
+          });
         }
       }
       

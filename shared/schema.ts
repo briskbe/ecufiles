@@ -270,3 +270,23 @@ export const insertTuningOptionSchema = createInsertSchema(tuningOptions).omit({
 export type InsertTuningOption = z.infer<typeof insertTuningOptionSchema>;
 export type TuningOption = typeof tuningOptions.$inferSelect;
 export type TuningOptionGroup = typeof tuningOptionGroups.$inferSelect;
+
+export const pendingPayments = pgTable("pending_payments", {
+  id: serial("id").primaryKey(),
+  molliePaymentId: text("mollie_payment_id").notNull().unique(),
+  companyId: integer("company_id").notNull().references(() => companies.id),
+  credits: integer("credits").notNull(),
+  amountEuros: numeric("amount_euros", { precision: 10, scale: 2 }).notNull(),
+  status: text("status").default("pending").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  processedAt: timestamp("processed_at"),
+});
+
+export const insertPendingPaymentSchema = createInsertSchema(pendingPayments).omit({
+  id: true,
+  createdAt: true,
+  processedAt: true,
+});
+
+export type InsertPendingPayment = z.infer<typeof insertPendingPaymentSchema>;
+export type PendingPayment = typeof pendingPayments.$inferSelect;

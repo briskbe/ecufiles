@@ -560,9 +560,8 @@ export default function NewFile() {
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
-          amount: totalEuros,
-          credits: totalCredits,
-          description: `${totalCredits} credits for tuning order`
+          tuningGroupIds: selectedGroups,
+          tuningOptionIds: selectedOptions,
         }),
       });
       if (res.ok) {
