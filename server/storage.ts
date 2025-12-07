@@ -13,6 +13,7 @@ import {
   tuningOptionGroups,
   pendingPayments,
   supportTickets,
+  ticketMessages,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -39,7 +40,9 @@ import {
   type PendingPayment,
   type InsertPendingPayment,
   type SupportTicket,
-  type InsertSupportTicket
+  type InsertSupportTicket,
+  type TicketMessage,
+  type InsertTicketMessage
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -134,6 +137,14 @@ export interface IStorage {
   getAllSupportTickets(): Promise<SupportTicket[]>;
   getSupportTicketWithFileOrder(id: number): Promise<(SupportTicket & { fileOrder?: FileOrder }) | undefined>;
   updateSupportTicketStatus(id: number, status: string): Promise<SupportTicket | undefined>;
+  
+  createTicketMessage(message: InsertTicketMessage): Promise<TicketMessage>;
+  getTicketMessages(ticketId: number): Promise<(TicketMessage & { senderName: string })[]>;
+  getSupportTicketFull(id: number): Promise<(SupportTicket & { 
+    company?: { id: number; name: string; email: string };
+    fileOrder?: FileOrder & { company?: Company };
+    messages: (TicketMessage & { senderName: string })[];
+  }) | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -624,6 +635,64 @@ export class DatabaseStorage implements IStorage {
       .where(eq(supportTickets.id, id))
       .returning();
     return updated || undefined;
+  }
+
+  async createTicketMessage(message: InsertTicketMessage): Promise<TicketMessage> {
+    const [created] = await db.insert(ticketMessages).values(message).returning();
+    await db.update(supportTickets).set({ updatedAt: new Date() }).where(eq(supportTickets.id, message.ticketId));
+    return created;
+  }
+
+  async getTicketMessages(ticketId: number): Promise<(TicketMessage & { senderName: string })[]> {
+    const messages = await db
+      .select()
+      .from(ticketMessages)
+      .where(eq(ticketMessages.ticketId, ticketId))
+      .orderBy(ticketMessages.createdAt);
+    
+    const messagesWithSender = await Promise.all(
+      messages.map(async (msg) => {
+        const [sender] = await db
+          .select({ name: companies.name })
+          .from(companies)
+          .where(eq(companies.id, msg.senderId));
+        return { ...msg, senderName: sender?.name || 'Unknown' };
+      })
+    );
+    
+    return messagesWithSender;
+  }
+
+  async getSupportTicketFull(id: number): Promise<(SupportTicket & { 
+    company?: { id: number; name: string; email: string };
+    fileOrder?: FileOrder & { company?: Company };
+    messages: (TicketMessage & { senderName: string })[];
+  }) | undefined> {
+    const [ticket] = await db.select().from(supportTickets).where(eq(supportTickets.id, id));
+    if (!ticket) return undefined;
+
+    const [company] = await db
+      .select({ id: companies.id, name: companies.name, email: companies.email })
+      .from(companies)
+      .where(eq(companies.id, ticket.companyId));
+
+    let fileOrder: (FileOrder & { company?: Company }) | undefined;
+    if (ticket.fileOrderId) {
+      const [fo] = await db.select().from(fileOrders).where(eq(fileOrders.id, ticket.fileOrderId));
+      if (fo) {
+        const [foCompany] = await db.select().from(companies).where(eq(companies.id, fo.companyId));
+        fileOrder = { ...fo, company: foCompany || undefined };
+      }
+    }
+
+    const messages = await this.getTicketMessages(id);
+
+    return {
+      ...ticket,
+      company: company ? { id: company.id, name: company.name || 'Unknown', email: company.email } : undefined,
+      fileOrder,
+      messages,
+    };
   }
 }
 
