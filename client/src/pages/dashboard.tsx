@@ -70,7 +70,15 @@ interface FileOrder {
   id: number;
   vehicleMake: string;
   vehicleModel: string;
+  vehicleGeneration: string | null;
+  engine: string | null;
+  vin: string | null;
+  ecuType: string | null;
+  toolUsed: string | null;
   tuningStage: string;
+  options: string[] | null;
+  originalFileName: string | null;
+  creditsUsed: number;
   status: string;
   createdAt: string;
   modifiedFileUrl: string | null;
@@ -221,37 +229,88 @@ export default function Dashboard() {
                 </Link>
               </div>
               
-              <div className="grid gap-2 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                {pendingFiles.slice(0, 3).map((file) => (
+              <div className="grid gap-3 grid-cols-1 lg:grid-cols-2">
+                {pendingFiles.slice(0, 2).map((file) => (
                   <div 
                     key={file.id} 
-                    className="flex items-center gap-3 p-3 rounded-lg bg-background/60 border border-orange-500/20"
+                    className="p-4 rounded-lg bg-background/60 border border-orange-500/20"
                     data-testid={`pending-file-${file.id}`}
                   >
-                    <div className="h-10 w-10 rounded-lg bg-white flex items-center justify-center border border-orange-500/20 shrink-0 p-1.5">
-                      <img 
-                        src={getCarLogoUrl(file.vehicleMake)} 
-                        alt={file.vehicleMake}
-                        className="h-full w-full object-contain"
-                        onError={(e) => { 
-                          const target = e.target as HTMLImageElement;
-                          target.style.display = 'none';
-                          target.parentElement!.innerHTML = `<span class="font-bold text-xs text-orange-600">${file.vehicleMake.slice(0, 3).toUpperCase()}</span>`;
-                        }}
-                      />
+                    <div className="flex items-start gap-3 mb-3">
+                      <div className="h-12 w-12 rounded-lg bg-white flex items-center justify-center border border-orange-500/20 shrink-0 p-2">
+                        <img 
+                          src={getCarLogoUrl(file.vehicleMake)} 
+                          alt={file.vehicleMake}
+                          className="h-full w-full object-contain"
+                          onError={(e) => { 
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                            target.parentElement!.innerHTML = `<span class="font-bold text-sm text-orange-600">${file.vehicleMake.slice(0, 3).toUpperCase()}</span>`;
+                          }}
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-semibold text-sm truncate">{file.vehicleMake} {file.vehicleModel}</p>
+                          <Badge variant="outline" className="text-orange-500 border-orange-500/30 bg-orange-500/10 text-xs shrink-0">
+                            #{file.id}
+                          </Badge>
+                        </div>
+                        <p className="text-xs text-muted-foreground mt-0.5">
+                          {file.vehicleGeneration && `${file.vehicleGeneration}`}
+                          {file.vehicleGeneration && file.engine && " • "}
+                          {file.engine && `${file.engine}`}
+                        </p>
+                      </div>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium text-sm truncate">{file.vehicleMake} {file.vehicleModel}</p>
-                      <p className="text-xs text-muted-foreground">{resolveStage(file.tuningStage)}</p>
-                      <p className="text-xs text-orange-600">{t("orderNumber") || "Order"} #{file.id}</p>
+                    
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                      {file.vin && (
+                        <div className="col-span-2">
+                          <span className="text-muted-foreground">{t("vin") || "VIN"}:</span>
+                          <span className="ml-1 font-mono">{file.vin}</span>
+                        </div>
+                      )}
+                      {file.ecuType && (
+                        <div>
+                          <span className="text-muted-foreground">{t("ecuType") || "ECU"}:</span>
+                          <span className="ml-1">{file.ecuType}</span>
+                        </div>
+                      )}
+                      {file.toolUsed && (
+                        <div>
+                          <span className="text-muted-foreground">{t("toolUsed") || "Tool"}:</span>
+                          <span className="ml-1">{file.toolUsed}</span>
+                        </div>
+                      )}
+                      <div>
+                        <span className="text-muted-foreground">{t("tuningStage") || "Stage"}:</span>
+                        <span className="ml-1 font-medium">{resolveStage(file.tuningStage)}</span>
+                      </div>
+                      {file.options && file.options.length > 0 && (
+                        <div>
+                          <span className="text-muted-foreground">{t("options") || "Options"}:</span>
+                          <Badge variant="secondary" className="ml-1 text-xs h-5">{file.options.length}</Badge>
+                        </div>
+                      )}
+                      <div>
+                        <span className="text-muted-foreground">{t("credits") || "Credits"}:</span>
+                        <span className="ml-1 font-medium text-orange-500">{file.creditsUsed}</span>
+                      </div>
+                      {file.originalFileName && (
+                        <div className="col-span-2 truncate">
+                          <span className="text-muted-foreground">{t("originalFile")}:</span>
+                          <span className="ml-1 font-mono text-xs">{file.originalFileName}</span>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
               </div>
               
-              {pendingFiles.length > 3 && (
+              {pendingFiles.length > 2 && (
                 <p className="text-sm text-muted-foreground text-center">
-                  +{pendingFiles.length - 3} {t("moreFilesInQueue") || "more files in queue"}
+                  +{pendingFiles.length - 2} {t("moreFilesInQueue") || "more files in queue"}
                 </p>
               )}
             </div>
