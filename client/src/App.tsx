@@ -27,6 +27,8 @@ import AdminOrderDetail from "@/pages/admin-order-detail";
 import AdminOrders from "@/pages/admin-orders";
 import PlaceholderPage from "@/pages/placeholder";
 import OrderDetail from "@/pages/order-detail";
+import Tickets from "@/pages/tickets";
+import CreateTicket from "@/pages/create-ticket";
 
 function Router() {
   return (
@@ -163,6 +165,18 @@ function Router() {
       <Route path="/account">
         <RequireAuth>
           <PlaceholderPage />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/tickets/new">
+        <RequireAuth>
+          <CreateTicket />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/tickets">
+        <RequireAuth>
+          <Tickets />
         </RequireAuth>
       </Route>
       

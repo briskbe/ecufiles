@@ -12,6 +12,7 @@ import {
   tuningOptions,
   tuningOptionGroups,
   pendingPayments,
+  supportTickets,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -36,7 +37,9 @@ import {
   type InsertTuningOption,
   type TuningOptionGroup,
   type PendingPayment,
-  type InsertPendingPayment
+  type InsertPendingPayment,
+  type SupportTicket,
+  type InsertSupportTicket
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -124,6 +127,13 @@ export interface IStorage {
   createPendingPayment(payment: InsertPendingPayment): Promise<PendingPayment>;
   getPendingPaymentByMollieId(molliePaymentId: string): Promise<PendingPayment | undefined>;
   markPendingPaymentProcessed(molliePaymentId: string): Promise<PendingPayment | undefined>;
+  
+  createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket>;
+  getSupportTicket(id: number): Promise<SupportTicket | undefined>;
+  getCompanySupportTickets(companyId: number): Promise<SupportTicket[]>;
+  getAllSupportTickets(): Promise<SupportTicket[]>;
+  getSupportTicketWithFileOrder(id: number): Promise<(SupportTicket & { fileOrder?: FileOrder }) | undefined>;
+  updateSupportTicketStatus(id: number, status: string): Promise<SupportTicket | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -555,6 +565,48 @@ export class DatabaseStorage implements IStorage {
       .update(pendingPayments)
       .set({ status: "processed", processedAt: new Date() })
       .where(and(eq(pendingPayments.molliePaymentId, molliePaymentId), eq(pendingPayments.status, "pending")))
+      .returning();
+    return updated || undefined;
+  }
+
+  async createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket> {
+    const [created] = await db.insert(supportTickets).values(ticket).returning();
+    return created;
+  }
+
+  async getSupportTicket(id: number): Promise<SupportTicket | undefined> {
+    const [ticket] = await db.select().from(supportTickets).where(eq(supportTickets.id, id));
+    return ticket || undefined;
+  }
+
+  async getCompanySupportTickets(companyId: number): Promise<SupportTicket[]> {
+    return await db
+      .select()
+      .from(supportTickets)
+      .where(eq(supportTickets.companyId, companyId))
+      .orderBy(desc(supportTickets.createdAt));
+  }
+
+  async getAllSupportTickets(): Promise<SupportTicket[]> {
+    return await db.select().from(supportTickets).orderBy(desc(supportTickets.createdAt));
+  }
+
+  async getSupportTicketWithFileOrder(id: number): Promise<(SupportTicket & { fileOrder?: FileOrder }) | undefined> {
+    const [ticket] = await db.select().from(supportTickets).where(eq(supportTickets.id, id));
+    if (!ticket) return undefined;
+    
+    if (ticket.fileOrderId) {
+      const [fileOrder] = await db.select().from(fileOrders).where(eq(fileOrders.id, ticket.fileOrderId));
+      return { ...ticket, fileOrder: fileOrder || undefined };
+    }
+    return ticket;
+  }
+
+  async updateSupportTicketStatus(id: number, status: string): Promise<SupportTicket | undefined> {
+    const [updated] = await db
+      .update(supportTickets)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(supportTickets.id, id))
       .returning();
     return updated || undefined;
   }

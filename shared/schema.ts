@@ -290,3 +290,36 @@ export const insertPendingPaymentSchema = createInsertSchema(pendingPayments).om
 
 export type InsertPendingPayment = z.infer<typeof insertPendingPaymentSchema>;
 export type PendingPayment = typeof pendingPayments.$inferSelect;
+
+export const supportTickets = pgTable("support_tickets", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id").notNull().references(() => companies.id),
+  fileOrderId: integer("file_order_id").references(() => fileOrders.id),
+  category: text("category").notNull(),
+  subject: text("subject").notNull(),
+  message: text("message").notNull(),
+  attachments: jsonb("attachments").$type<{name: string, url: string}[]>().default([]),
+  status: text("status").default("open").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const supportTicketsRelations = relations(supportTickets, ({ one }) => ({
+  company: one(companies, {
+    fields: [supportTickets.companyId],
+    references: [companies.id],
+  }),
+  fileOrder: one(fileOrders, {
+    fields: [supportTickets.fileOrderId],
+    references: [fileOrders.id],
+  }),
+}));
+
+export const insertSupportTicketSchema = createInsertSchema(supportTickets).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSupportTicket = z.infer<typeof insertSupportTicketSchema>;
+export type SupportTicket = typeof supportTickets.$inferSelect;

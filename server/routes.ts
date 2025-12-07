@@ -13,7 +13,7 @@ import path from "path";
 import fs from "fs";
 import PDFDocument from "pdfkit";
 import { createMollieClient } from "@mollie/api-client";
-import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema } from "@shared/schema";
+import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema, insertSupportTicketSchema } from "@shared/schema";
 import type { Company } from "@shared/schema";
 
 const adminWebSocketClients = new Set<WebSocket>();
@@ -1535,6 +1535,113 @@ export async function registerRoutes(
   
   app.get("/api/payments/return", (req, res) => {
     res.redirect("/files?payment=success");
+  });
+
+  // Support Tickets
+  app.post("/api/tickets", isAuthenticated, upload.array("attachments", 5), async (req, res) => {
+    try {
+      const companyId = req.user!.id;
+      const { category, subject, message, fileOrderId } = req.body;
+      
+      if (!category || !subject || !message) {
+        return res.status(400).json({ message: "Category, subject, and message are required" });
+      }
+      
+      const attachments: { name: string; url: string }[] = [];
+      if (req.files && Array.isArray(req.files)) {
+        for (const file of req.files as Express.Multer.File[]) {
+          attachments.push({
+            name: file.originalname,
+            url: `/uploads/${file.filename}`,
+          });
+        }
+      }
+      
+      const ticket = await storage.createSupportTicket({
+        companyId,
+        category,
+        subject,
+        message,
+        fileOrderId: fileOrderId ? parseInt(fileOrderId) : null,
+        attachments,
+        status: "open",
+      });
+      
+      await storage.createNotificationsForAdmins({
+        title: "New Support Ticket",
+        message: `A new support ticket has been created: ${subject}`,
+        type: "support_ticket",
+        isRead: false,
+        relatedId: ticket.id,
+      });
+      
+      res.status(201).json(ticket);
+    } catch (error: any) {
+      console.error("Create ticket error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.get("/api/tickets", isAuthenticated, async (req, res) => {
+    try {
+      const companyId = req.user!.id;
+      const tickets = await storage.getCompanySupportTickets(companyId);
+      res.json(tickets);
+    } catch (error: any) {
+      console.error("Get tickets error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.get("/api/tickets/:id", isAuthenticated, async (req, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const ticket = await storage.getSupportTicketWithFileOrder(ticketId);
+      
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket not found" });
+      }
+      
+      if (ticket.companyId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      res.json(ticket);
+    } catch (error: any) {
+      console.error("Get ticket error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.get("/api/admin/tickets", isAdmin, async (req, res) => {
+    try {
+      const tickets = await storage.getAllSupportTickets();
+      res.json(tickets);
+    } catch (error: any) {
+      console.error("Get all tickets error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+  
+  app.patch("/api/admin/tickets/:id/status", isAdmin, async (req, res) => {
+    try {
+      const ticketId = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      if (!status) {
+        return res.status(400).json({ message: "Status is required" });
+      }
+      
+      const ticket = await storage.updateSupportTicketStatus(ticketId, status);
+      if (!ticket) {
+        return res.status(404).json({ message: "Ticket not found" });
+      }
+      
+      res.json(ticket);
+    } catch (error: any) {
+      console.error("Update ticket status error:", error);
+      res.status(500).json({ message: error.message });
+    }
   });
 
   // WebSocket server for admin real-time notifications
