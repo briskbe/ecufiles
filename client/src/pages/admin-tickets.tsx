@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
+import { Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -327,23 +328,25 @@ export default function AdminTickets() {
                         <TableCell className="text-sm">{formatDate(ticket.createdAt)}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => openDetails(ticket)}
-                              data-testid={`button-view-ticket-${ticket.id}`}
-                            >
-                              <Eye className="h-4 w-4 mr-1" />
-                              {t("view")}
-                            </Button>
-                            <Button 
-                              size="sm"
-                              onClick={() => openReplyDialog(ticket)}
-                              data-testid={`button-reply-ticket-${ticket.id}`}
-                            >
-                              <MessageSquare className="h-4 w-4 mr-1" />
-                              {t("replyToTicket")}
-                            </Button>
+                            <Link href={`/admin/tickets/${ticket.id}`}>
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                data-testid={`button-view-ticket-${ticket.id}`}
+                              >
+                                <Eye className="h-4 w-4 mr-1" />
+                                {t("view")}
+                              </Button>
+                            </Link>
+                            <Link href={`/admin/tickets/${ticket.id}`}>
+                              <Button 
+                                size="sm"
+                                data-testid={`button-reply-ticket-${ticket.id}`}
+                              >
+                                <MessageSquare className="h-4 w-4 mr-1" />
+                                {t("replyToTicket")}
+                              </Button>
+                            </Link>
                           </div>
                         </TableCell>
                       </TableRow>
