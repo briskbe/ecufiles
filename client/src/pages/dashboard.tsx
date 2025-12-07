@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
+import { getCarLogoUrl } from "@/lib/car-logos";
 import { 
   FileCode, 
   Clock, 
@@ -26,45 +27,6 @@ import {
   ArrowRight
 } from "lucide-react";
 import { Link } from "wouter";
-
-const localLogos: Record<string, string> = {
-  "AJP": "/brand-logos/AJP.png",
-  "Alfa Romeo": "/brand-logos/Alfa Romeo.png",
-  "Aston Martin": "/brand-logos/Aston Martin.png",
-  "BAIC": "/brand-logos/BAIC.png",
-  "Case IH": "/brand-logos/Case IH.png",
-  "Caterpillar": "/brand-logos/Caterpillar.png",
-  "Challenger": "/brand-logos/Challenger.png",
-  "Claas": "/brand-logos/Claas.png",
-  "CMC": "/brand-logos/CMC.png",
-  "Cupra": "/brand-logos/Cupra.png",
-  "Dallara": "/brand-logos/Dallara.png",
-  "Deepal": "/brand-logos/Deepal.png",
-  "Deutz": "/brand-logos/Deutz.png",
-  "Fendt": "/brand-logos/Fendt.png",
-  "GWM": "/brand-logos/Gwm.png",
-  "Jetour": "/brand-logos/Jetour.png",
-  "John Deere": "/brand-logos/John Deere.png",
-  "KTM": "/brand-logos/KTM.png",
-  "Leapmotor": "/brand-logos/Leapmotor.png",
-  "Massey Ferguson": "/brand-logos/Massey Ferguson.png",
-  "New Holland": "/brand-logos/New Holland.png",
-  "SsangYong": "/brand-logos/SsangYong.png",
-  "Steyr": "/brand-logos/Steyr.png",
-  "Valtra": "/brand-logos/Valtra.png",
-  "Volkswagen": "/brand-logos/Volkswagen.png",
-  "Volvo": "/brand-logos/Volvo.png",
-  "Xpeng": "/brand-logos/Xpeng.png",
-  "Zeekr": "/brand-logos/Zeekr.png",
-};
-
-const getCarLogoUrl = (makeName: string): string => {
-  if (localLogos[makeName]) {
-    return localLogos[makeName];
-  }
-  const slug = makeName.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
-  return `https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/master/logos/thumb/${slug}.png`;
-};
 
 interface FileOrder {
   id: number;
@@ -372,8 +334,17 @@ export default function Dashboard() {
                 {recentFiles.map((file) => (
                   <div key={file.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 md:p-4 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors border border-transparent hover:border-border gap-3" data-testid={`file-row-${file.id}`}>
                     <div className="flex items-center gap-3 md:gap-4 min-w-0">
-                      <div className="h-10 w-10 rounded-lg bg-background flex items-center justify-center border border-border shrink-0">
-                        <span className="font-bold text-xs">{file.vehicleMake.slice(0, 3).toUpperCase()}</span>
+                      <div className="h-10 w-10 rounded-lg bg-background flex items-center justify-center border border-border shrink-0 overflow-hidden">
+                        <img 
+                          src={getCarLogoUrl(file.vehicleMake)} 
+                          alt={file.vehicleMake}
+                          className="w-7 h-7 object-contain"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                            target.parentElement!.innerHTML = `<span class="font-bold text-xs text-muted-foreground">${file.vehicleMake.slice(0, 3).toUpperCase()}</span>`;
+                          }}
+                        />
                       </div>
                       <div className="min-w-0">
                         <p className="font-medium text-sm truncate">{file.vehicleMake} {file.vehicleModel} {resolveStage(file.tuningStage)}</p>

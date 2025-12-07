@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Search, Filter, Download, Eye, FileText, Plus, CheckCircle, Sparkles } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
+import { getCarLogoUrl } from "@/lib/car-logos";
 import confetti from "canvas-confetti";
 
 interface FileOrder {
@@ -178,9 +179,23 @@ export default function FileHistory() {
                   <TableRow key={file.id} data-testid={`file-row-${file.id}`}>
                     <TableCell className="font-mono text-xs text-muted-foreground">#{file.id}</TableCell>
                     <TableCell>
-                      <div className="flex flex-col">
-                        <span className="font-medium">{file.vehicleMake} {file.vehicleModel}</span>
-                        <span className="text-xs text-muted-foreground">{file.engine || file.vehicleGeneration}</span>
+                      <div className="flex items-center gap-3">
+                        <div className="w-10 h-10 rounded-lg bg-muted flex items-center justify-center overflow-hidden flex-shrink-0">
+                          <img 
+                            src={getCarLogoUrl(file.vehicleMake)} 
+                            alt={file.vehicleMake}
+                            className="w-8 h-8 object-contain"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                              target.parentElement!.innerHTML = `<span class="text-xs font-bold text-muted-foreground">${file.vehicleMake.slice(0, 3).toUpperCase()}</span>`;
+                            }}
+                          />
+                        </div>
+                        <div className="flex flex-col">
+                          <span className="font-medium">{file.vehicleMake} {file.vehicleModel}</span>
+                          <span className="text-xs text-muted-foreground">{file.engine || file.vehicleGeneration}</span>
+                        </div>
                       </div>
                     </TableCell>
                     <TableCell className="hidden md:table-cell">
