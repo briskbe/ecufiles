@@ -656,8 +656,8 @@ export default function NewFile() {
           </div>
         </div>
 
-        <div className="grid gap-6 md:gap-8 lg:grid-cols-3">
-          <div className="lg:col-span-2 space-y-4 md:space-y-6">
+        <div className="grid gap-6 md:gap-8 lg:grid-cols-5">
+          <div className="lg:col-span-3 space-y-4 md:space-y-6">
             {currentStep === 0 && (
             <Card>
               <CardHeader>
@@ -1743,7 +1743,7 @@ export default function NewFile() {
             )}
           </div>
 
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-2">
             <div className="sticky top-24 space-y-6">
               <Card className="bg-primary/5 border-primary/20">
                 <CardHeader>
@@ -1779,7 +1779,7 @@ export default function NewFile() {
                     </div>
                   )}
                 </CardContent>
-                <CardFooter className="flex-col gap-2">
+                <CardFooter className="flex-col gap-4 pt-6">
                   {!hasEnoughCredits && totalCredits > 0 ? (
                     <Button
                       className="w-full h-11 text-base bg-green-600 hover:bg-green-700 shadow-lg shadow-green-500/25"
