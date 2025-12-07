@@ -3901,7 +3901,6 @@ const translations = {
     orderId: "Број наруџбе",
     creditsUsed: "Потрошени кредити",
     created: "Креирано",
-    address: "Адреса",
   },
 };
 
