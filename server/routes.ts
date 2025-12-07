@@ -1417,17 +1417,27 @@ export async function registerRoutes(
       // Calculate credits from server-side data
       const groupCredits = selectedGroups.reduce((sum, g) => sum + parseFloat(g.credits), 0);
       const optionCredits = selectedOptions.reduce((sum, o) => sum + parseFloat(o.credits), 0);
-      const totalCredits = Math.ceil(groupCredits + optionCredits);
+      const totalCredits = groupCredits + optionCredits;
+      
+      // Get user's current credit balance
+      const userBalance = req.user!.creditBalance || 0;
+      
+      // Calculate only the credits needed (difference between total and balance)
+      const creditsNeeded = Math.max(0, totalCredits - userBalance);
+      
+      if (creditsNeeded <= 0) {
+        return res.status(400).json({ message: "You already have enough credits for this order" });
+      }
       
       // Get base price per credit from credit packages (same logic as frontend)
       const creditPackages = await storage.getActiveCreditPackages();
       const sortedPackages = [...creditPackages].sort((a, b) => a.sortOrder - b.sortOrder);
       const basePricePerCredit = sortedPackages.length > 0 ? parseFloat(sortedPackages[0].pricePerCredit) : 1;
       
-      // Calculate euros from credits * price per credit
-      const totalEuros = (groupCredits + optionCredits) * basePricePerCredit;
+      // Calculate euros only for the credits needed (not the full order)
+      const eurosNeeded = creditsNeeded * basePricePerCredit;
       
-      if (totalCredits <= 0 || totalEuros <= 0) {
+      if (eurosNeeded <= 0) {
         return res.status(400).json({ message: "Invalid payment amount" });
       }
       
@@ -1438,14 +1448,14 @@ export async function registerRoutes(
       const payment = await mollieClient.payments.create({
         amount: {
           currency: "EUR",
-          value: totalEuros.toFixed(2),
+          value: eurosNeeded.toFixed(2),
         },
-        description: `Purchase ${totalCredits} credits for TunedFlow`,
+        description: `Purchase ${Math.ceil(creditsNeeded)} credits for TunedFlow`,
         redirectUrl: `${baseUrl}/api/payments/return`,
         webhookUrl: `${baseUrl}/api/payments/webhook`,
         metadata: {
           companyId: req.user!.id.toString(),
-          credits: totalCredits.toString(),
+          credits: Math.ceil(creditsNeeded).toString(),
         },
       });
       
@@ -1453,8 +1463,8 @@ export async function registerRoutes(
       await storage.createPendingPayment({
         molliePaymentId: payment.id,
         companyId: req.user!.id,
-        credits: totalCredits,
-        amountEuros: totalEuros.toFixed(2),
+        credits: Math.ceil(creditsNeeded),
+        amountEuros: eurosNeeded.toFixed(2),
         status: "pending",
       });
       

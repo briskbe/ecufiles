@@ -396,6 +396,8 @@ export default function NewFile() {
   }, 0);
   const totalEuros = groupEuros + optionsEuros;
   const hasEnoughCredits = (user?.creditBalance || 0) >= totalCredits;
+  const creditsNeeded = Math.max(0, totalCredits - (user?.creditBalance || 0));
+  const eurosNeeded = creditsNeeded * basePricePerCredit;
 
   const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
 
@@ -1769,8 +1771,8 @@ export default function NewFile() {
                   </div>
                   {!hasEnoughCredits && totalCredits > 0 && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">{t("total")} (EUR)</span>
-                      <span className="font-semibold">€{totalEuros.toFixed(2)}</span>
+                      <span className="text-muted-foreground">{t("creditsToPurchase")}</span>
+                      <span className="font-semibold">{creditsNeeded.toFixed(2)} {t("credits")} (€{eurosNeeded.toFixed(2)})</span>
                     </div>
                   )}
                   <div className="text-xs text-muted-foreground">
@@ -1799,7 +1801,7 @@ export default function NewFile() {
                       ) : (
                         <>
                           <CreditCard className="mr-2 h-4 w-4" />
-                          {t("buyCreditsNow")} (€{totalEuros.toFixed(2)})
+                          {t("buyCreditsNow")} (€{eurosNeeded.toFixed(2)})
                         </>
                       )}
                     </Button>
