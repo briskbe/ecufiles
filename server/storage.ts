@@ -587,8 +587,23 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(supportTickets.createdAt));
   }
 
-  async getAllSupportTickets(): Promise<SupportTicket[]> {
-    return await db.select().from(supportTickets).orderBy(desc(supportTickets.createdAt));
+  async getAllSupportTickets(): Promise<(SupportTicket & { company?: { id: number; name: string; email: string } })[]> {
+    const tickets = await db.select().from(supportTickets).orderBy(desc(supportTickets.createdAt));
+    
+    const ticketsWithCompany = await Promise.all(
+      tickets.map(async (ticket) => {
+        const [company] = await db
+          .select({ id: companies.id, name: companies.name, email: companies.email })
+          .from(companies)
+          .where(eq(companies.id, ticket.companyId));
+        return { 
+          ...ticket, 
+          company: company ? { id: company.id, name: company.name || "Unknown", email: company.email } : undefined 
+        };
+      })
+    );
+    
+    return ticketsWithCompany;
   }
 
   async getSupportTicketWithFileOrder(id: number): Promise<(SupportTicket & { fileOrder?: FileOrder }) | undefined> {
