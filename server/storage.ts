@@ -86,6 +86,8 @@ export interface IStorage {
   getUnreadNotificationCount(companyId: number): Promise<number>;
   createNotification(notification: InsertNotification): Promise<Notification>;
   createNotificationsForAllCompanies(notification: Omit<InsertNotification, 'companyId'>): Promise<void>;
+  createNotificationsForAdmins(notification: Omit<InsertNotification, 'companyId'>): Promise<void>;
+  getAdminCompanies(): Promise<Company[]>;
   markNotificationAsRead(id: number, companyId: number): Promise<Notification | undefined>;
   markAllNotificationsAsRead(companyId: number): Promise<void>;
   
@@ -375,6 +377,21 @@ export class DatabaseStorage implements IStorage {
     const allCompanies = await db.select({ id: companies.id }).from(companies).where(eq(companies.isAdmin, false));
     if (allCompanies.length > 0) {
       const notificationsToInsert = allCompanies.map(company => ({
+        ...notification,
+        companyId: company.id,
+      }));
+      await db.insert(notifications).values(notificationsToInsert);
+    }
+  }
+
+  async getAdminCompanies(): Promise<Company[]> {
+    return await db.select().from(companies).where(eq(companies.isAdmin, true));
+  }
+
+  async createNotificationsForAdmins(notification: Omit<InsertNotification, 'companyId'>): Promise<void> {
+    const adminCompanies = await this.getAdminCompanies();
+    if (adminCompanies.length > 0) {
+      const notificationsToInsert = adminCompanies.map(company => ({
         ...notification,
         companyId: company.id,
       }));

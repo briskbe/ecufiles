@@ -103,6 +103,89 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     return () => clearInterval(interval);
   }, [user?.isAdmin]);
 
+  // WebSocket for admin real-time notifications with sound
+  useEffect(() => {
+    if (!user?.isAdmin) return;
+
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${protocol}//${window.location.host}/ws/admin`;
+    
+    let ws: WebSocket | null = null;
+    let reconnectTimeout: NodeJS.Timeout;
+
+    const playNotificationSound = () => {
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+      oscillator.frequency.setValueAtTime(1100, audioContext.currentTime + 0.1);
+      oscillator.frequency.setValueAtTime(880, audioContext.currentTime + 0.2);
+      
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.5);
+    };
+
+    const showBrowserNotification = (data: any) => {
+      if (Notification.permission === "granted") {
+        new Notification("New File Request!", {
+          body: `${data.vehicle} - ${data.service}\nFrom: ${data.company}`,
+          icon: "/favicon.ico",
+          tag: `order-${data.orderId}`,
+        });
+      }
+    };
+
+    const connect = () => {
+      ws = new WebSocket(wsUrl);
+      
+      ws.onopen = () => {
+        console.log("Admin WebSocket connected");
+      };
+      
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          if (data.type === "new_order") {
+            playNotificationSound();
+            showBrowserNotification(data);
+            setPendingOrdersCount(prev => prev + 1);
+          }
+        } catch (error) {
+          console.error("WebSocket message parse error:", error);
+        }
+      };
+      
+      ws.onclose = () => {
+        console.log("Admin WebSocket disconnected, reconnecting...");
+        reconnectTimeout = setTimeout(connect, 3000);
+      };
+      
+      ws.onerror = (error) => {
+        console.error("Admin WebSocket error:", error);
+        ws?.close();
+      };
+    };
+
+    // Request notification permission
+    if (Notification.permission === "default") {
+      Notification.requestPermission();
+    }
+
+    connect();
+
+    return () => {
+      clearTimeout(reconnectTimeout);
+      ws?.close();
+    };
+  }, [user?.isAdmin]);
+
   useEffect(() => {
     const fetchNotifications = async () => {
       if (user?.isAdmin) return;

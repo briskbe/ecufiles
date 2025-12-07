@@ -1,5 +1,6 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
+import { WebSocketServer, WebSocket } from "ws";
 import { storage } from "./storage";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
@@ -14,6 +15,17 @@ import PDFDocument from "pdfkit";
 import { createMollieClient } from "@mollie/api-client";
 import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema } from "@shared/schema";
 import type { Company } from "@shared/schema";
+
+const adminWebSocketClients = new Set<WebSocket>();
+
+function broadcastToAdmins(message: object) {
+  const data = JSON.stringify(message);
+  adminWebSocketClients.forEach((client) => {
+    if (client.readyState === WebSocket.OPEN) {
+      client.send(data);
+    }
+  });
+}
 
 declare global {
   namespace Express {
@@ -371,6 +383,25 @@ export async function registerRoutes(
         modifiedFileUrl: null,
         status: "pending",
         creditsUsed: creditsRounded,
+      });
+
+      // Create notification for all admin users
+      await storage.createNotificationsForAdmins({
+        title: "New File Request",
+        message: `New order #${order.id}: ${vehicleMake} ${vehicleModel} - ${serviceDescription} from ${company.name || company.email}`,
+        type: "new_order",
+        isRead: false,
+        relatedId: order.id,
+      });
+
+      // Broadcast to connected admin WebSocket clients
+      broadcastToAdmins({
+        type: "new_order",
+        orderId: order.id,
+        vehicle: `${vehicleMake} ${vehicleModel}`,
+        service: serviceDescription,
+        company: company.name || company.email,
+        timestamp: new Date().toISOString(),
       });
 
       res.status(201).json({ order, newBalance });
@@ -1504,6 +1535,24 @@ export async function registerRoutes(
   
   app.get("/api/payments/return", (req, res) => {
     res.redirect("/files?payment=success");
+  });
+
+  // WebSocket server for admin real-time notifications
+  const wss = new WebSocketServer({ server: httpServer, path: "/ws/admin" });
+  
+  wss.on("connection", (ws) => {
+    adminWebSocketClients.add(ws);
+    console.log("Admin WebSocket client connected");
+    
+    ws.on("close", () => {
+      adminWebSocketClients.delete(ws);
+      console.log("Admin WebSocket client disconnected");
+    });
+    
+    ws.on("error", (error) => {
+      console.error("WebSocket error:", error);
+      adminWebSocketClients.delete(ws);
+    });
   });
 
   return httpServer;
