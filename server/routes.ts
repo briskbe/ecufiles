@@ -387,6 +387,25 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/files/:id/download-original", isAuthenticated, async (req, res) => {
+    try {
+      const order = await storage.getFileOrder(parseInt(req.params.id));
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      if (order.companyId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      if (!order.originalFileUrl) {
+        return res.status(400).json({ message: "Original file not available" });
+      }
+      const filename = order.originalFileName || "original-file.bin";
+      res.download(order.originalFileUrl, filename);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/admin/companies", isAdmin, async (req, res) => {
     try {
       const companies = await storage.getAllCompanies();
