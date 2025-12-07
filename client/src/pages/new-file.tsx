@@ -475,6 +475,10 @@ export default function NewFile() {
       setError(t("fillRequiredFields"));
       return;
     }
+    if (selectedOptions.length === 0) {
+      setError(t("selectAtLeastOneOption"));
+      return;
+    }
     if (!selectedFile) {
       setError(t("selectFileToUpload"));
       return;
@@ -1803,7 +1807,7 @@ export default function NewFile() {
                     <Button
                       className="w-full h-11 text-base shadow-lg shadow-primary/25"
                       onClick={handleSubmit}
-                      disabled={isSubmitting || !hasEnoughCredits || selectedGroups.length === 0 || (filteredTuningOptions.length > 0 && selectedOptions.length === 0)}
+                      disabled={isSubmitting || !hasEnoughCredits || selectedGroups.length === 0 || selectedOptions.length === 0}
                       data-testid="button-submit"
                     >
                       {isSubmitting ? (
