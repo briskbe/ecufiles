@@ -27,6 +27,45 @@ import {
 } from "lucide-react";
 import { Link } from "wouter";
 
+const localLogos: Record<string, string> = {
+  "AJP": "/brand-logos/AJP.png",
+  "Alfa Romeo": "/brand-logos/Alfa Romeo.png",
+  "Aston Martin": "/brand-logos/Aston Martin.png",
+  "BAIC": "/brand-logos/BAIC.png",
+  "Case IH": "/brand-logos/Case IH.png",
+  "Caterpillar": "/brand-logos/Caterpillar.png",
+  "Challenger": "/brand-logos/Challenger.png",
+  "Claas": "/brand-logos/Claas.png",
+  "CMC": "/brand-logos/CMC.png",
+  "Cupra": "/brand-logos/Cupra.png",
+  "Dallara": "/brand-logos/Dallara.png",
+  "Deepal": "/brand-logos/Deepal.png",
+  "Deutz": "/brand-logos/Deutz.png",
+  "Fendt": "/brand-logos/Fendt.png",
+  "GWM": "/brand-logos/Gwm.png",
+  "Jetour": "/brand-logos/Jetour.png",
+  "John Deere": "/brand-logos/John Deere.png",
+  "KTM": "/brand-logos/KTM.png",
+  "Leapmotor": "/brand-logos/Leapmotor.png",
+  "Massey Ferguson": "/brand-logos/Massey Ferguson.png",
+  "New Holland": "/brand-logos/New Holland.png",
+  "SsangYong": "/brand-logos/SsangYong.png",
+  "Steyr": "/brand-logos/Steyr.png",
+  "Valtra": "/brand-logos/Valtra.png",
+  "Volkswagen": "/brand-logos/Volkswagen.png",
+  "Volvo": "/brand-logos/Volvo.png",
+  "Xpeng": "/brand-logos/Xpeng.png",
+  "Zeekr": "/brand-logos/Zeekr.png",
+};
+
+const getCarLogoUrl = (makeName: string): string => {
+  if (localLogos[makeName]) {
+    return localLogos[makeName];
+  }
+  const slug = makeName.toLowerCase().replace(/\s+/g, '-').replace(/[^\w-]/g, '');
+  return `https://raw.githubusercontent.com/filippofilip95/car-logos-dataset/master/logos/thumb/${slug}.png`;
+};
+
 interface FileOrder {
   id: number;
   vehicleMake: string;
@@ -188,11 +227,21 @@ export default function Dashboard() {
                     className="flex items-center gap-3 p-3 rounded-lg bg-background/60 border border-orange-500/20"
                     data-testid={`pending-file-${file.id}`}
                   >
-                    <div className="h-10 w-10 rounded-lg bg-orange-500/10 flex items-center justify-center border border-orange-500/20 shrink-0">
-                      <span className="font-bold text-xs text-orange-600">{file.vehicleMake.slice(0, 3).toUpperCase()}</span>
+                    <div className="h-10 w-10 rounded-lg bg-white flex items-center justify-center border border-orange-500/20 shrink-0 p-1.5">
+                      <img 
+                        src={getCarLogoUrl(file.vehicleMake)} 
+                        alt={file.vehicleMake}
+                        className="h-full w-full object-contain"
+                        onError={(e) => { 
+                          const target = e.target as HTMLImageElement;
+                          target.style.display = 'none';
+                          target.parentElement!.innerHTML = `<span class="font-bold text-xs text-orange-600">${file.vehicleMake.slice(0, 3).toUpperCase()}</span>`;
+                        }}
+                      />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-medium text-sm truncate">{file.vehicleMake} {file.vehicleModel}</p>
+                      <p className="text-xs text-muted-foreground">{resolveStage(file.tuningStage)}</p>
                       <p className="text-xs text-orange-600">{t("orderNumber") || "Order"} #{file.id}</p>
                     </div>
                   </div>
