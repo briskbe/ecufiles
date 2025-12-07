@@ -1383,14 +1383,18 @@ export async function registerRoutes(
         return res.status(400).json({ message: "No valid services selected" });
       }
       
-      // Calculate credits and euros from server-side data
+      // Calculate credits from server-side data
       const groupCredits = selectedGroups.reduce((sum, g) => sum + parseFloat(g.credits), 0);
       const optionCredits = selectedOptions.reduce((sum, o) => sum + parseFloat(o.credits), 0);
       const totalCredits = Math.ceil(groupCredits + optionCredits);
       
-      const groupEuros = selectedGroups.reduce((sum, g) => sum + parseFloat(g.priceEuro), 0);
-      const optionEuros = selectedOptions.reduce((sum, o) => sum + parseFloat(o.priceEuro), 0);
-      const totalEuros = groupEuros + optionEuros;
+      // Get base price per credit from credit packages (same logic as frontend)
+      const creditPackages = await storage.getActiveCreditPackages();
+      const sortedPackages = [...creditPackages].sort((a, b) => a.sortOrder - b.sortOrder);
+      const basePricePerCredit = sortedPackages.length > 0 ? parseFloat(sortedPackages[0].pricePerCredit) : 1;
+      
+      // Calculate euros from credits * price per credit
+      const totalEuros = (groupCredits + optionCredits) * basePricePerCredit;
       
       if (totalCredits <= 0 || totalEuros <= 0) {
         return res.status(400).json({ message: "Invalid payment amount" });
