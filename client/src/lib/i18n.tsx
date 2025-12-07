@@ -3900,7 +3900,6 @@ const translations = {
     customerNotFound: "Корисник није пронађен",
     orderId: "Број наруџбе",
     creditsUsed: "Потрошени кредити",
-    created: "Креирано",
   },
 };
 
