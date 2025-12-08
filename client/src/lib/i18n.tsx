@@ -729,6 +729,10 @@ const translations = {
     defaultLanguage: "Default Language",
     default: "Default",
     remove: "Remove",
+    emailType: "Email Type",
+    selectEmailType: "Select when this email is sent",
+    noEmailType: "No specific trigger",
+    languageContent: "Language Content",
   },
   de: {
     welcomeBack: "Willkommen zurück",
@@ -1427,6 +1431,10 @@ const translations = {
     defaultLanguage: "Standardsprache",
     default: "Standard",
     remove: "Entfernen",
+    emailType: "E-Mail-Typ",
+    selectEmailType: "Wählen Sie, wann diese E-Mail gesendet wird",
+    noEmailType: "Kein spezifischer Auslöser",
+    languageContent: "Sprachinhalt",
   },
   nl: {
     welcomeBack: "Welkom terug",
@@ -2125,6 +2133,10 @@ const translations = {
     defaultLanguage: "Standaardtaal",
     default: "Standaard",
     remove: "Verwijderen",
+    emailType: "E-mailtype",
+    selectEmailType: "Selecteer wanneer deze e-mail wordt verzonden",
+    noEmailType: "Geen specifieke trigger",
+    languageContent: "Taalinhoud",
   },
   fr: {
     welcomeBack: "Bon retour",
@@ -2823,6 +2835,10 @@ const translations = {
     defaultLanguage: "Langue par défaut",
     default: "Défaut",
     remove: "Supprimer",
+    emailType: "Type d'e-mail",
+    selectEmailType: "Sélectionnez quand cet e-mail est envoyé",
+    noEmailType: "Pas de déclencheur spécifique",
+    languageContent: "Contenu de langue",
   },
   tr: {
     welcomeBack: "Tekrar hoş geldiniz",
@@ -3521,6 +3537,10 @@ const translations = {
     defaultLanguage: "Varsayılan Dil",
     default: "Varsayılan",
     remove: "Kaldır",
+    emailType: "E-posta Türü",
+    selectEmailType: "Bu e-postanın ne zaman gönderileceğini seçin",
+    noEmailType: "Belirli bir tetikleyici yok",
+    languageContent: "Dil İçeriği",
   },
   bs: {
     welcomeBack: "Dobro došli nazad",
@@ -4202,6 +4222,10 @@ const translations = {
     defaultLanguage: "Zadani jezik",
     default: "Zadano",
     remove: "Ukloni",
+    emailType: "Vrsta e-maila",
+    selectEmailType: "Odaberite kada se ovaj e-mail šalje",
+    noEmailType: "Nema specifičnog okidača",
+    languageContent: "Jezični sadržaj",
   },
   sr: {
     welcomeBack: "Добро дошли назад",
@@ -4881,6 +4905,10 @@ const translations = {
     defaultLanguage: "Подразумевани језик",
     default: "Подразумевано",
     remove: "Уклони",
+    emailType: "Врста е-маила",
+    selectEmailType: "Одаберите када се овај е-маил шаље",
+    noEmailType: "Нема специфичног окидача",
+    languageContent: "Језички садржај",
   },
 };
 

@@ -37,6 +37,7 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 import type { EmailTemplateWithTranslations, EmailTemplateTranslation } from "@shared/schema";
+import { EMAIL_TYPES } from "@shared/schema";
 
 const SUPPORTED_LANGUAGES = ["en", "de", "nl", "fr", "tr", "bs", "sr"] as const;
 const LANGUAGE_NAMES: Record<string, string> = {
@@ -47,6 +48,28 @@ const LANGUAGE_NAMES: Record<string, string> = {
   tr: "Türkçe",
   bs: "Bosanski",
   sr: "Српски",
+};
+
+const EMAIL_TYPE_LABELS: Record<string, string> = {
+  ticket_created: "A support ticket has been created",
+  ticket_created_file_service: "A support ticket has been created for your file service",
+  ticket_open_reminder: "Your support ticket is still open",
+  ticket_updated_admin: "A support ticket has been updated (Admin)",
+  ticket_updated_customer: "Your support ticket has been updated (Customer)",
+  vat_number_submitted: "New VAT number submitted",
+  account_created: "Your account on HP Chiptuningfiles",
+  account_confirm: "Please confirm your account",
+  credits_added: "Credits added to your account",
+  transaction_notification: "Transaction notification",
+  profile_changes_approved: "Your profile changes are approved",
+  file_service_assigned: "File service assigned to you",
+  file_service_ready: "Your file service is ready!",
+  dynograph_uploaded: "New dynograph has been uploaded",
+  file_service_submitted: "New file service has been submitted",
+  order_completed_admin: "An order has been completed (Admin)",
+  order_completed_customer: "Your order has been completed (Customer)",
+  order_placed_admin: "An order has been placed (Admin)",
+  order_placed_customer: "Thank you for your order (Customer)",
 };
 
 type TranslationData = {
@@ -67,6 +90,7 @@ export default function AdminEmailTemplates() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   
   const [name, setName] = useState("");
+  const [emailType, setEmailType] = useState<string>("");
   const [description, setDescription] = useState("");
   const [variables, setVariables] = useState("");
   const [defaultLanguage, setDefaultLanguage] = useState("en");
@@ -149,6 +173,7 @@ export default function AdminEmailTemplates() {
   const openCreateDialog = () => {
     setEditingTemplate(null);
     setName("");
+    setEmailType("");
     setDescription("");
     setVariables("");
     setDefaultLanguage("en");
@@ -163,6 +188,7 @@ export default function AdminEmailTemplates() {
   const openEditDialog = (template: EmailTemplateWithTranslations) => {
     setEditingTemplate(template);
     setName(template.name);
+    setEmailType(template.emailType || "");
     setDescription(template.description || "");
     setVariables((template.variables || []).join(", "));
     setDefaultLanguage(template.defaultLanguage || "en");
@@ -241,6 +267,7 @@ export default function AdminEmailTemplates() {
     
     const data = { 
       name, 
+      emailType: emailType || null,
       description: description || null,
       variables: variables.split(",").map(v => v.trim()).filter(Boolean),
       defaultLanguage,
@@ -262,6 +289,11 @@ export default function AdminEmailTemplates() {
   };
 
   const availableLanguagesToAdd = SUPPORTED_LANGUAGES.filter(lang => !translations[lang]);
+  
+  const usedEmailTypes = templates.map(t => t.emailType).filter(Boolean);
+  const availableEmailTypes = EMAIL_TYPES.filter(type => 
+    !usedEmailTypes.includes(type) || (editingTemplate && editingTemplate.emailType === type)
+  );
 
   return (
     <DashboardLayout>
@@ -307,6 +339,11 @@ export default function AdminEmailTemplates() {
                         <Badge variant="secondary" data-testid={`badge-inactive-${template.id}`}>{t("inactive")}</Badge>
                       )}
                     </div>
+                    {template.emailType && (
+                      <Badge variant="outline" className="mt-1">
+                        {EMAIL_TYPE_LABELS[template.emailType] || template.emailType}
+                      </Badge>
+                    )}
                     {template.description && (
                       <CardDescription className="mt-1">{template.description}</CardDescription>
                     )}
@@ -385,7 +422,7 @@ export default function AdminEmailTemplates() {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="name">{t("templateName")} *</Label>
                 <Input
@@ -397,19 +434,33 @@ export default function AdminEmailTemplates() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="defaultLanguage">{t("defaultLanguage")}</Label>
-                <Select value={defaultLanguage} onValueChange={setDefaultLanguage}>
-                  <SelectTrigger data-testid="select-default-language">
-                    <SelectValue />
+                <Label htmlFor="emailType">{t("emailType")}</Label>
+                <Select value={emailType} onValueChange={setEmailType}>
+                  <SelectTrigger data-testid="select-email-type">
+                    <SelectValue placeholder={t("selectEmailType")} />
                   </SelectTrigger>
                   <SelectContent>
-                    {Object.keys(translations).map((lang) => (
-                      <SelectItem key={lang} value={lang}>
-                        {LANGUAGE_NAMES[lang]} ({lang.toUpperCase()})
+                    <SelectItem value="none">{t("noEmailType")}</SelectItem>
+                    {availableEmailTypes.map((type) => (
+                      <SelectItem key={type} value={type}>
+                        {EMAIL_TYPE_LABELS[type] || type}
                       </SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="description">{t("description")}</Label>
+                <Input
+                  id="description"
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder={t("templateDescriptionPlaceholder")}
+                  data-testid="input-template-description"
+                />
               </div>
               <div className="space-y-2">
                 <Label htmlFor="variables">{t("templateVariables")}</Label>
@@ -422,21 +473,37 @@ export default function AdminEmailTemplates() {
                 />
               </div>
             </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="description">{t("description")}</Label>
-              <Input
-                id="description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                placeholder={t("templateDescriptionPlaceholder")}
-                data-testid="input-template-description"
-              />
+
+            <div className="flex items-center gap-4 py-2">
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="isActive"
+                  checked={isActive}
+                  onCheckedChange={setIsActive}
+                  data-testid="switch-template-active"
+                />
+                <Label htmlFor="isActive">{t("templateActive")}</Label>
+              </div>
+              <div className="flex items-center gap-2">
+                <Label>{t("defaultLanguage")}:</Label>
+                <Select value={defaultLanguage} onValueChange={setDefaultLanguage}>
+                  <SelectTrigger className="w-40" data-testid="select-default-language">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.keys(translations).map((lang) => (
+                      <SelectItem key={lang} value={lang}>
+                        {LANGUAGE_NAMES[lang]} ({lang.toUpperCase()})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
 
-            <div className="space-y-2">
+            <div className="border rounded-lg p-4 space-y-4">
               <div className="flex items-center justify-between">
-                <Label>{t("languages")}</Label>
+                <Label className="text-base font-semibold">{t("languageContent")}</Label>
                 {availableLanguagesToAdd.length > 0 && (
                   <Select onValueChange={addLanguage}>
                     <SelectTrigger className="w-48">
@@ -454,7 +521,7 @@ export default function AdminEmailTemplates() {
               </div>
 
               <Tabs value={activeLanguageTab} onValueChange={setActiveLanguageTab}>
-                <TabsList className="flex flex-wrap h-auto gap-1">
+                <TabsList className="flex flex-wrap h-auto gap-1 w-full justify-start">
                   {Object.keys(translations).map((lang) => (
                     <TabsTrigger 
                       key={lang} 
@@ -525,16 +592,6 @@ export default function AdminEmailTemplates() {
                   </TabsContent>
                 ))}
               </Tabs>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="isActive"
-                checked={isActive}
-                onCheckedChange={setIsActive}
-                data-testid="switch-template-active"
-              />
-              <Label htmlFor="isActive">{t("templateActive")}</Label>
             </div>
           </div>
           <DialogFooter>

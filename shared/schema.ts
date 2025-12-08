@@ -357,9 +357,34 @@ export type TicketMessage = typeof ticketMessages.$inferSelect;
 export const supportedLanguages = ["en", "de", "nl", "fr", "tr", "bs", "sr"] as const;
 export type SupportedLanguage = typeof supportedLanguages[number];
 
+export const EMAIL_TYPES = [
+  "ticket_created",
+  "ticket_created_file_service", 
+  "ticket_open_reminder",
+  "ticket_updated_admin",
+  "ticket_updated_customer",
+  "vat_number_submitted",
+  "account_created",
+  "account_confirm",
+  "credits_added",
+  "transaction_notification",
+  "profile_changes_approved",
+  "file_service_assigned",
+  "file_service_ready",
+  "dynograph_uploaded",
+  "file_service_submitted",
+  "order_completed_admin",
+  "order_completed_customer",
+  "order_placed_admin",
+  "order_placed_customer",
+] as const;
+
+export type EmailType = typeof EMAIL_TYPES[number];
+
 export const emailTemplates = pgTable("email_templates", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
+  emailType: text("email_type"),
   description: text("description"),
   variables: jsonb("variables").$type<string[]>().default([]),
   defaultLanguage: text("default_language").default("en").notNull(),
