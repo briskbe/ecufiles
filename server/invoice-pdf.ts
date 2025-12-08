@@ -11,6 +11,8 @@ const COMPANY_DETAILS = {
   email: "info@hp-chiptuningfiles.com",
 };
 
+const LOGO_PATH = path.join(process.cwd(), "client", "public", "logo-invoice.png");
+
 export async function generateInvoicePdf(invoice: Invoice): Promise<string> {
   return new Promise((resolve, reject) => {
     const uploadsDir = path.join(process.cwd(), "uploads", "invoices");
@@ -29,14 +31,17 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<string> {
     const textColor = "#333333";
     const lightGray = "#666666";
 
-    doc.fontSize(24).fillColor(primaryColor).font("Helvetica-Bold");
-    doc.text(COMPANY_DETAILS.name, 50, 50);
+    // Add logo if it exists
+    if (fs.existsSync(LOGO_PATH)) {
+      doc.image(LOGO_PATH, 50, 40, { width: 180 });
+    }
 
     doc.fontSize(10).fillColor(lightGray).font("Helvetica");
-    doc.text(COMPANY_DETAILS.address, 50, 80);
-    doc.text(COMPANY_DETAILS.city, 50, 92);
-    doc.text(`VAT: ${COMPANY_DETAILS.vatNumber}`, 50, 104);
-    doc.text(COMPANY_DETAILS.email, 50, 116);
+    doc.text(COMPANY_DETAILS.name, 50, 75);
+    doc.text(COMPANY_DETAILS.address, 50, 87);
+    doc.text(COMPANY_DETAILS.city, 50, 99);
+    doc.text(`VAT: ${COMPANY_DETAILS.vatNumber}`, 50, 111);
+    doc.text(COMPANY_DETAILS.email, 50, 123);
 
     doc.fontSize(28).fillColor(textColor).font("Helvetica-Bold");
     doc.text("INVOICE", 400, 50, { align: "right" });
