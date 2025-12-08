@@ -242,14 +242,45 @@ export default function AdminTicketDetail() {
             </h1>
           </div>
           <Select value={newStatus || ticket.status} onValueChange={handleStatusChange}>
-            <SelectTrigger className="w-40" data-testid="select-status">
-              <SelectValue />
+            <SelectTrigger 
+              className={`w-44 font-medium ${
+                (newStatus || ticket.status) === "open" ? "border-blue-500 text-blue-500" :
+                (newStatus || ticket.status) === "in_progress" ? "border-yellow-500 text-yellow-500" :
+                (newStatus || ticket.status) === "resolved" ? "border-green-500 text-green-500" :
+                "border-gray-500 text-gray-500"
+              }`} 
+              data-testid="select-status"
+            >
+              <div className="flex items-center gap-2">
+                <span className={`w-2 h-2 rounded-full ${statusColors[newStatus || ticket.status] || "bg-blue-500"}`} />
+                <SelectValue />
+              </div>
             </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="open">{t("ticketStatusOpen")}</SelectItem>
-              <SelectItem value="in_progress">{t("ticketStatusInprogress")}</SelectItem>
-              <SelectItem value="resolved">{t("ticketStatusResolved")}</SelectItem>
-              <SelectItem value="closed">{t("ticketStatusClosed")}</SelectItem>
+            <SelectContent className="bg-card border-border">
+              <SelectItem value="open" className="focus:bg-blue-500/20">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-blue-500" />
+                  {t("ticketStatusOpen")}
+                </div>
+              </SelectItem>
+              <SelectItem value="in_progress" className="focus:bg-yellow-500/20">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-yellow-500" />
+                  {t("ticketStatusInprogress")}
+                </div>
+              </SelectItem>
+              <SelectItem value="resolved" className="focus:bg-green-500/20">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-green-500" />
+                  {t("ticketStatusResolved")}
+                </div>
+              </SelectItem>
+              <SelectItem value="closed" className="focus:bg-gray-500/20">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-gray-500" />
+                  {t("ticketStatusClosed")}
+                </div>
+              </SelectItem>
             </SelectContent>
           </Select>
         </div>
