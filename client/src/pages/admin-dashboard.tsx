@@ -4,13 +4,17 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Users, FileCode, Activity, Building2, ChevronRight } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Users, FileCode, Activity, Building2, ChevronRight, CalendarIcon } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui/calendar";
+import { format, subDays, startOfMonth, endOfMonth, startOfYear, subMonths } from "date-fns";
+import { DateRange } from "react-day-picker";
+import { cn } from "@/lib/utils";
 
 interface Company {
   id: number;
@@ -37,6 +41,18 @@ interface FileOrder {
   company?: { name: string; email: string };
 }
 
+const datePresets = [
+  { label: "today", days: 0 },
+  { label: "yesterday", days: 1 },
+  { label: "last7Days", days: 7 },
+  { label: "last14Days", days: 14 },
+  { label: "last30Days", days: 30 },
+  { label: "last90Days", days: 90 },
+  { label: "thisMonth", preset: "thisMonth" },
+  { label: "lastMonth", preset: "lastMonth" },
+  { label: "thisYear", preset: "thisYear" },
+];
+
 export default function AdminDashboard() {
   const { t } = useI18n();
   const { resolveStage } = useTuningGroupResolver();
@@ -44,19 +60,77 @@ export default function AdminDashboard() {
   const [orders, setOrders] = useState<FileOrder[]>([]);
   const [isLoadingCompanies, setIsLoadingCompanies] = useState(true);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
-  const [fileServicesPeriod, setFileServicesPeriod] = useState("30");
-  const [revenuePeriod, setRevenuePeriod] = useState("30");
+  const [dateRange, setDateRange] = useState<DateRange | undefined>({
+    from: subDays(new Date(), 30),
+    to: new Date(),
+  });
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
 
   const CREDIT_PRICE = 55;
 
-  const fileServicesChartData = useMemo(() => {
-    const days = parseInt(fileServicesPeriod);
-    const data: { date: string; count: number }[] = [];
-    const now = new Date();
+  const applyPreset = (preset: typeof datePresets[0]) => {
+    const today = new Date();
+    today.setHours(23, 59, 59, 999);
     
-    for (let i = days - 1; i >= 0; i--) {
-      const date = new Date(now);
-      date.setDate(date.getDate() - i);
+    if (preset.preset === "thisMonth") {
+      setDateRange({ from: startOfMonth(today), to: today });
+    } else if (preset.preset === "lastMonth") {
+      const lastMonth = subMonths(today, 1);
+      setDateRange({ from: startOfMonth(lastMonth), to: endOfMonth(lastMonth) });
+    } else if (preset.preset === "thisYear") {
+      setDateRange({ from: startOfYear(today), to: today });
+    } else if (preset.days === 0) {
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      setDateRange({ from: start, to: today });
+    } else if (preset.days === 1) {
+      const yesterday = subDays(today, 1);
+      yesterday.setHours(0, 0, 0, 0);
+      const yesterdayEnd = subDays(today, 1);
+      yesterdayEnd.setHours(23, 59, 59, 999);
+      setDateRange({ from: yesterday, to: yesterdayEnd });
+    } else {
+      setDateRange({ from: subDays(today, preset.days!), to: today });
+    }
+    setIsCalendarOpen(false);
+  };
+
+  const normalizedDateRange = useMemo(() => {
+    if (!dateRange?.from) return null;
+    const from = new Date(dateRange.from);
+    from.setHours(0, 0, 0, 0);
+    const to = new Date(dateRange.to || dateRange.from);
+    to.setHours(23, 59, 59, 999);
+    return { from, to };
+  }, [dateRange]);
+
+  const filteredOrders = useMemo(() => {
+    if (!normalizedDateRange) return orders;
+    return orders.filter(o => {
+      const orderDate = new Date(o.createdAt);
+      return orderDate >= normalizedDateRange.from && orderDate <= normalizedDateRange.to;
+    });
+  }, [orders, normalizedDateRange]);
+
+  const filteredCompletedOrders = useMemo(() => {
+    if (!normalizedDateRange) return orders.filter(o => o.status === 'completed');
+    return orders.filter(o => {
+      if (o.status !== 'completed' || !o.completedAt) return false;
+      const completedDate = new Date(o.completedAt);
+      return completedDate >= normalizedDateRange.from && completedDate <= normalizedDateRange.to;
+    });
+  }, [orders, normalizedDateRange]);
+
+  const fileServicesChartData = useMemo(() => {
+    if (!dateRange?.from) return [];
+    const data: { date: string; count: number }[] = [];
+    const from = dateRange.from;
+    const to = dateRange.to || dateRange.from;
+    const daysDiff = Math.ceil((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+    
+    for (let i = 0; i < daysDiff; i++) {
+      const date = new Date(from);
+      date.setDate(date.getDate() + i);
       const dateStr = date.toISOString().split('T')[0];
       const displayDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       
@@ -68,16 +142,18 @@ export default function AdminDashboard() {
       data.push({ date: displayDate, count });
     }
     return data;
-  }, [orders, fileServicesPeriod]);
+  }, [orders, dateRange]);
 
   const revenueChartData = useMemo(() => {
-    const days = parseInt(revenuePeriod);
+    if (!dateRange?.from) return [];
     const data: { date: string; revenue: number }[] = [];
-    const now = new Date();
+    const from = dateRange.from;
+    const to = dateRange.to || dateRange.from;
+    const daysDiff = Math.ceil((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24)) + 1;
     
-    for (let i = days - 1; i >= 0; i--) {
-      const date = new Date(now);
-      date.setDate(date.getDate() - i);
+    for (let i = 0; i < daysDiff; i++) {
+      const date = new Date(from);
+      date.setDate(date.getDate() + i);
       const dateStr = date.toISOString().split('T')[0];
       const displayDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       
@@ -92,44 +168,23 @@ export default function AdminDashboard() {
       data.push({ date: displayDate, revenue: dayRevenue });
     }
     return data;
-  }, [orders, revenuePeriod]);
+  }, [orders, dateRange]);
 
-  const revenueStats = useMemo(() => {
-    const now = new Date();
-    const startOfWeek = new Date(now);
-    startOfWeek.setDate(now.getDate() - now.getDay());
-    startOfWeek.setHours(0, 0, 0, 0);
+  const periodStats = useMemo(() => {
+    const totalOrders = filteredOrders.length;
+    const pendingOrders = filteredOrders.filter(o => o.status === 'pending').length;
+    const processingOrders = filteredOrders.filter(o => o.status === 'processing').length;
+    const completedOrders = filteredCompletedOrders.length;
+    const totalRevenue = filteredCompletedOrders.reduce((sum, o) => sum + (o.creditsUsed * CREDIT_PRICE), 0);
     
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
-    const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1);
-    const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-
-    const completedOrders = orders.filter(o => o.status === 'completed' && o.completedAt);
-    
-    const thisWeek = completedOrders
-      .filter(o => new Date(o.completedAt!) >= startOfWeek)
-      .reduce((sum, o) => sum + (o.creditsUsed * CREDIT_PRICE), 0);
-    
-    const thisMonth = completedOrders
-      .filter(o => new Date(o.completedAt!) >= startOfMonth)
-      .reduce((sum, o) => sum + (o.creditsUsed * CREDIT_PRICE), 0);
-    
-    const lastMonth = completedOrders
-      .filter(o => {
-        const d = new Date(o.completedAt!);
-        return d >= startOfLastMonth && d <= endOfLastMonth;
-      })
-      .reduce((sum, o) => sum + (o.creditsUsed * CREDIT_PRICE), 0);
-
-    return { thisWeek, thisMonth, lastMonth };
-  }, [orders]);
+    return { totalOrders, pendingOrders, processingOrders, completedOrders, totalRevenue };
+  }, [filteredOrders, filteredCompletedOrders]);
 
   const latestCompletedOrders = useMemo(() => {
-    return orders
-      .filter(o => o.status === 'completed')
+    return filteredCompletedOrders
       .sort((a, b) => new Date(b.completedAt || b.createdAt).getTime() - new Date(a.completedAt || a.createdAt).getTime())
       .slice(0, 10);
-  }, [orders]);
+  }, [filteredCompletedOrders]);
 
   useEffect(() => {
     const fetchCompanies = async () => {
@@ -178,6 +233,58 @@ export default function AdminDashboard() {
           <h1 className="text-2xl md:text-3xl font-bold" data-testid="page-title">{t("adminPortal")}</h1>
           <p className="text-muted-foreground mt-1 text-sm md:text-base">{t("platformOverview")}</p>
         </div>
+        <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              variant="outline"
+              data-testid="date-range-picker"
+              className={cn(
+                "w-[280px] justify-start text-left font-normal",
+                !dateRange && "text-muted-foreground"
+              )}
+            >
+              <CalendarIcon className="mr-2 h-4 w-4" />
+              {dateRange?.from ? (
+                dateRange.to ? (
+                  <>
+                    {format(dateRange.from, "LLL dd, y")} -{" "}
+                    {format(dateRange.to, "LLL dd, y")}
+                  </>
+                ) : (
+                  format(dateRange.from, "LLL dd, y")
+                )
+              ) : (
+                <span>{t("selectDateRange") || "Select date range"}</span>
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-auto p-0 flex" align="end">
+            <div className="border-r p-2 space-y-1">
+              <p className="text-sm font-medium px-2 py-1 text-muted-foreground">{t("presets") || "Presets"}</p>
+              {datePresets.map((preset) => (
+                <Button
+                  key={preset.label}
+                  variant="ghost"
+                  size="sm"
+                  className="w-full justify-start text-sm"
+                  onClick={() => applyPreset(preset)}
+                  data-testid={`preset-${preset.label}`}
+                >
+                  {t(preset.label) || preset.label}
+                </Button>
+              ))}
+            </div>
+            <div className="p-2">
+              <Calendar
+                mode="range"
+                defaultMonth={dateRange?.from}
+                selected={dateRange}
+                onSelect={setDateRange}
+                numberOfMonths={2}
+              />
+            </div>
+          </PopoverContent>
+        </Popover>
       </div>
 
       <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
@@ -226,22 +333,9 @@ export default function AdminDashboard() {
       <div className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-2">
             <Card data-testid="file-services-chart">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <div>
-                  <CardTitle className="text-lg font-semibold">{t("fileServices") || "File Services"}</CardTitle>
-                  <p className="text-sm text-muted-foreground">{t("fileServicesPlacedWithinPeriod") || "File services placed within the selected period"}</p>
-                </div>
-                <Select value={fileServicesPeriod} onValueChange={setFileServicesPeriod}>
-                  <SelectTrigger className="w-[160px]" data-testid="select-file-services-period">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="7">{t("past7Days") || "Past 7 days"}</SelectItem>
-                    <SelectItem value="14">{t("past14Days") || "Past 14 days"}</SelectItem>
-                    <SelectItem value="30">{t("past30Days") || "Past 30 days"}</SelectItem>
-                    <SelectItem value="90">{t("past90Days") || "Past 90 days"}</SelectItem>
-                  </SelectContent>
-                </Select>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg font-semibold">{t("fileServices") || "File Services"}</CardTitle>
+                <p className="text-sm text-muted-foreground">{t("fileServicesPlacedWithinPeriod") || "File services placed within the selected period"}</p>
               </CardHeader>
               <CardContent>
                 <div className="h-[200px] mb-4">
@@ -257,15 +351,15 @@ export default function AdminDashboard() {
                 </div>
                 <div className="grid grid-cols-3 gap-4 pt-4 border-t">
                   <div>
-                    <p className="text-2xl font-bold text-orange-500">{stats.pendingOrders}</p>
+                    <p className="text-2xl font-bold text-orange-500">{periodStats.pendingOrders}</p>
                     <p className="text-xs text-muted-foreground">{t("pendingOrders") || "Pending orders"}</p>
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-blue-500">{orders.filter(o => o.status === 'processing').length}</p>
+                    <p className="text-2xl font-bold text-blue-500">{periodStats.processingOrders}</p>
                     <p className="text-xs text-muted-foreground">{t("processing") || "Processing"}</p>
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-primary">{stats.completedOrders}</p>
+                    <p className="text-2xl font-bold text-primary">{periodStats.completedOrders}</p>
                     <p className="text-xs text-muted-foreground">{t("completedOrders") || "Completed orders"}</p>
                   </div>
                 </div>
@@ -273,22 +367,9 @@ export default function AdminDashboard() {
             </Card>
 
             <Card data-testid="revenue-chart">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <div>
-                  <CardTitle className="text-lg font-semibold">{t("orders") || "Orders"}</CardTitle>
-                  <p className="text-sm text-muted-foreground">{t("revenueForCompletedOrders") || "Revenue for completed orders, placed within the selected period"}</p>
-                </div>
-                <Select value={revenuePeriod} onValueChange={setRevenuePeriod}>
-                  <SelectTrigger className="w-[160px]" data-testid="select-revenue-period">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="7">{t("past7Days") || "Past 7 days"}</SelectItem>
-                    <SelectItem value="14">{t("past14Days") || "Past 14 days"}</SelectItem>
-                    <SelectItem value="30">{t("past30Days") || "Past 30 days"}</SelectItem>
-                    <SelectItem value="90">{t("past90Days") || "Past 90 days"}</SelectItem>
-                  </SelectContent>
-                </Select>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-lg font-semibold">{t("revenue") || "Revenue"}</CardTitle>
+                <p className="text-sm text-muted-foreground">{t("revenueForCompletedOrders") || "Revenue for completed orders within the selected period"}</p>
               </CardHeader>
               <CardContent>
                 <div className="h-[200px] mb-4">
@@ -304,16 +385,16 @@ export default function AdminDashboard() {
                 </div>
                 <div className="grid grid-cols-3 gap-4 pt-4 border-t">
                   <div>
-                    <p className="text-2xl font-bold text-primary">€{revenueStats.thisWeek.toFixed(2)}</p>
-                    <p className="text-xs text-muted-foreground">{t("thisWeek") || "This week"}</p>
+                    <p className="text-2xl font-bold text-primary">{periodStats.totalOrders}</p>
+                    <p className="text-xs text-muted-foreground">{t("totalOrders") || "Total orders"}</p>
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-green-500">€{revenueStats.thisMonth.toFixed(2)}</p>
-                    <p className="text-xs text-muted-foreground">{t("thisMonth") || "This month"}</p>
+                    <p className="text-2xl font-bold text-green-500">{periodStats.completedOrders}</p>
+                    <p className="text-xs text-muted-foreground">{t("completedOrders") || "Completed"}</p>
                   </div>
                   <div>
-                    <p className="text-2xl font-bold text-muted-foreground">€{revenueStats.lastMonth.toFixed(2)}</p>
-                    <p className="text-xs text-muted-foreground">{t("lastMonth") || "Last month"}</p>
+                    <p className="text-2xl font-bold text-green-500">€{periodStats.totalRevenue.toFixed(2)}</p>
+                    <p className="text-xs text-muted-foreground">{t("totalRevenue") || "Total revenue"}</p>
                   </div>
                 </div>
               </CardContent>
