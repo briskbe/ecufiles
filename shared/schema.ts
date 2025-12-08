@@ -352,3 +352,61 @@ export const insertTicketMessageSchema = createInsertSchema(ticketMessages).omit
 
 export type InsertTicketMessage = z.infer<typeof insertTicketMessageSchema>;
 export type TicketMessage = typeof ticketMessages.$inferSelect;
+
+export const emailTemplates = pgTable("email_templates", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  subject: text("subject").notNull(),
+  htmlContent: text("html_content").notNull(),
+  description: text("description"),
+  variables: jsonb("variables").$type<string[]>().default([]),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertEmailTemplateSchema = createInsertSchema(emailTemplates).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertEmailTemplate = z.infer<typeof insertEmailTemplateSchema>;
+export type EmailTemplate = typeof emailTemplates.$inferSelect;
+
+export const sentMails = pgTable("sent_mails", {
+  id: serial("id").primaryKey(),
+  templateId: integer("template_id").references(() => emailTemplates.id),
+  recipientEmail: text("recipient_email").notNull(),
+  recipientName: text("recipient_name"),
+  companyId: integer("company_id").references(() => companies.id),
+  subject: text("subject").notNull(),
+  htmlContent: text("html_content").notNull(),
+  status: text("status").default("sent").notNull(),
+  errorMessage: text("error_message"),
+  sentAt: timestamp("sent_at").defaultNow().notNull(),
+  sentBy: integer("sent_by").references(() => companies.id),
+});
+
+export const sentMailsRelations = relations(sentMails, ({ one }) => ({
+  template: one(emailTemplates, {
+    fields: [sentMails.templateId],
+    references: [emailTemplates.id],
+  }),
+  company: one(companies, {
+    fields: [sentMails.companyId],
+    references: [companies.id],
+  }),
+  sender: one(companies, {
+    fields: [sentMails.sentBy],
+    references: [companies.id],
+  }),
+}));
+
+export const insertSentMailSchema = createInsertSchema(sentMails).omit({
+  id: true,
+  sentAt: true,
+});
+
+export type InsertSentMail = z.infer<typeof insertSentMailSchema>;
+export type SentMail = typeof sentMails.$inferSelect;
