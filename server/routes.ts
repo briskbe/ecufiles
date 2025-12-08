@@ -686,6 +686,15 @@ export async function registerRoutes(
           relatedId: existingTicket.id,
         });
         
+        broadcastToAdmins({
+          type: "new_ticket_message",
+          ticketId: existingTicket.id,
+          orderId: order.id,
+          vehicle: `${order.vehicleMake} ${order.vehicleModel}`,
+          company: company?.name || company?.email || "Customer",
+          timestamp: new Date().toISOString(),
+        });
+        
         res.status(200).json({ ticket: existingTicket, message: "Message sent successfully" });
       } else {
         const subject = `Question about Order #${order.id} - ${order.vehicleMake} ${order.vehicleModel}`;
@@ -706,6 +715,16 @@ export async function registerRoutes(
           type: "support_ticket",
           isRead: false,
           relatedId: ticket.id,
+        });
+        
+        broadcastToAdmins({
+          type: "new_support_ticket",
+          ticketId: ticket.id,
+          orderId: order.id,
+          subject: subject,
+          vehicle: `${order.vehicleMake} ${order.vehicleModel}`,
+          company: company?.name || company?.email || "Customer",
+          timestamp: new Date().toISOString(),
         });
         
         for (const admin of adminUsers) {
