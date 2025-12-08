@@ -217,7 +217,22 @@ export default function AdminFileServices() {
         </Button>
       </div>
 
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-4">
+        <Card 
+          className={`bg-card/50 backdrop-blur border-primary/20 cursor-pointer transition-all hover:bg-primary/10 ${statusFilter === 'all' ? 'ring-2 ring-primary' : ''}`}
+          data-testid="stat-all"
+          onClick={() => setStatusFilter('all')}
+        >
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium text-muted-foreground">{t("all")}</CardTitle>
+            <FileCode className="h-4 w-4 text-primary" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-primary">{orders.length}</div>
+            <p className="text-xs text-muted-foreground mt-1">{t("totalOrders")}</p>
+          </CardContent>
+        </Card>
+
         <Card 
           className={`bg-card/50 backdrop-blur border-blue-500/20 cursor-pointer transition-all hover:bg-blue-500/10 ${statusFilter === 'pending' ? 'ring-2 ring-blue-500' : ''}`}
           data-testid="stat-open"
