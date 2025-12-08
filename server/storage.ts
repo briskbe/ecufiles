@@ -153,6 +153,8 @@ export interface IStorage {
   
   createTicketMessage(message: InsertTicketMessage): Promise<TicketMessage>;
   getTicketMessages(ticketId: number): Promise<(TicketMessage & { senderName: string })[]>;
+  updateTicketMessage(id: number, message: string): Promise<TicketMessage | undefined>;
+  deleteTicketMessage(id: number): Promise<boolean>;
   getSupportTicketFull(id: number): Promise<(SupportTicket & { 
     company?: { id: number; name: string; email: string };
     fileOrder?: FileOrder & { company?: Company };
@@ -714,6 +716,20 @@ export class DatabaseStorage implements IStorage {
     );
     
     return messagesWithSender;
+  }
+
+  async updateTicketMessage(id: number, message: string): Promise<TicketMessage | undefined> {
+    const [updated] = await db
+      .update(ticketMessages)
+      .set({ message })
+      .where(eq(ticketMessages.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteTicketMessage(id: number): Promise<boolean> {
+    const result = await db.delete(ticketMessages).where(eq(ticketMessages.id, id));
+    return true;
   }
 
   async getSupportTicketFull(id: number): Promise<(SupportTicket & { 

@@ -18,7 +18,11 @@ import {
   Shield, 
   Loader2,
   Building2,
-  Car
+  Car,
+  Pencil,
+  Trash2,
+  X,
+  Check
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
@@ -102,6 +106,8 @@ export default function AdminTicketDetail() {
   const [attachments, setAttachments] = useState<File[]>([]);
   const [newStatus, setNewStatus] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [editingMessageId, setEditingMessageId] = useState<number | null>(null);
+  const [editingMessageContent, setEditingMessageContent] = useState("");
 
   const { data: ticket, isLoading } = useQuery<TicketFull>({
     queryKey: [`/api/tickets/${id}/full`],
@@ -168,6 +174,73 @@ export default function AdminTicketDetail() {
   const handleStatusChange = (status: string) => {
     setNewStatus(status);
     updateStatusMutation.mutate(status);
+  };
+
+  const editMessageMutation = useMutation({
+    mutationFn: async (data: { messageId: number; message: string }) => {
+      const res = await fetch(`/api/admin/ticket-messages/${data.messageId}`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: data.message }),
+      });
+      
+      if (!res.ok) throw new Error("Failed to update message");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/tickets/${id}/full`] });
+      setEditingMessageId(null);
+      setEditingMessageContent("");
+      toast.success(t("messageUpdated") || "Message updated");
+    },
+    onError: () => {
+      toast.error(t("failedToUpdateMessage") || "Failed to update message");
+    },
+  });
+
+  const deleteMessageMutation = useMutation({
+    mutationFn: async (messageId: number) => {
+      const res = await fetch(`/api/admin/ticket-messages/${messageId}`, {
+        method: "DELETE",
+        credentials: "include",
+      });
+      
+      if (!res.ok) throw new Error("Failed to delete message");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [`/api/tickets/${id}/full`] });
+      toast.success(t("messageDeleted") || "Message deleted");
+    },
+    onError: () => {
+      toast.error(t("failedToDeleteMessage") || "Failed to delete message");
+    },
+  });
+
+  const handleEditMessage = (msgId: number, content: string) => {
+    setEditingMessageId(msgId);
+    setEditingMessageContent(content.replace(/<[^>]*>/g, ''));
+  };
+
+  const handleSaveEdit = () => {
+    if (editingMessageId && editingMessageContent.trim()) {
+      editMessageMutation.mutate({ 
+        messageId: editingMessageId, 
+        message: `<p>${editingMessageContent.trim()}</p>` 
+      });
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setEditingMessageId(null);
+    setEditingMessageContent("");
+  };
+
+  const handleDeleteMessage = (msgId: number) => {
+    if (confirm(t("confirmDeleteMessage") || "Are you sure you want to delete this message?")) {
+      deleteMessageMutation.mutate(msgId);
+    }
   };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -298,11 +371,11 @@ export default function AdminTicketDetail() {
                   {allMessages.map((msg, index) => (
                     <div
                       key={msg.id}
-                      className={`flex ${msg.isAdmin ? "justify-end" : "justify-start"}`}
+                      className={`flex ${msg.isAdmin ? "justify-end" : "justify-start"} group`}
                       data-testid={`message-${msg.id}`}
                     >
                       <div
-                        className={`max-w-[80%] rounded-2xl px-4 py-3 break-words overflow-hidden ${
+                        className={`max-w-[80%] rounded-2xl px-4 py-3 break-words overflow-hidden relative ${
                           msg.isAdmin
                             ? "bg-primary text-primary-foreground rounded-br-sm"
                             : "bg-secondary text-secondary-foreground rounded-bl-sm"
@@ -313,10 +386,39 @@ export default function AdminTicketDetail() {
                           <span className="font-medium text-sm">{msg.senderName}</span>
                           {msg.isAdmin && <Shield className="h-3 w-3" />}
                         </div>
-                        <div 
-                          className="text-sm leading-relaxed [&_p]:m-0"
-                          dangerouslySetInnerHTML={{ __html: msg.message }}
-                        />
+                        {editingMessageId === msg.id ? (
+                          <div className="space-y-2">
+                            <Textarea
+                              value={editingMessageContent}
+                              onChange={(e) => setEditingMessageContent(e.target.value)}
+                              rows={3}
+                              className="bg-background text-foreground"
+                            />
+                            <div className="flex gap-2">
+                              <Button
+                                size="sm"
+                                onClick={handleSaveEdit}
+                                disabled={editMessageMutation.isPending}
+                              >
+                                <Check className="h-3 w-3 mr-1" />
+                                {t("save")}
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="outline"
+                                onClick={handleCancelEdit}
+                              >
+                                <X className="h-3 w-3 mr-1" />
+                                {t("cancel")}
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div 
+                            className="text-sm leading-relaxed [&_p]:m-0"
+                            dangerouslySetInnerHTML={{ __html: msg.message }}
+                          />
+                        )}
                         {msg.attachments && msg.attachments.length > 0 && (
                           <div className="mt-2 flex flex-wrap gap-2">
                             {msg.attachments.map((att, i) => (
@@ -336,8 +438,26 @@ export default function AdminTicketDetail() {
                             ))}
                           </div>
                         )}
-                        <div className={`text-xs mt-1 opacity-70 ${msg.isAdmin ? "text-right" : ""}`}>
+                        <div className={`text-xs mt-1 opacity-70 flex items-center gap-2 ${msg.isAdmin ? "justify-end" : ""}`}>
                           {formatDate(msg.createdAt)}
+                          {msg.id > 0 && editingMessageId !== msg.id && (
+                            <div className="opacity-0 group-hover:opacity-100 transition-opacity flex gap-1 ml-2">
+                              <button
+                                onClick={() => handleEditMessage(msg.id, msg.message)}
+                                className={`p-1 rounded hover:bg-black/20 ${msg.isAdmin ? "text-primary-foreground" : "text-secondary-foreground"}`}
+                                title={t("edit") || "Edit"}
+                              >
+                                <Pencil className="h-3 w-3" />
+                              </button>
+                              <button
+                                onClick={() => handleDeleteMessage(msg.id)}
+                                className={`p-1 rounded hover:bg-black/20 ${msg.isAdmin ? "text-primary-foreground" : "text-secondary-foreground"}`}
+                                title={t("delete") || "Delete"}
+                              >
+                                <Trash2 className="h-3 w-3" />
+                              </button>
+                            </div>
+                          )}
                         </div>
                       </div>
                     </div>

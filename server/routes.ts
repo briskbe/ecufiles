@@ -2220,6 +2220,39 @@ export async function registerRoutes(
     }
   });
 
+  app.put("/api/admin/ticket-messages/:id", isAdmin, async (req, res) => {
+    try {
+      const messageId = parseInt(req.params.id);
+      const { message } = req.body;
+      
+      if (!message) {
+        return res.status(400).json({ message: "Message is required" });
+      }
+      
+      const updated = await storage.updateTicketMessage(messageId, message);
+      if (!updated) {
+        return res.status(404).json({ message: "Message not found" });
+      }
+      
+      res.json(updated);
+    } catch (error: any) {
+      console.error("Update ticket message error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/ticket-messages/:id", isAdmin, async (req, res) => {
+    try {
+      const messageId = parseInt(req.params.id);
+      
+      await storage.deleteTicketMessage(messageId);
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Delete ticket message error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Email Templates CRUD (Admin only)
   app.get("/api/admin/email-templates", isAdmin, async (req, res) => {
     try {
