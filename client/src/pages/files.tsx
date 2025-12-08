@@ -9,6 +9,7 @@ import { Search, Filter, Download, Eye, FileText, Plus, CheckCircle, Sparkles } 
 import { Link, useLocation } from "wouter";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { getCarLogoUrl } from "@/lib/car-logos";
+import { formatDate } from "@/lib/date-utils";
 import confetti from "canvas-confetti";
 
 interface FileOrder {
@@ -93,16 +94,6 @@ export default function FileHistory() {
     );
   });
 
-  const formatDate = (dateStr: string) => {
-    const date = new Date(dateStr);
-    return date.toLocaleDateString('en-US', {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
 
   const getStatusBadge = (status: string) => {
     switch (status) {

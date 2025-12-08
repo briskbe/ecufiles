@@ -13,6 +13,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
+import { formatDate } from "@/lib/date-utils";
 import { useToast } from "@/hooks/use-toast";
 
 interface Company {
@@ -170,9 +171,6 @@ export default function AdminDashboard() {
     }
   };
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  };
 
   const filteredCompanies = companies.filter(c => 
     c.name.toLowerCase().includes(searchTerm.toLowerCase()) ||

@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
+import { formatDate } from "@/lib/date-utils";
 import type { Company } from "@shared/schema";
 
 interface FileOrderWithCompany {
@@ -129,16 +130,6 @@ export default function AdminOrders() {
     fetchOrders();
   }, []);
 
-  const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
 
   const dateFilteredOrders = useMemo(() => {
     const { start, end } = getDateRange(datePreset);

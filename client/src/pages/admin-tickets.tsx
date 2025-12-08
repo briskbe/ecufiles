@@ -23,6 +23,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { formatDate } from "@/lib/date-utils";
 import { useToast } from "@/hooks/use-toast";
 
 interface SupportTicket {
@@ -82,16 +83,6 @@ export default function AdminTickets() {
     }
   };
 
-  const formatDate = (dateStr: string | null) => {
-    if (!dateStr) return "-";
-    return new Date(dateStr).toLocaleDateString('en-US', { 
-      month: 'short', 
-      day: 'numeric', 
-      year: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
 
   const stats = useMemo(() => {
     const open = tickets.filter(t => t.status === 'open').length;

@@ -9,6 +9,7 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, Clock, FileText, Paperclip, Send, Download, User, Shield, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { formatDate } from "@/lib/date-utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow, format } from "date-fns";
 import { toast } from "sonner";
@@ -304,7 +305,7 @@ export default function TicketDetail() {
                       </div>
                     )}
                     <div className={`text-xs mt-1 opacity-70 ${!msg.isAdmin ? "text-right" : ""}`}>
-                      {new Date(msg.createdAt).toLocaleString()}
+                      {formatDate(msg.createdAt)}
                     </div>
                   </div>
                 </div>

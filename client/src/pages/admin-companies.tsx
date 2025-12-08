@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Users, Search, Eye, Building2, UserCircle, TrendingUp, TrendingDown, Minus, CreditCard, Calendar, X, CalendarDays, ChevronDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { formatDate } from "@/lib/date-utils";
 import { 
   PieChart, Pie, Cell, ResponsiveContainer, 
   AreaChart, Area, XAxis, YAxis, Tooltip
@@ -121,9 +122,6 @@ export default function AdminCompanies() {
     fetchCompanies();
   }, []);
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-  };
 
   const dateFilteredCompanies = useMemo(() => {
     const { start, end } = getDateRange(datePreset);

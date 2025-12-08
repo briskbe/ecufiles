@@ -8,6 +8,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { getCarLogoUrl } from "@/lib/car-logos";
+import { formatDate } from "@/lib/date-utils";
 import { 
   FileCode, 
   Clock, 
@@ -400,7 +401,7 @@ export default function Dashboard() {
                 >
                   <div className="flex items-center gap-2">
                     <span className="text-xs font-mono text-primary">
-                      {new Date(update.publishedAt).toLocaleDateString(undefined, { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase()}
+                      {formatDate(update.publishedAt).toUpperCase()}
                     </span>
                     {update.isHighlighted && (
                       <Badge variant="secondary" className="bg-primary/20 text-primary text-xs gap-1">
@@ -486,7 +487,7 @@ export default function Dashboard() {
                 >
                   <div className="flex items-center gap-2 mb-1">
                     <span className="text-xs font-mono text-primary">
-                      {new Date(update.publishedAt).toLocaleDateString(undefined, { month: 'short', day: '2-digit', year: 'numeric' }).toUpperCase()}
+                      {formatDate(update.publishedAt).toUpperCase()}
                     </span>
                     {update.isHighlighted && (
                       <Badge variant="secondary" className="bg-primary/20 text-primary text-xs gap-1">

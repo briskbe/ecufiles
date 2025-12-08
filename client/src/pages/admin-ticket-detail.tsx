@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { formatDate } from "@/lib/date-utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow, format } from "date-fns";
 import { toast } from "sonner";
@@ -336,7 +337,7 @@ export default function AdminTicketDetail() {
                           </div>
                         )}
                         <div className={`text-xs mt-1 opacity-70 ${msg.isAdmin ? "text-right" : ""}`}>
-                          {new Date(msg.createdAt).toLocaleString()}
+                          {formatDate(msg.createdAt)}
                         </div>
                       </div>
                     </div>
@@ -450,11 +451,11 @@ export default function AdminTicketDetail() {
                 <div className="space-y-3 text-sm">
                   <div>
                     <span className="text-muted-foreground">{t("created")}:</span>
-                    <p className="font-medium">{new Date(ticket.createdAt).toLocaleString()}</p>
+                    <p className="font-medium">{formatDate(ticket.createdAt)}</p>
                   </div>
                   <div>
                     <span className="text-muted-foreground">{t("lastUpdated")}:</span>
-                    <p className="font-medium">{new Date(ticket.updatedAt).toLocaleString()}</p>
+                    <p className="font-medium">{formatDate(ticket.updatedAt)}</p>
                   </div>
                 </div>
               </CardContent>

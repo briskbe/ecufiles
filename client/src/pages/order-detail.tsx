@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
+import { formatDate } from "@/lib/date-utils";
 import type { TuningOption } from "@shared/schema";
 
 interface ExtraFile {
@@ -136,15 +137,6 @@ export default function OrderDetail() {
     }
   };
 
-  const formatDate = (dateStr: string) => {
-    return new Date(dateStr).toLocaleString(undefined, {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
 
   const resolveOptionName = (optionId: string | number): string => {
     const option = tuningOptions.find(o => o.id.toString() === optionId.toString());
