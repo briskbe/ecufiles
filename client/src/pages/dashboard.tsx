@@ -302,6 +302,7 @@ export default function Dashboard() {
           change={t("allTime")} 
           icon={<FileCode className="h-4 w-4 text-blue-500" />} 
           testId="stat-total"
+          href="/files"
         />
         <StatsCard 
           title={t("creditBalance")} 
@@ -309,6 +310,7 @@ export default function Dashboard() {
           change={user?.creditBalance && user.creditBalance < 10 ? t("lowBalance") : t("available")} 
           icon={<TrendingUp className="h-4 w-4 text-green-500" />} 
           testId="stat-credits"
+          href="/credits"
         />
         <StatsCard 
           title={t("processing")} 
@@ -316,6 +318,7 @@ export default function Dashboard() {
           change={t("inQueue")} 
           icon={<Clock className="h-4 w-4 text-orange-500" />} 
           testId="stat-processing"
+          href="/files"
         />
         <StatsCard 
           title={t("openTickets") || "Open Tickets"} 
@@ -323,6 +326,7 @@ export default function Dashboard() {
           change={t("needsAttention") || "Needs attention"} 
           icon={<MessageCircle className="h-4 w-4 text-purple-500" />} 
           testId="stat-open-tickets"
+          href="/tickets"
         />
       </div>
 
@@ -550,9 +554,9 @@ export default function Dashboard() {
   );
 }
 
-function StatsCard({ title, value, change, icon, testId }: { title: string, value: string, change: string, icon: React.ReactNode, testId?: string }) {
-  return (
-    <Card className="bg-card/50 backdrop-blur hover:bg-card/80 transition-colors" data-testid={testId}>
+function StatsCard({ title, value, change, icon, testId, href }: { title: string, value: string, change: string, icon: React.ReactNode, testId?: string, href?: string }) {
+  const content = (
+    <Card className="bg-card/50 backdrop-blur hover:bg-card/80 transition-colors cursor-pointer" data-testid={testId}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
         {icon}
@@ -563,6 +567,11 @@ function StatsCard({ title, value, change, icon, testId }: { title: string, valu
       </CardContent>
     </Card>
   );
+  
+  if (href) {
+    return <Link href={href}>{content}</Link>;
+  }
+  return content;
 }
 
 interface OpeningHoursData {
