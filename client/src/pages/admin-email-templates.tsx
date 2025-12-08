@@ -8,7 +8,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
-import { Mail, Plus, Edit2, Trash2, Eye, Code } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Mail, Plus, Edit2, Trash2, Eye, Code, Globe } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/date-utils";
 import { useToast } from "@/hooks/use-toast";
@@ -35,7 +36,23 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import type { EmailTemplate } from "@shared/schema";
+import type { EmailTemplateWithTranslations, EmailTemplateTranslation } from "@shared/schema";
+
+const SUPPORTED_LANGUAGES = ["en", "de", "nl", "fr", "tr", "bs", "sr"] as const;
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: "English",
+  de: "Deutsch",
+  nl: "Nederlands",
+  fr: "Français",
+  tr: "Türkçe",
+  bs: "Bosanski",
+  sr: "Српски",
+};
+
+type TranslationData = {
+  subject: string;
+  htmlContent: string;
+};
 
 export default function AdminEmailTemplates() {
   const { t } = useI18n();
@@ -44,18 +61,22 @@ export default function AdminEmailTemplates() {
   
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
-  const [editingTemplate, setEditingTemplate] = useState<EmailTemplate | null>(null);
-  const [previewTemplate, setPreviewTemplate] = useState<EmailTemplate | null>(null);
+  const [editingTemplate, setEditingTemplate] = useState<EmailTemplateWithTranslations | null>(null);
+  const [previewTemplate, setPreviewTemplate] = useState<EmailTemplateWithTranslations | null>(null);
+  const [previewLanguage, setPreviewLanguage] = useState("en");
   const [deleteId, setDeleteId] = useState<number | null>(null);
   
   const [name, setName] = useState("");
-  const [subject, setSubject] = useState("");
-  const [htmlContent, setHtmlContent] = useState("");
   const [description, setDescription] = useState("");
   const [variables, setVariables] = useState("");
+  const [defaultLanguage, setDefaultLanguage] = useState("en");
   const [isActive, setIsActive] = useState(true);
+  const [activeLanguageTab, setActiveLanguageTab] = useState("en");
+  const [translations, setTranslations] = useState<Record<string, TranslationData>>({
+    en: { subject: "", htmlContent: "" },
+  });
 
-  const { data: templates = [], isLoading } = useQuery<EmailTemplate[]>({
+  const { data: templates = [], isLoading } = useQuery<EmailTemplateWithTranslations[]>({
     queryKey: ["/api/admin/email-templates"],
     queryFn: async () => {
       const res = await fetch("/api/admin/email-templates", { credentials: "include" });
@@ -128,22 +149,34 @@ export default function AdminEmailTemplates() {
   const openCreateDialog = () => {
     setEditingTemplate(null);
     setName("");
-    setSubject("");
-    setHtmlContent("");
     setDescription("");
     setVariables("");
+    setDefaultLanguage("en");
     setIsActive(true);
+    setActiveLanguageTab("en");
+    setTranslations({
+      en: { subject: "", htmlContent: "" },
+    });
     setIsDialogOpen(true);
   };
 
-  const openEditDialog = (template: EmailTemplate) => {
+  const openEditDialog = (template: EmailTemplateWithTranslations) => {
     setEditingTemplate(template);
     setName(template.name);
-    setSubject(template.subject);
-    setHtmlContent(template.htmlContent);
     setDescription(template.description || "");
     setVariables((template.variables || []).join(", "));
+    setDefaultLanguage(template.defaultLanguage || "en");
     setIsActive(template.isActive);
+    
+    const translationsMap: Record<string, TranslationData> = {};
+    template.translations.forEach((t) => {
+      translationsMap[t.language] = {
+        subject: t.subject,
+        htmlContent: t.htmlContent,
+      };
+    });
+    setTranslations(translationsMap);
+    setActiveLanguageTab(template.defaultLanguage || "en");
     setIsDialogOpen(true);
   };
 
@@ -152,16 +185,67 @@ export default function AdminEmailTemplates() {
     setEditingTemplate(null);
   };
 
+  const updateTranslation = (language: string, field: keyof TranslationData, value: string) => {
+    setTranslations(prev => ({
+      ...prev,
+      [language]: {
+        ...prev[language],
+        [field]: value,
+      },
+    }));
+  };
+
+  const addLanguage = (language: string) => {
+    if (!translations[language]) {
+      setTranslations(prev => ({
+        ...prev,
+        [language]: { subject: "", htmlContent: "" },
+      }));
+    }
+    setActiveLanguageTab(language);
+  };
+
+  const removeLanguage = (language: string) => {
+    if (language === defaultLanguage) {
+      toast({ title: t("error"), description: "Cannot remove default language", variant: "destructive" });
+      return;
+    }
+    setTranslations(prev => {
+      const newTranslations = { ...prev };
+      delete newTranslations[language];
+      return newTranslations;
+    });
+    if (activeLanguageTab === language) {
+      setActiveLanguageTab(defaultLanguage);
+    }
+  };
+
+  const hasValidTranslations = () => {
+    const defaultTrans = translations[defaultLanguage];
+    return defaultTrans && defaultTrans.subject.trim() && defaultTrans.htmlContent.trim();
+  };
+
   const handleSubmit = () => {
-    if (!name.trim() || !subject.trim() || !htmlContent.trim()) return;
+    if (!name.trim() || !hasValidTranslations()) {
+      toast({ title: t("error"), description: "Name and default language content are required", variant: "destructive" });
+      return;
+    }
+    
+    const translationsArray = Object.entries(translations)
+      .filter(([_, trans]) => trans.subject.trim() && trans.htmlContent.trim())
+      .map(([language, trans]) => ({
+        language,
+        subject: trans.subject,
+        htmlContent: trans.htmlContent,
+      }));
     
     const data = { 
       name, 
-      subject, 
-      htmlContent, 
       description: description || null,
       variables: variables.split(",").map(v => v.trim()).filter(Boolean),
+      defaultLanguage,
       isActive,
+      translations: translationsArray,
     };
     
     if (editingTemplate) {
@@ -170,6 +254,14 @@ export default function AdminEmailTemplates() {
       createMutation.mutate(data);
     }
   };
+
+  const getPreviewTranslation = (template: EmailTemplateWithTranslations, lang: string): EmailTemplateTranslation | undefined => {
+    return template.translations.find(t => t.language === lang) 
+      || template.translations.find(t => t.language === template.defaultLanguage)
+      || template.translations[0];
+  };
+
+  const availableLanguagesToAdd = SUPPORTED_LANGUAGES.filter(lang => !translations[lang]);
 
   return (
     <DashboardLayout>
@@ -207,7 +299,7 @@ export default function AdminEmailTemplates() {
               <CardHeader className="pb-3">
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 flex-wrap">
                       <CardTitle className="text-lg">{template.name}</CardTitle>
                       {template.isActive ? (
                         <Badge variant="default" data-testid={`badge-active-${template.id}`}>{t("active")}</Badge>
@@ -225,6 +317,7 @@ export default function AdminEmailTemplates() {
                       size="icon"
                       onClick={() => {
                         setPreviewTemplate(template);
+                        setPreviewLanguage(template.defaultLanguage || "en");
                         setIsPreviewOpen(true);
                       }}
                       data-testid={`button-preview-${template.id}`}
@@ -252,8 +345,20 @@ export default function AdminEmailTemplates() {
               </CardHeader>
               <CardContent>
                 <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-                  <div>
-                    <span className="font-medium">{t("subject")}:</span> {template.subject}
+                  <div className="flex items-center gap-1">
+                    <Globe className="h-3 w-3" />
+                    <span className="font-medium">{t("languages")}:</span>
+                    <div className="flex gap-1">
+                      {template.translations.map(trans => (
+                        <Badge 
+                          key={trans.language} 
+                          variant={trans.language === template.defaultLanguage ? "default" : "outline"}
+                          className="text-xs"
+                        >
+                          {trans.language.toUpperCase()}
+                        </Badge>
+                      ))}
+                    </div>
                   </div>
                   {template.variables && template.variables.length > 0 && (
                     <div className="flex items-center gap-1">
@@ -273,14 +378,14 @@ export default function AdminEmailTemplates() {
       )}
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-5xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
               {editingTemplate ? t("editTemplate") : t("createTemplate")}
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="space-y-2">
                 <Label htmlFor="name">{t("templateName")} *</Label>
                 <Input
@@ -292,13 +397,28 @@ export default function AdminEmailTemplates() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="subject">{t("emailSubject")} *</Label>
+                <Label htmlFor="defaultLanguage">{t("defaultLanguage")}</Label>
+                <Select value={defaultLanguage} onValueChange={setDefaultLanguage}>
+                  <SelectTrigger data-testid="select-default-language">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {Object.keys(translations).map((lang) => (
+                      <SelectItem key={lang} value={lang}>
+                        {LANGUAGE_NAMES[lang]} ({lang.toUpperCase()})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="variables">{t("templateVariables")}</Label>
                 <Input
-                  id="subject"
-                  value={subject}
-                  onChange={(e) => setSubject(e.target.value)}
-                  placeholder={t("emailSubjectPlaceholder")}
-                  data-testid="input-template-subject"
+                  id="variables"
+                  value={variables}
+                  onChange={(e) => setVariables(e.target.value)}
+                  placeholder="firstName, lastName, companyName"
+                  data-testid="input-template-variables"
                 />
               </div>
             </div>
@@ -313,44 +433,97 @@ export default function AdminEmailTemplates() {
                 data-testid="input-template-description"
               />
             </div>
-            
-            <div className="space-y-2">
-              <Label htmlFor="variables">{t("templateVariables")}</Label>
-              <Input
-                id="variables"
-                value={variables}
-                onChange={(e) => setVariables(e.target.value)}
-                placeholder="firstName, lastName, companyName"
-                data-testid="input-template-variables"
-              />
-              <p className="text-xs text-muted-foreground">
-                {t("templateVariablesHint")}
-              </p>
-            </div>
 
             <div className="space-y-2">
-              <Label htmlFor="htmlContent">{t("htmlContent")} *</Label>
-              <Tabs defaultValue="edit" className="w-full">
-                <TabsList>
-                  <TabsTrigger value="edit">{t("edit")}</TabsTrigger>
-                  <TabsTrigger value="preview">{t("preview")}</TabsTrigger>
+              <div className="flex items-center justify-between">
+                <Label>{t("languages")}</Label>
+                {availableLanguagesToAdd.length > 0 && (
+                  <Select onValueChange={addLanguage}>
+                    <SelectTrigger className="w-48">
+                      <SelectValue placeholder={t("addLanguage")} />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {availableLanguagesToAdd.map((lang) => (
+                        <SelectItem key={lang} value={lang}>
+                          {LANGUAGE_NAMES[lang]} ({lang.toUpperCase()})
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+              </div>
+
+              <Tabs value={activeLanguageTab} onValueChange={setActiveLanguageTab}>
+                <TabsList className="flex flex-wrap h-auto gap-1">
+                  {Object.keys(translations).map((lang) => (
+                    <TabsTrigger 
+                      key={lang} 
+                      value={lang}
+                      className="relative"
+                    >
+                      {LANGUAGE_NAMES[lang]}
+                      {lang === defaultLanguage && (
+                        <Badge variant="secondary" className="ml-1 text-[10px] px-1 py-0">
+                          {t("default")}
+                        </Badge>
+                      )}
+                    </TabsTrigger>
+                  ))}
                 </TabsList>
-                <TabsContent value="edit">
-                  <Textarea
-                    id="htmlContent"
-                    value={htmlContent}
-                    onChange={(e) => setHtmlContent(e.target.value)}
-                    placeholder="<html>...</html>"
-                    className="min-h-[300px] font-mono text-sm"
-                    data-testid="input-template-html"
-                  />
-                </TabsContent>
-                <TabsContent value="preview">
-                  <div 
-                    className="border rounded-md p-4 min-h-[300px] bg-white"
-                    dangerouslySetInnerHTML={{ __html: htmlContent }}
-                  />
-                </TabsContent>
+
+                {Object.entries(translations).map(([lang, trans]) => (
+                  <TabsContent key={lang} value={lang} className="space-y-4 mt-4">
+                    <div className="flex items-center justify-between">
+                      <h4 className="font-medium">{LANGUAGE_NAMES[lang]} {t("content")}</h4>
+                      {lang !== defaultLanguage && (
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          onClick={() => removeLanguage(lang)}
+                          className="text-destructive hover:text-destructive"
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          {t("remove")}
+                        </Button>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>{t("emailSubject")} *</Label>
+                      <Input
+                        value={trans.subject}
+                        onChange={(e) => updateTranslation(lang, "subject", e.target.value)}
+                        placeholder={t("emailSubjectPlaceholder")}
+                        data-testid={`input-subject-${lang}`}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label>{t("htmlContent")} *</Label>
+                      <Tabs defaultValue="edit" className="w-full">
+                        <TabsList>
+                          <TabsTrigger value="edit">{t("edit")}</TabsTrigger>
+                          <TabsTrigger value="preview">{t("preview")}</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="edit">
+                          <Textarea
+                            value={trans.htmlContent}
+                            onChange={(e) => updateTranslation(lang, "htmlContent", e.target.value)}
+                            placeholder="<html>...</html>"
+                            className="min-h-[250px] font-mono text-sm"
+                            data-testid={`input-html-${lang}`}
+                          />
+                        </TabsContent>
+                        <TabsContent value="preview">
+                          <div 
+                            className="border rounded-md p-4 min-h-[250px] bg-white"
+                            dangerouslySetInnerHTML={{ __html: trans.htmlContent }}
+                          />
+                        </TabsContent>
+                      </Tabs>
+                    </div>
+                  </TabsContent>
+                ))}
               </Tabs>
             </div>
 
@@ -370,7 +543,7 @@ export default function AdminEmailTemplates() {
             </Button>
             <Button 
               onClick={handleSubmit}
-              disabled={!name.trim() || !subject.trim() || !htmlContent.trim() || createMutation.isPending || updateMutation.isPending}
+              disabled={!name.trim() || !hasValidTranslations() || createMutation.isPending || updateMutation.isPending}
               data-testid="button-save-template"
             >
               {editingTemplate ? t("save") : t("create")}
@@ -382,17 +555,38 @@ export default function AdminEmailTemplates() {
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>{previewTemplate?.name}</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <div className="text-sm">
-              <span className="font-medium">{t("subject")}:</span> {previewTemplate?.subject}
+            <div className="flex items-center justify-between">
+              <DialogTitle>{previewTemplate?.name}</DialogTitle>
+              {previewTemplate && previewTemplate.translations.length > 1 && (
+                <Select value={previewLanguage} onValueChange={setPreviewLanguage}>
+                  <SelectTrigger className="w-40">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {previewTemplate.translations.map((trans) => (
+                      <SelectItem key={trans.language} value={trans.language}>
+                        {LANGUAGE_NAMES[trans.language]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
             </div>
-            <div 
-              className="border rounded-md p-4 bg-white"
-              dangerouslySetInnerHTML={{ __html: previewTemplate?.htmlContent || "" }}
-            />
-          </div>
+          </DialogHeader>
+          {previewTemplate && (
+            <div className="space-y-4">
+              <div className="text-sm">
+                <span className="font-medium">{t("subject")}:</span>{" "}
+                {getPreviewTranslation(previewTemplate, previewLanguage)?.subject}
+              </div>
+              <div 
+                className="border rounded-md p-4 bg-white"
+                dangerouslySetInnerHTML={{ 
+                  __html: getPreviewTranslation(previewTemplate, previewLanguage)?.htmlContent || "" 
+                }}
+              />
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 

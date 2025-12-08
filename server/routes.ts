@@ -1784,11 +1784,15 @@ export async function registerRoutes(
 
   app.post("/api/admin/email-templates", isAdmin, async (req, res) => {
     try {
-      const result = insertEmailTemplateSchema.safeParse(req.body);
+      const { translations, ...templateData } = req.body;
+      const result = insertEmailTemplateSchema.safeParse(templateData);
       if (!result.success) {
         return res.status(400).json({ message: result.error.message });
       }
-      const template = await storage.createEmailTemplate(result.data);
+      if (!translations || !Array.isArray(translations) || translations.length === 0) {
+        return res.status(400).json({ message: "At least one translation is required" });
+      }
+      const template = await storage.createEmailTemplate(result.data, translations);
       res.status(201).json(template);
     } catch (error: any) {
       console.error("Create email template error:", error);
@@ -1798,7 +1802,8 @@ export async function registerRoutes(
 
   app.put("/api/admin/email-templates/:id", isAdmin, async (req, res) => {
     try {
-      const template = await storage.updateEmailTemplate(parseInt(req.params.id), req.body);
+      const { translations, ...templateData } = req.body;
+      const template = await storage.updateEmailTemplate(parseInt(req.params.id), templateData, translations);
       if (!template) {
         return res.status(404).json({ message: "Template not found" });
       }
@@ -1849,7 +1854,7 @@ export async function registerRoutes(
   // Send Email (Admin only)
   app.post("/api/admin/send-email", isAdmin, async (req, res) => {
     try {
-      const { templateId, recipientEmail, recipientName, companyId, variables } = req.body;
+      const { templateId, recipientEmail, recipientName, companyId, variables, language: requestedLanguage } = req.body;
       
       if (!recipientEmail) {
         return res.status(400).json({ message: "Recipient email is required" });
@@ -1857,14 +1862,41 @@ export async function registerRoutes(
       
       let subject: string;
       let htmlContent: string;
+      let usedLanguage = "en";
       
       if (templateId) {
         const template = await storage.getEmailTemplate(templateId);
         if (!template) {
           return res.status(404).json({ message: "Template not found" });
         }
-        subject = replaceVariables(template.subject, variables || {});
-        htmlContent = replaceVariables(template.htmlContent, variables || {});
+        
+        let targetLanguage = requestedLanguage;
+        if (!targetLanguage && companyId) {
+          const company = await storage.getCompany(companyId);
+          if (company) {
+            targetLanguage = company.preferredLanguage || "en";
+          }
+        }
+        targetLanguage = targetLanguage || template.defaultLanguage || "en";
+        
+        let translation = template.translations.find(t => t.language === targetLanguage);
+        if (!translation) {
+          translation = template.translations.find(t => t.language === template.defaultLanguage);
+        }
+        if (!translation) {
+          translation = template.translations.find(t => t.language === "en");
+        }
+        if (!translation && template.translations.length > 0) {
+          translation = template.translations[0];
+        }
+        
+        if (!translation) {
+          return res.status(400).json({ message: "No translations available for this template" });
+        }
+        
+        usedLanguage = translation.language;
+        subject = replaceVariables(translation.subject, variables || {});
+        htmlContent = replaceVariables(translation.htmlContent, variables || {});
       } else if (req.body.subject && req.body.htmlContent) {
         subject = req.body.subject;
         htmlContent = req.body.htmlContent;
@@ -1886,6 +1918,7 @@ export async function registerRoutes(
         companyId: companyId || null,
         subject,
         htmlContent,
+        language: usedLanguage,
         status: result.success ? "sent" : "failed",
         errorMessage: result.error || null,
         sentBy: req.user!.id,

@@ -20,6 +20,7 @@ export const companies = pgTable("companies", {
   city: text("city").notNull(),
   phone: text("phone"),
   contactPerson: text("contact_person"),
+  preferredLanguage: text("preferred_language").default("en").notNull(),
   isAdmin: boolean("is_admin").default(false).notNull(),
   status: text("status").default("active").notNull(),
   creditBalance: integer("credit_balance").default(0).notNull(),
@@ -353,17 +354,40 @@ export const insertTicketMessageSchema = createInsertSchema(ticketMessages).omit
 export type InsertTicketMessage = z.infer<typeof insertTicketMessageSchema>;
 export type TicketMessage = typeof ticketMessages.$inferSelect;
 
+export const supportedLanguages = ["en", "de", "nl", "fr", "tr", "bs", "sr"] as const;
+export type SupportedLanguage = typeof supportedLanguages[number];
+
 export const emailTemplates = pgTable("email_templates", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
-  subject: text("subject").notNull(),
-  htmlContent: text("html_content").notNull(),
   description: text("description"),
   variables: jsonb("variables").$type<string[]>().default([]),
+  defaultLanguage: text("default_language").default("en").notNull(),
   isActive: boolean("is_active").default(true).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
+
+export const emailTemplateTranslations = pgTable("email_template_translations", {
+  id: serial("id").primaryKey(),
+  templateId: integer("template_id").notNull().references(() => emailTemplates.id, { onDelete: "cascade" }),
+  language: text("language").notNull(),
+  subject: text("subject").notNull(),
+  htmlContent: text("html_content").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const emailTemplatesRelations = relations(emailTemplates, ({ many }) => ({
+  translations: many(emailTemplateTranslations),
+}));
+
+export const emailTemplateTranslationsRelations = relations(emailTemplateTranslations, ({ one }) => ({
+  template: one(emailTemplates, {
+    fields: [emailTemplateTranslations.templateId],
+    references: [emailTemplates.id],
+  }),
+}));
 
 export const insertEmailTemplateSchema = createInsertSchema(emailTemplates).omit({
   id: true,
@@ -371,8 +395,17 @@ export const insertEmailTemplateSchema = createInsertSchema(emailTemplates).omit
   updatedAt: true,
 });
 
+export const insertEmailTemplateTranslationSchema = createInsertSchema(emailTemplateTranslations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export type InsertEmailTemplate = z.infer<typeof insertEmailTemplateSchema>;
 export type EmailTemplate = typeof emailTemplates.$inferSelect;
+export type InsertEmailTemplateTranslation = z.infer<typeof insertEmailTemplateTranslationSchema>;
+export type EmailTemplateTranslation = typeof emailTemplateTranslations.$inferSelect;
+export type EmailTemplateWithTranslations = EmailTemplate & { translations: EmailTemplateTranslation[] };
 
 export const sentMails = pgTable("sent_mails", {
   id: serial("id").primaryKey(),
@@ -382,6 +415,7 @@ export const sentMails = pgTable("sent_mails", {
   companyId: integer("company_id").references(() => companies.id),
   subject: text("subject").notNull(),
   htmlContent: text("html_content").notNull(),
+  language: text("language").default("en").notNull(),
   status: text("status").default("sent").notNull(),
   errorMessage: text("error_message"),
   sentAt: timestamp("sent_at").defaultNow().notNull(),

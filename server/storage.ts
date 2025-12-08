@@ -15,6 +15,7 @@ import {
   supportTickets,
   ticketMessages,
   emailTemplates,
+  emailTemplateTranslations,
   sentMails,
   type Company, 
   type InsertCompany,
@@ -47,6 +48,9 @@ import {
   type InsertTicketMessage,
   type EmailTemplate,
   type InsertEmailTemplate,
+  type EmailTemplateTranslation,
+  type InsertEmailTemplateTranslation,
+  type EmailTemplateWithTranslations,
   type SentMail,
   type InsertSentMail
 } from "@shared/schema";
@@ -152,11 +156,12 @@ export interface IStorage {
     messages: (TicketMessage & { senderName: string })[];
   }) | undefined>;
   
-  getAllEmailTemplates(): Promise<EmailTemplate[]>;
-  getEmailTemplate(id: number): Promise<EmailTemplate | undefined>;
-  createEmailTemplate(template: InsertEmailTemplate): Promise<EmailTemplate>;
-  updateEmailTemplate(id: number, data: Partial<InsertEmailTemplate>): Promise<EmailTemplate | undefined>;
+  getAllEmailTemplates(): Promise<EmailTemplateWithTranslations[]>;
+  getEmailTemplate(id: number): Promise<EmailTemplateWithTranslations | undefined>;
+  createEmailTemplate(template: InsertEmailTemplate, translations: Omit<InsertEmailTemplateTranslation, 'templateId'>[]): Promise<EmailTemplateWithTranslations>;
+  updateEmailTemplate(id: number, data: Partial<InsertEmailTemplate>, translations?: Omit<InsertEmailTemplateTranslation, 'templateId'>[]): Promise<EmailTemplateWithTranslations | undefined>;
   deleteEmailTemplate(id: number): Promise<boolean>;
+  getTemplateTranslation(templateId: number, language: string): Promise<EmailTemplateTranslation | undefined>;
   
   getAllSentMails(): Promise<(SentMail & { templateName?: string; companyName?: string })[]>;
   getSentMail(id: number): Promise<SentMail | undefined>;
@@ -711,32 +716,95 @@ export class DatabaseStorage implements IStorage {
     };
   }
 
-  async getAllEmailTemplates(): Promise<EmailTemplate[]> {
-    return await db.select().from(emailTemplates).orderBy(desc(emailTemplates.createdAt));
+  async getAllEmailTemplates(): Promise<EmailTemplateWithTranslations[]> {
+    const templates = await db.select().from(emailTemplates).orderBy(desc(emailTemplates.createdAt));
+    const templatesWithTranslations = await Promise.all(
+      templates.map(async (template) => {
+        const translations = await db
+          .select()
+          .from(emailTemplateTranslations)
+          .where(eq(emailTemplateTranslations.templateId, template.id));
+        return { ...template, translations };
+      })
+    );
+    return templatesWithTranslations;
   }
 
-  async getEmailTemplate(id: number): Promise<EmailTemplate | undefined> {
+  async getEmailTemplate(id: number): Promise<EmailTemplateWithTranslations | undefined> {
     const [template] = await db.select().from(emailTemplates).where(eq(emailTemplates.id, id));
-    return template || undefined;
+    if (!template) return undefined;
+    
+    const translations = await db
+      .select()
+      .from(emailTemplateTranslations)
+      .where(eq(emailTemplateTranslations.templateId, template.id));
+    
+    return { ...template, translations };
   }
 
-  async createEmailTemplate(template: InsertEmailTemplate): Promise<EmailTemplate> {
+  async createEmailTemplate(
+    template: InsertEmailTemplate, 
+    translations: Omit<InsertEmailTemplateTranslation, 'templateId'>[]
+  ): Promise<EmailTemplateWithTranslations> {
     const [created] = await db.insert(emailTemplates).values(template).returning();
-    return created;
+    
+    const createdTranslations: EmailTemplateTranslation[] = [];
+    for (const trans of translations) {
+      const [createdTrans] = await db
+        .insert(emailTemplateTranslations)
+        .values({ ...trans, templateId: created.id })
+        .returning();
+      createdTranslations.push(createdTrans);
+    }
+    
+    return { ...created, translations: createdTranslations };
   }
 
-  async updateEmailTemplate(id: number, data: Partial<InsertEmailTemplate>): Promise<EmailTemplate | undefined> {
+  async updateEmailTemplate(
+    id: number, 
+    data: Partial<InsertEmailTemplate>,
+    translations?: Omit<InsertEmailTemplateTranslation, 'templateId'>[]
+  ): Promise<EmailTemplateWithTranslations | undefined> {
     const [updated] = await db
       .update(emailTemplates)
       .set({ ...data, updatedAt: new Date() })
       .where(eq(emailTemplates.id, id))
       .returning();
-    return updated || undefined;
+    
+    if (!updated) return undefined;
+    
+    if (translations) {
+      await db.delete(emailTemplateTranslations).where(eq(emailTemplateTranslations.templateId, id));
+      
+      for (const trans of translations) {
+        await db.insert(emailTemplateTranslations).values({ ...trans, templateId: id });
+      }
+    }
+    
+    const updatedTranslations = await db
+      .select()
+      .from(emailTemplateTranslations)
+      .where(eq(emailTemplateTranslations.templateId, id));
+    
+    return { ...updated, translations: updatedTranslations };
   }
 
   async deleteEmailTemplate(id: number): Promise<boolean> {
     const result = await db.delete(emailTemplates).where(eq(emailTemplates.id, id)).returning();
     return result.length > 0;
+  }
+
+  async getTemplateTranslation(templateId: number, language: string): Promise<EmailTemplateTranslation | undefined> {
+    const [translation] = await db
+      .select()
+      .from(emailTemplateTranslations)
+      .where(
+        and(
+          eq(emailTemplateTranslations.templateId, templateId),
+          eq(emailTemplateTranslations.language, language)
+        )
+      );
+    return translation || undefined;
   }
 
   async getAllSentMails(): Promise<(SentMail & { templateName?: string; companyName?: string })[]> {
