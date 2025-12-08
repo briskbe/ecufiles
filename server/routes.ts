@@ -2036,6 +2036,10 @@ export async function registerRoutes(
         return res.status(403).json({ message: "Access denied" });
       }
       
+      if (!req.user!.isAdmin && ticket.hasUnreadReply) {
+        await storage.markTicketAsRead(ticketId);
+      }
+      
       res.json(ticket);
     } catch (error: any) {
       console.error("Get full ticket error:", error);
