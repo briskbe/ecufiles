@@ -510,8 +510,14 @@ export default function AdminDashboard() {
             </Card>
 
             <Card>
-              <CardHeader>
+              <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>{t("latestSupportTickets")}</CardTitle>
+                <Link href="/admin/tickets">
+                  <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                    {t("viewAll") || "View all"}
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </Link>
               </CardHeader>
               <CardContent>
                 {isLoadingTickets ? (
@@ -521,18 +527,22 @@ export default function AdminDashboard() {
                 ) : tickets.length === 0 ? (
                   <p className="text-muted-foreground text-center py-4">{t("noTicketsYet") || "No support tickets yet"}</p>
                 ) : (
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {tickets.slice(0, 5).map(ticket => {
                       const ticketCompany = companies.find(c => c.id === ticket.companyId);
+                      const statusKey = `ticketStatus${ticket.status.charAt(0).toUpperCase() + ticket.status.slice(1)}` as any;
                       return (
-                        <Link key={ticket.id} href={`/admin/support/${ticket.id}`}>
-                          <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer">
-                            <div>
-                              <p className="font-medium">{ticket.subject}</p>
-                              <p className="text-sm text-muted-foreground">{ticketCompany?.name || 'Unknown'} - #{ticket.id}</p>
+                        <Link key={ticket.id} href={`/admin/tickets/${ticket.id}`}>
+                          <div className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-accent/50 transition-colors cursor-pointer">
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium truncate">{ticket.subject}</p>
+                              <p className="text-xs text-muted-foreground">{ticketCompany?.name || 'Unknown'} · #{ticket.id}</p>
                             </div>
-                            <Badge variant={ticket.status === 'closed' ? 'default' : ticket.status === 'open' ? 'destructive' : 'secondary'}>
-                              {ticket.status}
+                            <Badge 
+                              variant={ticket.status === 'resolved' || ticket.status === 'closed' ? 'default' : ticket.status === 'open' ? 'destructive' : 'secondary'}
+                              className={ticket.status === 'resolved' ? 'bg-green-600 hover:bg-green-700' : ''}
+                            >
+                              {t(statusKey) || ticket.status}
                             </Badge>
                           </div>
                         </Link>
