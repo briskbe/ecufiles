@@ -21,7 +21,8 @@ import {
   Image,
   Plus,
   Save,
-  Loader2
+  Loader2,
+  Activity
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
@@ -74,6 +75,7 @@ interface Company {
   street: string;
   houseNumber: string;
   postalCode: string;
+  createdAt: string;
 }
 
 export default function AdminOrderDetail() {
@@ -83,6 +85,7 @@ export default function AdminOrderDetail() {
   const { resolveStage } = useTuningGroupResolver();
   const [order, setOrder] = useState<FileOrder | null>(null);
   const [company, setCompany] = useState<Company | null>(null);
+  const [customerOrders, setCustomerOrders] = useState<FileOrder[]>([]);
   const [tuningOptions, setTuningOptions] = useState<TuningOption[]>([]);
   const [pricePerCredit, setPricePerCredit] = useState<number>(35);
   const [isLoading, setIsLoading] = useState(true);
@@ -123,10 +126,17 @@ export default function AdminOrderDetail() {
           setOrder(orderData);
           setAdminRemarks(orderData.adminRemarks || "");
 
-          const companyRes = await fetch(`/api/admin/companies/${orderData.companyId}`, { credentials: "include" });
+          const [companyRes, ordersRes] = await Promise.all([
+            fetch(`/api/admin/companies/${orderData.companyId}`, { credentials: "include" }),
+            fetch(`/api/admin/companies/${orderData.companyId}/orders`, { credentials: "include" })
+          ]);
           if (companyRes.ok) {
             const companyData = await companyRes.json();
             setCompany(companyData);
+          }
+          if (ordersRes.ok) {
+            const ordersData = await ordersRes.json();
+            setCustomerOrders(ordersData);
           }
         }
       } catch (error) {
@@ -770,6 +780,46 @@ export default function AdminOrderDetail() {
                 )}
               </CardContent>
             </Card>
+
+            {company && (
+              <Card className="bg-card/50 backdrop-blur">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Activity className="h-5 w-5 text-primary" />
+                    {t("activity")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-3">
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">{t("memberSince")}</span>
+                    <span className="text-sm">{formatDate(company.createdAt)}</span>
+                  </div>
+                  <div className="flex justify-between items-center">
+                    <span className="text-muted-foreground">{t("totalOrders")}</span>
+                    <span className="font-bold">{customerOrders.length}</span>
+                  </div>
+                  {order && customerOrders.length > 0 && (() => {
+                    const sortedOrders = [...customerOrders].sort((a, b) => 
+                      new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+                    );
+                    const orderIndex = sortedOrders.findIndex(o => o.id === order.id) + 1;
+                    const ordinalKey = orderIndex === 1 ? "firstOrder" : 
+                                       orderIndex === 2 ? "secondOrder" : 
+                                       orderIndex === 3 ? "thirdOrder" : "nthOrder";
+                    return (
+                      <div className="flex justify-between items-center">
+                        <span className="text-muted-foreground">{t("thisOrder")}</span>
+                        <Badge variant="outline" className="font-medium">
+                          {ordinalKey === "nthOrder" 
+                            ? `${orderIndex}${t("ordinalSuffix") || "th"} ${t("order")?.toLowerCase() || "order"}`
+                            : t(ordinalKey as any) || `${orderIndex}th order`}
+                        </Badge>
+                      </div>
+                    );
+                  })()}
+                </CardContent>
+              </Card>
+            )}
           </div>
         </div>
       </div>
