@@ -605,7 +605,7 @@ export default function AdminTicketDetail() {
                     </div>
                     <Separator className="my-2" />
                     <div className="flex flex-col gap-2">
-                      <Link href={`/admin/orders/${ticket.fileOrder.id}`}>
+                      <Link href={`/admin/file-services/${ticket.fileOrder.id}`}>
                         <Button variant="outline" size="sm" className="w-full" data-testid="button-view-order">
                           {t("viewOrder")}
                         </Button>
