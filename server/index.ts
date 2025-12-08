@@ -26,6 +26,11 @@ app.use(
 
 app.use(express.urlencoded({ extended: false }));
 
+// Fast health check endpoint for deployment platform
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok", timestamp: Date.now() });
+});
+
 export function log(message: string, source = "express") {
   const formattedTime = new Date().toLocaleTimeString("en-US", {
     hour: "numeric",
