@@ -13,7 +13,8 @@ import path from "path";
 import fs from "fs";
 import PDFDocument from "pdfkit";
 import { createMollieClient } from "@mollie/api-client";
-import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema, insertSupportTicketSchema } from "@shared/schema";
+import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema, insertSupportTicketSchema, insertEmailTemplateSchema } from "@shared/schema";
+import { sendEmail, replaceVariables } from "./gmail";
 import type { Company } from "@shared/schema";
 
 const adminWebSocketClients = new Set<WebSocket>();
@@ -1753,6 +1754,150 @@ export async function registerRoutes(
       res.json(messages);
     } catch (error: any) {
       console.error("Get ticket messages error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Email Templates CRUD (Admin only)
+  app.get("/api/admin/email-templates", isAdmin, async (req, res) => {
+    try {
+      const templates = await storage.getAllEmailTemplates();
+      res.json(templates);
+    } catch (error: any) {
+      console.error("Get email templates error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/email-templates/:id", isAdmin, async (req, res) => {
+    try {
+      const template = await storage.getEmailTemplate(parseInt(req.params.id));
+      if (!template) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+      res.json(template);
+    } catch (error: any) {
+      console.error("Get email template error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/email-templates", isAdmin, async (req, res) => {
+    try {
+      const result = insertEmailTemplateSchema.safeParse(req.body);
+      if (!result.success) {
+        return res.status(400).json({ message: result.error.message });
+      }
+      const template = await storage.createEmailTemplate(result.data);
+      res.status(201).json(template);
+    } catch (error: any) {
+      console.error("Create email template error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/email-templates/:id", isAdmin, async (req, res) => {
+    try {
+      const template = await storage.updateEmailTemplate(parseInt(req.params.id), req.body);
+      if (!template) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+      res.json(template);
+    } catch (error: any) {
+      console.error("Update email template error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/email-templates/:id", isAdmin, async (req, res) => {
+    try {
+      const deleted = await storage.deleteEmailTemplate(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ message: "Template not found" });
+      }
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Delete email template error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Sent Mails (Admin only)
+  app.get("/api/admin/sent-mails", isAdmin, async (req, res) => {
+    try {
+      const mails = await storage.getAllSentMails();
+      res.json(mails);
+    } catch (error: any) {
+      console.error("Get sent mails error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/sent-mails/:id", isAdmin, async (req, res) => {
+    try {
+      const mail = await storage.getSentMail(parseInt(req.params.id));
+      if (!mail) {
+        return res.status(404).json({ message: "Sent mail not found" });
+      }
+      res.json(mail);
+    } catch (error: any) {
+      console.error("Get sent mail error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Send Email (Admin only)
+  app.post("/api/admin/send-email", isAdmin, async (req, res) => {
+    try {
+      const { templateId, recipientEmail, recipientName, companyId, variables } = req.body;
+      
+      if (!recipientEmail) {
+        return res.status(400).json({ message: "Recipient email is required" });
+      }
+      
+      let subject: string;
+      let htmlContent: string;
+      
+      if (templateId) {
+        const template = await storage.getEmailTemplate(templateId);
+        if (!template) {
+          return res.status(404).json({ message: "Template not found" });
+        }
+        subject = replaceVariables(template.subject, variables || {});
+        htmlContent = replaceVariables(template.htmlContent, variables || {});
+      } else if (req.body.subject && req.body.htmlContent) {
+        subject = req.body.subject;
+        htmlContent = req.body.htmlContent;
+      } else {
+        return res.status(400).json({ message: "Either templateId or subject/htmlContent required" });
+      }
+      
+      const result = await sendEmail({
+        to: recipientEmail,
+        toName: recipientName,
+        subject,
+        htmlContent,
+      });
+      
+      const sentMail = await storage.createSentMail({
+        templateId: templateId || null,
+        recipientEmail,
+        recipientName: recipientName || null,
+        companyId: companyId || null,
+        subject,
+        htmlContent,
+        status: result.success ? "sent" : "failed",
+        errorMessage: result.error || null,
+        sentBy: req.user!.id,
+      });
+      
+      if (!result.success) {
+        return res.status(500).json({ message: result.error, sentMail });
+      }
+      
+      res.json({ success: true, sentMail });
+    } catch (error: any) {
+      console.error("Send email error:", error);
       res.status(500).json({ message: error.message });
     }
   });
