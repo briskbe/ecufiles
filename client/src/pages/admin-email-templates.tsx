@@ -688,9 +688,10 @@ export default function AdminEmailTemplates() {
                           />
                         </TabsContent>
                         <TabsContent value="preview">
-                          <div 
-                            className="border rounded-md p-4 min-h-[250px] bg-white"
-                            dangerouslySetInnerHTML={{ __html: trans.htmlContent }}
+                          <iframe
+                            srcDoc={generateEmailPreview(trans.htmlContent)}
+                            className="w-full min-h-[250px] border rounded-md bg-white"
+                            title="Email Preview"
                           />
                         </TabsContent>
                       </Tabs>
