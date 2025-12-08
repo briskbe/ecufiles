@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
 import { 
   ArrowLeft, 
   Car, 
@@ -17,7 +19,9 @@ import {
   Image,
   Clock,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Send,
+  Loader2
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
@@ -59,11 +63,14 @@ interface FileOrder {
 export default function OrderDetail() {
   const { id } = useParams<{ id: string }>();
   const { t } = useI18n();
+  const { toast } = useToast();
   const { resolveStage } = useTuningGroupResolver();
   const [order, setOrder] = useState<FileOrder | null>(null);
   const [tuningOptions, setTuningOptions] = useState<TuningOption[]>([]);
   const [pricePerCredit, setPricePerCredit] = useState<number>(35);
   const [isLoading, setIsLoading] = useState(true);
+  const [message, setMessage] = useState("");
+  const [isSending, setIsSending] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -141,6 +148,46 @@ export default function OrderDetail() {
   const resolveOptionName = (optionId: string | number): string => {
     const option = tuningOptions.find(o => o.id.toString() === optionId.toString());
     return option?.name || String(optionId);
+  };
+
+  const handleSendMessage = async () => {
+    if (!message.trim() || !order) return;
+    
+    setIsSending(true);
+    try {
+      const res = await fetch("/api/files/contact-admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          fileOrderId: order.id,
+          message: message.trim(),
+        }),
+      });
+      
+      if (res.ok) {
+        toast({
+          title: t("success"),
+          description: t("messageSentSuccessfully") || "Your message has been sent to the admin.",
+        });
+        setMessage("");
+      } else {
+        const data = await res.json();
+        toast({
+          title: t("error"),
+          description: data.message || "Failed to send message",
+          variant: "destructive",
+        });
+      }
+    } catch (error) {
+      toast({
+        title: t("error"),
+        description: "Failed to send message",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSending(false);
+    }
   };
 
   if (isLoading) {
@@ -412,6 +459,45 @@ export default function OrderDetail() {
             </CardContent>
           </Card>
         )}
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Send className="h-5 w-5" />
+              {t("contactAdmin") || "Contact Admin"}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              {t("contactAdminDescription") || "Have a question about this order? Send a message to our team."}
+            </p>
+            <Textarea
+              placeholder={t("writeYourMessage") || "Write your message here..."}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              rows={4}
+              data-testid="textarea-contact-message"
+            />
+            <Button 
+              onClick={handleSendMessage} 
+              disabled={!message.trim() || isSending}
+              className="gap-2"
+              data-testid="button-send-message"
+            >
+              {isSending ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  {t("sending") || "Sending..."}
+                </>
+              ) : (
+                <>
+                  <Send className="h-4 w-4" />
+                  {t("sendMessage") || "Send Message"}
+                </>
+              )}
+            </Button>
+          </CardContent>
+        </Card>
       </div>
     </DashboardLayout>
   );

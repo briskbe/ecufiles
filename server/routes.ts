@@ -572,6 +572,97 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/files/contact-admin", isAuthenticated, async (req, res) => {
+    try {
+      const { fileOrderId, message } = req.body;
+      const companyId = req.user!.id;
+      
+      if (!message || !message.trim()) {
+        return res.status(400).json({ message: "Message is required" });
+      }
+      
+      const order = await storage.getFileOrder(parseInt(fileOrderId));
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      if (order.companyId !== companyId) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const subject = `Question about Order #${order.id} - ${order.vehicleMake} ${order.vehicleModel}`;
+      
+      const ticket = await storage.createSupportTicket({
+        companyId,
+        category: "fileservice",
+        subject,
+        message: `<p>${message.trim()}</p>`,
+        fileOrderId: order.id,
+        attachments: [],
+        status: "open",
+      });
+      
+      await storage.createNotificationsForAdmins({
+        title: "New File Service Message",
+        message: `Customer sent a message about Order #${order.id}: ${order.vehicleMake} ${order.vehicleModel}`,
+        type: "support_ticket",
+        isRead: false,
+        relatedId: ticket.id,
+      });
+      
+      const company = await storage.getCompany(companyId);
+      const allCompanies = await storage.getAllCompanies();
+      const adminUsers = allCompanies.filter(c => c.isAdmin);
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+        : 'https://hp-chiptuningfiles.com';
+      
+      for (const admin of adminUsers) {
+        sendTemplatedEmail(
+          "ticket_created_file_service",
+          admin.email,
+          admin.name || admin.email,
+          {
+            ticketId: ticket.id.toString(),
+            ticketSubject: subject,
+            customerName: company?.name || company?.firstName || "Customer",
+            customerEmail: company?.email || "",
+            orderId: order.id.toString(),
+            vehicleMake: order.vehicleMake,
+            vehicleModel: order.vehicleModel,
+            message: message.trim().substring(0, 200),
+          },
+          admin.preferredLanguage || "en",
+          "View Ticket",
+          `${baseUrl}/admin/support`,
+          admin.id
+        );
+      }
+      
+      if (company) {
+        sendTemplatedEmail(
+          "ticket_created_customer",
+          company.email,
+          company.name || company.email,
+          {
+            customerName: company.name || company.firstName || "Customer",
+            ticketId: ticket.id.toString(),
+            ticketSubject: subject,
+            orderId: order.id.toString(),
+          },
+          company.preferredLanguage || "en",
+          "View Ticket",
+          `${baseUrl}/support`,
+          company.id
+        );
+      }
+      
+      res.status(201).json({ ticket, message: "Message sent successfully" });
+    } catch (error: any) {
+      console.error("Contact admin error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/admin/companies", isAdmin, async (req, res) => {
     try {
       const companies = await storage.getAllCompanies();
