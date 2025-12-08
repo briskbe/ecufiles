@@ -24,6 +24,7 @@ const openai = new OpenAI({
 import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema, insertSupportTicketSchema, insertEmailTemplateSchema } from "@shared/schema";
 import { sendEmail, replaceVariables, wrapEmailContent } from "./gmail";
 import type { Company, EmailType } from "@shared/schema";
+import { generateInvoicePdf } from "./invoice-pdf";
 
 const adminWebSocketClients = new Set<WebSocket>();
 
@@ -875,6 +876,59 @@ export async function registerRoutes(
     try {
       const tickets = await storage.getTicketsByCompanyId(parseInt(req.params.id));
       res.json(tickets);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/companies/:id/invoices", isAdmin, async (req, res) => {
+    try {
+      const invoices = await storage.getCompanyInvoices(parseInt(req.params.id));
+      res.json(invoices);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/invoices/:id/download", isAuthenticated, async (req, res) => {
+    try {
+      const invoice = await storage.getInvoice(parseInt(req.params.id));
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+      
+      // Only allow download by the company owner or admin
+      if (!req.user!.isAdmin && invoice.companyId !== req.user!.id) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      if (!invoice.pdfUrl) {
+        // Regenerate PDF if not available
+        const pdfUrl = await generateInvoicePdf(invoice);
+        await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+        invoice.pdfUrl = pdfUrl;
+      }
+      
+      const pdfPath = path.join(process.cwd(), invoice.pdfUrl);
+      if (!fs.existsSync(pdfPath)) {
+        // Regenerate if file doesn't exist
+        const pdfUrl = await generateInvoicePdf(invoice);
+        await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+        return res.redirect(pdfUrl);
+      }
+      
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename="invoice-${invoice.invoiceNumber}.pdf"`);
+      res.sendFile(pdfPath);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/my-invoices", isAuthenticated, async (req, res) => {
+    try {
+      const invoices = await storage.getCompanyInvoices(req.user!.id);
+      res.json(invoices);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -1914,6 +1968,76 @@ export async function registerRoutes(
             undefined,
             company.id
           );
+          
+          // Create invoice for this payment
+          try {
+            const amountEuros = parseFloat(pendingPayment.amountEuros);
+            
+            // Determine if VAT exempted based on customer's country and VAT number
+            // B2B in EU with valid VAT number = VAT exempted (reverse charge)
+            // Belgian customers always pay Belgian VAT
+            const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+            const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+            const isEU = ["at", "be", "bg", "hr", "cy", "cz", "dk", "ee", "fi", "fr", "de", "gr", "hu", "ie", "it", "lv", "lt", "lu", "mt", "nl", "pl", "pt", "ro", "sk", "si", "es", "se",
+              "austria", "belgium", "bulgaria", "croatia", "cyprus", "czechia", "czech republic", "denmark", "estonia", "finland", "france", "germany", "greece", "hungary", "ireland", "italy", "latvia", "lithuania", "luxembourg", "malta", "netherlands", "poland", "portugal", "romania", "slovakia", "slovenia", "spain", "sweden"
+            ].includes(company.country?.toLowerCase() || "");
+            
+            // VAT exempted if B2B outside Belgium but within EU with valid VAT number (reverse charge)
+            // Or if customer is outside EU
+            const vatExempted = !isBelgian && (hasValidVatNumber || !isEU);
+            const vatPercentage = vatExempted ? "0" : "21";
+            
+            // Calculate amounts
+            let subtotalAmount: number;
+            let vatAmount: number;
+            let totalAmount: number;
+            
+            if (vatExempted) {
+              // Total is the paid amount, no VAT
+              totalAmount = amountEuros;
+              subtotalAmount = amountEuros;
+              vatAmount = 0;
+            } else {
+              // The paid amount includes VAT, we need to reverse calculate
+              totalAmount = amountEuros;
+              subtotalAmount = amountEuros / 1.21;
+              vatAmount = totalAmount - subtotalAmount;
+            }
+            
+            const invoiceNumber = await storage.getNextInvoiceNumber();
+            
+            const customerAddress = [
+              `${company.street} ${company.houseNumber}`,
+              `${company.postalCode} ${company.city}`,
+            ].join("\n");
+            
+            const invoice = await storage.createInvoice({
+              invoiceNumber,
+              companyId: company.id,
+              molliePaymentId: id,
+              credits,
+              subtotalAmount: subtotalAmount.toFixed(2),
+              vatPercentage,
+              vatAmount: vatAmount.toFixed(2),
+              totalAmount: totalAmount.toFixed(2),
+              vatExempted,
+              customerName: company.name || `${company.firstName} ${company.lastName}`,
+              customerEmail: company.email,
+              customerAddress,
+              customerVatNumber: company.vatNumber,
+              customerCountry: company.country,
+              status: "paid",
+            });
+            
+            // Generate PDF
+            const pdfUrl = await generateInvoicePdf(invoice);
+            await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+            
+            console.log(`Invoice ${invoiceNumber} created for company ${company.id}`);
+          } catch (invoiceError) {
+            console.error("Failed to create invoice:", invoiceError);
+            // Don't fail the webhook, invoice creation is secondary
+          }
         }
       }
       
