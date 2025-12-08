@@ -30,6 +30,7 @@ import AdminTicketDetail from "@/pages/admin-ticket-detail";
 import AdminEmailTemplates from "@/pages/admin-email-templates";
 import AdminSentMails from "@/pages/admin-sent-mails";
 import PlaceholderPage from "@/pages/placeholder";
+import Orders from "@/pages/orders";
 import OrderDetail from "@/pages/order-detail";
 import Tickets from "@/pages/tickets";
 import CreateTicket from "@/pages/create-ticket";
@@ -169,7 +170,7 @@ function Router() {
 
       <Route path="/orders">
         <RequireAuth>
-          <PlaceholderPage />
+          <Orders />
         </RequireAuth>
       </Route>
       
