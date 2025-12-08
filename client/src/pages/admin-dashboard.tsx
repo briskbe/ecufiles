@@ -41,6 +41,16 @@ interface FileOrder {
   company?: { name: string; email: string };
 }
 
+interface SupportTicket {
+  id: number;
+  companyId: number;
+  subject: string;
+  status: string;
+  priority: string;
+  createdAt: string;
+  company?: { name: string; email: string };
+}
+
 const datePresets = [
   { label: "today", days: 0 },
   { label: "yesterday", days: 1 },
@@ -58,8 +68,10 @@ export default function AdminDashboard() {
   const { resolveStage } = useTuningGroupResolver();
   const [companies, setCompanies] = useState<Company[]>([]);
   const [orders, setOrders] = useState<FileOrder[]>([]);
+  const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [isLoadingCompanies, setIsLoadingCompanies] = useState(true);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
+  const [isLoadingTickets, setIsLoadingTickets] = useState(true);
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 30),
     to: new Date(),
@@ -215,8 +227,23 @@ export default function AdminDashboard() {
       }
     };
 
+    const fetchTickets = async () => {
+      try {
+        const res = await fetch("/api/admin/tickets", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          setTickets(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch tickets:", error);
+      } finally {
+        setIsLoadingTickets(false);
+      }
+    };
+
     fetchCompanies();
     fetchOrders();
+    fetchTickets();
   }, []);
 
   const stats = {
@@ -484,28 +511,33 @@ export default function AdminDashboard() {
 
             <Card>
               <CardHeader>
-                <CardTitle>{t("recentOrders")}</CardTitle>
+                <CardTitle>{t("latestSupportTickets")}</CardTitle>
               </CardHeader>
               <CardContent>
-                {isLoadingOrders ? (
+                {isLoadingTickets ? (
                   <div className="flex justify-center py-4">
                     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
                   </div>
-                ) : orders.length === 0 ? (
-                  <p className="text-muted-foreground text-center py-4">{t("noOrdersYet")}</p>
+                ) : tickets.length === 0 ? (
+                  <p className="text-muted-foreground text-center py-4">{t("noTicketsYet") || "No support tickets yet"}</p>
                 ) : (
                   <div className="space-y-3">
-                    {orders.slice(0, 5).map(order => (
-                      <div key={order.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                        <div>
-                          <p className="font-medium">{order.vehicleMake} {order.vehicleModel}</p>
-                          <p className="text-sm text-muted-foreground">{resolveStage(order.tuningStage)} - #{order.id}</p>
-                        </div>
-                        <Badge variant={order.status === 'completed' ? 'default' : order.status === 'pending' ? 'secondary' : 'outline'}>
-                          {order.status}
-                        </Badge>
-                      </div>
-                    ))}
+                    {tickets.slice(0, 5).map(ticket => {
+                      const ticketCompany = companies.find(c => c.id === ticket.companyId);
+                      return (
+                        <Link key={ticket.id} href={`/admin/support/${ticket.id}`}>
+                          <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted transition-colors cursor-pointer">
+                            <div>
+                              <p className="font-medium">{ticket.subject}</p>
+                              <p className="text-sm text-muted-foreground">{ticketCompany?.name || 'Unknown'} - #{ticket.id}</p>
+                            </div>
+                            <Badge variant={ticket.status === 'closed' ? 'default' : ticket.status === 'open' ? 'destructive' : 'secondary'}>
+                              {ticket.status}
+                            </Badge>
+                          </div>
+                        </Link>
+                      );
+                    })}
                   </div>
                 )}
               </CardContent>
