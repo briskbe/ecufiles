@@ -1730,7 +1730,7 @@ export async function registerRoutes(
         });
         
         // Send email to admins when customer updates a ticket
-        const emailTemplate = await storage.getEmailTemplateByType("ticket_updated");
+        const emailTemplate = await storage.getEmailTemplateByType("ticket_updated_admin");
         if (emailTemplate) {
           const company = await storage.getCompany(ticket.companyId);
           const admins = await storage.getAllCompanies();
