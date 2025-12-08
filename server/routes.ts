@@ -1893,9 +1893,15 @@ export async function registerRoutes(
       const vatAmount = vatExempted ? 0 : subtotalNeeded * 0.21;
       const totalAmount = subtotalNeeded + vatAmount;
       
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}`
-        : process.env.REPLIT_DEPLOYMENT_URL || "http://localhost:5000";
+      // In production, use REPLIT_DOMAINS (comma-separated list, take first one)
+      // In development, use REPLIT_DEV_DOMAIN
+      let baseUrl = "http://localhost:5000";
+      if (process.env.REPLIT_DEV_DOMAIN) {
+        baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+      } else if (process.env.REPLIT_DOMAINS) {
+        const primaryDomain = process.env.REPLIT_DOMAINS.split(",")[0];
+        baseUrl = `https://${primaryDomain}`;
+      }
       
       const payment = await mollieClient.payments.create({
         amount: {
