@@ -318,7 +318,10 @@ export default function AdminTicketDetail() {
                           {format(new Date(msg.createdAt), "PPp")}
                         </span>
                       </div>
-                      <p className="whitespace-pre-wrap">{msg.message}</p>
+                      <div 
+                        className="prose prose-sm dark:prose-invert max-w-none"
+                        dangerouslySetInnerHTML={{ __html: msg.message }}
+                      />
                       {msg.attachments && msg.attachments.length > 0 && (
                         <div className="mt-3 flex flex-wrap gap-2">
                           {msg.attachments.map((att, i) => (
