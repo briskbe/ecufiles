@@ -288,6 +288,83 @@ export default function AdminEmailTemplates() {
       || template.translations[0];
   };
 
+  const generateEmailPreview = (content: string): string => {
+    const baseUrl = window.location.origin;
+    const logoUrl = `${baseUrl}/logo-email.png`;
+    
+    return `
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HP Chiptuningfiles</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #0a0a0a; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #0a0a0a;">
+    <tr>
+      <td align="center" style="padding: 40px 20px;">
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="background-color: #141414; border-radius: 12px; overflow: hidden; border: 1px solid #262626;">
+          <!-- Header with Logo -->
+          <tr>
+            <td align="center" style="padding: 32px 40px; background: linear-gradient(135deg, #1a1a1a 0%, #0d0d0d 100%); border-bottom: 1px solid #262626;">
+              <img src="${logoUrl}" alt="HP Chiptuningfiles" style="max-width: 200px; height: auto;" />
+            </td>
+          </tr>
+          
+          <!-- Content Area -->
+          <tr>
+            <td style="padding: 40px; color: #e5e5e5; font-size: 16px; line-height: 1.6;">
+              ${content}
+            </td>
+          </tr>
+          
+          <!-- CTA Button -->
+          <tr>
+            <td align="center" style="padding: 0 40px 40px 40px;">
+              <table role="presentation" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td style="border-radius: 8px; background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);">
+                    <a href="${baseUrl}" target="_blank" style="display: inline-block; padding: 14px 32px; color: #000000; text-decoration: none; font-weight: 600; font-size: 16px;">Go to Platform</a>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+          
+          <!-- Footer -->
+          <tr>
+            <td style="padding: 24px 40px; background-color: #0d0d0d; border-top: 1px solid #262626;">
+              <table role="presentation" width="100%" cellspacing="0" cellpadding="0">
+                <tr>
+                  <td align="center" style="color: #737373; font-size: 13px; line-height: 1.5;">
+                    <p style="margin: 0 0 8px 0;">HP Chiptuningfiles - Professional ECU Tuning Services</p>
+                    <p style="margin: 0;">
+                      <a href="${baseUrl}" style="color: #f59e0b; text-decoration: none;">Visit our platform</a>
+                    </p>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+        </table>
+        
+        <!-- Sub-footer -->
+        <table role="presentation" width="600" cellspacing="0" cellpadding="0">
+          <tr>
+            <td align="center" style="padding: 24px 20px; color: #525252; font-size: 12px;">
+              <p style="margin: 0;">This is an automated message from HP Chiptuningfiles.</p>
+              <p style="margin: 8px 0 0 0;">Please do not reply directly to this email.</p>
+            </td>
+          </tr>
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>`;
+  };
+
   const availableLanguagesToAdd = SUPPORTED_LANGUAGES.filter(lang => !translations[lang]);
   
   const usedEmailTypes = templates.map(t => t.emailType).filter(Boolean);
@@ -665,11 +742,10 @@ export default function AdminEmailTemplates() {
                 <span className="font-medium">{t("subject")}:</span>{" "}
                 {getPreviewTranslation(previewTemplate, previewLanguage)?.subject}
               </div>
-              <div 
-                className="border rounded-md p-4 bg-white"
-                dangerouslySetInnerHTML={{ 
-                  __html: getPreviewTranslation(previewTemplate, previewLanguage)?.htmlContent || "" 
-                }}
+              <iframe
+                srcDoc={generateEmailPreview(getPreviewTranslation(previewTemplate, previewLanguage)?.htmlContent || "")}
+                className="w-full h-[600px] border rounded-md"
+                title="Email Preview"
               />
             </div>
           )}
