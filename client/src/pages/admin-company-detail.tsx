@@ -247,6 +247,23 @@ interface CreditTransaction {
   createdAt: string;
 }
 
+const getTransactionDescription = (tx: CreditTransaction, t: (key: any) => string): string => {
+  if (tx.type === 'usage' && tx.description?.startsWith('File order:')) {
+    const details = tx.description.replace('File order:', '').trim();
+    return `${t("fileOrder")}: ${details}`;
+  }
+  if (tx.type === 'purchase') {
+    return tx.description || `${t("creditPurchase")}: +${tx.amount}`;
+  }
+  if (tx.type === 'admin_grant') {
+    return tx.description || t("adminCreditAddition");
+  }
+  if (tx.type === 'admin_deduction') {
+    return tx.description || t("adminCreditDeduction");
+  }
+  return tx.description || `${tx.amount > 0 ? '+' : ''}${tx.amount} ${t("credits").toLowerCase()}`;
+};
+
 interface FileOrder {
   id: number;
   vehicleMake: string;
@@ -864,7 +881,7 @@ export default function AdminCompanyDetail() {
                               id: `tx-${tx.id}`,
                               type: 'transaction' as const,
                               date: tx.createdAt,
-                              description: tx.description || `${tx.amount > 0 ? '+' : ''}${tx.amount} ${t("credits").toLowerCase()}`,
+                              description: getTransactionDescription(tx, t),
                               icon: CreditCard,
                               variant: (tx.amount > 0 ? 'success' : 'warning') as 'success' | 'warning',
                             })),
