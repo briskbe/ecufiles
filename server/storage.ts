@@ -143,6 +143,9 @@ export interface IStorage {
   createPendingPayment(payment: InsertPendingPayment): Promise<PendingPayment>;
   getPendingPaymentByMollieId(molliePaymentId: string): Promise<PendingPayment | undefined>;
   markPendingPaymentProcessed(molliePaymentId: string): Promise<PendingPayment | undefined>;
+  getPendingPaymentById(id: number): Promise<PendingPayment | undefined>;
+  getLatestPendingPaymentByCompanyId(companyId: number): Promise<PendingPayment | undefined>;
+  updatePendingPaymentMollieId(id: number, molliePaymentId: string): Promise<PendingPayment | undefined>;
   
   createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket>;
   getSupportTicket(id: number): Promise<SupportTicket | undefined>;
@@ -613,6 +616,30 @@ export class DatabaseStorage implements IStorage {
       .update(pendingPayments)
       .set({ status: "processed", processedAt: new Date() })
       .where(and(eq(pendingPayments.molliePaymentId, molliePaymentId), eq(pendingPayments.status, "pending")))
+      .returning();
+    return updated || undefined;
+  }
+
+  async getPendingPaymentById(id: number): Promise<PendingPayment | undefined> {
+    const [payment] = await db.select().from(pendingPayments).where(eq(pendingPayments.id, id));
+    return payment || undefined;
+  }
+
+  async getLatestPendingPaymentByCompanyId(companyId: number): Promise<PendingPayment | undefined> {
+    const [payment] = await db
+      .select()
+      .from(pendingPayments)
+      .where(eq(pendingPayments.companyId, companyId))
+      .orderBy(desc(pendingPayments.createdAt))
+      .limit(1);
+    return payment || undefined;
+  }
+
+  async updatePendingPaymentMollieId(id: number, molliePaymentId: string): Promise<PendingPayment | undefined> {
+    const [updated] = await db
+      .update(pendingPayments)
+      .set({ molliePaymentId, status: "pending" })
+      .where(eq(pendingPayments.id, id))
       .returning();
     return updated || undefined;
   }

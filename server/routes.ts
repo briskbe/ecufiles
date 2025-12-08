@@ -2091,8 +2091,86 @@ export async function registerRoutes(
     }
   });
   
-  app.get("/api/payments/return", (req, res) => {
-    res.redirect("/files?payment=success");
+  app.get("/api/payments/return", async (req, res) => {
+    try {
+      // Mollie doesn't pass payment ID in return URL by default, but we can check pending payments
+      // The webhook handles the actual payment processing, this is just for user redirect
+      // We'll redirect to a status page that will show appropriate message
+      res.redirect("/payment-status");
+    } catch (error) {
+      console.error("Payment return error:", error);
+      res.redirect("/payment-status?error=unknown");
+    }
+  });
+  
+  // Retry payment endpoint - creates a new payment using stored pending payment data
+  app.post("/api/payments/retry/:pendingPaymentId", isAuthenticated, async (req, res) => {
+    try {
+      if (!mollieApiKey) {
+        return res.status(500).json({ message: "Payment system not configured" });
+      }
+      
+      const pendingPaymentId = parseInt(req.params.pendingPaymentId);
+      const pendingPayment = await storage.getPendingPaymentById(pendingPaymentId);
+      
+      if (!pendingPayment) {
+        return res.status(404).json({ message: "Payment not found" });
+      }
+      
+      if (pendingPayment.companyId !== req.user!.id) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      if (pendingPayment.status === "processed") {
+        return res.status(400).json({ message: "Payment already processed" });
+      }
+      
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+      
+      // Determine base URL
+      let baseUrl = "http://localhost:5000";
+      const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+      
+      if (isProduction && process.env.REPLIT_DOMAINS) {
+        const primaryDomain = process.env.REPLIT_DOMAINS.split(",")[0];
+        baseUrl = `https://${primaryDomain}`;
+      } else if (process.env.REPLIT_DEV_DOMAIN) {
+        baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+      }
+      
+      // Create new Mollie payment with same details
+      const payment = await mollieClient.payments.create({
+        amount: {
+          currency: "EUR",
+          value: pendingPayment.amountEuros,
+        },
+        description: `Purchase ${pendingPayment.credits} credits for HP Chiptuningfiles`,
+        redirectUrl: `${baseUrl}/api/payments/return`,
+        webhookUrl: `${baseUrl}/api/payments/webhook`,
+        metadata: {
+          companyId: req.user!.id.toString(),
+          credits: pendingPayment.credits.toString(),
+        },
+      });
+      
+      // Update pending payment with new Mollie ID
+      await storage.updatePendingPaymentMollieId(pendingPaymentId, payment.id);
+      
+      res.json({ checkoutUrl: payment.getCheckoutUrl() });
+    } catch (error: any) {
+      console.error("Retry payment error:", error);
+      res.status(500).json({ message: error.message || "Failed to retry payment" });
+    }
+  });
+  
+  // Get latest pending payment for current user
+  app.get("/api/payments/latest-pending", isAuthenticated, async (req, res) => {
+    try {
+      const pendingPayment = await storage.getLatestPendingPaymentByCompanyId(req.user!.id);
+      res.json(pendingPayment);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
   });
 
   // Support Tickets
