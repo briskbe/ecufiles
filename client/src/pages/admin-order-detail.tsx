@@ -316,9 +316,9 @@ export default function AdminOrderDetail() {
     );
   }
 
-  const resolvedOptions = (order.options || []).map((optId: string) => {
-    const opt = tuningOptions.find(o => o.id.toString() === optId);
-    return opt?.name || optId;
+  const resolvedOptions = (order.options || []).map((optId: string | number) => {
+    const opt = tuningOptions.find(o => o.id.toString() === optId.toString());
+    return opt?.name || String(optId);
   });
 
   const extraFiles = order.extraFiles || [];

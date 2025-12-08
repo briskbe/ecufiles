@@ -39,7 +39,7 @@ interface FileOrder {
   ecuType: string | null;
   toolUsed: string | null;
   tuningStage: string;
-  options: string[];
+  options: (string | number)[];
   additionalComments: string | null;
   originalFileName: string | null;
   originalFileUrl: string | null;
@@ -136,9 +136,9 @@ export default function OrderDetail() {
     });
   };
 
-  const resolveOptionName = (optionId: string): string => {
-    const option = tuningOptions.find(o => o.id.toString() === optionId);
-    return option?.name || optionId;
+  const resolveOptionName = (optionId: string | number): string => {
+    const option = tuningOptions.find(o => o.id.toString() === optionId.toString());
+    return option?.name || String(optionId);
   };
 
   if (isLoading) {
