@@ -1720,6 +1720,49 @@ export async function registerRoutes(
           isRead: false,
           relatedId: ticketId,
         });
+        
+        // Send email to customer when admin replies to their ticket
+        const emailTemplate = await storage.getEmailTemplateByType("ticket_updated_customer");
+        if (emailTemplate) {
+          const customer = await storage.getCompany(ticket.companyId);
+          if (customer) {
+            const translation = emailTemplate.translations.find(t => t.language === (customer.preferredLanguage || "en")) 
+              || emailTemplate.translations.find(t => t.language === "en")
+              || emailTemplate.translations[0];
+            
+            if (translation) {
+              const variables = {
+                ticketId: ticket.id.toString(),
+                ticketSubject: ticket.subject,
+                customerName: customer.name || "Customer",
+                message: message,
+              };
+              
+              const subject = replaceVariables(translation.subject, variables);
+              const htmlContent = replaceVariables(translation.htmlContent, variables);
+              
+              try {
+                await sendEmail({
+                  to: customer.email,
+                  toName: customer.name || customer.email,
+                  subject,
+                  htmlContent,
+                });
+                
+                await storage.createSentMail({
+                  templateId: emailTemplate.id,
+                  companyId: customer.id,
+                  recipientEmail: customer.email,
+                  subject,
+                  htmlContent,
+                  status: "sent",
+                });
+              } catch (emailError) {
+                console.error("Failed to send ticket update email to customer:", emailError);
+              }
+            }
+          }
+        }
       } else {
         await storage.createNotificationsForAdmins({
           title: "New Reply on Ticket",
