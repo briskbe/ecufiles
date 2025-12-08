@@ -435,7 +435,7 @@ export default function AdminEmailTemplates() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="emailType">{t("emailType")}</Label>
-                <Select value={emailType} onValueChange={setEmailType}>
+                <Select value={emailType || "none"} onValueChange={(val) => setEmailType(val === "none" ? "" : val)}>
                   <SelectTrigger data-testid="select-email-type">
                     <SelectValue placeholder={t("selectEmailType")} />
                   </SelectTrigger>

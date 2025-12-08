@@ -158,6 +158,7 @@ export interface IStorage {
   
   getAllEmailTemplates(): Promise<EmailTemplateWithTranslations[]>;
   getEmailTemplate(id: number): Promise<EmailTemplateWithTranslations | undefined>;
+  getEmailTemplateByType(emailType: string): Promise<EmailTemplateWithTranslations | undefined>;
   createEmailTemplate(template: InsertEmailTemplate, translations: Omit<InsertEmailTemplateTranslation, 'templateId'>[]): Promise<EmailTemplateWithTranslations>;
   updateEmailTemplate(id: number, data: Partial<InsertEmailTemplate>, translations?: Omit<InsertEmailTemplateTranslation, 'templateId'>[]): Promise<EmailTemplateWithTranslations | undefined>;
   deleteEmailTemplate(id: number): Promise<boolean>;
@@ -732,6 +733,18 @@ export class DatabaseStorage implements IStorage {
 
   async getEmailTemplate(id: number): Promise<EmailTemplateWithTranslations | undefined> {
     const [template] = await db.select().from(emailTemplates).where(eq(emailTemplates.id, id));
+    if (!template) return undefined;
+    
+    const translations = await db
+      .select()
+      .from(emailTemplateTranslations)
+      .where(eq(emailTemplateTranslations.templateId, template.id));
+    
+    return { ...template, translations };
+  }
+
+  async getEmailTemplateByType(emailType: string): Promise<EmailTemplateWithTranslations | undefined> {
+    const [template] = await db.select().from(emailTemplates).where(eq(emailTemplates.emailType, emailType));
     if (!template) return undefined;
     
     const translations = await db

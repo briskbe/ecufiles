@@ -1792,6 +1792,12 @@ export async function registerRoutes(
       if (!translations || !Array.isArray(translations) || translations.length === 0) {
         return res.status(400).json({ message: "At least one translation is required" });
       }
+      if (result.data.emailType) {
+        const existingWithType = await storage.getEmailTemplateByType(result.data.emailType);
+        if (existingWithType) {
+          return res.status(400).json({ message: `Email type '${result.data.emailType}' is already assigned to another template` });
+        }
+      }
       const template = await storage.createEmailTemplate(result.data, translations);
       res.status(201).json(template);
     } catch (error: any) {
@@ -1803,7 +1809,14 @@ export async function registerRoutes(
   app.put("/api/admin/email-templates/:id", isAdmin, async (req, res) => {
     try {
       const { translations, ...templateData } = req.body;
-      const template = await storage.updateEmailTemplate(parseInt(req.params.id), templateData, translations);
+      const templateId = parseInt(req.params.id);
+      if (templateData.emailType) {
+        const existingWithType = await storage.getEmailTemplateByType(templateData.emailType);
+        if (existingWithType && existingWithType.id !== templateId) {
+          return res.status(400).json({ message: `Email type '${templateData.emailType}' is already assigned to another template` });
+        }
+      }
+      const template = await storage.updateEmailTemplate(templateId, templateData, translations);
       if (!template) {
         return res.status(404).json({ message: "Template not found" });
       }
