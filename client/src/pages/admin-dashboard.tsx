@@ -259,28 +259,31 @@ export default function AdminDashboard() {
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="end">
-            <div className="flex flex-wrap gap-1 p-3 border-b">
-              {datePresets.map((preset) => (
-                <Button
-                  key={preset.label}
-                  variant="outline"
-                  size="sm"
-                  className="h-7 text-xs"
-                  onClick={() => applyPreset(preset)}
-                  data-testid={`preset-${preset.label}`}
-                >
-                  {t(preset.label) || preset.label}
-                </Button>
-              ))}
-            </div>
-            <div className="p-3">
-              <Calendar
-                mode="range"
-                defaultMonth={dateRange?.from}
-                selected={dateRange}
-                onSelect={setDateRange}
-                numberOfMonths={1}
-              />
+            <div className="flex">
+              <div className="flex flex-col gap-1 border-r p-3">
+                <p className="text-sm font-medium text-muted-foreground mb-2">{t("presets") || "Presets"}</p>
+                {datePresets.map((preset) => (
+                  <Button
+                    key={preset.label}
+                    variant="ghost"
+                    size="sm"
+                    className="justify-start font-normal h-8"
+                    onClick={() => applyPreset(preset)}
+                    data-testid={`preset-${preset.label}`}
+                  >
+                    {t(preset.label) || preset.label}
+                  </Button>
+                ))}
+              </div>
+              <div className="p-3">
+                <Calendar
+                  mode="range"
+                  defaultMonth={dateRange?.from}
+                  selected={dateRange}
+                  onSelect={setDateRange}
+                  numberOfMonths={2}
+                />
+              </div>
             </div>
           </PopoverContent>
         </Popover>
