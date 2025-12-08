@@ -218,7 +218,11 @@ export default function AdminFileServices() {
       </div>
 
       <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
-        <Card className="bg-card/50 backdrop-blur border-blue-500/20" data-testid="stat-open">
+        <Card 
+          className={`bg-card/50 backdrop-blur border-blue-500/20 cursor-pointer transition-all hover:bg-blue-500/10 ${statusFilter === 'pending' ? 'ring-2 ring-blue-500' : ''}`}
+          data-testid="stat-open"
+          onClick={() => setStatusFilter(statusFilter === 'pending' ? 'all' : 'pending')}
+        >
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("open")}</CardTitle>
             <Clock className="h-4 w-4 text-blue-500" />
@@ -229,7 +233,11 @@ export default function AdminFileServices() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card/50 backdrop-blur border-orange-500/20" data-testid="stat-waiting">
+        <Card 
+          className={`bg-card/50 backdrop-blur border-orange-500/20 cursor-pointer transition-all hover:bg-orange-500/10 ${statusFilter === 'processing' ? 'ring-2 ring-orange-500' : ''}`}
+          data-testid="stat-waiting"
+          onClick={() => setStatusFilter(statusFilter === 'processing' ? 'all' : 'processing')}
+        >
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("waiting")}</CardTitle>
             <Loader2 className="h-4 w-4 text-orange-500" />
@@ -240,7 +248,11 @@ export default function AdminFileServices() {
           </CardContent>
         </Card>
 
-        <Card className="bg-card/50 backdrop-blur border-green-500/20" data-testid="stat-completed">
+        <Card 
+          className={`bg-card/50 backdrop-blur border-green-500/20 cursor-pointer transition-all hover:bg-green-500/10 ${statusFilter === 'completed' ? 'ring-2 ring-green-500' : ''}`}
+          data-testid="stat-completed"
+          onClick={() => setStatusFilter(statusFilter === 'completed' ? 'all' : 'completed')}
+        >
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-muted-foreground">{t("completed")}</CardTitle>
             <CheckCircle2 className="h-4 w-4 text-green-500" />
