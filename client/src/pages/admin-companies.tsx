@@ -8,7 +8,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Users, Search, Eye, Building2, UserCircle, TrendingUp, TrendingDown, Minus, CreditCard, Calendar, X, CalendarDays, ChevronDown } from "lucide-react";
+import { Users, Search, Eye, Building2, UserCircle, TrendingUp, TrendingDown, Minus, CreditCard, Calendar, X, CalendarDays, ChevronDown, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/date-utils";
 import { 
@@ -31,6 +32,8 @@ interface Company {
 
 type StatFilter = "all" | "active" | "suspended" | "b2b" | "b2c" | "newThisMonth" | "newLastMonth";
 type DatePreset = "all" | "today" | "yesterday" | "last7days" | "last30days" | "thisMonth" | "lastMonth" | "last3months" | "thisYear" | "lastYear";
+type SortColumn = "name" | "contactPerson" | "email" | "credits" | "status" | "createdAt";
+type SortDirection = "asc" | "desc";
 
 const COLORS = {
   b2b: "#8b5cf6",
@@ -83,6 +86,7 @@ const getDateRange = (preset: DatePreset): { start: Date | null; end: Date | nul
 
 export default function AdminCompanies() {
   const { t } = useI18n();
+  const [, navigate] = useLocation();
   const [companies, setCompanies] = useState<Company[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -90,6 +94,24 @@ export default function AdminCompanies() {
   const [activeStatFilter, setActiveStatFilter] = useState<StatFilter>("all");
   const [datePreset, setDatePreset] = useState<DatePreset>("all");
   const [datePopoverOpen, setDatePopoverOpen] = useState(false);
+  const [sortColumn, setSortColumn] = useState<SortColumn>("createdAt");
+  const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+
+  const handleSort = (column: SortColumn) => {
+    if (sortColumn === column) {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
+    } else {
+      setSortColumn(column);
+      setSortDirection("asc");
+    }
+  };
+
+  const getSortIcon = (column: SortColumn) => {
+    if (sortColumn !== column) return <ArrowUpDown className="h-4 w-4 ml-1 opacity-50" />;
+    return sortDirection === "asc" 
+      ? <ArrowUp className="h-4 w-4 ml-1" /> 
+      : <ArrowDown className="h-4 w-4 ml-1" />;
+  };
 
   const datePresets: { value: DatePreset; label: string }[] = [
     { value: "all", label: t("allTime") },
@@ -222,7 +244,7 @@ export default function AdminCompanies() {
     const lastMonthEnd = new Date(now.getFullYear(), now.getMonth(), 0);
     const isB2B = (c: Company) => c.customerType === 'business' || c.customerType === 'company';
 
-    return dateFilteredCompanies.filter(c => {
+    const filtered = dateFilteredCompanies.filter(c => {
       const matchesSearch = 
         (c.name?.toLowerCase().includes(searchTerm.toLowerCase()) ?? false) ||
         c.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -244,7 +266,30 @@ export default function AdminCompanies() {
       
       return matchesSearch && matchesStatus && matchesStatFilter;
     });
-  }, [dateFilteredCompanies, searchTerm, statusFilter, activeStatFilter]);
+
+    return filtered.sort((a, b) => {
+      const multiplier = sortDirection === "asc" ? 1 : -1;
+      
+      switch (sortColumn) {
+        case "name":
+          return multiplier * ((a.name || "").localeCompare(b.name || ""));
+        case "contactPerson":
+          const aContact = `${a.firstName} ${a.lastName}`;
+          const bContact = `${b.firstName} ${b.lastName}`;
+          return multiplier * aContact.localeCompare(bContact);
+        case "email":
+          return multiplier * a.email.localeCompare(b.email);
+        case "credits":
+          return multiplier * (a.creditBalance - b.creditBalance);
+        case "status":
+          return multiplier * a.status.localeCompare(b.status);
+        case "createdAt":
+          return multiplier * (new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+        default:
+          return 0;
+      }
+    });
+  }, [dateFilteredCompanies, searchTerm, statusFilter, activeStatFilter, sortColumn, sortDirection]);
 
   const handleStatClick = (filter: StatFilter) => {
     setActiveStatFilter(activeStatFilter === filter ? "all" : filter);
@@ -657,18 +702,71 @@ export default function AdminCompanies() {
             <Table>
               <TableHeader>
                 <TableRow className="bg-muted/30">
-                  <TableHead className="font-semibold">{t("companyName2")}</TableHead>
-                  <TableHead className="font-semibold">{t("contactPerson")}</TableHead>
-                  <TableHead className="font-semibold">{t("email")}</TableHead>
-                  <TableHead className="font-semibold">{t("credits")}</TableHead>
-                  <TableHead className="font-semibold">{t("status")}</TableHead>
-                  <TableHead className="font-semibold">{t("joined")}</TableHead>
+                  <TableHead 
+                    className="font-semibold cursor-pointer hover:bg-muted/50 select-none"
+                    onClick={() => handleSort("name")}
+                  >
+                    <div className="flex items-center">
+                      {t("companyName2")}
+                      {getSortIcon("name")}
+                    </div>
+                  </TableHead>
+                  <TableHead 
+                    className="font-semibold cursor-pointer hover:bg-muted/50 select-none"
+                    onClick={() => handleSort("contactPerson")}
+                  >
+                    <div className="flex items-center">
+                      {t("contactPerson")}
+                      {getSortIcon("contactPerson")}
+                    </div>
+                  </TableHead>
+                  <TableHead 
+                    className="font-semibold cursor-pointer hover:bg-muted/50 select-none"
+                    onClick={() => handleSort("email")}
+                  >
+                    <div className="flex items-center">
+                      {t("email")}
+                      {getSortIcon("email")}
+                    </div>
+                  </TableHead>
+                  <TableHead 
+                    className="font-semibold cursor-pointer hover:bg-muted/50 select-none"
+                    onClick={() => handleSort("credits")}
+                  >
+                    <div className="flex items-center">
+                      {t("credits")}
+                      {getSortIcon("credits")}
+                    </div>
+                  </TableHead>
+                  <TableHead 
+                    className="font-semibold cursor-pointer hover:bg-muted/50 select-none"
+                    onClick={() => handleSort("status")}
+                  >
+                    <div className="flex items-center">
+                      {t("status")}
+                      {getSortIcon("status")}
+                    </div>
+                  </TableHead>
+                  <TableHead 
+                    className="font-semibold cursor-pointer hover:bg-muted/50 select-none"
+                    onClick={() => handleSort("createdAt")}
+                  >
+                    <div className="flex items-center">
+                      {t("joined")}
+                      {getSortIcon("createdAt")}
+                    </div>
+                  </TableHead>
                   <TableHead className="text-right font-semibold">{t("actions")}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {filteredCompanies.map(company => (
-                  <TableRow key={company.id} className="hover:bg-muted/30" data-testid={`company-row-${company.id}`}>
+                  <TableRow 
+                    key={company.id} 
+                    className="hover:bg-muted/30 cursor-pointer" 
+                    data-testid={`company-row-${company.id}`}
+                    onClick={() => navigate(`/admin/companies/${company.id}`)}
+                  >
                     <TableCell className="font-medium">
                       <div className="flex items-center gap-2">
                         <Badge 
@@ -697,7 +795,7 @@ export default function AdminCompanies() {
                       </Badge>
                     </TableCell>
                     <TableCell className="text-muted-foreground">{formatDate(company.createdAt)}</TableCell>
-                    <TableCell className="text-right">
+                    <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
                       <Link href={`/admin/companies/${company.id}`}>
                         <Button variant="ghost" size="sm" className="gap-1.5" data-testid={`button-view-${company.id}`}>
                           <Eye className="h-4 w-4" />
