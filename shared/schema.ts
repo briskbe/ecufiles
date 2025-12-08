@@ -381,6 +381,28 @@ export const EMAIL_TYPES = [
 
 export type EmailType = typeof EMAIL_TYPES[number];
 
+export const EMAIL_TYPE_VARIABLES: Record<EmailType, string[]> = {
+  ticket_created: ["ticketId", "ticketSubject", "customerName", "customerEmail", "message"],
+  ticket_created_file_service: ["ticketId", "ticketSubject", "customerName", "customerEmail", "orderId", "vehicleMake", "vehicleModel"],
+  ticket_open_reminder: ["ticketId", "ticketSubject", "customerName", "daysSinceCreated"],
+  ticket_updated_admin: ["ticketId", "ticketSubject", "customerName", "customerEmail", "message"],
+  ticket_updated_customer: ["ticketId", "ticketSubject", "customerName", "message"],
+  vat_number_submitted: ["customerName", "customerEmail", "vatNumber"],
+  account_created: ["customerName", "customerEmail"],
+  account_confirm: ["customerName", "confirmationLink"],
+  credits_added: ["customerName", "creditsAdded", "newBalance"],
+  transaction_notification: ["customerName", "transactionType", "amount", "description", "newBalance"],
+  profile_changes_approved: ["customerName"],
+  file_service_assigned: ["customerName", "orderId", "vehicleMake", "vehicleModel", "engine"],
+  file_service_ready: ["customerName", "orderId", "vehicleMake", "vehicleModel", "engine"],
+  dynograph_uploaded: ["customerName", "orderId", "vehicleMake", "vehicleModel"],
+  file_service_submitted: ["customerName", "orderId", "vehicleMake", "vehicleModel", "engine", "ecuType"],
+  order_completed_admin: ["orderId", "customerName", "customerEmail", "vehicleMake", "vehicleModel", "engine"],
+  order_completed_customer: ["customerName", "orderId", "vehicleMake", "vehicleModel", "engine"],
+  order_placed_admin: ["orderId", "customerName", "customerEmail", "vehicleMake", "vehicleModel", "engine", "ecuType"],
+  order_placed_customer: ["customerName", "orderId", "vehicleMake", "vehicleModel", "engine"],
+};
+
 export const emailTemplates = pgTable("email_templates", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),

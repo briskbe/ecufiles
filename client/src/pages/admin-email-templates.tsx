@@ -36,8 +36,8 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/components/ui/tabs";
-import type { EmailTemplateWithTranslations, EmailTemplateTranslation } from "@shared/schema";
-import { EMAIL_TYPES } from "@shared/schema";
+import type { EmailTemplateWithTranslations, EmailTemplateTranslation, EmailType } from "@shared/schema";
+import { EMAIL_TYPES, EMAIL_TYPE_VARIABLES } from "@shared/schema";
 
 const SUPPORTED_LANGUAGES = ["en", "de", "nl", "fr", "tr", "bs", "sr"] as const;
 const LANGUAGE_NAMES: Record<string, string> = {
@@ -435,7 +435,15 @@ export default function AdminEmailTemplates() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="emailType">{t("emailType")}</Label>
-                <Select value={emailType || "none"} onValueChange={(val) => setEmailType(val === "none" ? "" : val)}>
+                <Select value={emailType || "none"} onValueChange={(val) => {
+                  const newType = val === "none" ? "" : val;
+                  setEmailType(newType);
+                  if (newType && EMAIL_TYPE_VARIABLES[newType as EmailType]) {
+                    setVariables(EMAIL_TYPE_VARIABLES[newType as EmailType].join(", "));
+                  } else {
+                    setVariables("");
+                  }
+                }}>
                   <SelectTrigger data-testid="select-email-type">
                     <SelectValue placeholder={t("selectEmailType")} />
                   </SelectTrigger>
@@ -464,13 +472,34 @@ export default function AdminEmailTemplates() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="variables">{t("templateVariables")}</Label>
-                <Input
-                  id="variables"
-                  value={variables}
-                  onChange={(e) => setVariables(e.target.value)}
-                  placeholder="firstName, lastName, companyName"
-                  data-testid="input-template-variables"
-                />
+                {emailType && EMAIL_TYPE_VARIABLES[emailType as EmailType] ? (
+                  <div className="flex flex-wrap gap-2 p-2 border rounded-md bg-muted/30 min-h-[40px]">
+                    {EMAIL_TYPE_VARIABLES[emailType as EmailType].map((varName) => (
+                      <button
+                        key={varName}
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard.writeText(`{{${varName}}}`);
+                          toast({ title: "Copied!", description: `{{${varName}}}` });
+                        }}
+                        className="px-2 py-1 text-xs font-mono bg-amber-500/20 text-amber-500 rounded hover:bg-amber-500/30 transition-colors cursor-pointer"
+                        title={`Click to copy {{${varName}}}`}
+                        data-testid={`variable-badge-${varName}`}
+                      >
+                        {`{{${varName}}}`}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <Input
+                    id="variables"
+                    value={variables}
+                    onChange={(e) => setVariables(e.target.value)}
+                    placeholder="firstName, lastName, companyName"
+                    data-testid="input-template-variables"
+                  />
+                )}
+                <p className="text-xs text-muted-foreground">Click a variable to copy it</p>
               </div>
             </div>
 
