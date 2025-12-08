@@ -304,7 +304,7 @@ export default function TicketDetail() {
                       </div>
                     )}
                     <div className={`text-xs mt-1 opacity-70 ${!msg.isAdmin ? "text-right" : ""}`}>
-                      {format(new Date(msg.createdAt), "PPp")}
+                      {new Date(msg.createdAt).toLocaleString()}
                     </div>
                   </div>
                 </div>
