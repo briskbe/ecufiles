@@ -146,6 +146,7 @@ export interface IStorage {
   getPendingPaymentById(id: number): Promise<PendingPayment | undefined>;
   getLatestPendingPaymentByCompanyId(companyId: number): Promise<PendingPayment | undefined>;
   updatePendingPaymentMollieId(id: number, molliePaymentId: string): Promise<PendingPayment | undefined>;
+  updatePendingPaymentStatus(molliePaymentId: string, status: string): Promise<PendingPayment | undefined>;
   
   createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket>;
   getSupportTicket(id: number): Promise<SupportTicket | undefined>;
@@ -640,6 +641,15 @@ export class DatabaseStorage implements IStorage {
       .update(pendingPayments)
       .set({ molliePaymentId, status: "pending" })
       .where(eq(pendingPayments.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async updatePendingPaymentStatus(molliePaymentId: string, status: string): Promise<PendingPayment | undefined> {
+    const [updated] = await db
+      .update(pendingPayments)
+      .set({ status })
+      .where(eq(pendingPayments.molliePaymentId, molliePaymentId))
       .returning();
     return updated || undefined;
   }

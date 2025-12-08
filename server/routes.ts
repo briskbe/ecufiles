@@ -1955,6 +1955,13 @@ export async function registerRoutes(
       // Verify payment with Mollie API
       const payment = await mollieClient.payments.get(id);
       
+      // Handle failed/expired/canceled payments
+      if (payment.status === "failed" || payment.status === "expired" || payment.status === "canceled") {
+        await storage.updatePendingPaymentStatus(id, payment.status);
+        console.log(`Payment ${id} marked as ${payment.status}`);
+        return res.status(200).send("OK");
+      }
+      
       if (payment.status === "paid") {
         // Look up the pending payment in our database (not from request body)
         const pendingPayment = await storage.getPendingPaymentByMollieId(id);
