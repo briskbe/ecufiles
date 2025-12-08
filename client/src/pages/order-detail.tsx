@@ -311,6 +311,12 @@ export default function OrderDetail() {
                       <p className="text-xs text-muted-foreground">{order.originalFileName}</p>
                     </div>
                   </div>
+                  <a href={`/api/files/${order.id}/download-original`}>
+                    <Button size="sm" variant="outline" className="gap-2" data-testid="button-download-original">
+                      <Download className="h-4 w-4" />
+                      {t("download")}
+                    </Button>
+                  </a>
                 </div>
               )}
 
