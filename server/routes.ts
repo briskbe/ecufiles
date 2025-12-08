@@ -143,6 +143,11 @@ export async function registerRoutes(
     connectionString: process.env.DATABASE_URL,
   });
 
+  // Trust proxy for production (required for secure cookies behind reverse proxy)
+  if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+  }
+
   app.use(
     session({
       store: new PgSession({
@@ -153,9 +158,11 @@ export async function registerRoutes(
       secret: process.env.SESSION_SECRET || "hp-chiptuning-secret-key-change-in-production",
       resave: false,
       saveUninitialized: false,
+      proxy: process.env.NODE_ENV === "production",
       cookie: {
         secure: process.env.NODE_ENV === "production",
         httpOnly: true,
+        sameSite: "lax",
         maxAge: 24 * 60 * 60 * 1000,
       },
     })
