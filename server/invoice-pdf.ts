@@ -78,7 +78,7 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<string> {
 
     const itemY = tableTop + 35;
     doc.font("Helvetica").fillColor(textColor);
-    doc.text(`TunedFlow Credits`, 60, itemY);
+    doc.text(`HP Chiptuningfiles Credits`, 60, itemY);
     doc.text(invoice.credits.toString(), 300, itemY, { width: 50, align: "center" });
 
     const subtotal = parseFloat(invoice.subtotalAmount) || 0;
@@ -86,29 +86,29 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<string> {
     const total = parseFloat(invoice.totalAmount) || 0;
     const pricePerCredit = invoice.credits > 0 ? subtotal / invoice.credits : 0;
 
-    doc.text(`€${pricePerCredit.toFixed(2)}`, 360, itemY, { width: 80, align: "right" });
-    doc.text(`€${subtotal.toFixed(2)}`, 460, itemY, { width: 80, align: "right" });
+    doc.text(`EUR ${pricePerCredit.toFixed(2)}`, 360, itemY, { width: 80, align: "right" });
+    doc.text(`EUR ${subtotal.toFixed(2)}`, 460, itemY, { width: 80, align: "right" });
 
     doc.moveTo(50, itemY + 30).lineTo(545, itemY + 30).strokeColor("#e0e0e0").lineWidth(1).stroke();
 
     const summaryY = itemY + 50;
     doc.fontSize(10).font("Helvetica");
     doc.text("Subtotal:", 360, summaryY, { width: 80, align: "right" });
-    doc.text(`€${subtotal.toFixed(2)}`, 460, summaryY, { width: 80, align: "right" });
+    doc.text(`EUR ${subtotal.toFixed(2)}`, 460, summaryY, { width: 80, align: "right" });
 
     if (invoice.vatExempted) {
       doc.text("VAT:", 360, summaryY + 18, { width: 80, align: "right" });
       doc.fillColor("#666666").text("Exempted", 460, summaryY + 18, { width: 80, align: "right" });
     } else {
       doc.text(`VAT (${parseFloat(invoice.vatPercentage)}%):`, 360, summaryY + 18, { width: 80, align: "right" });
-      doc.text(`€${vatAmount.toFixed(2)}`, 460, summaryY + 18, { width: 80, align: "right" });
+      doc.text(`EUR ${vatAmount.toFixed(2)}`, 460, summaryY + 18, { width: 80, align: "right" });
     }
 
     doc.moveTo(360, summaryY + 38).lineTo(545, summaryY + 38).strokeColor(primaryColor).lineWidth(2).stroke();
 
     doc.fontSize(12).font("Helvetica-Bold").fillColor(textColor);
     doc.text("Total:", 360, summaryY + 48, { width: 80, align: "right" });
-    doc.fillColor(primaryColor).text(`€${total.toFixed(2)}`, 460, summaryY + 48, { width: 80, align: "right" });
+    doc.fillColor(primaryColor).text(`EUR ${total.toFixed(2)}`, 460, summaryY + 48, { width: 80, align: "right" });
 
     const footerY = 700;
     doc.moveTo(50, footerY).lineTo(545, footerY).strokeColor("#e0e0e0").lineWidth(1).stroke();
