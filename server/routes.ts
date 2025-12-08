@@ -1728,6 +1728,53 @@ export async function registerRoutes(
           isRead: false,
           relatedId: ticketId,
         });
+        
+        // Send email to admins when customer updates a ticket
+        const emailTemplate = await storage.getEmailTemplateByType("ticket_updated");
+        if (emailTemplate) {
+          const company = await storage.getCompany(ticket.companyId);
+          const admins = await storage.getAllCompanies();
+          const adminUsers = admins.filter(c => c.isAdmin);
+          
+          for (const admin of adminUsers) {
+            const translation = emailTemplate.translations.find(t => t.language === (admin.preferredLanguage || "en")) 
+              || emailTemplate.translations.find(t => t.language === "en")
+              || emailTemplate.translations[0];
+            
+            if (translation) {
+              const variables = {
+                ticketId: ticket.id.toString(),
+                ticketSubject: ticket.subject,
+                customerName: company?.name || "Customer",
+                customerEmail: company?.email || "",
+                message: message,
+              };
+              
+              const subject = replaceVariables(translation.subject, variables);
+              const htmlContent = replaceVariables(translation.htmlContent, variables);
+              
+              try {
+                await sendEmail({
+                  to: admin.email,
+                  toName: admin.name || admin.email,
+                  subject,
+                  htmlContent,
+                });
+                
+                await storage.createSentMail({
+                  templateId: emailTemplate.id,
+                  companyId: admin.id,
+                  recipientEmail: admin.email,
+                  subject,
+                  htmlContent,
+                  status: "sent",
+                });
+              } catch (emailError) {
+                console.error("Failed to send ticket update email to admin:", emailError);
+              }
+            }
+          }
+        }
       }
       
       res.status(201).json(ticketMessage);
