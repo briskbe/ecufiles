@@ -649,26 +649,6 @@ export async function registerRoutes(
         }
       }
       
-      const subject = `Question about Order #${order.id} - ${order.vehicleMake} ${order.vehicleModel}`;
-      
-      const ticket = await storage.createSupportTicket({
-        companyId,
-        category: "fileservice",
-        subject,
-        message: `<p>${message.trim()}</p>`,
-        fileOrderId: order.id,
-        attachments,
-        status: "open",
-      });
-      
-      await storage.createNotificationsForAdmins({
-        title: "New File Service Message",
-        message: `Customer sent a message about Order #${order.id}: ${order.vehicleMake} ${order.vehicleModel}`,
-        type: "support_ticket",
-        isRead: false,
-        relatedId: ticket.id,
-      });
-      
       const company = await storage.getCompany(companyId);
       const allCompanies = await storage.getAllCompanies();
       const adminUsers = allCompanies.filter(c => c.isAdmin);
@@ -676,47 +656,92 @@ export async function registerRoutes(
         ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
         : 'https://hp-chiptuningfiles.com';
       
-      for (const admin of adminUsers) {
-        sendTemplatedEmail(
-          "ticket_created_file_service",
-          admin.email,
-          admin.name || admin.email,
-          {
-            ticketId: ticket.id.toString(),
-            ticketSubject: subject,
-            customerName: company?.name || company?.firstName || "Customer",
-            customerEmail: company?.email || "",
-            orderId: order.id.toString(),
-            vehicleMake: order.vehicleMake,
-            vehicleModel: order.vehicleModel,
-            message: message.trim().substring(0, 200),
-          },
-          admin.preferredLanguage || "en",
-          "View Ticket",
-          `${baseUrl}/admin/support`,
-          admin.id
-        );
-      }
+      const existingTicket = await storage.getTicketByFileOrderId(order.id);
       
-      if (company) {
-        sendTemplatedEmail(
-          "ticket_created_customer",
-          company.email,
-          company.name || company.email,
-          {
-            customerName: company.name || company.firstName || "Customer",
-            ticketId: ticket.id.toString(),
-            ticketSubject: subject,
-            orderId: order.id.toString(),
-          },
-          company.preferredLanguage || "en",
-          "View Ticket",
-          `${baseUrl}/support`,
-          company.id
-        );
+      if (existingTicket) {
+        const ticketMessage = await storage.createTicketMessage({
+          ticketId: existingTicket.id,
+          message: `<p>${message.trim()}</p>`,
+          isAdmin: false,
+          attachments,
+        });
+        
+        if (existingTicket.status === "closed") {
+          await storage.updateSupportTicketStatus(existingTicket.id, "open");
+        }
+        
+        await storage.createNotificationsForAdmins({
+          title: "New Message on File Service Ticket",
+          message: `Customer replied to Order #${order.id}: ${order.vehicleMake} ${order.vehicleModel}`,
+          type: "support_ticket",
+          isRead: false,
+          relatedId: existingTicket.id,
+        });
+        
+        res.status(200).json({ ticket: existingTicket, message: "Message sent successfully" });
+      } else {
+        const subject = `Question about Order #${order.id} - ${order.vehicleMake} ${order.vehicleModel}`;
+        
+        const ticket = await storage.createSupportTicket({
+          companyId,
+          category: "fileservice",
+          subject,
+          message: `<p>${message.trim()}</p>`,
+          fileOrderId: order.id,
+          attachments,
+          status: "open",
+        });
+        
+        await storage.createNotificationsForAdmins({
+          title: "New File Service Message",
+          message: `Customer sent a message about Order #${order.id}: ${order.vehicleMake} ${order.vehicleModel}`,
+          type: "support_ticket",
+          isRead: false,
+          relatedId: ticket.id,
+        });
+        
+        for (const admin of adminUsers) {
+          sendTemplatedEmail(
+            "ticket_created_file_service",
+            admin.email,
+            admin.name || admin.email,
+            {
+              ticketId: ticket.id.toString(),
+              ticketSubject: subject,
+              customerName: company?.name || company?.firstName || "Customer",
+              customerEmail: company?.email || "",
+              orderId: order.id.toString(),
+              vehicleMake: order.vehicleMake,
+              vehicleModel: order.vehicleModel,
+              message: message.trim().substring(0, 200),
+            },
+            admin.preferredLanguage || "en",
+            "View Ticket",
+            `${baseUrl}/admin/support`,
+            admin.id
+          );
+        }
+        
+        if (company) {
+          sendTemplatedEmail(
+            "ticket_created_customer",
+            company.email,
+            company.name || company.email,
+            {
+              customerName: company.name || company.firstName || "Customer",
+              ticketId: ticket.id.toString(),
+              ticketSubject: subject,
+              orderId: order.id.toString(),
+            },
+            company.preferredLanguage || "en",
+            "View Ticket",
+            `${baseUrl}/support`,
+            company.id
+          );
+        }
+        
+        res.status(201).json({ ticket, message: "Message sent successfully" });
       }
-      
-      res.status(201).json({ ticket, message: "Message sent successfully" });
     } catch (error: any) {
       console.error("Contact admin error:", error);
       res.status(500).json({ message: error.message });
