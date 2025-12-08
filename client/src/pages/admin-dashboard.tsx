@@ -448,30 +448,37 @@ export default function AdminDashboard() {
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
               <CardHeader>
-                <CardTitle>{t("recentCompanies")}</CardTitle>
+                <CardTitle>{t("newCustomers")}</CardTitle>
               </CardHeader>
               <CardContent>
                 {isLoadingCompanies ? (
                   <div className="flex justify-center py-4">
                     <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary"></div>
                   </div>
-                ) : companies.length === 0 ? (
-                  <p className="text-muted-foreground text-center py-4">{t("noCompaniesYet")}</p>
-                ) : (
-                  <div className="space-y-3">
-                    {companies.slice(0, 5).map(company => (
-                      <div key={company.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                        <div>
-                          <p className="font-medium">{company.name}</p>
-                          <p className="text-sm text-muted-foreground">{company.email}</p>
+                ) : (() => {
+                  const newCustomers = companies.filter(company => {
+                    if (!company.createdAt || !dateRange?.from || !dateRange?.to) return false;
+                    const createdDate = new Date(company.createdAt);
+                    return createdDate >= dateRange.from && createdDate <= dateRange.to;
+                  });
+                  return newCustomers.length === 0 ? (
+                    <p className="text-muted-foreground text-center py-4">{t("noNewCustomers") || "No new customers in this period"}</p>
+                  ) : (
+                    <div className="space-y-3">
+                      {newCustomers.slice(0, 5).map(company => (
+                        <div key={company.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
+                          <div>
+                            <p className="font-medium">{company.name}</p>
+                            <p className="text-sm text-muted-foreground">{company.email}</p>
+                          </div>
+                          <Badge variant={company.status === 'active' ? 'default' : 'secondary'}>
+                            {company.status}
+                          </Badge>
                         </div>
-                        <Badge variant={company.status === 'active' ? 'default' : 'secondary'}>
-                          {company.status}
-                        </Badge>
-                      </div>
-                    ))}
-                  </div>
-                )}
+                      ))}
+                    </div>
+                  );
+                })()}
               </CardContent>
             </Card>
 
