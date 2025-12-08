@@ -14,7 +14,7 @@ import fs from "fs";
 import PDFDocument from "pdfkit";
 import { createMollieClient } from "@mollie/api-client";
 import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema, insertSupportTicketSchema, insertEmailTemplateSchema } from "@shared/schema";
-import { sendEmail, replaceVariables } from "./gmail";
+import { sendEmail, replaceVariables, wrapEmailContent } from "./gmail";
 import type { Company } from "@shared/schema";
 
 const adminWebSocketClients = new Set<WebSocket>();
@@ -1739,7 +1739,8 @@ export async function registerRoutes(
               };
               
               const subject = replaceVariables(translation.subject, variables);
-              const htmlContent = replaceVariables(translation.htmlContent, variables);
+              const rawContent = replaceVariables(translation.htmlContent, variables);
+              const htmlContent = wrapEmailContent(rawContent, "View Ticket", `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com'}/support`);
               
               try {
                 await sendEmail({
@@ -1754,7 +1755,7 @@ export async function registerRoutes(
                   companyId: customer.id,
                   recipientEmail: customer.email,
                   subject,
-                  htmlContent,
+                  htmlContent: rawContent,
                   status: "sent",
                 });
               } catch (emailError) {
@@ -1794,7 +1795,8 @@ export async function registerRoutes(
               };
               
               const subject = replaceVariables(translation.subject, variables);
-              const htmlContent = replaceVariables(translation.htmlContent, variables);
+              const rawContent = replaceVariables(translation.htmlContent, variables);
+              const htmlContent = wrapEmailContent(rawContent, "View Ticket", `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com'}/admin/support`);
               
               try {
                 await sendEmail({
@@ -1809,7 +1811,7 @@ export async function registerRoutes(
                   companyId: admin.id,
                   recipientEmail: admin.email,
                   subject,
-                  htmlContent,
+                  htmlContent: rawContent,
                   status: "sent",
                 });
               } catch (emailError) {
@@ -2007,11 +2009,13 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Either templateId or subject/htmlContent required" });
       }
       
+      const wrappedHtmlContent = wrapEmailContent(htmlContent);
+      
       const result = await sendEmail({
         to: recipientEmail,
         toName: recipientName,
         subject,
-        htmlContent,
+        htmlContent: wrappedHtmlContent,
       });
       
       const sentMail = await storage.createSentMail({
