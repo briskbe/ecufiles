@@ -205,9 +205,16 @@ export default function FileHistory() {
                       </div>
                     </TableCell>
                     <TableCell>
-                      <Badge variant="secondary">
-                        {resolveStage(file.tuningStage)}{file.options?.length > 0 ? ` + ${file.options.length} opts` : ''}
-                      </Badge>
+                      <div className="flex flex-wrap gap-1">
+                        <Badge variant="secondary">
+                          {resolveStage(file.tuningStage)}
+                        </Badge>
+                        {file.options?.map((option: string, idx: number) => (
+                          <Badge key={idx} variant="outline" className="text-xs">
+                            {option}
+                          </Badge>
+                        ))}
+                      </div>
                     </TableCell>
                     <TableCell>{getStatusBadge(file.status)}</TableCell>
                     <TableCell className="text-sm text-muted-foreground">

@@ -448,9 +448,16 @@ export default function AdminDashboard() {
                       <TableCell className="font-mono text-xs">#{order.id}</TableCell>
                       <TableCell className="font-medium">{order.vehicleMake} {order.vehicleModel}</TableCell>
                       <TableCell>
-                        <Badge variant="secondary">
-                          {resolveStage(order.tuningStage)}{order.options?.length > 0 ? ` + ${order.options.length}` : ''}
-                        </Badge>
+                        <div className="flex flex-wrap gap-1">
+                          <Badge variant="secondary">
+                            {resolveStage(order.tuningStage)}
+                          </Badge>
+                          {order.options?.map((option: string, idx: number) => (
+                            <Badge key={idx} variant="outline" className="text-xs">
+                              {option}
+                            </Badge>
+                          ))}
+                        </div>
                       </TableCell>
                       <TableCell className="font-mono">{order.creditsUsed}</TableCell>
                       <TableCell>

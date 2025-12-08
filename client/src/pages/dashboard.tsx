@@ -250,9 +250,15 @@ export default function Dashboard() {
                         <span className="ml-1 font-medium">{resolveStage(file.tuningStage)}</span>
                       </div>
                       {file.options && file.options.length > 0 && (
-                        <div>
+                        <div className="col-span-2">
                           <span className="text-muted-foreground">{t("options") || "Options"}:</span>
-                          <Badge variant="secondary" className="ml-1 text-xs h-5">{file.options.length}</Badge>
+                          <div className="flex flex-wrap gap-1 mt-1">
+                            {file.options.map((option: string, idx: number) => (
+                              <Badge key={idx} variant="outline" className="text-xs">
+                                {option}
+                              </Badge>
+                            ))}
+                          </div>
                         </div>
                       )}
                       <div>
