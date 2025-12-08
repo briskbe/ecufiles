@@ -1072,7 +1072,12 @@ export default function AdminCompanyDetail() {
                     </TableHeader>
                     <TableBody>
                       {orders.map(order => (
-                        <TableRow key={order.id} data-testid={`order-row-${order.id}`}>
+                        <TableRow 
+                          key={order.id} 
+                          data-testid={`order-row-${order.id}`}
+                          className="cursor-pointer hover:bg-muted/50"
+                          onClick={() => navigate(`/admin/file-services/${order.id}`)}
+                        >
                           <TableCell className="font-mono text-xs">#{order.id}</TableCell>
                           <TableCell className="font-medium">{order.vehicleMake} {order.vehicleModel}</TableCell>
                           <TableCell>
