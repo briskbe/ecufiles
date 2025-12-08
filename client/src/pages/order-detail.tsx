@@ -61,19 +61,29 @@ export default function OrderDetail() {
   const { resolveStage } = useTuningGroupResolver();
   const [order, setOrder] = useState<FileOrder | null>(null);
   const [tuningOptions, setTuningOptions] = useState<TuningOption[]>([]);
+  const [pricePerCredit, setPricePerCredit] = useState<number>(35);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [orderRes, optionsRes] = await Promise.all([
+        const [orderRes, optionsRes, packagesRes] = await Promise.all([
           fetch(`/api/files/${id}`, { credentials: "include" }),
-          fetch("/api/tuning-options", { credentials: "include" })
+          fetch("/api/tuning-options", { credentials: "include" }),
+          fetch("/api/credit-packages", { credentials: "include" })
         ]);
         
         if (optionsRes.ok) {
           const optionsData = await optionsRes.json();
           setTuningOptions(optionsData);
+        }
+        
+        if (packagesRes.ok) {
+          const packagesData = await packagesRes.json();
+          if (packagesData.length > 0) {
+            const sorted = [...packagesData].sort((a: any, b: any) => a.sortOrder - b.sortOrder);
+            setPricePerCredit(parseFloat(sorted[0].pricePerCredit) || 35);
+          }
         }
         
         if (orderRes.ok) {
@@ -287,7 +297,7 @@ export default function OrderDetail() {
               <div className="flex items-center gap-2">
                 <CreditCard className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">{t("creditsUsed")}:</span>
-                <span className="font-bold">{order.creditsUsed}</span>
+                <span className="font-bold">{order.creditsUsed} <span className="text-muted-foreground font-normal">(€{(order.creditsUsed * pricePerCredit).toFixed(2)})</span></span>
               </div>
             </CardContent>
           </Card>
