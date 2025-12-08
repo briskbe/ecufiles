@@ -17,6 +17,7 @@ import {
   emailTemplates,
   emailTemplateTranslations,
   sentMails,
+  invoices,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -52,7 +53,9 @@ import {
   type InsertEmailTemplateTranslation,
   type EmailTemplateWithTranslations,
   type SentMail,
-  type InsertSentMail
+  type InsertSentMail,
+  type Invoice,
+  type InsertInvoice
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -172,6 +175,13 @@ export interface IStorage {
   getAllSentMails(): Promise<(SentMail & { templateName?: string; companyName?: string })[]>;
   getSentMail(id: number): Promise<SentMail | undefined>;
   createSentMail(mail: InsertSentMail): Promise<SentMail>;
+  
+  createInvoice(invoice: InsertInvoice): Promise<Invoice>;
+  getInvoice(id: number): Promise<Invoice | undefined>;
+  getCompanyInvoices(companyId: number): Promise<Invoice[]>;
+  getAllInvoices(): Promise<Invoice[]>;
+  getNextInvoiceNumber(): Promise<string>;
+  updateInvoicePdfUrl(id: number, pdfUrl: string): Promise<Invoice | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -909,6 +919,50 @@ export class DatabaseStorage implements IStorage {
   async createSentMail(mail: InsertSentMail): Promise<SentMail> {
     const [created] = await db.insert(sentMails).values(mail).returning();
     return created;
+  }
+
+  async createInvoice(invoice: InsertInvoice): Promise<Invoice> {
+    const [created] = await db.insert(invoices).values(invoice).returning();
+    return created;
+  }
+
+  async getInvoice(id: number): Promise<Invoice | undefined> {
+    const [invoice] = await db.select().from(invoices).where(eq(invoices.id, id));
+    return invoice || undefined;
+  }
+
+  async getCompanyInvoices(companyId: number): Promise<Invoice[]> {
+    return await db.select().from(invoices).where(eq(invoices.companyId, companyId)).orderBy(desc(invoices.createdAt));
+  }
+
+  async getAllInvoices(): Promise<Invoice[]> {
+    return await db.select().from(invoices).orderBy(desc(invoices.createdAt));
+  }
+
+  async getNextInvoiceNumber(): Promise<string> {
+    const year = new Date().getFullYear();
+    const [lastInvoice] = await db
+      .select()
+      .from(invoices)
+      .orderBy(desc(invoices.id))
+      .limit(1);
+    
+    let nextNumber = 1;
+    if (lastInvoice) {
+      const lastNumber = lastInvoice.invoiceNumber.split('-')[1];
+      nextNumber = parseInt(lastNumber || '0', 10) + 1;
+    }
+    
+    return `INV-${String(nextNumber).padStart(6, '0')}`;
+  }
+
+  async updateInvoicePdfUrl(id: number, pdfUrl: string): Promise<Invoice | undefined> {
+    const [updated] = await db
+      .update(invoices)
+      .set({ pdfUrl })
+      .where(eq(invoices.id, id))
+      .returning();
+    return updated || undefined;
   }
 }
 
