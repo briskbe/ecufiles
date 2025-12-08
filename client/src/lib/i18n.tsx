@@ -1786,7 +1786,7 @@ const translations = {
     messageSent: "Bericht succesvol verzonden",
     errorSendingMessage: "Bericht verzenden mislukt",
     ticketNotFound: "Ticket niet gevonden",
-    contactAdmin: "Admin contacteren",
+    contactAdmin: "Maak een support ticket",
     contactAdminDescription: "Heeft u een vraag over deze bestelling? Stuur een bericht naar ons team.",
     writeYourMessage: "Schrijf hier uw bericht...",
     sendMessage: "Bericht verzenden",
