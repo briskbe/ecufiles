@@ -27,6 +27,8 @@ import AdminOrderDetail from "@/pages/admin-order-detail";
 import AdminOrders from "@/pages/admin-orders";
 import AdminTickets from "@/pages/admin-tickets";
 import AdminTicketDetail from "@/pages/admin-ticket-detail";
+import AdminEmailTemplates from "@/pages/admin-email-templates";
+import AdminSentMails from "@/pages/admin-sent-mails";
 import PlaceholderPage from "@/pages/placeholder";
 import OrderDetail from "@/pages/order-detail";
 import Tickets from "@/pages/tickets";
@@ -150,6 +152,18 @@ function Router() {
       <Route path="/admin/tickets">
         <RequireAuth adminOnly>
           <AdminTickets />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/email-templates">
+        <RequireAuth adminOnly>
+          <AdminEmailTemplates />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/sent-mails">
+        <RequireAuth adminOnly>
+          <AdminSentMails />
         </RequireAuth>
       </Route>
 
