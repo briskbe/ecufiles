@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { ArrowLeft, Save, Plus, Minus, CheckCircle, XCircle, Building2, CreditCard, FileCode, History, Loader2, ChevronsUpDown, Check, Trash2, AlertTriangle, Calendar, ShoppingCart, Wallet, Clock, MessageSquare, Activity } from "lucide-react";
+import { ArrowLeft, Save, Plus, Minus, CheckCircle, XCircle, Building2, CreditCard, FileCode, History, Loader2, ChevronsUpDown, Check, Trash2, AlertTriangle, Calendar, ShoppingCart, Wallet, Clock, MessageSquare, Activity, FileText, Download } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
@@ -283,6 +283,20 @@ interface SupportTicket {
   createdAt: string;
 }
 
+interface Invoice {
+  id: number;
+  invoiceNumber: string;
+  credits: number;
+  subtotalAmount: string;
+  vatPercentage: string;
+  vatAmount: string;
+  totalAmount: string;
+  vatExempted: boolean;
+  status: string;
+  pdfUrl: string | null;
+  createdAt: string;
+}
+
 export default function AdminCompanyDetail() {
   const { id } = useParams<{ id: string }>();
   const [, navigate] = useLocation();
@@ -294,6 +308,7 @@ export default function AdminCompanyDetail() {
   const [transactions, setTransactions] = useState<CreditTransaction[]>([]);
   const [orders, setOrders] = useState<FileOrder[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   
@@ -311,11 +326,12 @@ export default function AdminCompanyDetail() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [companyRes, transactionsRes, ordersRes, ticketsRes] = await Promise.all([
+        const [companyRes, transactionsRes, ordersRes, ticketsRes, invoicesRes] = await Promise.all([
           fetch(`/api/admin/companies/${id}`, { credentials: "include" }),
           fetch(`/api/admin/companies/${id}/transactions`, { credentials: "include" }),
           fetch(`/api/admin/companies/${id}/orders`, { credentials: "include" }),
           fetch(`/api/admin/companies/${id}/tickets`, { credentials: "include" }),
+          fetch(`/api/admin/companies/${id}/invoices`, { credentials: "include" }),
         ]);
 
         if (companyRes.ok) {
@@ -334,6 +350,10 @@ export default function AdminCompanyDetail() {
         if (ticketsRes.ok) {
           const ticketsData = await ticketsRes.json();
           setTickets(ticketsData);
+        }
+        if (invoicesRes.ok) {
+          const invoicesData = await invoicesRes.json();
+          setInvoices(invoicesData);
         }
       } catch (error) {
         console.error("Failed to fetch company data:", error);
@@ -587,6 +607,10 @@ export default function AdminCompanyDetail() {
           <TabsTrigger value="orders">
             <FileCode className="h-4 w-4 mr-1" />
             {t("fileOrders")} ({orders.length})
+          </TabsTrigger>
+          <TabsTrigger value="invoices">
+            <FileText className="h-4 w-4 mr-1" />
+            {t("invoices")} ({invoices.length})
           </TabsTrigger>
         </TabsList>
 
@@ -1092,6 +1116,72 @@ export default function AdminCompanyDetail() {
                             </Badge>
                           </TableCell>
                           <TableCell className="text-muted-foreground">{formatDate(order.createdAt)}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        <TabsContent value="invoices" className="space-y-4">
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("invoices")}</CardTitle>
+            </CardHeader>
+            <CardContent>
+              {invoices.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  <FileText className="h-12 w-12 mx-auto mb-4 opacity-50" />
+                  <p>{t("noInvoicesYet")}</p>
+                </div>
+              ) : (
+                <div className="rounded-md border overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{t("invoiceNumber")}</TableHead>
+                        <TableHead>{t("credits")}</TableHead>
+                        <TableHead>{t("subtotal")}</TableHead>
+                        <TableHead>{t("vat")}</TableHead>
+                        <TableHead>{t("total")}</TableHead>
+                        <TableHead>{t("status")}</TableHead>
+                        <TableHead>{t("date")}</TableHead>
+                        <TableHead></TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {invoices.map(invoice => (
+                        <TableRow key={invoice.id} data-testid={`invoice-row-${invoice.id}`}>
+                          <TableCell className="font-mono text-xs">{invoice.invoiceNumber}</TableCell>
+                          <TableCell className="font-mono">{invoice.credits}</TableCell>
+                          <TableCell className="font-mono">€{invoice.subtotalAmount}</TableCell>
+                          <TableCell className="font-mono">
+                            {invoice.vatExempted ? (
+                              <span className="text-muted-foreground">{t("vatExempted")}</span>
+                            ) : (
+                              <>€{invoice.vatAmount} ({invoice.vatPercentage}%)</>
+                            )}
+                          </TableCell>
+                          <TableCell className="font-mono font-bold">€{invoice.totalAmount}</TableCell>
+                          <TableCell>
+                            <Badge variant={invoice.status === 'paid' ? 'default' : 'secondary'}>
+                              {invoice.status}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-muted-foreground">{formatDate(invoice.createdAt)}</TableCell>
+                          <TableCell>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => window.open(`/api/invoices/${invoice.id}/download`, '_blank')}
+                              data-testid={`button-download-invoice-${invoice.id}`}
+                            >
+                              <Download className="h-4 w-4" />
+                            </Button>
+                          </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
