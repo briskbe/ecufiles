@@ -301,6 +301,7 @@ export const supportTickets = pgTable("support_tickets", {
   message: text("message").notNull(),
   attachments: jsonb("attachments").$type<{name: string, url: string}[]>().default([]),
   status: text("status").default("open").notNull(),
+  hasUnreadReply: boolean("has_unread_reply").default(false).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
@@ -318,6 +319,7 @@ export const supportTicketsRelations = relations(supportTickets, ({ one }) => ({
 
 export const insertSupportTicketSchema = createInsertSchema(supportTickets).omit({
   id: true,
+  hasUnreadReply: true,
   createdAt: true,
   updatedAt: true,
 });

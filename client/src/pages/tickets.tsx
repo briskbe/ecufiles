@@ -4,7 +4,7 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Plus, Ticket, MessageCircle, Clock, FileText } from "lucide-react";
+import { Plus, Ticket, MessageCircle, Clock, FileText, RefreshCw, Bell } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
@@ -87,7 +87,7 @@ export default function Tickets() {
                 <CardContent className="p-4">
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-2">
+                      <div className="flex items-center gap-2 mb-2 flex-wrap">
                         <Badge variant="outline" className="text-xs">
                           #{ticket.id}
                         </Badge>
@@ -97,25 +97,31 @@ export default function Tickets() {
                         <Badge variant="secondary" className="text-xs">
                           {categoryLabels[ticket.category] ? t(categoryLabels[ticket.category] as any) : ticket.category}
                         </Badge>
+                        {(ticket as any).hasUnreadReply && (
+                          <Badge className="bg-red-500 text-white text-xs animate-pulse">
+                            <Bell className="h-3 w-3 mr-1" />
+                            {t("newReply")}
+                          </Badge>
+                        )}
                       </div>
                       <h3 className="font-medium text-lg truncate" data-testid={`text-ticket-subject-${ticket.id}`}>
                         {ticket.subject}
                       </h3>
-                      <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
+                      <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground flex-wrap">
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           {formatDistanceToNow(new Date(ticket.createdAt), { addSuffix: true })}
                         </span>
+                        {ticket.updatedAt && new Date(ticket.updatedAt).getTime() > new Date(ticket.createdAt).getTime() + 60000 && (
+                          <span className="flex items-center gap-1">
+                            <RefreshCw className="h-3 w-3" />
+                            {t("lastUpdated")}: {formatDistanceToNow(new Date(ticket.updatedAt), { addSuffix: true })}
+                          </span>
+                        )}
                         {ticket.fileOrderId && (
                           <span className="flex items-center gap-1">
                             <FileText className="h-3 w-3" />
                             {t("linkedToOrder")} #{ticket.fileOrderId}
-                          </span>
-                        )}
-                        {ticket.attachments && (ticket.attachments as any[]).length > 0 && (
-                          <span className="flex items-center gap-1">
-                            <MessageCircle className="h-3 w-3" />
-                            {(ticket.attachments as any[]).length} {t("attachments")}
                           </span>
                         )}
                       </div>

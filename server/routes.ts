@@ -1981,6 +1981,10 @@ export async function registerRoutes(
         return res.status(403).json({ message: "Access denied" });
       }
       
+      if (!req.user!.isAdmin && ticket.hasUnreadReply) {
+        await storage.markTicketAsRead(ticketId);
+      }
+      
       res.json(ticket);
     } catch (error: any) {
       console.error("Get ticket error:", error);
@@ -2076,6 +2080,8 @@ export async function registerRoutes(
       });
       
       if (req.user!.isAdmin) {
+        await storage.markTicketHasUnreadReply(ticketId, true);
+        
         await storage.createNotification({
           companyId: ticket.companyId,
           title: "New Reply on Your Ticket",

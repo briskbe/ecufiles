@@ -148,6 +148,8 @@ export interface IStorage {
   getAllSupportTickets(): Promise<SupportTicket[]>;
   getSupportTicketWithFileOrder(id: number): Promise<(SupportTicket & { fileOrder?: FileOrder }) | undefined>;
   updateSupportTicketStatus(id: number, status: string): Promise<SupportTicket | undefined>;
+  markTicketAsRead(id: number): Promise<SupportTicket | undefined>;
+  markTicketHasUnreadReply(id: number, hasUnread: boolean): Promise<SupportTicket | undefined>;
   
   createTicketMessage(message: InsertTicketMessage): Promise<TicketMessage>;
   getTicketMessages(ticketId: number): Promise<(TicketMessage & { senderName: string })[]>;
@@ -665,6 +667,24 @@ export class DatabaseStorage implements IStorage {
     const [updated] = await db
       .update(supportTickets)
       .set({ status, updatedAt: new Date() })
+      .where(eq(supportTickets.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async markTicketAsRead(id: number): Promise<SupportTicket | undefined> {
+    const [updated] = await db
+      .update(supportTickets)
+      .set({ hasUnreadReply: false })
+      .where(eq(supportTickets.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async markTicketHasUnreadReply(id: number, hasUnread: boolean): Promise<SupportTicket | undefined> {
+    const [updated] = await db
+      .update(supportTickets)
+      .set({ hasUnreadReply: hasUnread, updatedAt: new Date() })
       .where(eq(supportTickets.id, id))
       .returning();
     return updated || undefined;
