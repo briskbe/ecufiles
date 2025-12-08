@@ -15,9 +15,70 @@ import PDFDocument from "pdfkit";
 import { createMollieClient } from "@mollie/api-client";
 import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema, insertSupportTicketSchema, insertEmailTemplateSchema } from "@shared/schema";
 import { sendEmail, replaceVariables, wrapEmailContent } from "./gmail";
-import type { Company } from "@shared/schema";
+import type { Company, EmailType } from "@shared/schema";
 
 const adminWebSocketClients = new Set<WebSocket>();
+
+// Helper function to send templated emails
+async function sendTemplatedEmail(
+  emailType: EmailType,
+  recipientEmail: string,
+  recipientName: string,
+  variables: Record<string, string>,
+  preferredLanguage: string = "en",
+  buttonText?: string,
+  buttonUrl?: string,
+  companyId?: number
+): Promise<boolean> {
+  try {
+    const { storage } = await import("./storage");
+    const template = await storage.getEmailTemplateByType(emailType);
+    
+    if (!template || !template.isActive) {
+      console.log(`No active template found for email type: ${emailType}`);
+      return false;
+    }
+    
+    const translation = template.translations.find(t => t.language === preferredLanguage) 
+      || template.translations.find(t => t.language === "en")
+      || template.translations[0];
+    
+    if (!translation) {
+      console.log(`No translation found for template: ${template.name}`);
+      return false;
+    }
+    
+    const subject = replaceVariables(translation.subject, variables);
+    const rawContent = replaceVariables(translation.htmlContent, variables);
+    const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+      ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+      : 'https://hp-chiptuningfiles.com';
+    const htmlContent = wrapEmailContent(rawContent, buttonText || "Go to Platform", buttonUrl || baseUrl);
+    
+    const result = await sendEmail({
+      to: recipientEmail,
+      toName: recipientName,
+      subject,
+      htmlContent,
+    });
+    
+    if (result.success) {
+      await storage.createSentMail({
+        templateId: template.id,
+        companyId: companyId || null,
+        recipientEmail,
+        subject,
+        htmlContent: rawContent,
+        status: "sent",
+      });
+    }
+    
+    return result.success;
+  } catch (error) {
+    console.error(`Failed to send ${emailType} email:`, error);
+    return false;
+  }
+}
 
 function broadcastToAdmins(message: object) {
   const data = JSON.stringify(message);
@@ -145,6 +206,22 @@ export async function registerRoutes(
         password: hashedPassword,
       });
       const { password, ...safeCompany } = company;
+      
+      // Send account_created email to new user
+      sendTemplatedEmail(
+        "account_created",
+        company.email,
+        company.name || company.email,
+        {
+          customerName: company.name || company.firstName || "Customer",
+          customerEmail: company.email,
+        },
+        company.preferredLanguage || "en",
+        "Get Started",
+        undefined,
+        company.id
+      );
+      
       req.login(company, (err) => {
         if (err) {
           return res.status(500).json({ message: "Login failed after registration" });
@@ -404,6 +481,50 @@ export async function registerRoutes(
         company: company.name || company.email,
         timestamp: new Date().toISOString(),
       });
+
+      // Send order_placed_customer email to customer
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+        : 'https://hp-chiptuningfiles.com';
+      sendTemplatedEmail(
+        "order_placed_customer",
+        company.email,
+        company.name || company.email,
+        {
+          customerName: company.name || company.firstName || "Customer",
+          orderId: order.id.toString(),
+          vehicleMake,
+          vehicleModel,
+          engine: engine || "N/A",
+        },
+        company.preferredLanguage || "en",
+        "View Order",
+        `${baseUrl}/file-services`,
+        company.id
+      );
+      
+      // Send order_placed_admin email to all admins
+      const admins = await storage.getAllCompanies();
+      for (const admin of admins.filter(c => c.isAdmin)) {
+        sendTemplatedEmail(
+          "order_placed_admin",
+          admin.email,
+          admin.name || admin.email,
+          {
+            orderId: order.id.toString(),
+            customerName: company.name || company.firstName || "Customer",
+            customerEmail: company.email,
+            vehicleMake,
+            vehicleModel,
+            engine: engine || "N/A",
+            ecuType: ecuType || "N/A",
+          },
+          admin.preferredLanguage || "en",
+          "View Order",
+          `${baseUrl}/admin/orders`,
+          admin.id
+        );
+      }
 
       res.status(201).json({ order, newBalance });
     } catch (error: any) {
@@ -667,6 +788,30 @@ export async function registerRoutes(
           isRead: false,
           relatedId: completedOrder.id,
         });
+        
+        // Send order_completed_customer email
+        const customer = await storage.getCompany(completedOrder.companyId);
+        if (customer) {
+          const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+            ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+            : 'https://hp-chiptuningfiles.com';
+          sendTemplatedEmail(
+            "order_completed_customer",
+            customer.email,
+            customer.name || customer.email,
+            {
+              customerName: customer.name || customer.firstName || "Customer",
+              orderId: completedOrder.id.toString(),
+              vehicleMake: completedOrder.vehicleMake || "N/A",
+              vehicleModel: completedOrder.vehicleModel || "N/A",
+              engine: completedOrder.engine || "N/A",
+            },
+            customer.preferredLanguage || "en",
+            "Download File",
+            `${baseUrl}/file-services`,
+            customer.id
+          );
+        }
       }
       
       res.json(completedOrder);
@@ -1534,6 +1679,22 @@ export async function registerRoutes(
             type: "credit_purchase",
             isRead: false,
           });
+          
+          // Send credits_added email
+          sendTemplatedEmail(
+            "credits_added",
+            company.email,
+            company.name || company.email,
+            {
+              customerName: company.name || company.firstName || "Customer",
+              creditsAdded: credits.toString(),
+              newBalance: newBalance.toString(),
+            },
+            company.preferredLanguage || "en",
+            "View Balance",
+            undefined,
+            company.id
+          );
         }
       }
       
@@ -1585,6 +1746,33 @@ export async function registerRoutes(
         isRead: false,
         relatedId: ticket.id,
       });
+      
+      // Send ticket_created email to admins
+      const allCompanies = await storage.getAllCompanies();
+      const adminUsers = allCompanies.filter(c => c.isAdmin);
+      const ticketCreator = await storage.getCompany(companyId);
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+        : 'https://hp-chiptuningfiles.com';
+      
+      for (const admin of adminUsers) {
+        sendTemplatedEmail(
+          "ticket_created",
+          admin.email,
+          admin.name || admin.email,
+          {
+            ticketId: ticket.id.toString(),
+            ticketSubject: subject,
+            customerName: ticketCreator?.name || ticketCreator?.firstName || "Customer",
+            customerEmail: ticketCreator?.email || "",
+            message: message.replace(/<[^>]*>/g, '').substring(0, 200),
+          },
+          admin.preferredLanguage || "en",
+          "View Ticket",
+          `${baseUrl}/admin/support`,
+          admin.id
+        );
+      }
       
       res.status(201).json(ticket);
     } catch (error: any) {
