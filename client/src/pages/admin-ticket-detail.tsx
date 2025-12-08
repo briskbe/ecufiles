@@ -601,7 +601,7 @@ export default function AdminTicketDetail() {
                     </div>
                     <div>
                       <span className="text-muted-foreground text-sm">{t("status")}:</span>
-                      <Badge variant="outline" className="ml-2">{ticket.fileOrder.status}</Badge>
+                      <Badge variant="outline" className="ml-2">{t(ticket.fileOrder.status as any) || ticket.fileOrder.status}</Badge>
                     </div>
                     <Separator className="my-2" />
                     <div className="flex flex-col gap-2">
