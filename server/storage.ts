@@ -850,6 +850,9 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteEmailTemplate(id: number): Promise<boolean> {
+    // First, set templateId to null in all sent_mails that reference this template
+    await db.update(sentMails).set({ templateId: null }).where(eq(sentMails.templateId, id));
+    // Then delete the template (translations will cascade delete)
     const result = await db.delete(emailTemplates).where(eq(emailTemplates.id, id)).returning();
     return result.length > 0;
   }
