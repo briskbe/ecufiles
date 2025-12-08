@@ -11,7 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { ArrowLeft, Save, Plus, Minus, CheckCircle, XCircle, Building2, CreditCard, FileCode, History, Loader2, ChevronsUpDown, Check, Trash2, AlertTriangle } from "lucide-react";
+import { ArrowLeft, Save, Plus, Minus, CheckCircle, XCircle, Building2, CreditCard, FileCode, History, Loader2, ChevronsUpDown, Check, Trash2, AlertTriangle, Calendar, ShoppingCart, Wallet, Clock, MessageSquare, Activity } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
@@ -258,6 +258,14 @@ interface FileOrder {
   createdAt: string;
 }
 
+interface SupportTicket {
+  id: number;
+  subject: string;
+  category: string;
+  status: string;
+  createdAt: string;
+}
+
 export default function AdminCompanyDetail() {
   const { id } = useParams<{ id: string }>();
   const [, navigate] = useLocation();
@@ -268,6 +276,7 @@ export default function AdminCompanyDetail() {
   const [company, setCompany] = useState<Company | null>(null);
   const [transactions, setTransactions] = useState<CreditTransaction[]>([]);
   const [orders, setOrders] = useState<FileOrder[]>([]);
+  const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   
@@ -285,10 +294,11 @@ export default function AdminCompanyDetail() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [companyRes, transactionsRes, ordersRes] = await Promise.all([
+        const [companyRes, transactionsRes, ordersRes, ticketsRes] = await Promise.all([
           fetch(`/api/admin/companies/${id}`, { credentials: "include" }),
           fetch(`/api/admin/companies/${id}/transactions`, { credentials: "include" }),
           fetch(`/api/admin/companies/${id}/orders`, { credentials: "include" }),
+          fetch(`/api/admin/companies/${id}/tickets`, { credentials: "include" }),
         ]);
 
         if (companyRes.ok) {
@@ -303,6 +313,10 @@ export default function AdminCompanyDetail() {
         if (ordersRes.ok) {
           const ordersData = await ordersRes.json();
           setOrders(ordersData);
+        }
+        if (ticketsRes.ok) {
+          const ticketsData = await ticketsRes.json();
+          setTickets(ticketsData);
         }
       } catch (error) {
         console.error("Failed to fetch company data:", error);
@@ -725,6 +739,175 @@ export default function AdminCompanyDetail() {
                   {t("saveChanges")}
                 </Button>
               </div>
+            </CardContent>
+          </Card>
+
+          {/* Customer History Section */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Activity className="h-5 w-5" />
+                {t("customerHistory")}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {(() => {
+                const completedOrders = orders.filter(o => o.status === 'completed');
+                const totalCreditsSpent = orders.reduce((sum, o) => sum + o.creditsUsed, 0);
+                const lastOrderDate = orders.length > 0 
+                  ? orders.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0].createdAt 
+                  : null;
+                const avgCreditsPerOrder = orders.length > 0 ? Math.round(totalCreditsSpent / orders.length) : 0;
+                const creditPurchases = transactions.filter(tx => tx.type === 'purchase' || tx.type === 'admin_grant');
+                const totalCreditsPurchased = creditPurchases.reduce((sum, tx) => sum + (tx.amount > 0 ? tx.amount : 0), 0);
+                const openTickets = tickets.filter(t => t.status === 'open').length;
+                const totalTickets = tickets.length;
+
+                return (
+                  <div className="space-y-6">
+                    {/* Statistics Grid */}
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                      <div className="p-4 rounded-lg bg-muted/50 space-y-1">
+                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                          <Calendar className="h-4 w-4" />
+                          {t("memberSince")}
+                        </div>
+                        <p className="text-lg font-semibold">{formatDate(company.createdAt)}</p>
+                      </div>
+                      
+                      <div className="p-4 rounded-lg bg-muted/50 space-y-1">
+                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                          <ShoppingCart className="h-4 w-4" />
+                          {t("totalOrders")}
+                        </div>
+                        <p className="text-lg font-semibold">{orders.length}</p>
+                        <p className="text-xs text-muted-foreground">{completedOrders.length} {t("completed").toLowerCase()}</p>
+                      </div>
+                      
+                      <div className="p-4 rounded-lg bg-muted/50 space-y-1">
+                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                          <Wallet className="h-4 w-4" />
+                          {t("creditsSpent")}
+                        </div>
+                        <p className="text-lg font-semibold text-primary">{totalCreditsSpent}</p>
+                        <p className="text-xs text-muted-foreground">{t("avgPerOrder")}: {avgCreditsPerOrder}</p>
+                      </div>
+                      
+                      <div className="p-4 rounded-lg bg-muted/50 space-y-1">
+                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                          <Clock className="h-4 w-4" />
+                          {t("lastActivity")}
+                        </div>
+                        <p className="text-lg font-semibold">{lastOrderDate ? formatDate(lastOrderDate) : '-'}</p>
+                      </div>
+                    </div>
+
+                    {/* Additional Stats */}
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                      <div className="p-4 rounded-lg border space-y-1">
+                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                          <CreditCard className="h-4 w-4" />
+                          {t("totalCreditsPurchased")}
+                        </div>
+                        <p className="text-2xl font-bold text-green-500">{totalCreditsPurchased}</p>
+                        <p className="text-xs text-muted-foreground">{creditPurchases.length} {t("transactions").toLowerCase()}</p>
+                      </div>
+                      
+                      <div className="p-4 rounded-lg border space-y-1">
+                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                          <MessageSquare className="h-4 w-4" />
+                          {t("supportTickets")}
+                        </div>
+                        <p className="text-2xl font-bold">{totalTickets}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {openTickets > 0 && <span className="text-orange-500">{openTickets} {t("open").toLowerCase()}</span>}
+                          {openTickets === 0 && <span>{t("noOpenTickets")}</span>}
+                        </p>
+                      </div>
+                      
+                      <div className="p-4 rounded-lg border space-y-1">
+                        <div className="flex items-center gap-2 text-muted-foreground text-sm">
+                          <Wallet className="h-4 w-4" />
+                          {t("currentBalance")}
+                        </div>
+                        <p className={`text-2xl font-bold ${company.creditBalance > 50 ? 'text-green-500' : company.creditBalance > 10 ? 'text-primary' : 'text-orange-500'}`}>
+                          {company.creditBalance}
+                        </p>
+                        <p className="text-xs text-muted-foreground">{t("creditsAvailable")}</p>
+                      </div>
+                    </div>
+
+                    {/* Event History Timeline */}
+                    <div className="space-y-3">
+                      <h4 className="font-medium text-sm text-muted-foreground uppercase tracking-wide">{t("recentActivity")}</h4>
+                      <div className="space-y-2 max-h-64 overflow-y-auto">
+                        {(() => {
+                          type EventItem = {
+                            id: string;
+                            type: 'order' | 'transaction' | 'ticket';
+                            date: string;
+                            description: string;
+                            icon: typeof ShoppingCart;
+                            variant: 'default' | 'success' | 'warning';
+                          };
+
+                          const events: EventItem[] = [
+                            ...orders.map(o => ({
+                              id: `order-${o.id}`,
+                              type: 'order' as const,
+                              date: o.createdAt,
+                              description: `${t("fileOrder")}: ${o.vehicleMake} ${o.vehicleModel} (${resolveStage(o.tuningStage)})`,
+                              icon: FileCode,
+                              variant: (o.status === 'completed' ? 'success' : 'default') as 'success' | 'default',
+                            })),
+                            ...transactions.slice(0, 20).map(tx => ({
+                              id: `tx-${tx.id}`,
+                              type: 'transaction' as const,
+                              date: tx.createdAt,
+                              description: tx.description || `${tx.amount > 0 ? '+' : ''}${tx.amount} ${t("credits").toLowerCase()}`,
+                              icon: CreditCard,
+                              variant: (tx.amount > 0 ? 'success' : 'warning') as 'success' | 'warning',
+                            })),
+                            ...tickets.map(t => ({
+                              id: `ticket-${t.id}`,
+                              type: 'ticket' as const,
+                              date: t.createdAt,
+                              description: `${t.category}: ${t.subject}`,
+                              icon: MessageSquare,
+                              variant: 'default' as const,
+                            })),
+                          ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 15);
+
+                          if (events.length === 0) {
+                            return (
+                              <div className="text-center py-6 text-muted-foreground">
+                                <Activity className="h-8 w-8 mx-auto mb-2 opacity-50" />
+                                <p className="text-sm">{t("noActivityYet")}</p>
+                              </div>
+                            );
+                          }
+
+                          return events.map((event) => (
+                            <div key={event.id} className="flex items-start gap-3 p-2 rounded-lg hover:bg-muted/50" data-testid={`event-${event.id}`}>
+                              <div className={`p-1.5 rounded-full ${
+                                event.variant === 'success' ? 'bg-green-500/20 text-green-500' :
+                                event.variant === 'warning' ? 'bg-orange-500/20 text-orange-500' :
+                                'bg-muted text-muted-foreground'
+                              }`}>
+                                <event.icon className="h-3.5 w-3.5" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="text-sm truncate">{event.description}</p>
+                                <p className="text-xs text-muted-foreground">{formatDate(event.date)}</p>
+                              </div>
+                            </div>
+                          ));
+                        })()}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </CardContent>
           </Card>
         </TabsContent>

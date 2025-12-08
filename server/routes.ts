@@ -871,6 +871,15 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/admin/companies/:id/tickets", isAdmin, async (req, res) => {
+    try {
+      const tickets = await storage.getTicketsByCompanyId(parseInt(req.params.id));
+      res.json(tickets);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.post("/api/admin/companies/:id/credits", isAdmin, async (req, res) => {
     try {
       const { amount, description } = req.body;
