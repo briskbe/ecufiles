@@ -50,6 +50,7 @@ import {
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useI18n } from "@/lib/i18n";
+import AIChatWidget from "@/components/AIChatWidget";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -522,6 +523,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
         </ScrollArea>
       </main>
+      
+      {!user?.isAdmin && <AIChatWidget />}
     </div>
   );
 }

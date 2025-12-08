@@ -13,6 +13,14 @@ import path from "path";
 import fs from "fs";
 import PDFDocument from "pdfkit";
 import { createMollieClient } from "@mollie/api-client";
+import OpenAI from "openai";
+
+// the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+// This is using Replit's AI Integrations service, which provides OpenAI-compatible API access without requiring your own OpenAI API key.
+const openai = new OpenAI({
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY
+});
 import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema, insertSupportTicketSchema, insertEmailTemplateSchema } from "@shared/schema";
 import { sendEmail, replaceVariables, wrapEmailContent } from "./gmail";
 import type { Company, EmailType } from "@shared/schema";
@@ -2465,6 +2473,61 @@ export async function registerRoutes(
       console.error("WebSocket error:", error);
       adminWebSocketClients.delete(ws);
     });
+  });
+
+  // AI Chat endpoint for tuning assistant
+  app.post("/api/ai-chat", async (req, res) => {
+    try {
+      const { message, conversationHistory = [] } = req.body;
+      
+      if (!message) {
+        return res.status(400).json({ message: "Message is required" });
+      }
+
+      const systemPrompt = `You are TuneBot, an expert AI assistant specializing in automotive ECU tuning, chiptuning, and vehicle performance modifications. You help customers of a professional chiptuning file service.
+
+Your expertise includes:
+- ECU (Engine Control Unit) remapping and tuning
+- Stage 1, Stage 2, and custom tuning stages
+- DPF (Diesel Particulate Filter), EGR (Exhaust Gas Recirculation), and AdBlue solutions
+- Performance optimization for diesel and petrol engines
+- Common automotive issues and diagnostics
+- Vehicle specifications and engine types
+- Tuning tools and reading methods (Kess, Ktag, CMD, etc.)
+- General automotive technical questions
+
+Guidelines:
+- Be helpful, professional, and technically accurate
+- Explain complex concepts in simple terms when needed
+- If asked about specific file services, direct users to create a support ticket or use the file upload feature
+- Respond in the same language the customer uses
+- Keep responses concise but informative
+- Never give dangerous advice that could damage vehicles or void warranties without proper disclaimers
+- If unsure about something, be honest and suggest consulting a professional`;
+
+      const messages: { role: "system" | "user" | "assistant"; content: string }[] = [
+        { role: "system", content: systemPrompt },
+        ...conversationHistory.slice(-10).map((msg: { role: string; content: string }) => ({
+          role: msg.role as "user" | "assistant",
+          content: msg.content
+        })),
+        { role: "user", content: message }
+      ];
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        messages,
+        max_completion_tokens: 1024,
+        temperature: 0.7,
+      });
+
+      const reply = response.choices[0]?.message?.content || "I apologize, but I couldn't generate a response. Please try again.";
+      
+      res.json({ reply });
+    } catch (error: any) {
+      console.error("AI Chat error:", error);
+      res.status(500).json({ message: "Failed to get AI response", error: error.message });
+    }
   });
 
   return httpServer;
