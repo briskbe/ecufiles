@@ -493,3 +493,39 @@ export const insertSentMailSchema = createInsertSchema(sentMails).omit({
 
 export type InsertSentMail = z.infer<typeof insertSentMailSchema>;
 export type SentMail = typeof sentMails.$inferSelect;
+
+export const invoices = pgTable("invoices", {
+  id: serial("id").primaryKey(),
+  invoiceNumber: text("invoice_number").notNull().unique(),
+  companyId: integer("company_id").notNull().references(() => companies.id),
+  molliePaymentId: text("mollie_payment_id"),
+  credits: integer("credits").notNull(),
+  subtotalAmount: numeric("subtotal_amount", { precision: 10, scale: 2 }).notNull(),
+  vatPercentage: numeric("vat_percentage", { precision: 5, scale: 2 }).default("21").notNull(),
+  vatAmount: numeric("vat_amount", { precision: 10, scale: 2 }).notNull(),
+  totalAmount: numeric("total_amount", { precision: 10, scale: 2 }).notNull(),
+  vatExempted: boolean("vat_exempted").default(false).notNull(),
+  customerName: text("customer_name").notNull(),
+  customerEmail: text("customer_email").notNull(),
+  customerAddress: text("customer_address").notNull(),
+  customerVatNumber: text("customer_vat_number"),
+  customerCountry: text("customer_country").notNull(),
+  pdfUrl: text("pdf_url"),
+  status: text("status").default("paid").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const invoicesRelations = relations(invoices, ({ one }) => ({
+  company: one(companies, {
+    fields: [invoices.companyId],
+    references: [companies.id],
+  }),
+}));
+
+export const insertInvoiceSchema = createInsertSchema(invoices).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
+export type Invoice = typeof invoices.$inferSelect;
