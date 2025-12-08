@@ -21,8 +21,12 @@ import {
   CheckCircle2,
   AlertCircle,
   Send,
-  Loader2
+  Loader2,
+  Paperclip,
+  X
 } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
@@ -71,6 +75,7 @@ export default function OrderDetail() {
   const [isLoading, setIsLoading] = useState(true);
   const [message, setMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
+  const [attachments, setAttachments] = useState<File[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -155,22 +160,26 @@ export default function OrderDetail() {
     
     setIsSending(true);
     try {
+      const formData = new FormData();
+      formData.append("fileOrderId", order.id.toString());
+      formData.append("message", message.trim());
+      attachments.forEach((file) => {
+        formData.append("attachments", file);
+      });
+      
       const res = await fetch("/api/files/contact-admin", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({
-          fileOrderId: order.id,
-          message: message.trim(),
-        }),
+        body: formData,
       });
       
       if (res.ok) {
         toast({
           title: t("success"),
-          description: t("messageSentSuccessfully") || "Your message has been sent to the admin.",
+          description: t("messageSentSuccessfully"),
         });
         setMessage("");
+        setAttachments([]);
       } else {
         const data = await res.json();
         toast({
@@ -188,6 +197,24 @@ export default function OrderDetail() {
     } finally {
       setIsSending(false);
     }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || []);
+    if (attachments.length + files.length > 5) {
+      toast({
+        title: t("error"),
+        description: t("maxFiles5") || "Maximum 5 files allowed",
+        variant: "destructive",
+      });
+      return;
+    }
+    setAttachments([...attachments, ...files]);
+    e.target.value = "";
+  };
+
+  const removeAttachment = (index: number) => {
+    setAttachments(attachments.filter((_, i) => i !== index));
   };
 
   if (isLoading) {
@@ -464,20 +491,53 @@ export default function OrderDetail() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Send className="h-5 w-5" />
-              {t("contactAdmin") || "Contact Admin"}
+              {t("contactAdmin")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
             <p className="text-sm text-muted-foreground">
-              {t("contactAdminDescription") || "Have a question about this order? Send a message to our team."}
+              {t("contactAdminDescription")}
             </p>
             <Textarea
-              placeholder={t("writeYourMessage") || "Write your message here..."}
+              placeholder={t("writeYourMessage")}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               rows={4}
               data-testid="textarea-contact-message"
             />
+            
+            <div className="space-y-2">
+              <Label className="text-sm text-muted-foreground flex items-center gap-2">
+                <Paperclip className="h-4 w-4" />
+                {t("optionalAttachments")}
+              </Label>
+              <Input
+                type="file"
+                multiple
+                onChange={handleFileChange}
+                className="cursor-pointer"
+                data-testid="input-attachments"
+                disabled={attachments.length >= 5}
+              />
+              {attachments.length > 0 && (
+                <div className="flex flex-wrap gap-2 mt-2">
+                  {attachments.map((file, index) => (
+                    <div key={index} className="flex items-center gap-2 bg-muted px-3 py-1 rounded-full text-sm">
+                      <span className="truncate max-w-[150px]">{file.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => removeAttachment(index)}
+                        className="text-muted-foreground hover:text-foreground"
+                        data-testid={`button-remove-attachment-${index}`}
+                      >
+                        <X className="h-3 w-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+            
             <Button 
               onClick={handleSendMessage} 
               disabled={!message.trim() || isSending}
@@ -492,7 +552,7 @@ export default function OrderDetail() {
               ) : (
                 <>
                   <Send className="h-4 w-4" />
-                  {t("sendMessage") || "Send Message"}
+                  {t("sendMessage")}
                 </>
               )}
             </Button>

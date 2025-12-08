@@ -572,7 +572,7 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/files/contact-admin", isAuthenticated, async (req, res) => {
+  app.post("/api/files/contact-admin", isAuthenticated, upload.array("attachments", 5), async (req, res) => {
     try {
       const { fileOrderId, message } = req.body;
       const companyId = req.user!.id;
@@ -589,6 +589,16 @@ export async function registerRoutes(
         return res.status(403).json({ message: "Access denied" });
       }
       
+      const attachments: { name: string; url: string }[] = [];
+      if (req.files && Array.isArray(req.files)) {
+        for (const file of req.files) {
+          attachments.push({
+            name: file.originalname,
+            url: `/uploads/${file.filename}`,
+          });
+        }
+      }
+      
       const subject = `Question about Order #${order.id} - ${order.vehicleMake} ${order.vehicleModel}`;
       
       const ticket = await storage.createSupportTicket({
@@ -597,7 +607,7 @@ export async function registerRoutes(
         subject,
         message: `<p>${message.trim()}</p>`,
         fileOrderId: order.id,
-        attachments: [],
+        attachments,
         status: "open",
       });
       
