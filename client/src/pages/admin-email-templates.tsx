@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Mail, Plus, Edit2, Trash2, Eye, Code, Globe } from "lucide-react";
+import { Mail, Plus, Edit2, Trash2, Eye, Code, Globe, Bold, Italic, List, ListOrdered } from "lucide-react";
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import Placeholder from "@tiptap/extension-placeholder";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/date-utils";
 import { useToast } from "@/hooks/use-toast";
@@ -76,6 +79,76 @@ type TranslationData = {
   subject: string;
   htmlContent: string;
 };
+
+function RichTextEditor({ 
+  content, 
+  onChange, 
+  placeholder = "Write your email content here..." 
+}: { 
+  content: string; 
+  onChange: (html: string) => void;
+  placeholder?: string;
+}) {
+  const editor = useEditor({
+    extensions: [
+      StarterKit,
+      Placeholder.configure({ placeholder }),
+    ],
+    content,
+    onUpdate: ({ editor }) => {
+      onChange(editor.getHTML());
+    },
+  });
+
+  if (!editor) return null;
+
+  return (
+    <div className="border rounded-md overflow-hidden">
+      <div className="flex items-center gap-1 p-2 border-b bg-muted/50">
+        <Button
+          type="button"
+          variant={editor.isActive('bold') ? 'secondary' : 'ghost'}
+          size="sm"
+          onClick={() => editor.chain().focus().toggleBold().run()}
+          className="h-8 w-8 p-0"
+        >
+          <Bold className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant={editor.isActive('italic') ? 'secondary' : 'ghost'}
+          size="sm"
+          onClick={() => editor.chain().focus().toggleItalic().run()}
+          className="h-8 w-8 p-0"
+        >
+          <Italic className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant={editor.isActive('bulletList') ? 'secondary' : 'ghost'}
+          size="sm"
+          onClick={() => editor.chain().focus().toggleBulletList().run()}
+          className="h-8 w-8 p-0"
+        >
+          <List className="h-4 w-4" />
+        </Button>
+        <Button
+          type="button"
+          variant={editor.isActive('orderedList') ? 'secondary' : 'ghost'}
+          size="sm"
+          onClick={() => editor.chain().focus().toggleOrderedList().run()}
+          className="h-8 w-8 p-0"
+        >
+          <ListOrdered className="h-4 w-4" />
+        </Button>
+      </div>
+      <EditorContent 
+        editor={editor} 
+        className="prose prose-sm max-w-none p-3 min-h-[200px] focus:outline-none [&_.ProseMirror]:min-h-[180px] [&_.ProseMirror]:outline-none [&_.ProseMirror_p.is-editor-empty:first-child::before]:text-muted-foreground [&_.ProseMirror_p.is-editor-empty:first-child::before]:content-[attr(data-placeholder)] [&_.ProseMirror_p.is-editor-empty:first-child::before]:float-left [&_.ProseMirror_p.is-editor-empty:first-child::before]:h-0 [&_.ProseMirror_p.is-editor-empty:first-child::before]:pointer-events-none"
+      />
+    </div>
+  );
+}
 
 export default function AdminEmailTemplates() {
   const { t } = useI18n();
@@ -672,29 +745,21 @@ export default function AdminEmailTemplates() {
                     </div>
 
                     <div className="space-y-2">
-                      <Label>{t("htmlContent")} *</Label>
-                      <Tabs defaultValue="edit" className="w-full">
-                        <TabsList>
-                          <TabsTrigger value="edit">{t("edit")}</TabsTrigger>
-                          <TabsTrigger value="preview">{t("preview")}</TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="edit">
-                          <Textarea
-                            value={trans.htmlContent}
-                            onChange={(e) => updateTranslation(lang, "htmlContent", e.target.value)}
-                            placeholder="<html>...</html>"
-                            className="min-h-[250px] font-mono text-sm"
-                            data-testid={`input-html-${lang}`}
-                          />
-                        </TabsContent>
-                        <TabsContent value="preview">
-                          <iframe
-                            srcDoc={generateEmailPreview(trans.htmlContent)}
-                            className="w-full min-h-[250px] border rounded-md bg-white"
-                            title="Email Preview"
-                          />
-                        </TabsContent>
-                      </Tabs>
+                      <Label>{t("emailContent")} *</Label>
+                      <RichTextEditor
+                        key={`editor-${lang}-${editingTemplate?.id || 'new'}`}
+                        content={trans.htmlContent}
+                        onChange={(html) => updateTranslation(lang, "htmlContent", html)}
+                        placeholder={t("writeEmailContent") || "Write your email content here..."}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>{t("preview")}</Label>
+                      <iframe
+                        srcDoc={generateEmailPreview(trans.htmlContent)}
+                        className="w-full min-h-[200px] border rounded-md"
+                        title="Email Preview"
+                      />
                     </div>
                   </TabsContent>
                 ))}
