@@ -23,7 +23,9 @@ import {
   Send,
   Loader2,
   Paperclip,
-  X
+  X,
+  Shield,
+  User
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -538,57 +540,62 @@ export default function OrderDetail() {
           <CardContent className="space-y-4">
             {linkedTicket && linkedTicket.messages.length > 0 ? (
               <div className="space-y-4">
-                <div className="max-h-96 overflow-y-auto space-y-3 p-3 bg-muted/30 rounded-lg">
-                  {linkedTicket.messages.map((msg, index) => (
+                {linkedTicket.messages.map((msg, index) => (
+                  <div
+                    key={index}
+                    className={`flex ${!msg.isAdmin ? "justify-end" : "justify-start"}`}
+                    data-testid={`message-${index}`}
+                  >
                     <div
-                      key={index}
-                      className={`flex ${msg.isAdmin ? "justify-start" : "justify-end"}`}
+                      className={`max-w-[80%] rounded-2xl px-4 py-3 break-words overflow-hidden ${
+                        !msg.isAdmin
+                          ? "bg-primary text-primary-foreground rounded-br-sm"
+                          : "bg-secondary text-secondary-foreground rounded-bl-sm"
+                      }`}
                     >
-                      <div
-                        className={`max-w-[80%] rounded-lg p-3 ${
-                          msg.isAdmin
-                            ? "bg-primary/10 border border-primary/20"
-                            : "bg-muted"
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 mb-1">
-                          <span className={`text-xs font-medium ${msg.isAdmin ? "text-primary" : ""}`}>
-                            {msg.isAdmin ? t("admin") : msg.senderName}
-                          </span>
+                      <div className={`flex items-center gap-2 mb-1 ${!msg.isAdmin ? "justify-end" : ""}`}>
+                        {msg.isAdmin && <Shield className="h-3 w-3" />}
+                        <span className="font-medium text-sm">{msg.senderName}</span>
+                        {!msg.isAdmin && <User className="h-3 w-3" />}
+                      </div>
+                      <div 
+                        className="text-sm leading-relaxed [&_p]:m-0"
+                        dangerouslySetInnerHTML={{ __html: msg.message }}
+                      />
+                      {msg.attachments && msg.attachments.length > 0 && (
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          {msg.attachments.map((att, i) => (
+                            <a
+                              key={i}
+                              href={att.url}
+                              download={att.name}
+                              className={`flex items-center gap-1 text-xs px-2 py-1 rounded ${
+                                !msg.isAdmin 
+                                  ? "bg-primary-foreground/20 hover:bg-primary-foreground/30" 
+                                  : "bg-background/50 hover:bg-background/70"
+                              }`}
+                            >
+                              <Paperclip className="h-3 w-3" />
+                              {att.name}
+                            </a>
+                          ))}
                         </div>
-                        <div 
-                          className="text-sm prose prose-sm max-w-none dark:prose-invert"
-                          dangerouslySetInnerHTML={{ __html: msg.message }}
-                        />
-                        {msg.attachments && msg.attachments.length > 0 && (
-                          <div className="flex flex-wrap gap-1 mt-2">
-                            {msg.attachments.map((att, i) => (
-                              <a
-                                key={i}
-                                href={att.url}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-1 text-xs bg-background/50 hover:bg-background/70 px-2 py-1 rounded"
-                              >
-                                <Paperclip className="h-3 w-3" />
-                                {att.name}
-                              </a>
-                            ))}
-                          </div>
-                        )}
-                        <div className={`text-xs mt-1 opacity-70 ${!msg.isAdmin ? "text-right" : ""}`}>
-                          {formatDate(msg.createdAt)}
-                        </div>
+                      )}
+                      <div className={`text-xs mt-1 opacity-70 ${!msg.isAdmin ? "text-right" : ""}`}>
+                        {formatDate(msg.createdAt)}
                       </div>
                     </div>
-                  ))}
-                </div>
-                <Separator />
+                  </div>
+                ))}
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
                 {t("contactAdminDescription")}
               </p>
+            )}
+            
+            {linkedTicket && linkedTicket.messages.length > 0 && (
+              <Separator />
             )}
             
             {(!linkedTicket || linkedTicket.status !== "closed") && (
