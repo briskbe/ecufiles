@@ -1869,12 +1869,29 @@ export async function registerRoutes(
       const sortedPackages = [...creditPackages].sort((a, b) => a.sortOrder - b.sortOrder);
       const basePricePerCredit = sortedPackages.length > 0 ? parseFloat(sortedPackages[0].pricePerCredit) : 1;
       
-      // Calculate euros only for the credits needed (not the full order)
-      const eurosNeeded = creditsNeeded * basePricePerCredit;
+      // Calculate subtotal (excl. VAT) for the credits needed
+      const subtotalNeeded = creditsNeeded * basePricePerCredit;
       
-      if (eurosNeeded <= 0) {
+      if (subtotalNeeded <= 0) {
         return res.status(400).json({ message: "Invalid payment amount" });
       }
+      
+      // Get company to determine VAT status
+      const company = await storage.getCompany(req.user!.id);
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      
+      // Determine VAT:
+      // - Belgian customers with VAT number: 21% VAT
+      // - Outside Belgium with VAT number: NO VAT (reverse charge)
+      // - No VAT number: ALWAYS 21% VAT
+      const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+      const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+      const vatExempted = !isBelgian && hasValidVatNumber;
+      
+      const vatAmount = vatExempted ? 0 : subtotalNeeded * 0.21;
+      const totalAmount = subtotalNeeded + vatAmount;
       
       const baseUrl = process.env.REPLIT_DEV_DOMAIN 
         ? `https://${process.env.REPLIT_DEV_DOMAIN}`
@@ -1883,9 +1900,9 @@ export async function registerRoutes(
       const payment = await mollieClient.payments.create({
         amount: {
           currency: "EUR",
-          value: eurosNeeded.toFixed(2),
+          value: totalAmount.toFixed(2),
         },
-        description: `Purchase ${Math.ceil(creditsNeeded)} credits for TunedFlow`,
+        description: `Purchase ${Math.ceil(creditsNeeded)} credits for HP Chiptuningfiles`,
         redirectUrl: `${baseUrl}/api/payments/return`,
         webhookUrl: `${baseUrl}/api/payments/webhook`,
         metadata: {
@@ -1899,7 +1916,7 @@ export async function registerRoutes(
         molliePaymentId: payment.id,
         companyId: req.user!.id,
         credits: Math.ceil(creditsNeeded),
-        amountEuros: eurosNeeded.toFixed(2),
+        amountEuros: totalAmount.toFixed(2),
         status: "pending",
       });
       
@@ -1990,17 +2007,15 @@ export async function registerRoutes(
             const amountEuros = parseFloat(pendingPayment.amountEuros);
             
             // Determine if VAT exempted based on customer's country and VAT number
-            // B2B in EU with valid VAT number = VAT exempted (reverse charge)
-            // Belgian customers always pay Belgian VAT
+            // All prices are EXCLUDING VAT
+            // Belgian customers WITH VAT number: 21% VAT
+            // Outside Belgium WITH VAT number: NO VAT (reverse charge)
+            // No VAT number at all: ALWAYS 21% VAT
             const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
             const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
-            const isEU = ["at", "be", "bg", "hr", "cy", "cz", "dk", "ee", "fi", "fr", "de", "gr", "hu", "ie", "it", "lv", "lt", "lu", "mt", "nl", "pl", "pt", "ro", "sk", "si", "es", "se",
-              "austria", "belgium", "bulgaria", "croatia", "cyprus", "czechia", "czech republic", "denmark", "estonia", "finland", "france", "germany", "greece", "hungary", "ireland", "italy", "latvia", "lithuania", "luxembourg", "malta", "netherlands", "poland", "portugal", "romania", "slovakia", "slovenia", "spain", "sweden"
-            ].includes(company.country?.toLowerCase() || "");
             
-            // VAT exempted if B2B outside Belgium but within EU with valid VAT number (reverse charge)
-            // Or if customer is outside EU
-            const vatExempted = !isBelgian && (hasValidVatNumber || !isEU);
+            // VAT exempted ONLY if customer is outside Belgium AND has a valid VAT number
+            const vatExempted = !isBelgian && hasValidVatNumber;
             const vatPercentage = vatExempted ? "0" : "21";
             
             // Calculate amounts

@@ -2,13 +2,19 @@ import { useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Check, Zap, Loader2 } from "lucide-react";
+import { Check, Zap, Loader2, Info } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 
 export default function BuyCredits() {
-  const { refreshUser } = useAuth();
+  const { user, refreshUser } = useAuth();
   const { t } = useI18n();
+  
+  // Determine VAT status based on user profile
+  const isBelgian = user?.country?.toLowerCase() === "belgium" || user?.country?.toLowerCase() === "be";
+  const hasVatNumber = !!user?.vatNumber && user.vatNumber.length > 0;
+  // VAT exempted ONLY if outside Belgium AND has VAT number
+  const isVatExempted = !isBelgian && hasVatNumber;
   const [isLoading, setIsLoading] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -60,6 +66,19 @@ export default function BuyCredits() {
         </div>
       )}
 
+      <div className="mb-6 p-4 bg-muted/50 border border-border rounded-lg max-w-3xl mx-auto flex items-start gap-3">
+        <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+        <div className="text-sm">
+          <p className="font-medium mb-1">{t("vatInfo")}</p>
+          <p className="text-muted-foreground">
+            {isVatExempted 
+              ? t("vatExemptedExplanation")
+              : t("vatIncludedExplanation")
+            }
+          </p>
+        </div>
+      </div>
+
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 max-w-5xl mx-auto">
         <PricingCard 
           title={t("starter")} 
@@ -69,6 +88,7 @@ export default function BuyCredits() {
           pricePerCredit={5.0}
           onPurchase={handlePurchase}
           isLoading={isLoading === "basic"}
+          isVatExempted={isVatExempted}
           t={t}
         />
         <PricingCard 
@@ -80,6 +100,7 @@ export default function BuyCredits() {
           isPopular
           onPurchase={handlePurchase}
           isLoading={isLoading === "standard"}
+          isVatExempted={isVatExempted}
           t={t}
         />
         <PricingCard 
@@ -90,6 +111,7 @@ export default function BuyCredits() {
           pricePerCredit={3.5}
           onPurchase={handlePurchase}
           isLoading={isLoading === "premium"}
+          isVatExempted={isVatExempted}
           t={t}
         />
       </div>
@@ -127,6 +149,7 @@ function PricingCard({
   isPopular,
   onPurchase,
   isLoading,
+  isVatExempted,
   t
 }: { 
   title: string, 
@@ -137,8 +160,12 @@ function PricingCard({
   isPopular?: boolean,
   onPurchase: (packageType: string) => void,
   isLoading: boolean,
+  isVatExempted: boolean,
   t: (key: string) => string
 }) {
+  const vatAmount = isVatExempted ? 0 : price * 0.21;
+  const totalPrice = price + vatAmount;
+  
   return (
     <Card className={`relative flex flex-col ${isPopular ? 'border-primary shadow-2xl shadow-primary/10' : ''}`} data-testid={`card-${packageType}`}>
       {isPopular && (
@@ -149,15 +176,30 @@ function PricingCard({
       <CardHeader className="text-center pb-2">
         <CardTitle className="text-lg font-medium text-muted-foreground">{title}</CardTitle>
         <div className="flex items-baseline justify-center gap-1 mt-4">
-          <span className="text-5xl font-bold font-display">€{price}</span>
+          <span className="text-5xl font-bold font-display">€{totalPrice.toFixed(2)}</span>
         </div>
-        <CardDescription>€{pricePerCredit.toFixed(2)} {t("perCredit")}</CardDescription>
+        <CardDescription>€{pricePerCredit.toFixed(2)} {t("perCredit")} ({t("excludingVat")})</CardDescription>
       </CardHeader>
       <CardContent className="flex-1 text-center mt-4">
         <div className="text-4xl font-bold text-foreground mb-2">{credits}</div>
         <div className="text-sm uppercase tracking-wider text-muted-foreground font-medium">{t("credits")}</div>
         
-        <ul className="mt-8 space-y-3 text-sm text-left px-4">
+        <div className="mt-4 p-3 bg-muted/50 rounded-lg text-xs space-y-1">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t("subtotal")}:</span>
+            <span>€{price.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t("vat")} (21%):</span>
+            <span>{isVatExempted ? t("vatExempted") : `€${vatAmount.toFixed(2)}`}</span>
+          </div>
+          <div className="flex justify-between font-bold border-t border-border pt-1 mt-1">
+            <span>{t("total")}:</span>
+            <span>€{totalPrice.toFixed(2)}</span>
+          </div>
+        </div>
+        
+        <ul className="mt-6 space-y-3 text-sm text-left px-4">
           <li className="flex items-center gap-2">
             <Check className="h-4 w-4 text-green-500" />
             <span>{t("validForever")}</span>
