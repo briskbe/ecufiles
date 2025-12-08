@@ -72,16 +72,17 @@ export default function Dashboard() {
   const [stats, setStats] = useState({
     total: 0,
     processing: 0,
-    completed: 0
+    openTickets: 0
   });
   const [pendingFiles, setPendingFiles] = useState<FileOrder[]>([]);
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [filesRes, updatesRes] = await Promise.all([
+        const [filesRes, updatesRes, ticketsRes] = await Promise.all([
           fetch("/api/files", { credentials: "include" }),
-          fetch("/api/system-updates", { credentials: "include" })
+          fetch("/api/system-updates", { credentials: "include" }),
+          fetch("/api/tickets", { credentials: "include" })
         ]);
         
         if (filesRes.ok) {
@@ -89,10 +90,17 @@ export default function Dashboard() {
           setRecentFiles(data.slice(0, 5));
           const inProgress = data.filter((f: FileOrder) => f.status === "pending" || f.status === "processing");
           setPendingFiles(inProgress);
+          
+          let openTicketsCount = 0;
+          if (ticketsRes.ok) {
+            const ticketsData = await ticketsRes.json();
+            openTicketsCount = ticketsData.filter((t: any) => t.status === "open" || t.status === "in_progress").length;
+          }
+          
           setStats({
             total: data.length,
             processing: inProgress.length,
-            completed: data.filter((f: FileOrder) => f.status === "completed").length
+            openTickets: openTicketsCount
           });
         }
         
@@ -310,11 +318,11 @@ export default function Dashboard() {
           testId="stat-processing"
         />
         <StatsCard 
-          title={t("completed")} 
-          value={stats.completed.toString()} 
-          change={t("readyForDownload")} 
-          icon={<CheckCircle2 className="h-4 w-4 text-purple-500" />} 
-          testId="stat-completed"
+          title={t("openTickets") || "Open Tickets"} 
+          value={stats.openTickets.toString()} 
+          change={t("needsAttention") || "Needs attention"} 
+          icon={<MessageCircle className="h-4 w-4 text-purple-500" />} 
+          testId="stat-open-tickets"
         />
       </div>
 
