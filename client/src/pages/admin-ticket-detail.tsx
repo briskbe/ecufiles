@@ -297,46 +297,48 @@ export default function AdminTicketDetail() {
                   {allMessages.map((msg, index) => (
                     <div
                       key={msg.id}
-                      className={`p-4 rounded-lg ${
-                        msg.isAdmin
-                          ? "bg-primary/10 border-l-4 border-primary"
-                          : "bg-muted"
-                      }`}
+                      className={`flex ${msg.isAdmin ? "justify-end" : "justify-start"}`}
                       data-testid={`message-${msg.id}`}
                     >
-                      <div className="flex items-center gap-2 mb-2">
-                        {msg.isAdmin ? (
-                          <Shield className="h-4 w-4 text-primary" />
-                        ) : (
-                          <User className="h-4 w-4" />
-                        )}
-                        <span className="font-medium">{msg.senderName}</span>
-                        {msg.isAdmin && (
-                          <Badge variant="secondary" className="text-xs">{t("admin")}</Badge>
-                        )}
-                        <span className="text-xs text-muted-foreground ml-auto">
-                          {format(new Date(msg.createdAt), "PPp")}
-                        </span>
-                      </div>
-                      <div 
-                        className="prose prose-sm dark:prose-invert max-w-none"
-                        dangerouslySetInnerHTML={{ __html: msg.message }}
-                      />
-                      {msg.attachments && msg.attachments.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-2">
-                          {msg.attachments.map((att, i) => (
-                            <a
-                              key={i}
-                              href={att.url}
-                              download={att.name}
-                              className="flex items-center gap-1 text-sm text-primary hover:underline bg-background px-2 py-1 rounded"
-                            >
-                              <Paperclip className="h-3 w-3" />
-                              {att.name}
-                            </a>
-                          ))}
+                      <div
+                        className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                          msg.isAdmin
+                            ? "bg-primary text-primary-foreground rounded-br-sm"
+                            : "bg-secondary text-secondary-foreground rounded-bl-sm"
+                        }`}
+                      >
+                        <div className={`flex items-center gap-2 mb-1 ${msg.isAdmin ? "justify-end" : ""}`}>
+                          {!msg.isAdmin && <User className="h-3 w-3" />}
+                          <span className="font-medium text-sm">{msg.senderName}</span>
+                          {msg.isAdmin && <Shield className="h-3 w-3" />}
                         </div>
-                      )}
+                        <div 
+                          className="text-sm leading-relaxed [&_p]:m-0"
+                          dangerouslySetInnerHTML={{ __html: msg.message }}
+                        />
+                        {msg.attachments && msg.attachments.length > 0 && (
+                          <div className="mt-2 flex flex-wrap gap-2">
+                            {msg.attachments.map((att, i) => (
+                              <a
+                                key={i}
+                                href={att.url}
+                                download={att.name}
+                                className={`flex items-center gap-1 text-xs px-2 py-1 rounded ${
+                                  msg.isAdmin 
+                                    ? "bg-primary-foreground/20 hover:bg-primary-foreground/30" 
+                                    : "bg-background/50 hover:bg-background/70"
+                                }`}
+                              >
+                                <Paperclip className="h-3 w-3" />
+                                {att.name}
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                        <div className={`text-xs mt-1 opacity-70 ${msg.isAdmin ? "text-right" : ""}`}>
+                          {format(new Date(msg.createdAt), "PPp")}
+                        </div>
+                      </div>
                     </div>
                   ))}
                 </div>
