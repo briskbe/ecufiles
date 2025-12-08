@@ -398,6 +398,16 @@ export default function NewFile() {
   const hasEnoughCredits = (user?.creditBalance || 0) >= totalCredits;
   const creditsNeeded = Math.max(0, totalCredits - (user?.creditBalance || 0));
   const eurosNeeded = creditsNeeded * basePricePerCredit;
+  
+  // VAT calculation: Same logic as backend
+  // Belgian customers with VAT number: 21% VAT
+  // Outside Belgium with VAT number: NO VAT (reverse charge)
+  // No VAT number: ALWAYS 21% VAT
+  const isBelgian = user?.country?.toLowerCase() === "belgium" || user?.country?.toLowerCase() === "be";
+  const hasValidVatNumber = !!user?.vatNumber && user.vatNumber.length > 0;
+  const isVatExempted = !isBelgian && hasValidVatNumber;
+  const vatAmount = isVatExempted ? 0 : eurosNeeded * 0.21;
+  const totalWithVat = eurosNeeded + vatAmount;
 
   const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20MB
 
@@ -1770,10 +1780,26 @@ export default function NewFile() {
                     <span className="text-primary" data-testid="text-total-credits">{totalCredits} {t("credits")}</span>
                   </div>
                   {!hasEnoughCredits && totalCredits > 0 && (
-                    <div className="flex justify-between text-sm">
-                      <span className="text-muted-foreground">{t("creditsToPurchase")}</span>
-                      <span className="font-semibold">{creditsNeeded.toFixed(2)} {t("credits")} (€{eurosNeeded.toFixed(2)})</span>
-                    </div>
+                    <>
+                      <div className="flex justify-between text-sm">
+                        <span className="text-muted-foreground">{t("creditsToPurchase")}</span>
+                        <span className="font-semibold">{creditsNeeded.toFixed(2)} {t("credits")}</span>
+                      </div>
+                      <div className="bg-muted/50 rounded-lg p-3 space-y-1 text-xs">
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">{t("subtotal")}:</span>
+                          <span>€{eurosNeeded.toFixed(2)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">{t("vat")} (21%):</span>
+                          <span>{isVatExempted ? t("vatExempted") : `€${vatAmount.toFixed(2)}`}</span>
+                        </div>
+                        <div className="flex justify-between font-bold border-t border-border pt-1 mt-1">
+                          <span>{t("total")}:</span>
+                          <span>€{totalWithVat.toFixed(2)}</span>
+                        </div>
+                      </div>
+                    </>
                   )}
                   <div className="text-xs text-muted-foreground">
                     {t("yourBalance")} <span className="font-bold">{user?.creditBalance || 0}</span> {t("credits")}
@@ -1801,7 +1827,7 @@ export default function NewFile() {
                       ) : (
                         <>
                           <CreditCard className="mr-2 h-4 w-4" />
-                          {t("buyCreditsNow")} (€{eurosNeeded.toFixed(2)})
+                          {t("buyCreditsNow")} (€{totalWithVat.toFixed(2)})
                         </>
                       )}
                     </Button>
