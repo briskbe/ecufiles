@@ -3,8 +3,8 @@ import { useParams, Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { 
@@ -35,6 +35,22 @@ import type { TuningOption } from "@shared/schema";
 interface ExtraFile {
   name: string;
   url: string;
+}
+
+interface TicketMessage {
+  id: number;
+  message: string;
+  isAdmin: boolean;
+  senderName: string;
+  attachments: { name: string; url: string }[];
+  createdAt: string;
+}
+
+interface LinkedTicket {
+  id: number;
+  subject: string;
+  status: string;
+  messages: TicketMessage[];
 }
 
 interface FileOrder {
@@ -76,6 +92,19 @@ export default function OrderDetail() {
   const [message, setMessage] = useState("");
   const [isSending, setIsSending] = useState(false);
   const [attachments, setAttachments] = useState<File[]>([]);
+  const [linkedTicket, setLinkedTicket] = useState<LinkedTicket | null>(null);
+
+  const fetchLinkedTicket = async () => {
+    try {
+      const res = await fetch(`/api/files/${id}/ticket`, { credentials: "include" });
+      if (res.ok) {
+        const ticketData = await res.json();
+        setLinkedTicket(ticketData);
+      }
+    } catch (error) {
+      console.error("Failed to fetch linked ticket:", error);
+    }
+  };
 
   useEffect(() => {
     const fetchData = async () => {
@@ -103,6 +132,8 @@ export default function OrderDetail() {
           const orderData = await orderRes.json();
           setOrder(orderData);
         }
+        
+        await fetchLinkedTicket();
       } catch (error) {
         console.error("Failed to fetch order:", error);
       } finally {
@@ -161,17 +192,26 @@ export default function OrderDetail() {
     setIsSending(true);
     try {
       const formData = new FormData();
-      formData.append("fileOrderId", order.id.toString());
       formData.append("message", message.trim());
       attachments.forEach((file) => {
         formData.append("attachments", file);
       });
       
-      const res = await fetch("/api/files/contact-admin", {
-        method: "POST",
-        credentials: "include",
-        body: formData,
-      });
+      let res;
+      if (linkedTicket) {
+        res = await fetch(`/api/tickets/${linkedTicket.id}/messages`, {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        });
+      } else {
+        formData.append("fileOrderId", order.id.toString());
+        res = await fetch("/api/files/contact-admin", {
+          method: "POST",
+          credentials: "include",
+          body: formData,
+        });
+      }
       
       if (res.ok) {
         toast({
@@ -180,6 +220,7 @@ export default function OrderDetail() {
         });
         setMessage("");
         setAttachments([]);
+        await fetchLinkedTicket();
       } else {
         const data = await res.json();
         toast({
@@ -490,72 +531,134 @@ export default function OrderDetail() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Send className="h-5 w-5" />
+              <MessageSquare className="h-5 w-5" />
               {t("contactAdmin")}
             </CardTitle>
           </CardHeader>
           <CardContent className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              {t("contactAdminDescription")}
-            </p>
-            <Textarea
-              placeholder={t("writeYourMessage")}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              rows={4}
-              data-testid="textarea-contact-message"
-            />
-            
-            <div className="space-y-2">
-              <Label className="text-sm text-muted-foreground flex items-center gap-2">
-                <Paperclip className="h-4 w-4" />
-                {t("optionalAttachments")}
-              </Label>
-              <Input
-                type="file"
-                multiple
-                onChange={handleFileChange}
-                className="cursor-pointer"
-                data-testid="input-attachments"
-                disabled={attachments.length >= 5}
-              />
-              {attachments.length > 0 && (
-                <div className="flex flex-wrap gap-2 mt-2">
-                  {attachments.map((file, index) => (
-                    <div key={index} className="flex items-center gap-2 bg-muted px-3 py-1 rounded-full text-sm">
-                      <span className="truncate max-w-[150px]">{file.name}</span>
-                      <button
-                        type="button"
-                        onClick={() => removeAttachment(index)}
-                        className="text-muted-foreground hover:text-foreground"
-                        data-testid={`button-remove-attachment-${index}`}
+            {linkedTicket && linkedTicket.messages.length > 0 ? (
+              <div className="space-y-4">
+                <div className="max-h-96 overflow-y-auto space-y-3 p-3 bg-muted/30 rounded-lg">
+                  {linkedTicket.messages.map((msg, index) => (
+                    <div
+                      key={index}
+                      className={`flex ${msg.isAdmin ? "justify-start" : "justify-end"}`}
+                    >
+                      <div
+                        className={`max-w-[80%] rounded-lg p-3 ${
+                          msg.isAdmin
+                            ? "bg-primary/10 border border-primary/20"
+                            : "bg-muted"
+                        }`}
                       >
-                        <X className="h-3 w-3" />
-                      </button>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className={`text-xs font-medium ${msg.isAdmin ? "text-primary" : ""}`}>
+                            {msg.isAdmin ? t("admin") : msg.senderName}
+                          </span>
+                        </div>
+                        <div 
+                          className="text-sm prose prose-sm max-w-none dark:prose-invert"
+                          dangerouslySetInnerHTML={{ __html: msg.message }}
+                        />
+                        {msg.attachments && msg.attachments.length > 0 && (
+                          <div className="flex flex-wrap gap-1 mt-2">
+                            {msg.attachments.map((att, i) => (
+                              <a
+                                key={i}
+                                href={att.url}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="flex items-center gap-1 text-xs bg-background/50 hover:bg-background/70 px-2 py-1 rounded"
+                              >
+                                <Paperclip className="h-3 w-3" />
+                                {att.name}
+                              </a>
+                            ))}
+                          </div>
+                        )}
+                        <div className={`text-xs mt-1 opacity-70 ${!msg.isAdmin ? "text-right" : ""}`}>
+                          {formatDate(msg.createdAt)}
+                        </div>
+                      </div>
                     </div>
                   ))}
                 </div>
-              )}
-            </div>
+                <Separator />
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                {t("contactAdminDescription")}
+              </p>
+            )}
             
-            <Button 
-              onClick={handleSendMessage} 
-              disabled={!message.trim() || isSending}
-              className="gap-2"
-              data-testid="button-send-message"
-            >
-              {isSending ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  {t("sending") || "Sending..."}
-                </>
-              ) : (
-                <>
-                  <Send className="h-4 w-4" />
-                  {t("sendMessage")}
-                </>
-              )}
-            </Button>
+            {(!linkedTicket || linkedTicket.status !== "closed") && (
+              <>
+                <Textarea
+                  placeholder={t("writeYourMessage")}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  rows={3}
+                  data-testid="textarea-contact-message"
+                />
+                
+                <div className="space-y-2">
+                  <Label className="text-sm text-muted-foreground flex items-center gap-2">
+                    <Paperclip className="h-4 w-4" />
+                    {t("optionalAttachments")}
+                  </Label>
+                  <Input
+                    type="file"
+                    multiple
+                    onChange={handleFileChange}
+                    className="cursor-pointer"
+                    data-testid="input-attachments"
+                    disabled={attachments.length >= 5}
+                  />
+                  {attachments.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-2">
+                      {attachments.map((file, index) => (
+                        <div key={index} className="flex items-center gap-2 bg-muted px-3 py-1 rounded-full text-sm">
+                          <span className="truncate max-w-[150px]">{file.name}</span>
+                          <button
+                            type="button"
+                            onClick={() => removeAttachment(index)}
+                            className="text-muted-foreground hover:text-foreground"
+                            data-testid={`button-remove-attachment-${index}`}
+                          >
+                            <X className="h-3 w-3" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                
+                <Button 
+                  onClick={handleSendMessage} 
+                  disabled={!message.trim() || isSending}
+                  className="gap-2"
+                  data-testid="button-send-message"
+                >
+                  {isSending ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {t("sending") || "Sending..."}
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      {t("sendMessage")}
+                    </>
+                  )}
+                </Button>
+              </>
+            )}
+            
+            {linkedTicket?.status === "closed" && (
+              <div className="text-center py-4 text-muted-foreground">
+                {t("ticketClosed")}
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>

@@ -143,6 +143,7 @@ export interface IStorage {
   
   createSupportTicket(ticket: InsertSupportTicket): Promise<SupportTicket>;
   getSupportTicket(id: number): Promise<SupportTicket | undefined>;
+  getTicketByFileOrderId(fileOrderId: number): Promise<SupportTicket | undefined>;
   getCompanySupportTickets(companyId: number): Promise<SupportTicket[]>;
   getAllSupportTickets(): Promise<SupportTicket[]>;
   getSupportTicketWithFileOrder(id: number): Promise<(SupportTicket & { fileOrder?: FileOrder }) | undefined>;
@@ -609,6 +610,16 @@ export class DatabaseStorage implements IStorage {
 
   async getSupportTicket(id: number): Promise<SupportTicket | undefined> {
     const [ticket] = await db.select().from(supportTickets).where(eq(supportTickets.id, id));
+    return ticket || undefined;
+  }
+
+  async getTicketByFileOrderId(fileOrderId: number): Promise<SupportTicket | undefined> {
+    const [ticket] = await db
+      .select()
+      .from(supportTickets)
+      .where(eq(supportTickets.fileOrderId, fileOrderId))
+      .orderBy(desc(supportTickets.createdAt))
+      .limit(1);
     return ticket || undefined;
   }
 

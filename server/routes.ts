@@ -346,6 +346,56 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/files/:id/ticket", isAuthenticated, async (req, res) => {
+    try {
+      const fileOrderId = parseInt(req.params.id);
+      const order = await storage.getFileOrder(fileOrderId);
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      if (order.companyId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const ticket = await storage.getTicketByFileOrderId(fileOrderId);
+      if (!ticket) {
+        return res.json(null);
+      }
+      
+      const messages = await storage.getTicketMessages(ticket.id);
+      const company = await storage.getCompany(ticket.companyId);
+      
+      const allMessages = [
+        {
+          id: 0,
+          message: ticket.message,
+          isAdmin: false,
+          senderName: company?.name || company?.firstName || "Customer",
+          attachments: ticket.attachments || [],
+          createdAt: ticket.createdAt,
+        },
+        ...messages.map(m => ({
+          id: m.id,
+          message: m.message,
+          isAdmin: m.isAdmin,
+          senderName: m.senderName || (m.isAdmin ? "Admin" : company?.name || "Customer"),
+          attachments: m.attachments || [],
+          createdAt: m.createdAt,
+        })),
+      ];
+      
+      res.json({
+        id: ticket.id,
+        subject: ticket.subject,
+        status: ticket.status,
+        messages: allMessages,
+      });
+    } catch (error: any) {
+      console.error("Get linked ticket error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.post("/api/files/upload", isAuthenticated, upload.single("file"), async (req, res) => {
     try {
       if (!req.file) {
