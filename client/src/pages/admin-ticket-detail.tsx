@@ -301,7 +301,7 @@ export default function AdminTicketDetail() {
                       data-testid={`message-${msg.id}`}
                     >
                       <div
-                        className={`max-w-[80%] rounded-2xl px-4 py-3 ${
+                        className={`max-w-[80%] rounded-2xl px-4 py-3 break-words overflow-hidden ${
                           msg.isAdmin
                             ? "bg-primary text-primary-foreground rounded-br-sm"
                             : "bg-secondary text-secondary-foreground rounded-bl-sm"
