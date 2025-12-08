@@ -258,15 +258,14 @@ export default function AdminDashboard() {
               )}
             </Button>
           </PopoverTrigger>
-          <PopoverContent className="w-auto p-0 flex" align="end">
-            <div className="border-r p-2 space-y-1">
-              <p className="text-sm font-medium px-2 py-1 text-muted-foreground">{t("presets") || "Presets"}</p>
+          <PopoverContent className="w-auto p-0" align="end">
+            <div className="flex flex-wrap gap-1 p-3 border-b">
               {datePresets.map((preset) => (
                 <Button
                   key={preset.label}
-                  variant="ghost"
+                  variant="outline"
                   size="sm"
-                  className="w-full justify-start text-sm"
+                  className="h-7 text-xs"
                   onClick={() => applyPreset(preset)}
                   data-testid={`preset-${preset.label}`}
                 >
@@ -274,13 +273,13 @@ export default function AdminDashboard() {
                 </Button>
               ))}
             </div>
-            <div className="p-2">
+            <div className="p-3">
               <Calendar
                 mode="range"
                 defaultMonth={dateRange?.from}
                 selected={dateRange}
                 onSelect={setDateRange}
-                numberOfMonths={2}
+                numberOfMonths={1}
               />
             </div>
           </PopoverContent>
