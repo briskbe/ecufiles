@@ -14,6 +14,8 @@ import {
   pendingPayments,
   supportTickets,
   ticketMessages,
+  emailTemplates,
+  sentMails,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -42,7 +44,11 @@ import {
   type SupportTicket,
   type InsertSupportTicket,
   type TicketMessage,
-  type InsertTicketMessage
+  type InsertTicketMessage,
+  type EmailTemplate,
+  type InsertEmailTemplate,
+  type SentMail,
+  type InsertSentMail
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -145,6 +151,16 @@ export interface IStorage {
     fileOrder?: FileOrder & { company?: Company };
     messages: (TicketMessage & { senderName: string })[];
   }) | undefined>;
+  
+  getAllEmailTemplates(): Promise<EmailTemplate[]>;
+  getEmailTemplate(id: number): Promise<EmailTemplate | undefined>;
+  createEmailTemplate(template: InsertEmailTemplate): Promise<EmailTemplate>;
+  updateEmailTemplate(id: number, data: Partial<InsertEmailTemplate>): Promise<EmailTemplate | undefined>;
+  deleteEmailTemplate(id: number): Promise<boolean>;
+  
+  getAllSentMails(): Promise<(SentMail & { templateName?: string; companyName?: string })[]>;
+  getSentMail(id: number): Promise<SentMail | undefined>;
+  createSentMail(mail: InsertSentMail): Promise<SentMail>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -693,6 +709,75 @@ export class DatabaseStorage implements IStorage {
       fileOrder,
       messages,
     };
+  }
+
+  async getAllEmailTemplates(): Promise<EmailTemplate[]> {
+    return await db.select().from(emailTemplates).orderBy(desc(emailTemplates.createdAt));
+  }
+
+  async getEmailTemplate(id: number): Promise<EmailTemplate | undefined> {
+    const [template] = await db.select().from(emailTemplates).where(eq(emailTemplates.id, id));
+    return template || undefined;
+  }
+
+  async createEmailTemplate(template: InsertEmailTemplate): Promise<EmailTemplate> {
+    const [created] = await db.insert(emailTemplates).values(template).returning();
+    return created;
+  }
+
+  async updateEmailTemplate(id: number, data: Partial<InsertEmailTemplate>): Promise<EmailTemplate | undefined> {
+    const [updated] = await db
+      .update(emailTemplates)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(emailTemplates.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteEmailTemplate(id: number): Promise<boolean> {
+    const result = await db.delete(emailTemplates).where(eq(emailTemplates.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getAllSentMails(): Promise<(SentMail & { templateName?: string; companyName?: string })[]> {
+    const mails = await db.select().from(sentMails).orderBy(desc(sentMails.sentAt));
+    
+    const mailsWithDetails = await Promise.all(
+      mails.map(async (mail) => {
+        let templateName: string | undefined;
+        let companyName: string | undefined;
+        
+        if (mail.templateId) {
+          const [template] = await db
+            .select({ name: emailTemplates.name })
+            .from(emailTemplates)
+            .where(eq(emailTemplates.id, mail.templateId));
+          templateName = template?.name;
+        }
+        
+        if (mail.companyId) {
+          const [company] = await db
+            .select({ name: companies.name })
+            .from(companies)
+            .where(eq(companies.id, mail.companyId));
+          companyName = company?.name || undefined;
+        }
+        
+        return { ...mail, templateName, companyName };
+      })
+    );
+    
+    return mailsWithDetails;
+  }
+
+  async getSentMail(id: number): Promise<SentMail | undefined> {
+    const [mail] = await db.select().from(sentMails).where(eq(sentMails.id, id));
+    return mail || undefined;
+  }
+
+  async createSentMail(mail: InsertSentMail): Promise<SentMail> {
+    const [created] = await db.insert(sentMails).values(mail).returning();
+    return created;
   }
 }
 
