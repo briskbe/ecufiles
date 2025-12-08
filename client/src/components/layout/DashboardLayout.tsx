@@ -84,6 +84,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [unreadCount, setUnreadCount] = useState(0);
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
+  const [openTicketsCount, setOpenTicketsCount] = useState(0);
   
   const isAdmin = user?.isAdmin || false;
 
@@ -105,6 +106,28 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     const interval = setInterval(fetchPendingOrders, 60000);
     return () => clearInterval(interval);
   }, [user?.isAdmin]);
+
+  useEffect(() => {
+    const fetchOpenTickets = async () => {
+      if (!user) return;
+      try {
+        const endpoint = user.isAdmin ? "/api/admin/tickets" : "/api/tickets";
+        const res = await fetch(endpoint, { credentials: "include" });
+        if (res.ok) {
+          const tickets = await res.json();
+          const openCount = tickets.filter((ticket: any) => 
+            ticket.status === "open" || ticket.status === "in_progress"
+          ).length;
+          setOpenTicketsCount(openCount);
+        }
+      } catch (error) {
+        console.error("Failed to fetch open tickets:", error);
+      }
+    };
+    fetchOpenTickets();
+    const interval = setInterval(fetchOpenTickets, 60000);
+    return () => clearInterval(interval);
+  }, [user]);
 
   // WebSocket for admin real-time notifications with sound
   useEffect(() => {
@@ -328,7 +351,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavItem href="/admin/companies" icon={<Building2 />} label={t("navCompanies")} active={location === "/admin/companies"} testId="nav-admin-companies" onNavigate={closeSidebar} />
                   <NavItem href="/admin/file-services" icon={<FileCode />} label={t("fileServices")} active={location === "/admin/file-services"} testId="nav-admin-file-services" onNavigate={closeSidebar} badgeCount={pendingOrdersCount} />
                   <NavItem href="/admin/orders" icon={<ListOrdered />} label={t("orders")} active={location === "/admin/orders"} testId="nav-admin-orders" onNavigate={closeSidebar} />
-                  <NavItem href="/admin/tickets" icon={<Ticket />} label={t("supportTickets")} active={location === "/admin/tickets"} testId="nav-admin-tickets" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/tickets" icon={<Ticket />} label={t("supportTickets")} active={location === "/admin/tickets"} testId="nav-admin-tickets" onNavigate={closeSidebar} badgeCount={openTicketsCount} />
                   <NavItem href="/admin/opening-hours" icon={<Clock />} label={t("navOpeningHours")} active={location === "/admin/opening-hours"} testId="nav-admin-opening-hours" onNavigate={closeSidebar} />
                   <NavItem href="/admin/updates" icon={<Bell />} label={t("navUpdates")} active={location === "/admin/updates"} testId="nav-admin-updates" onNavigate={closeSidebar} />
                   <NavItem href="/admin/memos" icon={<StickyNote />} label={t("memos")} active={location === "/admin/memos"} testId="nav-admin-memos" onNavigate={closeSidebar} />
@@ -358,7 +381,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
                   <NavGroup label={t("navSupportTickets")} icon={<Ticket />}>
                     <NavItem href="/tickets/new" label={t("navCreateTicket")} icon={<Plus className="h-4 w-4" />} active={location === "/tickets/new"} isChild testId="nav-create-ticket" onNavigate={closeSidebar} />
-                    <NavItem href="/tickets" label={t("navAllTickets")} icon={<List className="h-4 w-4" />} active={location === "/tickets"} isChild testId="nav-all-tickets" onNavigate={closeSidebar} />
+                    <NavItem href="/tickets" label={t("navAllTickets")} icon={<List className="h-4 w-4" />} active={location === "/tickets"} isChild testId="nav-all-tickets" onNavigate={closeSidebar} badgeCount={openTicketsCount} />
                   </NavGroup>
 
                   <NavItem href="/account" icon={<User />} label={t("navAccount")} active={location === "/account"} testId="nav-account" onNavigate={closeSidebar} />
