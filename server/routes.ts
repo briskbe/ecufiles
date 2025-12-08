@@ -1893,15 +1893,21 @@ export async function registerRoutes(
       const vatAmount = vatExempted ? 0 : subtotalNeeded * 0.21;
       const totalAmount = subtotalNeeded + vatAmount;
       
-      // In production, use REPLIT_DOMAINS (comma-separated list, take first one)
+      // In production (REPLIT_DEPLOYMENT=1), use REPLIT_DOMAINS
       // In development, use REPLIT_DEV_DOMAIN
       let baseUrl = "http://localhost:5000";
-      if (process.env.REPLIT_DEV_DOMAIN) {
-        baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
-      } else if (process.env.REPLIT_DOMAINS) {
+      const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+      
+      if (isProduction && process.env.REPLIT_DOMAINS) {
+        // Production: use the first domain from REPLIT_DOMAINS
         const primaryDomain = process.env.REPLIT_DOMAINS.split(",")[0];
         baseUrl = `https://${primaryDomain}`;
+      } else if (process.env.REPLIT_DEV_DOMAIN) {
+        // Development: use dev domain
+        baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
       }
+      
+      console.log(`[Mollie] Creating payment with baseUrl: ${baseUrl}, isProduction: ${isProduction}`);
       
       const payment = await mollieClient.payments.create({
         amount: {
