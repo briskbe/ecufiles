@@ -81,10 +81,10 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<string> {
     doc.text(`TunedFlow Credits`, 60, itemY);
     doc.text(invoice.credits.toString(), 300, itemY, { width: 50, align: "center" });
 
-    const subtotal = parseFloat(invoice.subtotalAmount);
-    const vatAmount = parseFloat(invoice.vatAmount);
-    const total = parseFloat(invoice.totalAmount);
-    const pricePerCredit = subtotal / invoice.credits;
+    const subtotal = parseFloat(invoice.subtotalAmount) || 0;
+    const vatAmount = parseFloat(invoice.vatAmount) || 0;
+    const total = parseFloat(invoice.totalAmount) || 0;
+    const pricePerCredit = invoice.credits > 0 ? subtotal / invoice.credits : 0;
 
     doc.text(`€${pricePerCredit.toFixed(2)}`, 360, itemY, { width: 80, align: "right" });
     doc.text(`€${subtotal.toFixed(2)}`, 460, itemY, { width: 80, align: "right" });

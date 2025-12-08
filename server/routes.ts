@@ -909,12 +909,28 @@ export async function registerRoutes(
         invoice.pdfUrl = pdfUrl;
       }
       
-      const pdfPath = path.join(process.cwd(), invoice.pdfUrl);
+      // Sanitize the path - ensure it starts with /uploads/invoices/
+      const safePdfUrl = invoice.pdfUrl;
+      if (!safePdfUrl.startsWith("/uploads/invoices/")) {
+        return res.status(400).json({ message: "Invalid invoice path" });
+      }
+      
+      const pdfPath = path.join(process.cwd(), safePdfUrl);
+      const uploadsDir = path.join(process.cwd(), "uploads", "invoices");
+      
+      // Ensure the resolved path is within the uploads/invoices directory
+      if (!pdfPath.startsWith(uploadsDir)) {
+        return res.status(400).json({ message: "Invalid invoice path" });
+      }
+      
       if (!fs.existsSync(pdfPath)) {
         // Regenerate if file doesn't exist
         const pdfUrl = await generateInvoicePdf(invoice);
         await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
-        return res.redirect(pdfUrl);
+        const newPdfPath = path.join(process.cwd(), pdfUrl);
+        res.setHeader("Content-Type", "application/pdf");
+        res.setHeader("Content-Disposition", `attachment; filename="invoice-${invoice.invoiceNumber}.pdf"`);
+        return res.sendFile(newPdfPath);
       }
       
       res.setHeader("Content-Type", "application/pdf");
