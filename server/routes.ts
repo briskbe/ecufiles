@@ -370,6 +370,13 @@ export async function registerRoutes(
         : 'https://hp-chiptuningfiles.com';
       const resetLink = `${baseUrl}/reset-password?token=${token}`;
 
+      // Calculate expiry time (1 hour from now)
+      const expiryDate = new Date(Date.now() + 60 * 60 * 1000);
+      const expiryTime = expiryDate.toLocaleString("en-US", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      });
+
       // Send password reset email
       sendTemplatedEmail(
         "password_reset",
@@ -378,6 +385,7 @@ export async function registerRoutes(
         {
           customerName: company.name || company.firstName || "Customer",
           resetLink,
+          expiryTime,
         },
         company.preferredLanguage || "en",
         "Reset Password",
@@ -417,6 +425,28 @@ export async function registerRoutes(
       const hashedPassword = await bcrypt.hash(newPassword, 10);
       await storage.updateCompanyPassword(resetToken.companyId, hashedPassword);
       await storage.markPasswordResetTokenUsed(token);
+
+      // Send confirmation email
+      const company = await storage.getCompany(resetToken.companyId);
+      if (company) {
+        const resetDate = new Date().toLocaleString("en-US", {
+          dateStyle: "medium",
+          timeStyle: "short",
+        });
+        sendTemplatedEmail(
+          "password_reset_confirmation",
+          company.email,
+          company.name || company.email,
+          {
+            customerName: company.name || company.firstName || "Customer",
+            resetDate,
+          },
+          company.preferredLanguage || "en",
+          "Password Reset Confirmation",
+          undefined,
+          company.id
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send password_reset_confirmation email:", err));
+      }
 
       res.json({ message: "Password has been reset successfully" });
     } catch (error: any) {
