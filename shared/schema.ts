@@ -25,6 +25,7 @@ export const companies = pgTable("companies", {
   status: text("status").default("active").notNull(),
   creditBalance: integer("credit_balance").default(0).notNull(),
   mollieCustomerId: text("mollie_customer_id"),
+  profilePicture: text("profile_picture"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
