@@ -24,6 +24,7 @@ export const companies = pgTable("companies", {
   isAdmin: boolean("is_admin").default(false).notNull(),
   status: text("status").default("active").notNull(),
   creditBalance: integer("credit_balance").default(0).notNull(),
+  mollieCustomerId: text("mollie_customer_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -582,3 +583,53 @@ export const insertSubscriptionPackageSchema = createInsertSchema(subscriptionPa
 
 export type InsertSubscriptionPackage = z.infer<typeof insertSubscriptionPackageSchema>;
 export type SubscriptionPackage = typeof subscriptionPackages.$inferSelect;
+
+export const companySubscriptions = pgTable("company_subscriptions", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id").references(() => companies.id).notNull(),
+  packageId: integer("package_id").references(() => subscriptionPackages.id).notNull(),
+  mollieSubscriptionId: text("mollie_subscription_id"),
+  commitmentMonths: integer("commitment_months").notNull(),
+  monthlyPrice: numeric("monthly_price", { precision: 10, scale: 2 }).notNull(),
+  creditsPerMonth: integer("credits_per_month").notNull(),
+  status: text("status").default("active").notNull(),
+  startDate: timestamp("start_date").defaultNow().notNull(),
+  nextBillingDate: timestamp("next_billing_date"),
+  commitmentEndDate: timestamp("commitment_end_date").notNull(),
+  cancelledAt: timestamp("cancelled_at"),
+  cancellationEffectiveDate: timestamp("cancellation_effective_date"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertCompanySubscriptionSchema = createInsertSchema(companySubscriptions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertCompanySubscription = z.infer<typeof insertCompanySubscriptionSchema>;
+export type CompanySubscription = typeof companySubscriptions.$inferSelect;
+
+export const subscriptionInvoices = pgTable("subscription_invoices", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id").references(() => companies.id).notNull(),
+  subscriptionId: integer("subscription_id").references(() => companySubscriptions.id).notNull(),
+  invoiceNumber: text("invoice_number").notNull().unique(),
+  amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
+  vatAmount: numeric("vat_amount", { precision: 10, scale: 2 }).notNull(),
+  totalAmount: numeric("total_amount", { precision: 10, scale: 2 }).notNull(),
+  status: text("status").default("pending").notNull(),
+  billingPeriodStart: timestamp("billing_period_start").notNull(),
+  billingPeriodEnd: timestamp("billing_period_end").notNull(),
+  paidAt: timestamp("paid_at"),
+  molliePaymentId: text("mollie_payment_id"),
+  pdfUrl: text("pdf_url"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSubscriptionInvoiceSchema = createInsertSchema(subscriptionInvoices).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSubscriptionInvoice = z.infer<typeof insertSubscriptionInvoiceSchema>;
+export type SubscriptionInvoice = typeof subscriptionInvoices.$inferSelect;
