@@ -118,6 +118,27 @@ export default function Subscriptions() {
     },
   });
 
+  const reactivateMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/subscriptions/reactivate", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || "Failed to reactivate subscription");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/my-subscription"] });
+      toast({ title: t("success"), description: t("subscriptionReactivated") });
+    },
+    onError: (error: Error) => {
+      toast({ title: t("error"), description: error.message, variant: "destructive" });
+    },
+  });
+
   const upgradeMutation = useMutation({
     mutationFn: async (data: { packageId: number }) => {
       const res = await fetch("/api/subscriptions/upgrade", {
@@ -268,13 +289,22 @@ export default function Subscriptions() {
               </div>
             </CardContent>
             <CardFooter className="flex gap-3">
-              {!activeSubscription.cancelledAt && (
+              {!activeSubscription.cancelledAt ? (
                 <Button 
                   variant="destructive" 
                   onClick={() => setCancelDialogOpen(true)}
                   data-testid="button-cancel-subscription"
                 >
                   {t("cancelSubscription")}
+                </Button>
+              ) : (
+                <Button 
+                  variant="default"
+                  onClick={() => reactivateMutation.mutate()}
+                  disabled={reactivateMutation.isPending}
+                  data-testid="button-reactivate-subscription"
+                >
+                  {reactivateMutation.isPending ? t("processing") : t("reactivateSubscription")}
                 </Button>
               )}
             </CardFooter>
@@ -292,8 +322,12 @@ export default function Subscriptions() {
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {activePackages.map((pkg) => {
             const isCurrentPackage = activeSubscription?.packageId === pkg.id;
-            const canUpgrade = activeSubscription && !activeSubscription.cancelledAt && 
+            const isCancelled = !!activeSubscription?.cancelledAt;
+            const canUpgrade = activeSubscription && !isCancelled && 
               pkg.creditsPerMonth > (activeSubscription?.creditsPerMonth || 0);
+            const canUpgradeFromCancelled = activeSubscription && isCancelled && 
+              pkg.creditsPerMonth > (activeSubscription?.creditsPerMonth || 0);
+            const canReactivate = isCurrentPackage && isCancelled;
             const commitmentOptions = getCommitmentOptions(pkg);
             const hasAnnualDiscount = pkg.minCommitment12Months && pkg.annualDiscountPercent > 0;
 
@@ -406,7 +440,16 @@ export default function Subscriptions() {
                   )}
                 </CardContent>
                 <CardFooter>
-                  {isCurrentPackage ? (
+                  {canReactivate ? (
+                    <Button 
+                      className="w-full" 
+                      onClick={() => reactivateMutation.mutate()}
+                      disabled={reactivateMutation.isPending}
+                      data-testid={`button-reactivate-${pkg.id}`}
+                    >
+                      {reactivateMutation.isPending ? t("processing") : t("reactivateSubscription")}
+                    </Button>
+                  ) : isCurrentPackage && !isCancelled ? (
                     <Button disabled className="w-full" variant="secondary">
                       {t("currentPlan")}
                     </Button>
@@ -415,6 +458,15 @@ export default function Subscriptions() {
                       className="w-full" 
                       onClick={() => openUpgradeDialog(pkg)}
                       data-testid={`button-upgrade-${pkg.id}`}
+                    >
+                      <ArrowUp className="h-4 w-4 mr-2" />
+                      {t("upgradeTo")} {pkg.name}
+                    </Button>
+                  ) : canUpgradeFromCancelled ? (
+                    <Button 
+                      className="w-full" 
+                      onClick={() => openUpgradeDialog(pkg)}
+                      data-testid={`button-upgrade-cancelled-${pkg.id}`}
                     >
                       <ArrowUp className="h-4 w-4 mr-2" />
                       {t("upgradeTo")} {pkg.name}

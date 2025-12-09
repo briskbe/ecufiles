@@ -3489,6 +3489,42 @@ Guidelines:
     }
   });
 
+  app.post("/api/subscriptions/reactivate", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const subscription = await storage.getCompanySubscription(company.id);
+      
+      if (!subscription) {
+        return res.status(404).json({ message: "No subscription found" });
+      }
+
+      if (!subscription.cancelledAt) {
+        return res.status(400).json({ message: "Subscription is not cancelled" });
+      }
+
+      // Check if the subscription hasn't expired yet
+      const now = new Date();
+      const effectiveDate = subscription.cancellationEffectiveDate 
+        ? new Date(subscription.cancellationEffectiveDate)
+        : new Date(subscription.commitmentEndDate);
+      
+      if (now > effectiveDate) {
+        return res.status(400).json({ message: "Subscription has already expired. Please purchase a new subscription." });
+      }
+
+      // Reactivate by clearing cancellation fields
+      const reactivated = await storage.updateCompanySubscription(subscription.id, {
+        cancelledAt: null,
+        cancellationEffectiveDate: null,
+      } as any);
+
+      res.json({ subscription: reactivated });
+    } catch (error) {
+      console.error("Error reactivating subscription:", error);
+      res.status(500).json({ message: "Failed to reactivate subscription" });
+    }
+  });
+
   app.post("/api/subscriptions/upgrade", isAuthenticated, async (req, res) => {
     try {
       const company = req.user as Company;
