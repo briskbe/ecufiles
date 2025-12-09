@@ -371,16 +371,16 @@ export default function AdminDashboard() {
                 <div>
                   <h3 className="text-xl font-bold flex items-center gap-2">
                     <span className="h-3 w-3 rounded-full bg-orange-500 animate-pulse" />
-                    {stats.pendingOrders} {(t as any)("customersWaiting") || "Customers Waiting"}
+                    {stats.pendingOrders} {t("customersWaiting")}
                   </h3>
                   <p className="text-muted-foreground">
-                    {(t as any)("pendingFileServicesNeedAttention") || "Pending file services need your attention"}
+                    {t("pendingFileServicesNeedAttention")}
                   </p>
                 </div>
               </div>
               <Link href="/admin/file-services">
                 <Button className="bg-orange-500 hover:bg-orange-600" data-testid="button-view-pending">
-                  {(t as any)("viewPendingOrders") || "View Pending Orders"}
+                  {t("viewPendingOrders")}
                   <ChevronRight className="h-4 w-4 ml-2" />
                 </Button>
               </Link>
@@ -389,7 +389,7 @@ export default function AdminDashboard() {
             {/* Quick list of pending orders */}
             {orders.filter(o => o.status === 'pending').length > 0 && (
               <div className="mt-4 pt-4 border-t border-orange-500/20">
-                <p className="text-sm font-medium text-muted-foreground mb-2">{(t as any)("recentPendingOrders") || "Recent pending orders"}:</p>
+                <p className="text-sm font-medium text-muted-foreground mb-2">{t("recentPendingOrders")}:</p>
                 <div className="space-y-2">
                   {orders
                     .filter(o => o.status === 'pending')
