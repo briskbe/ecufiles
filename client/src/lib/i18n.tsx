@@ -5217,7 +5217,6 @@ const translations = {
     lastYear: "Прошла година",
     presets: "Предлошци",
     selectDateRange: "Изаберите распон датума",
-    totalRevenue: "Укупни приход",
     deleteUser: "Обриши корисника",
     deleteUserConfirm: "Ова радња се не може поништити. Сви кориснички подаци, трансакције и наруџбе биће трајно избрисани.",
     deleteUserWarning: "Упозорење: Ово је деструктивна радња!",
