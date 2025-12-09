@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -36,7 +36,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import type { SubscriptionPackage } from "@shared/schema";
+import type { SubscriptionPackage, CreditPackage } from "@shared/schema";
 import {
   DndContext,
   closestCenter,
@@ -190,6 +190,32 @@ export default function AdminSubscriptions() {
       return res.json();
     },
   });
+
+  const { data: creditPackages = [] } = useQuery<CreditPackage[]>({
+    queryKey: ["/api/credit-packages"],
+    queryFn: async () => {
+      const res = await fetch("/api/credit-packages", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch credit packages");
+      return res.json();
+    },
+  });
+
+  const getRegularPrice = (credits: number): string => {
+    if (creditPackages.length === 0 || credits <= 0) return "";
+    const sortedPackages = [...creditPackages].sort((a, b) => a.credits - b.credits);
+    const basePricePerCredit = parseFloat(sortedPackages[0]?.pricePerCredit || "0");
+    if (basePricePerCredit <= 0) return "";
+    return (credits * basePricePerCredit).toFixed(2);
+  };
+
+  useEffect(() => {
+    if (!editingPackage && dialogOpen && creditPackages.length > 0) {
+      const calculatedPrice = getRegularPrice(formData.creditsPerMonth);
+      if (calculatedPrice && formData.regularPrice !== calculatedPrice) {
+        setFormData(prev => ({ ...prev, regularPrice: calculatedPrice }));
+      }
+    }
+  }, [formData.creditsPerMonth, creditPackages, dialogOpen, editingPackage]);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
