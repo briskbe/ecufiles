@@ -95,6 +95,17 @@ async function ensureSenderDisplayName(): Promise<void> {
     const gmail = await getUncachableGmailClient();
     const senderEmail = await getSenderEmail();
     
+    // First, check what the current sendAs settings are
+    try {
+      const sendAsResponse = await gmail.users.settings.sendAs.get({
+        userId: 'me',
+        sendAsEmail: senderEmail
+      });
+      console.log('[Gmail] Current sendAs settings:', JSON.stringify(sendAsResponse.data, null, 2));
+    } catch (e: any) {
+      console.log('[Gmail] Could not get sendAs settings:', e.message);
+    }
+    
     // Try to update the sendAs display name
     await gmail.users.settings.sendAs.update({
       userId: 'me',
