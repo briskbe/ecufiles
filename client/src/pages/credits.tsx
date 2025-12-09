@@ -1,14 +1,15 @@
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Check, Zap, Loader2, Info, Shield, Clock, Flame, TrendingUp, Star, Users, Gift, Sparkles, Award } from "lucide-react";
+import { Check, Zap, Loader2, Info, Shield, Clock, Flame, TrendingUp, Star, Users, Gift, Sparkles, Award, Coins, Package, ArrowRight } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
-import type { CreditPackage } from "@shared/schema";
+import type { CreditPackage, CompanySubscription } from "@shared/schema";
 
 export default function BuyCredits() {
   const { user, refreshUser } = useAuth();
@@ -38,6 +39,15 @@ export default function BuyCredits() {
     queryFn: async () => {
       const res = await fetch("/api/credit-packages", { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch packages");
+      return res.json();
+    },
+  });
+
+  const { data: subscription } = useQuery<CompanySubscription | null>({
+    queryKey: ["/api/my-subscription"],
+    queryFn: async () => {
+      const res = await fetch("/api/my-subscription", { credentials: "include" });
+      if (!res.ok) return null;
       return res.json();
     },
   });
@@ -129,6 +139,41 @@ export default function BuyCredits() {
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
               <Users className="h-3.5 w-3.5 text-green-500" />
               <span className="text-green-500 font-medium">{recentBuyers} {t("recentBuyers")}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="max-w-3xl mx-auto mb-8">
+          <div className="p-5 rounded-2xl bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border border-primary/20">
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center">
+                  <Coins className="h-7 w-7 text-primary" />
+                </div>
+                <div>
+                  <p className="text-sm text-muted-foreground">{t("yourBalance")}</p>
+                  <p className="text-3xl font-bold text-primary" data-testid="text-credits-balance">
+                    {user?.creditBalance || 0} <span className="text-base font-normal text-muted-foreground">{t("credits")}</span>
+                  </p>
+                </div>
+              </div>
+              
+              {subscription && subscription.status === "active" && (
+                <Link href="/subscriptions">
+                  <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30 hover:border-green-500/50 transition-colors cursor-pointer group">
+                    <div className="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
+                      <Package className="h-4 w-4 text-green-500" />
+                    </div>
+                    <div>
+                      <p className="text-xs text-green-500/70">{t("activeSubscription")}</p>
+                      <p className="text-sm font-medium text-green-500">
+                        {subscription.creditsPerMonth} {t("creditsPerMonth")}
+                      </p>
+                    </div>
+                    <ArrowRight className="h-4 w-4 text-green-500/50 group-hover:text-green-500 transition-colors" />
+                  </div>
+                </Link>
+              )}
             </div>
           </div>
         </div>
