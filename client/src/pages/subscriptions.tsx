@@ -298,22 +298,38 @@ export default function Subscriptions() {
             const hasAnnualDiscount = pkg.minCommitment12Months && pkg.annualDiscountPercent > 0;
 
             return (
-              <Card 
-                key={pkg.id} 
-                className={`relative ${pkg.isPopular ? "border-primary shadow-lg" : ""} ${isCurrentPackage ? "ring-2 ring-primary" : ""}`}
-                data-testid={`subscription-card-${pkg.id}`}
-              >
+              <div key={pkg.id} className="relative">
                 {pkg.isPopular && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-                    <Badge className="bg-primary">{t("mostPopular")}</Badge>
-                  </div>
+                  <div className="absolute -inset-[2px] bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 rounded-xl blur-sm opacity-75 animate-pulse" />
                 )}
-                {isCurrentPackage && (
-                  <div className="absolute -top-3 right-4">
-                    <Badge variant="secondary">{t("currentPlan")}</Badge>
-                  </div>
-                )}
-                <CardHeader className="text-center">
+                <Card 
+                  className={`relative ${
+                    pkg.isPopular 
+                      ? "border-0 bg-gradient-to-b from-yellow-500/10 via-background to-background shadow-2xl shadow-yellow-500/20" 
+                      : ""
+                  } ${
+                    isCurrentPackage && !pkg.isPopular
+                      ? "ring-2 ring-blue-500 bg-blue-500/5" 
+                      : ""
+                  }`}
+                  data-testid={`subscription-card-${pkg.id}`}
+                >
+                  {pkg.isPopular && (
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10">
+                      <div className="relative">
+                        <div className="absolute inset-0 bg-gradient-to-r from-yellow-400 to-orange-500 blur-md opacity-50" />
+                        <Badge className="relative bg-gradient-to-r from-yellow-400 via-orange-500 to-red-500 text-white font-bold px-4 py-1 text-sm border-0 shadow-lg">
+                          ⭐ {t("mostPopular")} ⭐
+                        </Badge>
+                      </div>
+                    </div>
+                  )}
+                  {isCurrentPackage && (
+                    <div className="absolute -top-3 right-4 z-10">
+                      <Badge className="bg-blue-500 text-white">{t("currentPlan")}</Badge>
+                    </div>
+                  )}
+                  <CardHeader className={`text-center ${pkg.isPopular ? "pt-8" : ""}`}>
                   <CardTitle className="text-xl">{pkg.name}</CardTitle>
                   {getTranslatedDescription(pkg) && (
                     <CardDescription>{getTranslatedDescription(pkg)}</CardDescription>
@@ -418,6 +434,7 @@ export default function Subscriptions() {
                   )}
                 </CardFooter>
               </Card>
+              </div>
             );
           })}
         </div>
