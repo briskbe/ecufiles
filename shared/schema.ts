@@ -556,3 +556,24 @@ export const insertBillingSettingsSchema = createInsertSchema(billingSettings).o
 
 export type InsertBillingSettings = z.infer<typeof insertBillingSettingsSchema>;
 export type BillingSettings = typeof billingSettings.$inferSelect;
+
+export const subscriptionPackages = pgTable("subscription_packages", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  description: text("description"),
+  creditsPerMonth: integer("credits_per_month").notNull(),
+  monthlyPrice: numeric("monthly_price", { precision: 10, scale: 2 }).notNull(),
+  includedServices: text("included_services").array(),
+  isPopular: boolean("is_popular").default(false).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertSubscriptionPackageSchema = createInsertSchema(subscriptionPackages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertSubscriptionPackage = z.infer<typeof insertSubscriptionPackageSchema>;
+export type SubscriptionPackage = typeof subscriptionPackages.$inferSelect;
