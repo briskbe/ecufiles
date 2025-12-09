@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/lib/auth";
-import { ArrowRight, ArrowLeft, Check, X, ChevronsUpDown, Eye, EyeOff } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, X, ChevronsUpDown, Eye, EyeOff, User, Building2 } from "lucide-react";
 import { Link } from "wouter";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -363,21 +363,70 @@ export default function AuthPage() {
                 {/* Customer Type Toggle */}
                 <div className="space-y-3">
                   <Label>{t("accountType")}</Label>
-                  <RadioGroup
-                    value={customerType}
-                    onValueChange={(value) => setCustomerType(value as "private" | "company")}
-                    className="flex gap-4"
-                    data-testid="radio-customer-type"
-                  >
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="private" id="private" data-testid="radio-private" />
-                      <Label htmlFor="private" className="cursor-pointer">{t("privateCustomer")}</Label>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <RadioGroupItem value="company" id="company" data-testid="radio-company" />
-                      <Label htmlFor="company" className="cursor-pointer">{t("company")}</Label>
-                    </div>
-                  </RadioGroup>
+                  <div className="grid grid-cols-2 gap-3" data-testid="radio-customer-type">
+                    <button
+                      type="button"
+                      onClick={() => setCustomerType("private")}
+                      className={cn(
+                        "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer",
+                        customerType === "private"
+                          ? "border-primary bg-primary/10 shadow-md scale-[1.02]"
+                          : "border-muted-foreground/20 bg-muted/30 hover:border-muted-foreground/40 hover:bg-muted/50"
+                      )}
+                      data-testid="radio-private"
+                    >
+                      <div className={cn(
+                        "flex items-center justify-center w-12 h-12 rounded-full transition-all duration-200",
+                        customerType === "private"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted-foreground/10 text-muted-foreground"
+                      )}>
+                        <User className="h-6 w-6" />
+                      </div>
+                      <span className={cn(
+                        "font-medium text-sm transition-colors duration-200",
+                        customerType === "private" ? "text-primary" : "text-muted-foreground"
+                      )}>
+                        {t("privateCustomer")}
+                      </span>
+                      {customerType === "private" && (
+                        <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                          <Check className="h-3 w-3 text-primary-foreground" />
+                        </div>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCustomerType("company")}
+                      className={cn(
+                        "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer",
+                        customerType === "company"
+                          ? "border-primary bg-primary/10 shadow-md scale-[1.02]"
+                          : "border-muted-foreground/20 bg-muted/30 hover:border-muted-foreground/40 hover:bg-muted/50"
+                      )}
+                      data-testid="radio-company"
+                    >
+                      <div className={cn(
+                        "flex items-center justify-center w-12 h-12 rounded-full transition-all duration-200",
+                        customerType === "company"
+                          ? "bg-primary text-primary-foreground"
+                          : "bg-muted-foreground/10 text-muted-foreground"
+                      )}>
+                        <Building2 className="h-6 w-6" />
+                      </div>
+                      <span className={cn(
+                        "font-medium text-sm transition-colors duration-200",
+                        customerType === "company" ? "text-primary" : "text-muted-foreground"
+                      )}>
+                        {t("company")}
+                      </span>
+                      {customerType === "company" && (
+                        <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                          <Check className="h-3 w-3 text-primary-foreground" />
+                        </div>
+                      )}
+                    </button>
+                  </div>
                 </div>
 
                 {/* Company fields (conditional) */}
