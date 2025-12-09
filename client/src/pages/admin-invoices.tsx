@@ -56,7 +56,7 @@ export default function AdminInvoices() {
   const [selectedInvoices, setSelectedInvoices] = useState<number[]>([]);
   const [dateFilter, setDateFilter] = useState<string>("all");
   const [countryFilter, setCountryFilter] = useState<string>("all");
-  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
+  const [statsDateRange, setStatsDateRange] = useState<DateRange | undefined>(undefined);
 
   const { data: invoices = [], isLoading } = useQuery<Invoice[]>({
     queryKey: ["/api/admin/invoices"],
@@ -120,36 +120,37 @@ export default function AdminInvoices() {
       filtered = filtered.filter(inv => inv.customerCountry.toLowerCase() === countryFilter.toLowerCase());
     }
 
-    if (dateRange?.from) {
-      filtered = filtered.filter(inv => {
-        const invDate = new Date(inv.createdAt);
-        if (dateRange.from && invDate < dateRange.from) return false;
-        if (dateRange.to && invDate > new Date(dateRange.to.getTime() + 24 * 60 * 60 * 1000 - 1)) return false;
-        return true;
-      });
-    }
-
     return filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [invoices, searchTerm, dateFilter, countryFilter, dateRange]);
+  }, [invoices, searchTerm, dateFilter, countryFilter]);
+
+  const statsFilteredInvoices = useMemo(() => {
+    if (!statsDateRange?.from) return invoices;
+    return invoices.filter(inv => {
+      const invDate = new Date(inv.createdAt);
+      if (statsDateRange.from && invDate < statsDateRange.from) return false;
+      if (statsDateRange.to && invDate > new Date(statsDateRange.to.getTime() + 24 * 60 * 60 * 1000 - 1)) return false;
+      return true;
+    });
+  }, [invoices, statsDateRange]);
 
   const stats = useMemo(() => {
     const now = new Date();
-    const thisMonth = invoices.filter(inv => {
+    const thisMonth = statsFilteredInvoices.filter(inv => {
       const d = new Date(inv.createdAt);
       return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
     });
-    const lastMonth = invoices.filter(inv => {
+    const lastMonth = statsFilteredInvoices.filter(inv => {
       const d = new Date(inv.createdAt);
       const lastM = new Date(now.getFullYear(), now.getMonth() - 1, 1);
       return d.getMonth() === lastM.getMonth() && d.getFullYear() === lastM.getFullYear();
     });
 
-    const totalRevenue = invoices.reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
-    const netRevenue = invoices.reduce((sum, inv) => sum + parseFloat(inv.subtotalAmount), 0);
+    const totalRevenue = statsFilteredInvoices.reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
+    const netRevenue = statsFilteredInvoices.reduce((sum, inv) => sum + parseFloat(inv.subtotalAmount), 0);
     const thisMonthRevenue = thisMonth.reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
     const lastMonthRevenue = lastMonth.reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
-    const totalVat = invoices.reduce((sum, inv) => sum + parseFloat(inv.vatAmount), 0);
-    const uniqueCustomers = new Set(invoices.map(inv => inv.companyId)).size;
+    const totalVat = statsFilteredInvoices.reduce((sum, inv) => sum + parseFloat(inv.vatAmount), 0);
+    const uniqueCustomers = new Set(statsFilteredInvoices.map(inv => inv.companyId)).size;
 
     const growthPercent = lastMonthRevenue > 0 
       ? ((thisMonthRevenue - lastMonthRevenue) / lastMonthRevenue * 100).toFixed(1)
@@ -162,11 +163,11 @@ export default function AdminInvoices() {
       lastMonthRevenue,
       totalVat,
       uniqueCustomers,
-      totalInvoices: invoices.length,
+      totalInvoices: statsFilteredInvoices.length,
       thisMonthInvoices: thisMonth.length,
       growthPercent,
     };
-  }, [invoices]);
+  }, [statsFilteredInvoices]);
 
   const countries = useMemo(() => {
     const countrySet = new Set(invoices.map(inv => inv.customerCountry));
@@ -308,6 +309,50 @@ export default function AdminInvoices() {
               {t("manageAndExportInvoices")}
             </p>
           </div>
+          <Popover>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                className="w-[260px] justify-start text-left font-normal"
+                data-testid="stats-date-range-picker"
+              >
+                <Calendar className="mr-2 h-4 w-4" />
+                {statsDateRange?.from ? (
+                  statsDateRange.to ? (
+                    <>
+                      {format(statsDateRange.from, "dd/MM/yyyy")} - {format(statsDateRange.to, "dd/MM/yyyy")}
+                    </>
+                  ) : (
+                    format(statsDateRange.from, "dd/MM/yyyy")
+                  )
+                ) : (
+                  <span>{t("selectDateRange")}</span>
+                )}
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-auto p-0" align="end">
+              <CalendarComponent
+                initialFocus
+                mode="range"
+                defaultMonth={statsDateRange?.from}
+                selected={statsDateRange}
+                onSelect={setStatsDateRange}
+                numberOfMonths={2}
+              />
+              {statsDateRange?.from && (
+                <div className="p-2 border-t">
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="w-full"
+                    onClick={() => setStatsDateRange(undefined)}
+                  >
+                    {t("clearFilter")}
+                  </Button>
+                </div>
+              )}
+            </PopoverContent>
+          </Popover>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
@@ -446,55 +491,9 @@ export default function AdminInvoices() {
                 />
               </div>
               <div className="flex flex-wrap gap-2">
-                <Popover>
-                  <PopoverTrigger asChild>
-                    <Button
-                      variant="outline"
-                      className="w-[220px] justify-start text-left font-normal"
-                      data-testid="date-range-picker"
-                    >
-                      <Calendar className="mr-2 h-4 w-4" />
-                      {dateRange?.from ? (
-                        dateRange.to ? (
-                          <>
-                            {format(dateRange.from, "dd/MM/yyyy")} - {format(dateRange.to, "dd/MM/yyyy")}
-                          </>
-                        ) : (
-                          format(dateRange.from, "dd/MM/yyyy")
-                        )
-                      ) : (
-                        <span>{t("selectDateRange")}</span>
-                      )}
-                    </Button>
-                  </PopoverTrigger>
-                  <PopoverContent className="w-auto p-0" align="start">
-                    <CalendarComponent
-                      initialFocus
-                      mode="range"
-                      defaultMonth={dateRange?.from}
-                      selected={dateRange}
-                      onSelect={(range) => {
-                        setDateRange(range);
-                        if (range?.from) setDateFilter("all");
-                      }}
-                      numberOfMonths={2}
-                    />
-                    {dateRange?.from && (
-                      <div className="p-2 border-t">
-                        <Button 
-                          variant="ghost" 
-                          size="sm" 
-                          className="w-full"
-                          onClick={() => setDateRange(undefined)}
-                        >
-                          {t("clearFilter")}
-                        </Button>
-                      </div>
-                    )}
-                  </PopoverContent>
-                </Popover>
-                <Select value={dateFilter} onValueChange={(v) => { setDateFilter(v); if (v !== "all") setDateRange(undefined); }}>
-                  <SelectTrigger className="w-[160px]" data-testid="select-date-filter">
+                <Select value={dateFilter} onValueChange={setDateFilter}>
+                  <SelectTrigger className="w-[180px]" data-testid="select-date-filter">
+                    <Calendar className="h-4 w-4 mr-2" />
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
