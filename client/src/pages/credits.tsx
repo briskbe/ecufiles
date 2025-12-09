@@ -26,10 +26,9 @@ export default function BuyCredits() {
     const now = new Date();
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const minutesSinceStart = Math.floor((now.getTime() - startOfDay.getTime()) / 60000);
-    const increments = Math.floor(minutesSinceStart / 2);
-    const baseCount = 87;
-    const incrementAmount = 7;
-    return baseCount + (increments * incrementAmount);
+    const increments = Math.floor(minutesSinceStart / 10);
+    const incrementAmount = 2;
+    return increments * incrementAmount;
   };
   
   const [recentBuyers, setRecentBuyers] = useState(calculateBuyerCount);
@@ -55,7 +54,7 @@ export default function BuyCredits() {
   useEffect(() => {
     const interval = setInterval(() => {
       setRecentBuyers(calculateBuyerCount());
-    }, 120000);
+    }, 600000);
     return () => clearInterval(interval);
   }, []);
 
