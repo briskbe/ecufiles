@@ -3963,11 +3963,8 @@ Guidelines:
       if (vatChanged && vatNumber !== company.vatNumber) {
         try {
           const variables = {
-            firstName: company.firstName,
-            lastName: company.lastName,
-            companyName: name || company.name || "",
-            oldVatNumber: company.vatNumber || "None",
-            newVatNumber: vatNumber || "None",
+            customerName: `${company.firstName} ${company.lastName}`,
+            vatNumber: vatNumber || "None",
             email: company.email,
           };
           await sendTemplatedEmail(
