@@ -94,22 +94,22 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   
   const isAdmin = user?.isAdmin || false;
 
-  useEffect(() => {
-    const fetchPendingOrders = async () => {
-      if (!user?.isAdmin) return;
-      try {
-        const res = await fetch("/api/admin/orders", { credentials: "include" });
-        if (res.ok) {
-          const orders = await res.json();
-          const pendingCount = orders.filter((order: any) => order.status === "pending").length;
-          setPendingOrdersCount(pendingCount);
-        }
-      } catch (error) {
-        console.error("Failed to fetch pending orders:", error);
+  const fetchPendingCount = async () => {
+    if (!user?.isAdmin) return;
+    try {
+      const res = await fetch("/api/admin/orders/pending-count", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        setPendingOrdersCount(data.count);
       }
-    };
-    fetchPendingOrders();
-    const interval = setInterval(fetchPendingOrders, 30000);
+    } catch (error) {
+      console.error("Failed to fetch pending orders:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchPendingCount();
+    const interval = setInterval(fetchPendingCount, 30000);
     return () => clearInterval(interval);
   }, [user?.isAdmin]);
 
@@ -191,7 +191,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           if (data.type === "new_order") {
             playNotificationSound();
             showBrowserNotification(data);
-            setPendingOrdersCount(prev => prev + 1);
+            fetchPendingCount();
           }
         } catch (error) {
           console.error("WebSocket message parse error:", error);

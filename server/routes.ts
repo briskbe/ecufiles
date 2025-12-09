@@ -1080,6 +1080,16 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/admin/orders/pending-count", isAdmin, async (req, res) => {
+    try {
+      const orders = await storage.getAllFileOrders();
+      const pendingCount = orders.filter(o => o.status === "pending").length;
+      res.json({ count: pendingCount });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.put("/api/admin/orders/:id/status", isAdmin, upload.single("modifiedFile"), async (req, res) => {
     try {
       const { status } = req.body;
