@@ -470,6 +470,12 @@ export default function NewFile() {
     const group = tuningGroups.find(g => g.id === groupId);
     return sum + (group ? parseFloat(group.credits) * basePricePerCredit : 0);
   }, 0);
+
+  // Check if "Standalone options (DPF, AdBlue, EGR, ...)" is selected (id=5)
+  // If this group is selected, step 7 (options) becomes mandatory
+  const standaloneOptionsGroupId = 5;
+  const isStandaloneOptionsSelected = selectedGroups.includes(standaloneOptionsGroupId);
+  const isOptionsStepRequired = isStandaloneOptionsSelected;
   const optionsEuros = selectedOptions.reduce((sum, optId) => {
     const opt = tuningOptions.find(o => o.id === optId);
     return sum + (opt ? parseFloat(opt.credits) * basePricePerCredit : 0);
@@ -567,7 +573,7 @@ export default function NewFile() {
       setError(t("fillRequiredFields"));
       return;
     }
-    if (selectedOptions.length === 0) {
+    if (isOptionsStepRequired && selectedOptions.length === 0) {
       setError(t("selectAtLeastOneOption"));
       return;
     }
@@ -1767,7 +1773,7 @@ export default function NewFile() {
                   disabled={selectedGroups.length === 0}
                   data-testid="button-next-step-5"
                 >
-                  {t("selectOptions")}
+                  {isOptionsStepRequired ? t("selectOptions") : t("nextStep")}
                 </Button>
               </CardFooter>
             </Card>
@@ -1777,7 +1783,11 @@ export default function NewFile() {
             <Card>
               <CardHeader>
                 <CardTitle>{t("additionalOptions")}</CardTitle>
-                <CardDescription>{t("selectAdditionalTuningOptions")}</CardDescription>
+                <CardDescription>
+                  {isOptionsStepRequired 
+                    ? t("selectAtLeastOneOptionRequired") 
+                    : t("selectAdditionalTuningOptions")}
+                </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
                 {filteredTuningOptions.length > 0 ? (
@@ -1982,7 +1992,7 @@ export default function NewFile() {
                     <Button
                       className="w-full h-12 text-base font-semibold shadow-xl shadow-primary/30 rounded-xl transition-all duration-300 hover:scale-[1.02]"
                       onClick={handleSubmit}
-                      disabled={isSubmitting || !hasEnoughCredits || selectedGroups.length === 0 || selectedOptions.length === 0}
+                      disabled={isSubmitting || !hasEnoughCredits || selectedGroups.length === 0 || (isOptionsStepRequired && selectedOptions.length === 0)}
                       data-testid="button-submit"
                     >
                       {isSubmitting ? (
