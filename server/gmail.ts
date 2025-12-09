@@ -4,8 +4,8 @@ import { google } from 'googleapis';
 let connectionSettings: any;
 
 async function getAccessToken() {
-  if (connectionSettings && connectionSettings.settings.expires_at && new Date(connectionSettings.settings.expires_at).getTime() > Date.now()) {
-    return connectionSettings.settings.access_token;
+  if (connectionSettings && connectionSettings.settings?.expires_at && new Date(connectionSettings.settings.expires_at).getTime() > Date.now()) {
+    return connectionSettings.settings?.access_token || connectionSettings.settings?.oauth?.credentials?.access_token;
   }
   
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
@@ -15,26 +15,57 @@ async function getAccessToken() {
     ? 'depl ' + process.env.WEB_REPL_RENEWAL 
     : null;
 
-  if (!xReplitToken) {
-    throw new Error('X_REPLIT_TOKEN not found for repl/depl');
+  console.log('[Gmail] Environment check:', {
+    hasHostname: !!hostname,
+    hasReplIdentity: !!process.env.REPL_IDENTITY,
+    hasWebReplRenewal: !!process.env.WEB_REPL_RENEWAL,
+    tokenType: xReplitToken ? xReplitToken.split(' ')[0] : 'none'
+  });
+
+  if (!hostname) {
+    throw new Error('REPLIT_CONNECTORS_HOSTNAME not available - Gmail connector may not be set up');
   }
 
-  connectionSettings = await fetch(
-    'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=google-mail',
-    {
+  if (!xReplitToken) {
+    throw new Error('X_REPLIT_TOKEN not found - neither REPL_IDENTITY nor WEB_REPL_RENEWAL are available');
+  }
+
+  const url = 'https://' + hostname + '/api/v2/connection?include_secrets=true&connector_names=google-mail';
+  
+  try {
+    const response = await fetch(url, {
       headers: {
         'Accept': 'application/json',
-        'X_REPLIT_TOKEN': xReplitToken
+        'X-REPLIT-TOKEN': xReplitToken
       }
+    });
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('[Gmail] Connector API error:', response.status, errorText);
+      throw new Error(`Gmail connector API returned ${response.status}: ${errorText}`);
     }
-  ).then(res => res.json()).then(data => data.items?.[0]);
+    
+    const data = await response.json();
+    connectionSettings = data.items?.[0];
+    
+    if (!connectionSettings) {
+      console.error('[Gmail] No connection found in response:', JSON.stringify(data));
+      throw new Error('Gmail not connected - no connection found. Please connect Gmail in the Connectors panel.');
+    }
+    
+    const accessToken = connectionSettings?.settings?.access_token || connectionSettings?.settings?.oauth?.credentials?.access_token;
 
-  const accessToken = connectionSettings?.settings?.access_token || connectionSettings.settings?.oauth?.credentials?.access_token;
-
-  if (!connectionSettings || !accessToken) {
-    throw new Error('Gmail not connected');
+    if (!accessToken) {
+      console.error('[Gmail] Connection found but no access token:', JSON.stringify(connectionSettings));
+      throw new Error('Gmail connected but no access token available - try reconnecting Gmail');
+    }
+    
+    return accessToken;
+  } catch (error: any) {
+    console.error('[Gmail] Failed to get access token:', error.message);
+    throw error;
   }
-  return accessToken;
 }
 
 async function getUncachableGmailClient() {
