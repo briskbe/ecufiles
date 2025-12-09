@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useLocation } from "wouter";
+import confetti from "canvas-confetti";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -27,10 +28,48 @@ export default function PaymentStatus() {
   const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null);
   const [isRetrying, setIsRetrying] = useState(false);
   const [retryError, setRetryError] = useState("");
+  const [showShake, setShowShake] = useState(false);
+  const hasTriggeredEffect = useRef(false);
 
   useEffect(() => {
     checkPaymentStatus();
   }, []);
+
+  useEffect(() => {
+    if (hasTriggeredEffect.current) return;
+    
+    if (paymentState === "success") {
+      hasTriggeredEffect.current = true;
+      const duration = 3000;
+      const end = Date.now() + duration;
+      
+      const frame = () => {
+        confetti({
+          particleCount: 3,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+          colors: ['#22c55e', '#16a34a', '#15803d']
+        });
+        confetti({
+          particleCount: 3,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+          colors: ['#22c55e', '#16a34a', '#15803d']
+        });
+        
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      };
+      frame();
+    } else if (paymentState === "failed" || paymentState === "expired") {
+      hasTriggeredEffect.current = true;
+      setShowShake(true);
+      setTimeout(() => setShowShake(false), 500);
+    }
+  }, [paymentState]);
 
   const checkPaymentStatus = async () => {
     try {
@@ -200,9 +239,9 @@ export default function PaymentStatus() {
       case "failed":
       case "expired":
         return (
-          <Card className="max-w-md mx-auto border-destructive/30">
+          <Card className={`max-w-md mx-auto border-destructive/30 transition-transform ${showShake ? 'animate-shake' : ''}`}>
             <CardHeader className="text-center pb-2">
-              <XCircle className="h-16 w-16 text-destructive mx-auto mb-4" />
+              <XCircle className={`h-16 w-16 text-destructive mx-auto mb-4 ${showShake ? 'animate-pulse' : ''}`} />
               <CardTitle className="text-2xl text-destructive">
                 {paymentState === "expired" ? t("paymentExpired") : t("paymentFailed")}
               </CardTitle>
@@ -266,6 +305,16 @@ export default function PaymentStatus() {
 
   return (
     <DashboardLayout>
+      <style>{`
+        @keyframes shake {
+          0%, 100% { transform: translateX(0); }
+          10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+          20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .animate-shake {
+          animation: shake 0.5s ease-in-out;
+        }
+      `}</style>
       <div className="py-8 md:py-12">
         {renderContent()}
       </div>
