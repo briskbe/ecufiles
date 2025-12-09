@@ -1,5 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
+import JSZip from "jszip";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -169,13 +170,50 @@ export default function AdminInvoices() {
     );
   };
 
-  const handleExportSelected = () => {
+  const [isExporting, setIsExporting] = useState(false);
+
+  const handleExportSelected = async () => {
     const selected = invoices.filter(inv => selectedInvoices.includes(inv.id) && inv.pdfUrl);
-    selected.forEach(inv => {
-      if (inv.pdfUrl) {
-        window.open(inv.pdfUrl, "_blank");
-      }
-    });
+    if (selected.length === 0) return;
+
+    if (selected.length === 1 && selected[0].pdfUrl) {
+      const link = document.createElement('a');
+      link.href = selected[0].pdfUrl;
+      link.download = `${selected[0].invoiceNumber}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+
+    setIsExporting(true);
+    try {
+      const zip = new JSZip();
+      
+      await Promise.all(
+        selected.map(async (inv) => {
+          if (inv.pdfUrl) {
+            const response = await fetch(inv.pdfUrl);
+            const blob = await response.blob();
+            zip.file(`${inv.invoiceNumber}.pdf`, blob);
+          }
+        })
+      );
+
+      const content = await zip.generateAsync({ type: "blob" });
+      const url = URL.createObjectURL(content);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `invoices-${new Date().toISOString().split('T')[0]}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error creating zip file:", error);
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   const handleExportAll = () => {
@@ -296,10 +334,14 @@ export default function AdminInvoices() {
                   variant="outline"
                   size="sm"
                   onClick={handleExportSelected}
-                  disabled={selectedInvoices.length === 0}
+                  disabled={selectedInvoices.length === 0 || isExporting}
                   data-testid="button-export-selected"
                 >
-                  <Download className="h-4 w-4 mr-2" />
+                  {isExporting ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4 mr-2" />
+                  )}
                   {t("exportSelected")} ({selectedInvoices.length})
                 </Button>
                 <Button
