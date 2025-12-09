@@ -699,7 +699,7 @@ export default function AdminCompanies() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="min-w-[900px]">
               <TableHeader>
                 <TableRow className="bg-muted/30">
                   <TableHead 

@@ -335,12 +335,13 @@ export default function AdminTuningGroups() {
             <CardTitle>{t("tuningGroups")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <Table>
+            <div className="overflow-x-auto">
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
+              >
+                <Table className="min-w-[700px]">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="w-10"></TableHead>
@@ -368,8 +369,9 @@ export default function AdminTuningGroups() {
                     ))}
                   </SortableContext>
                 </TableBody>
-              </Table>
-            </DndContext>
+                </Table>
+              </DndContext>
+            </div>
           </CardContent>
         </Card>
       )}

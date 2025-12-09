@@ -288,7 +288,7 @@ export default function AdminTickets() {
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <Table>
+                <Table className="min-w-[800px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead>{t("id")}</TableHead>

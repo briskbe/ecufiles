@@ -1038,7 +1038,7 @@ export default function AdminCompanyDetail() {
                 </div>
               ) : (
                 <div className="rounded-md border overflow-x-auto">
-                  <Table>
+                  <Table className="min-w-[600px]">
                     <TableHeader>
                       <TableRow>
                         <TableHead>{t("date")}</TableHead>
@@ -1083,7 +1083,7 @@ export default function AdminCompanyDetail() {
                 </div>
               ) : (
                 <div className="rounded-md border overflow-x-auto">
-                  <Table>
+                  <Table className="min-w-[700px]">
                     <TableHeader>
                       <TableRow>
                         <TableHead>{t("id")}</TableHead>
@@ -1139,7 +1139,7 @@ export default function AdminCompanyDetail() {
                 </div>
               ) : (
                 <div className="rounded-md border overflow-x-auto">
-                  <Table>
+                  <Table className="min-w-[900px]">
                     <TableHeader>
                       <TableRow>
                         <TableHead>{t("invoiceNumber")}</TableHead>

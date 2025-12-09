@@ -775,9 +775,10 @@ export default function AdminSubscriptions() {
                 {t("noSubscriptionPackages")}
               </div>
             ) : (
-              <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
-                <SortableContext items={packages.map((p) => p.id)} strategy={verticalListSortingStrategy}>
-                  <Table>
+              <div className="overflow-x-auto">
+                <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+                  <SortableContext items={packages.map((p) => p.id)} strategy={verticalListSortingStrategy}>
+                    <Table className="min-w-[800px]">
                     <TableHeader>
                       <TableRow>
                         <TableHead className="w-10"></TableHead>
@@ -800,9 +801,10 @@ export default function AdminSubscriptions() {
                         />
                       ))}
                     </TableBody>
-                  </Table>
-                </SortableContext>
-              </DndContext>
+                    </Table>
+                  </SortableContext>
+                </DndContext>
+              </div>
             )}
           </CardContent>
         </Card>

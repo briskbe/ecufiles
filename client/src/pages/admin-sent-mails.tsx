@@ -84,7 +84,7 @@ export default function AdminSentMails() {
       ) : (
         <Card>
           <div className="overflow-x-auto">
-            <Table>
+            <Table className="min-w-[700px]">
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("recipient")}</TableHead>
