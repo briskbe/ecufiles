@@ -94,6 +94,9 @@ export interface SendEmailOptions {
 }
 
 export async function sendEmail(options: SendEmailOptions): Promise<{ success: boolean; messageId?: string; error?: string }> {
+  console.log(`[Gmail] sendEmail called for: ${options.to}`);
+  console.log(`[Gmail] Subject: ${options.subject}`);
+  
   try {
     const gmail = await getUncachableGmailClient();
     

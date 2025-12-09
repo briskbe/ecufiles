@@ -55,9 +55,15 @@ async function sendTemplatedEmail(
   attachments?: EmailAttachment[]
 ): Promise<boolean> {
   try {
+    console.log(`[EMAIL] ========================================`);
     console.log(`[EMAIL] Attempting to send ${emailType} email to ${recipientEmail}`);
+    console.log(`[EMAIL] Environment: ${process.env.NODE_ENV || 'development'}`);
+    console.log(`[EMAIL] Is deployment: ${!!process.env.WEB_REPL_RENEWAL}`);
+    
     const { storage } = await import("./storage");
     const template = await storage.getEmailTemplateByType(emailType);
+    
+    console.log(`[EMAIL] Template lookup result:`, template ? `Found (id: ${template.id}, active: ${template.isActive})` : 'NOT FOUND');
     
     if (!template || !template.isActive) {
       console.log(`[EMAIL] No active template found for email type: ${emailType}`);
