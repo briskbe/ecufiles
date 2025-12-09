@@ -2634,6 +2634,30 @@ export async function registerRoutes(
     }
   });
 
+  // Invoices (Admin only)
+  app.get("/api/admin/invoices", isAdmin, async (req, res) => {
+    try {
+      const invoices = await storage.getAllInvoices();
+      res.json(invoices);
+    } catch (error: any) {
+      console.error("Get invoices error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/invoices/:id", isAdmin, async (req, res) => {
+    try {
+      const invoice = await storage.getInvoice(parseInt(req.params.id));
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+      res.json(invoice);
+    } catch (error: any) {
+      console.error("Get invoice error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Sent Mails (Admin only)
   app.get("/api/admin/sent-mails", isAdmin, async (req, res) => {
     try {
