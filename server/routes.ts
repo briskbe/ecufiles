@@ -5012,6 +5012,52 @@ Guidelines:
     }
   });
 
+  // Active subscribers list endpoint
+  app.get("/api/admin/active-subscribers", isAdmin, async (req, res) => {
+    try {
+      const allSubscriptions = await storage.getAllCompanySubscriptions();
+      const companies = await storage.getAllCompanies();
+      const packages = await storage.getAllSubscriptionPackages();
+
+      const activeSubscribers = allSubscriptions
+        .filter(sub => sub.status === 'active' || sub.status === 'trialing')
+        .map(sub => {
+          const company = companies.find(c => c.id === sub.companyId);
+          const pkg = packages.find(p => p.id === sub.packageId);
+          const pendingPkg = sub.pendingDowngradePackageId 
+            ? packages.find(p => p.id === sub.pendingDowngradePackageId)
+            : null;
+
+          return {
+            subscriptionId: sub.id,
+            companyId: sub.companyId,
+            companyName: company?.name || 'Unknown',
+            companyEmail: company?.email || '',
+            packageName: pkg?.name || 'Unknown',
+            packageId: sub.packageId,
+            monthlyPrice: sub.monthlyPrice,
+            creditsPerMonth: sub.creditsPerMonth,
+            commitmentMonths: sub.commitmentMonths,
+            status: sub.status,
+            startDate: sub.startDate,
+            nextBillingDate: sub.nextBillingDate,
+            commitmentEndDate: sub.commitmentEndDate,
+            pendingDowngrade: sub.pendingDowngradePackageId ? {
+              packageName: pendingPkg?.name || 'Unknown',
+              newPrice: sub.pendingDowngradeMonthlyPrice,
+              newCredits: sub.pendingDowngradeCreditsPerMonth,
+            } : null,
+          };
+        })
+        .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());
+
+      res.json(activeSubscribers);
+    } catch (error) {
+      console.error("Error fetching active subscribers:", error);
+      res.status(500).json({ message: "Failed to fetch active subscribers" });
+    }
+  });
+
   app.get("/api/admin/subscription-packages", isAdmin, async (req, res) => {
     try {
       const packages = await storage.getAllSubscriptionPackages();

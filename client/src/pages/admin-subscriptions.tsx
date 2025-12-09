@@ -57,6 +57,27 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
+interface ActiveSubscriber {
+  subscriptionId: number;
+  companyId: number;
+  companyName: string;
+  companyEmail: string;
+  packageName: string;
+  packageId: number;
+  monthlyPrice: string;
+  creditsPerMonth: number;
+  commitmentMonths: number;
+  status: string;
+  startDate: string;
+  nextBillingDate: string;
+  commitmentEndDate: string;
+  pendingDowngrade: {
+    packageName: string;
+    newPrice: string;
+    newCredits: number;
+  } | null;
+}
+
 interface SubscriptionAnalytics {
   summary: {
     totalActiveSubscriptions: number;
@@ -266,6 +287,15 @@ export default function AdminSubscriptions() {
     queryFn: async () => {
       const res = await fetch("/api/admin/subscription-analytics", { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch analytics");
+      return res.json();
+    },
+  });
+
+  const { data: activeSubscribers = [], isLoading: subscribersLoading } = useQuery<ActiveSubscriber[]>({
+    queryKey: ["/api/admin/active-subscribers"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/active-subscribers", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch subscribers");
       return res.json();
     },
   });
@@ -489,6 +519,10 @@ export default function AdminSubscriptions() {
             <TabsTrigger value="analytics" className="gap-2">
               <BarChart3 className="h-4 w-4" />
               Analytics
+            </TabsTrigger>
+            <TabsTrigger value="subscribers" className="gap-2">
+              <Users className="h-4 w-4" />
+              Subscribers
             </TabsTrigger>
             <TabsTrigger value="packages" className="gap-2">
               <Package className="h-4 w-4" />
@@ -757,6 +791,87 @@ export default function AdminSubscriptions() {
             ) : (
               <div className="text-center py-12 text-muted-foreground">Failed to load analytics</div>
             )}
+          </TabsContent>
+
+          <TabsContent value="subscribers" className="space-y-6">
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Users className="h-5 w-5" />
+                  Active Subscribers
+                </CardTitle>
+                <CardDescription>
+                  All customers with active subscriptions
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {subscribersLoading ? (
+                  <div className="text-center py-8 text-muted-foreground">{t("loading")}</div>
+                ) : activeSubscribers.length === 0 ? (
+                  <div className="text-center py-8 text-muted-foreground">
+                    No active subscribers found
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <Table className="min-w-[900px]">
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>Customer</TableHead>
+                          <TableHead>Plan</TableHead>
+                          <TableHead>Monthly Price</TableHead>
+                          <TableHead>Credits/Month</TableHead>
+                          <TableHead>Commitment</TableHead>
+                          <TableHead>Next Billing</TableHead>
+                          <TableHead>Status</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {activeSubscribers.map((sub) => (
+                          <TableRow key={sub.subscriptionId} data-testid={`row-subscriber-${sub.subscriptionId}`}>
+                            <TableCell>
+                              <div>
+                                <p className="font-medium">{sub.companyName}</p>
+                                <p className="text-sm text-muted-foreground">{sub.companyEmail}</p>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline">{sub.packageName}</Badge>
+                            </TableCell>
+                            <TableCell>€{sub.monthlyPrice}</TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-1">
+                                <CreditCard className="h-4 w-4 text-muted-foreground" />
+                                {sub.creditsPerMonth}
+                              </div>
+                            </TableCell>
+                            <TableCell>{sub.commitmentMonths} months</TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-1">
+                                <Calendar className="h-4 w-4 text-muted-foreground" />
+                                {new Date(sub.nextBillingDate).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex flex-col gap-1">
+                                <Badge variant={sub.status === 'active' ? 'default' : 'secondary'}>
+                                  {sub.status}
+                                </Badge>
+                                {sub.pendingDowngrade && (
+                                  <Badge variant="outline" className="text-orange-500 border-orange-500">
+                                    <ArrowDownRight className="h-3 w-3 mr-1" />
+                                    Downgrade to {sub.pendingDowngrade.packageName}
+                                  </Badge>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="packages" className="space-y-6">
