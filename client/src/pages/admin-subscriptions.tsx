@@ -175,6 +175,7 @@ export default function AdminSubscriptions() {
     description: "",
     creditsPerMonth: 10,
     monthlyPrice: "49.00",
+    regularPrice: "",
     includedServices: "",
     isPopular: false,
     isActive: true,
@@ -265,6 +266,7 @@ export default function AdminSubscriptions() {
       description: "",
       creditsPerMonth: 10,
       monthlyPrice: "49.00",
+      regularPrice: "",
       includedServices: "",
       isPopular: false,
       isActive: true,
@@ -285,6 +287,7 @@ export default function AdminSubscriptions() {
       description: pkg.description || "",
       creditsPerMonth: pkg.creditsPerMonth,
       monthlyPrice: pkg.monthlyPrice,
+      regularPrice: pkg.regularPrice || "",
       includedServices: (pkg.includedServices || []).join("\n"),
       isPopular: pkg.isPopular,
       isActive: pkg.isActive,
@@ -299,6 +302,7 @@ export default function AdminSubscriptions() {
       description: formData.description || null,
       creditsPerMonth: formData.creditsPerMonth,
       monthlyPrice: formData.monthlyPrice,
+      regularPrice: formData.regularPrice || null,
       includedServices: formData.includedServices
         .split("\n")
         .map((s) => s.trim())
@@ -446,6 +450,18 @@ export default function AdminSubscriptions() {
                     data-testid="input-monthly-price"
                   />
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="regularPrice">{t("regularPriceEuro")}</Label>
+                <Input
+                  id="regularPrice"
+                  value={formData.regularPrice}
+                  onChange={(e) => setFormData({ ...formData, regularPrice: e.target.value })}
+                  placeholder="99.00"
+                  data-testid="input-regular-price"
+                />
+                <p className="text-xs text-muted-foreground">{t("regularPriceHint")}</p>
               </div>
 
               <div className="space-y-2">

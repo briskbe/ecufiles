@@ -563,6 +563,7 @@ export const subscriptionPackages = pgTable("subscription_packages", {
   description: text("description"),
   creditsPerMonth: integer("credits_per_month").notNull(),
   monthlyPrice: numeric("monthly_price", { precision: 10, scale: 2 }).notNull(),
+  regularPrice: numeric("regular_price", { precision: 10, scale: 2 }),
   includedServices: text("included_services").array(),
   isPopular: boolean("is_popular").default(false).notNull(),
   isActive: boolean("is_active").default(true).notNull(),
