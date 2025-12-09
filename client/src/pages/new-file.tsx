@@ -170,7 +170,8 @@ export default function NewFile() {
     "91AKI / 95 RON",
     "93AKI / 98 RON",
     "95AKI / 102 RON",
-    "Racegas 100+ RON / 105+ RON"
+    "Racegas 100+ RON / 105+ RON",
+    "Diesel"
   ];
 
   const readMethodOptions = [
