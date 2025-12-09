@@ -2,13 +2,15 @@ import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Package, Plus, Edit2, Trash2, Star, GripVertical, CreditCard, CheckCircle } from "lucide-react";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Package, Plus, Edit2, Trash2, Star, GripVertical, CreditCard, CheckCircle, TrendingUp, TrendingDown, Users, DollarSign, BarChart3, PieChart, ArrowDownRight, ArrowUpRight, Calendar, XCircle, RefreshCw } from "lucide-react";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart as RechartsPieChart, Pie, Cell, Legend, AreaChart, Area } from "recharts";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -54,6 +56,49 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+
+interface SubscriptionAnalytics {
+  summary: {
+    totalActiveSubscriptions: number;
+    newSubscriptionsLast30Days: number;
+    cancellationsLast30Days: number;
+    pendingDowngrades: number;
+    mrr: number;
+    churnRate: string;
+    totalRevenue: number;
+    revenueLast30Days: number;
+  };
+  planDistribution: {
+    packageId: number;
+    packageName: string;
+    activeSubscribers: number;
+    monthlyPrice: number;
+    creditsPerMonth: number;
+  }[];
+  subscriptionTimeline: {
+    date: string;
+    newSubs: number;
+    cancellations: number;
+  }[];
+  commitmentDistribution: {
+    threeMonths: number;
+    sixMonths: number;
+    twelveMonths: number;
+  };
+  recentEvents: {
+    date: string;
+    companyName: string;
+    companyId: number;
+    eventType: string;
+    packageName: string;
+    details?: string;
+  }[];
+  revenueByMonth: {
+    month: string;
+    revenue: number;
+    invoiceCount: number;
+  }[];
+}
 
 interface SortableRowProps {
   pkg: SubscriptionPackage;
@@ -215,6 +260,17 @@ export default function AdminSubscriptions() {
       return res.json();
     },
   });
+
+  const { data: analytics, isLoading: analyticsLoading, refetch: refetchAnalytics } = useQuery<SubscriptionAnalytics>({
+    queryKey: ["/api/admin/subscription-analytics"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/subscription-analytics", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch analytics");
+      return res.json();
+    },
+  });
+
+  const COLORS = ['#f59e0b', '#10b981', '#3b82f6', '#8b5cf6', '#ec4899'];
 
   const getRegularPrice = (credits: number): string => {
     if (creditPackages.length === 0 || credits <= 0) return "";
@@ -394,6 +450,22 @@ export default function AdminSubscriptions() {
     }
   };
 
+  const commitmentData = analytics ? [
+    { name: '3 Months', value: analytics.commitmentDistribution.threeMonths, fill: COLORS[0] },
+    { name: '6 Months', value: analytics.commitmentDistribution.sixMonths, fill: COLORS[1] },
+    { name: '12 Months', value: analytics.commitmentDistribution.twelveMonths, fill: COLORS[2] },
+  ].filter(d => d.value > 0) : [];
+
+  const formatEventType = (type: string) => {
+    switch (type) {
+      case 'new_subscription': return { label: 'New', color: 'bg-green-500' };
+      case 'cancellation': return { label: 'Cancelled', color: 'bg-red-500' };
+      case 'pending_downgrade': return { label: 'Downgrade', color: 'bg-orange-500' };
+      case 'upgrade': return { label: 'Upgrade', color: 'bg-blue-500' };
+      default: return { label: type, color: 'bg-gray-500' };
+    }
+  };
+
   return (
     <DashboardLayout>
       <div className="space-y-6">
@@ -412,6 +484,282 @@ export default function AdminSubscriptions() {
           </Button>
         </div>
 
+        <Tabs defaultValue="analytics" className="space-y-6">
+          <TabsList>
+            <TabsTrigger value="analytics" className="gap-2">
+              <BarChart3 className="h-4 w-4" />
+              Analytics
+            </TabsTrigger>
+            <TabsTrigger value="packages" className="gap-2">
+              <Package className="h-4 w-4" />
+              {t("subscriptionPackages")}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="analytics" className="space-y-6">
+            {analyticsLoading ? (
+              <div className="text-center py-12 text-muted-foreground">Loading analytics...</div>
+            ) : analytics ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Active Subscriptions</CardTitle>
+                      <Users className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold" data-testid="stat-active-subscriptions">
+                        {analytics.summary.totalActiveSubscriptions}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        <span className="text-green-500 inline-flex items-center">
+                          <ArrowUpRight className="h-3 w-3 mr-1" />
+                          +{analytics.summary.newSubscriptionsLast30Days}
+                        </span>
+                        {" "}new this month
+                      </p>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Monthly Recurring Revenue</CardTitle>
+                      <DollarSign className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold" data-testid="stat-mrr">
+                        €{analytics.summary.mrr.toLocaleString('nl-NL', { minimumFractionDigits: 2 })}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        €{analytics.summary.revenueLast30Days.toLocaleString('nl-NL', { minimumFractionDigits: 2 })} collected this month
+                      </p>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Churn Rate</CardTitle>
+                      <TrendingDown className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold" data-testid="stat-churn-rate">
+                        {analytics.summary.churnRate}%
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        <span className="text-red-500 inline-flex items-center">
+                          <XCircle className="h-3 w-3 mr-1" />
+                          {analytics.summary.cancellationsLast30Days}
+                        </span>
+                        {" "}cancellations this month
+                      </p>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                      <CardTitle className="text-sm font-medium">Pending Changes</CardTitle>
+                      <RefreshCw className="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                      <div className="text-2xl font-bold" data-testid="stat-pending-downgrades">
+                        {analytics.summary.pendingDowngrades}
+                      </div>
+                      <p className="text-xs text-muted-foreground">
+                        Scheduled downgrades
+                      </p>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <PieChart className="h-5 w-5" />
+                        Customers by Plan
+                      </CardTitle>
+                      <CardDescription>Distribution of active subscribers across plans</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-[300px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <RechartsPieChart>
+                            <Pie
+                              data={analytics.planDistribution.filter(p => p.activeSubscribers > 0)}
+                              cx="50%"
+                              cy="50%"
+                              labelLine={false}
+                              label={({ name, value }) => `${name}: ${value}`}
+                              outerRadius={100}
+                              fill="#8884d8"
+                              dataKey="activeSubscribers"
+                              nameKey="packageName"
+                            >
+                              {analytics.planDistribution.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                              ))}
+                            </Pie>
+                            <Tooltip formatter={(value) => [`${value} subscribers`, 'Count']} />
+                            <Legend />
+                          </RechartsPieChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <div className="mt-4 space-y-2">
+                        {analytics.planDistribution.map((plan, index) => (
+                          <div key={plan.packageId} className="flex items-center justify-between text-sm">
+                            <div className="flex items-center gap-2">
+                              <div className="w-3 h-3 rounded-full" style={{ backgroundColor: COLORS[index % COLORS.length] }} />
+                              <span>{plan.packageName}</span>
+                            </div>
+                            <div className="flex items-center gap-4">
+                              <span className="text-muted-foreground">{plan.activeSubscribers} subs</span>
+                              <span className="font-medium">€{(plan.activeSubscribers * plan.monthlyPrice).toLocaleString('nl-NL', { minimumFractionDigits: 2 })}/mo</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <TrendingUp className="h-5 w-5" />
+                        Subscription Trends
+                      </CardTitle>
+                      <CardDescription>New subscriptions vs cancellations (last 90 days)</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-[300px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <AreaChart data={analytics.subscriptionTimeline}>
+                            <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                            <XAxis 
+                              dataKey="date" 
+                              tickFormatter={(val) => new Date(val).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                              className="text-xs"
+                            />
+                            <YAxis className="text-xs" />
+                            <Tooltip 
+                              labelFormatter={(val) => new Date(val).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                            />
+                            <Area type="monotone" dataKey="newSubs" stackId="1" stroke="#10b981" fill="#10b981" fillOpacity={0.6} name="New Subscriptions" />
+                            <Area type="monotone" dataKey="cancellations" stackId="2" stroke="#ef4444" fill="#ef4444" fillOpacity={0.6} name="Cancellations" />
+                          </AreaChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <DollarSign className="h-5 w-5" />
+                        Revenue by Month
+                      </CardTitle>
+                      <CardDescription>Subscription revenue over the last 6 months</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-[300px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <BarChart data={analytics.revenueByMonth}>
+                            <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
+                            <XAxis dataKey="month" className="text-xs" />
+                            <YAxis className="text-xs" tickFormatter={(val) => `€${val}`} />
+                            <Tooltip formatter={(value) => [`€${Number(value).toLocaleString('nl-NL', { minimumFractionDigits: 2 })}`, 'Revenue']} />
+                            <Bar dataKey="revenue" fill="#f59e0b" radius={[4, 4, 0, 0]} />
+                          </BarChart>
+                        </ResponsiveContainer>
+                      </div>
+                      <div className="mt-4 flex justify-between text-sm">
+                        <span className="text-muted-foreground">Total lifetime revenue:</span>
+                        <span className="font-bold">€{analytics.summary.totalRevenue.toLocaleString('nl-NL', { minimumFractionDigits: 2 })}</span>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  <Card>
+                    <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <Calendar className="h-5 w-5" />
+                        Commitment Distribution
+                      </CardTitle>
+                      <CardDescription>Breakdown by commitment length</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="h-[300px]">
+                        <ResponsiveContainer width="100%" height="100%">
+                          <RechartsPieChart>
+                            <Pie
+                              data={commitmentData}
+                              cx="50%"
+                              cy="50%"
+                              innerRadius={60}
+                              outerRadius={100}
+                              fill="#8884d8"
+                              paddingAngle={5}
+                              dataKey="value"
+                            >
+                              {commitmentData.map((entry, index) => (
+                                <Cell key={`cell-${index}`} fill={entry.fill} />
+                              ))}
+                            </Pie>
+                            <Tooltip />
+                            <Legend />
+                          </RechartsPieChart>
+                        </ResponsiveContainer>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <RefreshCw className="h-5 w-5" />
+                      Recent Subscription Events
+                    </CardTitle>
+                    <CardDescription>Latest subscription activity (last 30 days)</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="space-y-3 max-h-[400px] overflow-y-auto">
+                      {analytics.recentEvents.length === 0 ? (
+                        <p className="text-center text-muted-foreground py-4">No recent events</p>
+                      ) : (
+                        analytics.recentEvents.map((event, index) => {
+                          const eventInfo = formatEventType(event.eventType);
+                          return (
+                            <div key={index} className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
+                              <div className="flex items-center gap-3">
+                                <div className={`w-2 h-2 rounded-full ${eventInfo.color}`} />
+                                <div>
+                                  <p className="font-medium">{event.companyName}</p>
+                                  <p className="text-sm text-muted-foreground">{event.packageName}</p>
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <Badge variant="outline">{eventInfo.label}</Badge>
+                                <p className="text-xs text-muted-foreground mt-1">
+                                  {new Date(event.date).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                </p>
+                                {event.details && (
+                                  <p className="text-xs text-muted-foreground">{event.details}</p>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </>
+            ) : (
+              <div className="text-center py-12 text-muted-foreground">Failed to load analytics</div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="packages" className="space-y-6">
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -458,6 +806,8 @@ export default function AdminSubscriptions() {
             )}
           </CardContent>
         </Card>
+          </TabsContent>
+        </Tabs>
 
         <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
           <DialogContent className="max-w-lg">

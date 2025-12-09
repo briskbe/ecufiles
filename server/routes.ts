@@ -4164,6 +4164,212 @@ Guidelines:
     }
   });
 
+  // Subscription Analytics Endpoint
+  app.get("/api/admin/subscription-analytics", isAdmin, async (req, res) => {
+    try {
+      const packages = await storage.getAllSubscriptionPackages();
+      const allSubscriptions = await storage.getAllCompanySubscriptions();
+      const allInvoices = await storage.getAllSubscriptionInvoices();
+      const companies = await storage.getAllCompanies();
+
+      const now = new Date();
+      const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000);
+      const sixtyDaysAgo = new Date(now.getTime() - 60 * 24 * 60 * 60 * 1000);
+      const ninetyDaysAgo = new Date(now.getTime() - 90 * 24 * 60 * 60 * 1000);
+
+      // Plan distribution - customers per plan
+      const planDistribution = packages.map(pkg => {
+        const activeCount = allSubscriptions.filter(
+          sub => sub.packageId === pkg.id && 
+          (sub.status === 'active' || sub.status === 'trialing')
+        ).length;
+        return {
+          packageId: pkg.id,
+          packageName: pkg.name,
+          activeSubscribers: activeCount,
+          monthlyPrice: parseFloat(pkg.monthlyPrice),
+          creditsPerMonth: pkg.creditsPerMonth,
+        };
+      });
+
+      // Total active subscriptions
+      const activeSubscriptions = allSubscriptions.filter(
+        sub => sub.status === 'active' || sub.status === 'trialing'
+      );
+      const totalActiveSubscriptions = activeSubscriptions.length;
+
+      // New subscriptions in last 30 days
+      const newSubscriptionsLast30Days = allSubscriptions.filter(
+        sub => new Date(sub.startDate) >= thirtyDaysAgo
+      ).length;
+
+      // Cancellations in last 30 days
+      const cancellationsLast30Days = allSubscriptions.filter(
+        sub => sub.cancelledAt && new Date(sub.cancelledAt) >= thirtyDaysAgo
+      ).length;
+
+      // Pending downgrades
+      const pendingDowngrades = allSubscriptions.filter(
+        sub => sub.pendingDowngradePackageId !== null
+      ).length;
+
+      // Monthly recurring revenue (MRR)
+      const mrr = activeSubscriptions.reduce((sum, sub) => {
+        return sum + parseFloat(sub.monthlyPrice);
+      }, 0);
+
+      // Churn rate (cancellations / active at start of period)
+      const activeAtStartOfPeriod = allSubscriptions.filter(
+        sub => new Date(sub.startDate) < thirtyDaysAgo && 
+        (sub.status === 'active' || !sub.cancelledAt || new Date(sub.cancelledAt) >= thirtyDaysAgo)
+      ).length;
+      const churnRate = activeAtStartOfPeriod > 0 
+        ? (cancellationsLast30Days / activeAtStartOfPeriod) * 100 
+        : 0;
+
+      // Revenue from paid invoices
+      const totalRevenue = allInvoices
+        .filter(inv => inv.status === 'paid')
+        .reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
+
+      const revenueLast30Days = allInvoices
+        .filter(inv => inv.status === 'paid' && inv.paidAt && new Date(inv.paidAt) >= thirtyDaysAgo)
+        .reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
+
+      // Subscription timeline - last 90 days grouped by week
+      const subscriptionTimeline: { date: string; newSubs: number; cancellations: number }[] = [];
+      for (let i = 12; i >= 0; i--) {
+        const weekStart = new Date(now.getTime() - (i + 1) * 7 * 24 * 60 * 60 * 1000);
+        const weekEnd = new Date(now.getTime() - i * 7 * 24 * 60 * 60 * 1000);
+        
+        const newSubs = allSubscriptions.filter(
+          sub => new Date(sub.startDate) >= weekStart && new Date(sub.startDate) < weekEnd
+        ).length;
+        
+        const cancellations = allSubscriptions.filter(
+          sub => sub.cancelledAt && 
+          new Date(sub.cancelledAt) >= weekStart && 
+          new Date(sub.cancelledAt) < weekEnd
+        ).length;
+
+        subscriptionTimeline.push({
+          date: weekStart.toISOString().split('T')[0],
+          newSubs,
+          cancellations,
+        });
+      }
+
+      // Commitment distribution
+      const commitmentDistribution = {
+        threeMonths: activeSubscriptions.filter(sub => sub.commitmentMonths === 3).length,
+        sixMonths: activeSubscriptions.filter(sub => sub.commitmentMonths === 6).length,
+        twelveMonths: activeSubscriptions.filter(sub => sub.commitmentMonths === 12).length,
+      };
+
+      // Recent subscription events (last 30 days)
+      const recentEvents: {
+        date: string;
+        companyName: string;
+        companyId: number;
+        eventType: string;
+        packageName: string;
+        details?: string;
+      }[] = [];
+
+      // New subscriptions
+      allSubscriptions
+        .filter(sub => new Date(sub.startDate) >= thirtyDaysAgo)
+        .forEach(sub => {
+          const company = companies.find(c => c.id === sub.companyId);
+          const pkg = packages.find(p => p.id === sub.packageId);
+          recentEvents.push({
+            date: new Date(sub.startDate).toISOString(),
+            companyName: company?.name || 'Unknown',
+            companyId: sub.companyId,
+            eventType: 'new_subscription',
+            packageName: pkg?.name || 'Unknown',
+            details: `${sub.commitmentMonths} month commitment`,
+          });
+        });
+
+      // Cancellations
+      allSubscriptions
+        .filter(sub => sub.cancelledAt && new Date(sub.cancelledAt) >= thirtyDaysAgo)
+        .forEach(sub => {
+          const company = companies.find(c => c.id === sub.companyId);
+          const pkg = packages.find(p => p.id === sub.packageId);
+          recentEvents.push({
+            date: new Date(sub.cancelledAt!).toISOString(),
+            companyName: company?.name || 'Unknown',
+            companyId: sub.companyId,
+            eventType: 'cancellation',
+            packageName: pkg?.name || 'Unknown',
+          });
+        });
+
+      // Pending downgrades
+      allSubscriptions
+        .filter(sub => sub.pendingDowngradePackageId)
+        .forEach(sub => {
+          const company = companies.find(c => c.id === sub.companyId);
+          const currentPkg = packages.find(p => p.id === sub.packageId);
+          const newPkg = packages.find(p => p.id === sub.pendingDowngradePackageId);
+          recentEvents.push({
+            date: sub.nextBillingDate ? new Date(sub.nextBillingDate).toISOString() : new Date().toISOString(),
+            companyName: company?.name || 'Unknown',
+            companyId: sub.companyId,
+            eventType: 'pending_downgrade',
+            packageName: `${currentPkg?.name || 'Unknown'} → ${newPkg?.name || 'Unknown'}`,
+            details: 'Scheduled',
+          });
+        });
+
+      // Sort events by date descending
+      recentEvents.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+      // Revenue by month (last 6 months)
+      const revenueByMonth: { month: string; revenue: number; invoiceCount: number }[] = [];
+      for (let i = 5; i >= 0; i--) {
+        const monthStart = new Date(now.getFullYear(), now.getMonth() - i, 1);
+        const monthEnd = new Date(now.getFullYear(), now.getMonth() - i + 1, 0);
+        
+        const monthInvoices = allInvoices.filter(
+          inv => inv.status === 'paid' && 
+          inv.paidAt && 
+          new Date(inv.paidAt) >= monthStart && 
+          new Date(inv.paidAt) <= monthEnd
+        );
+
+        revenueByMonth.push({
+          month: monthStart.toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
+          revenue: monthInvoices.reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0),
+          invoiceCount: monthInvoices.length,
+        });
+      }
+
+      res.json({
+        summary: {
+          totalActiveSubscriptions,
+          newSubscriptionsLast30Days,
+          cancellationsLast30Days,
+          pendingDowngrades,
+          mrr,
+          churnRate: churnRate.toFixed(2),
+          totalRevenue,
+          revenueLast30Days,
+        },
+        planDistribution,
+        subscriptionTimeline,
+        commitmentDistribution,
+        recentEvents: recentEvents.slice(0, 50),
+        revenueByMonth,
+      });
+    } catch (error) {
+      console.error("Error fetching subscription analytics:", error);
+      res.status(500).json({ message: "Failed to fetch subscription analytics" });
+    }
+  });
+
   app.get("/api/admin/subscription-packages", isAdmin, async (req, res) => {
     try {
       const packages = await storage.getAllSubscriptionPackages();

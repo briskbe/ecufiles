@@ -211,11 +211,13 @@ export interface IStorage {
   getCompanySubscription(companyId: number): Promise<CompanySubscription | undefined>;
   getCompanySubscriptionById(id: number): Promise<CompanySubscription | undefined>;
   getCompanySubscriptionByMollieId(mollieSubscriptionId: string): Promise<CompanySubscription | undefined>;
+  getAllCompanySubscriptions(): Promise<CompanySubscription[]>;
   createCompanySubscription(sub: InsertCompanySubscription): Promise<CompanySubscription>;
   updateCompanySubscription(id: number, data: Partial<InsertCompanySubscription>): Promise<CompanySubscription | undefined>;
   cancelCompanySubscription(id: number, effectiveDate: Date): Promise<CompanySubscription | undefined>;
   
   getSubscriptionInvoices(companyId: number): Promise<SubscriptionInvoice[]>;
+  getAllSubscriptionInvoices(): Promise<SubscriptionInvoice[]>;
   createSubscriptionInvoice(invoice: InsertSubscriptionInvoice): Promise<SubscriptionInvoice>;
   updateSubscriptionInvoice(id: number, data: Partial<InsertSubscriptionInvoice>): Promise<SubscriptionInvoice | undefined>;
   
@@ -1121,6 +1123,10 @@ export class DatabaseStorage implements IStorage {
     return sub || undefined;
   }
 
+  async getAllCompanySubscriptions(): Promise<CompanySubscription[]> {
+    return db.select().from(companySubscriptions).orderBy(desc(companySubscriptions.createdAt));
+  }
+
   async createCompanySubscription(sub: InsertCompanySubscription): Promise<CompanySubscription> {
     const [created] = await db.insert(companySubscriptions).values(sub).returning();
     return created;
@@ -1153,6 +1159,10 @@ export class DatabaseStorage implements IStorage {
       .from(subscriptionInvoices)
       .where(eq(subscriptionInvoices.companyId, companyId))
       .orderBy(desc(subscriptionInvoices.createdAt));
+  }
+
+  async getAllSubscriptionInvoices(): Promise<SubscriptionInvoice[]> {
+    return db.select().from(subscriptionInvoices).orderBy(desc(subscriptionInvoices.createdAt));
   }
 
   async createSubscriptionInvoice(invoice: InsertSubscriptionInvoice): Promise<SubscriptionInvoice> {
