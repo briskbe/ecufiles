@@ -155,7 +155,8 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
     const senderEmail = await getSenderEmail();
     
     const utf8Subject = `=?utf-8?B?${Buffer.from(options.subject).toString('base64')}?=`;
-    const fromHeader = `=?utf-8?B?${Buffer.from('HP Chiptuningfiles').toString('base64')}?= <${senderEmail}>`;
+    const fromHeader = `"HP Chiptuningfiles" <${senderEmail}>`;
+    console.log(`[Gmail] Using From header: ${fromHeader}`);
     const toHeader = options.toName 
       ? `"${options.toName}" <${options.to}>`
       : options.to;
