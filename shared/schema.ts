@@ -380,6 +380,12 @@ export const EMAIL_TYPES = [
   "order_completed_customer",
   "order_placed_admin",
   "order_placed_customer",
+  "subscription_purchased_customer",
+  "subscription_purchased_admin",
+  "subscription_cancelled_customer",
+  "subscription_cancelled_admin",
+  "subscription_reactivated_customer",
+  "subscription_reactivated_admin",
 ] as const;
 
 export type EmailType = typeof EMAIL_TYPES[number];
@@ -404,6 +410,12 @@ export const EMAIL_TYPE_VARIABLES: Record<EmailType, string[]> = {
   order_completed_customer: ["customerName", "orderId", "vehicleMake", "vehicleModel", "engine"],
   order_placed_admin: ["orderId", "customerName", "customerEmail", "vehicleMake", "vehicleModel", "engine", "ecuType"],
   order_placed_customer: ["customerName", "orderId", "vehicleMake", "vehicleModel", "engine"],
+  subscription_purchased_customer: ["customerName", "subscriptionName", "creditsPerMonth", "monthlyPrice", "commitmentMonths"],
+  subscription_purchased_admin: ["customerName", "customerEmail", "subscriptionName", "creditsPerMonth", "monthlyPrice", "commitmentMonths"],
+  subscription_cancelled_customer: ["customerName", "subscriptionName", "endDate"],
+  subscription_cancelled_admin: ["customerName", "customerEmail", "subscriptionName", "endDate"],
+  subscription_reactivated_customer: ["customerName", "subscriptionName"],
+  subscription_reactivated_admin: ["customerName", "customerEmail", "subscriptionName"],
 };
 
 export const emailTemplates = pgTable("email_templates", {

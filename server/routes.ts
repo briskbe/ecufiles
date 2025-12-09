@@ -2144,6 +2144,44 @@ export async function registerRoutes(
             } catch (invoiceError) {
               console.error("Failed to create subscription invoice:", invoiceError);
             }
+            
+            // Send subscription purchased email to customer
+            sendTemplatedEmail(
+              "subscription_purchased_customer",
+              company.email,
+              company.name || company.email,
+              {
+                customerName: company.name || company.firstName || "Customer",
+                subscriptionName: pkg?.name || "Subscription",
+                creditsPerMonth: creditsPerMonth.toString(),
+                monthlyPrice: monthlyPrice,
+                commitmentMonths: commitmentMonths.toString(),
+              },
+              company.preferredLanguage || "en",
+              undefined,
+              undefined,
+              company.id
+            );
+            
+            // Send subscription purchased email to admin
+            const admins = await storage.getAllCompanies();
+            const adminUsers = admins.filter((c: Company) => c.isAdmin && c.email);
+            for (const admin of adminUsers) {
+              sendTemplatedEmail(
+                "subscription_purchased_admin",
+                admin.email,
+                admin.name || admin.email,
+                {
+                  customerName: company.name || company.firstName || "Customer",
+                  customerEmail: company.email,
+                  subscriptionName: pkg?.name || "Subscription",
+                  creditsPerMonth: creditsPerMonth.toString(),
+                  monthlyPrice: monthlyPrice,
+                  commitmentMonths: commitmentMonths.toString(),
+                },
+                admin.preferredLanguage || "en"
+              );
+            }
           }
           
           console.log(`Subscription created for company ${companyId} with ${creditsPerMonth} credits`);
@@ -3482,6 +3520,45 @@ Guidelines:
         }
       }
 
+      // Get subscription package name for emails
+      const pkg = await storage.getSubscriptionPackage(subscription.packageId);
+      const subscriptionName = pkg?.name || "Subscription";
+      const endDateFormatted = effectiveDate.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+      
+      // Send cancellation email to customer
+      sendTemplatedEmail(
+        "subscription_cancelled_customer",
+        company.email,
+        company.name || company.email,
+        {
+          customerName: company.name || (company as any).firstName || "Customer",
+          subscriptionName,
+          endDate: endDateFormatted,
+        },
+        (company as any).preferredLanguage || "en",
+        undefined,
+        undefined,
+        company.id
+      );
+      
+      // Send cancellation email to admins
+      const admins = await storage.getAllCompanies();
+      const adminUsers = admins.filter((c: Company) => c.isAdmin && c.email);
+      for (const admin of adminUsers) {
+        sendTemplatedEmail(
+          "subscription_cancelled_admin",
+          admin.email,
+          admin.name || admin.email,
+          {
+            customerName: company.name || (company as any).firstName || "Customer",
+            customerEmail: company.email,
+            subscriptionName,
+            endDate: endDateFormatted,
+          },
+          admin.preferredLanguage || "en"
+        );
+      }
+
       res.json({ subscription: cancelled, effectiveDate });
     } catch (error) {
       console.error("Error cancelling subscription:", error);
@@ -3517,6 +3594,42 @@ Guidelines:
         cancelledAt: null,
         cancellationEffectiveDate: null,
       } as any);
+
+      // Get subscription package name for emails
+      const pkg = await storage.getSubscriptionPackage(subscription.packageId);
+      const subscriptionName = pkg?.name || "Subscription";
+      
+      // Send reactivation email to customer
+      sendTemplatedEmail(
+        "subscription_reactivated_customer",
+        company.email,
+        company.name || company.email,
+        {
+          customerName: company.name || (company as any).firstName || "Customer",
+          subscriptionName,
+        },
+        (company as any).preferredLanguage || "en",
+        undefined,
+        undefined,
+        company.id
+      );
+      
+      // Send reactivation email to admins
+      const admins = await storage.getAllCompanies();
+      const adminUsers = admins.filter((c: Company) => c.isAdmin && c.email);
+      for (const admin of adminUsers) {
+        sendTemplatedEmail(
+          "subscription_reactivated_admin",
+          admin.email,
+          admin.name || admin.email,
+          {
+            customerName: company.name || (company as any).firstName || "Customer",
+            customerEmail: company.email,
+            subscriptionName,
+          },
+          admin.preferredLanguage || "en"
+        );
+      }
 
       res.json({ subscription: reactivated });
     } catch (error) {
