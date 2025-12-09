@@ -331,26 +331,118 @@ export default function AdminInvoices() {
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0" align="end">
-              <CalendarComponent
-                initialFocus
-                mode="range"
-                defaultMonth={statsDateRange?.from}
-                selected={statsDateRange}
-                onSelect={setStatsDateRange}
-                numberOfMonths={2}
-              />
-              {statsDateRange?.from && (
-                <div className="p-2 border-t">
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="w-full"
-                    onClick={() => setStatsDateRange(undefined)}
+              <div className="flex">
+                <div className="border-r p-2 space-y-1">
+                  <p className="text-xs font-medium text-muted-foreground px-2 py-1">{t("presets")}</p>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start text-left"
+                    onClick={() => {
+                      const now = new Date();
+                      setStatsDateRange({ from: now, to: now });
+                    }}
                   >
-                    {t("clearFilter")}
+                    {t("today")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start text-left"
+                    onClick={() => {
+                      const now = new Date();
+                      const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+                      setStatsDateRange({ from: weekAgo, to: now });
+                    }}
+                  >
+                    {t("thisWeek")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start text-left"
+                    onClick={() => {
+                      const now = new Date();
+                      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+                      setStatsDateRange({ from: monthStart, to: now });
+                    }}
+                  >
+                    {t("thisMonth")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start text-left"
+                    onClick={() => {
+                      const now = new Date();
+                      const quarterStart = new Date(now.getFullYear(), Math.floor(now.getMonth() / 3) * 3, 1);
+                      setStatsDateRange({ from: quarterStart, to: now });
+                    }}
+                  >
+                    {t("thisQuarter")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start text-left"
+                    onClick={() => {
+                      const now = new Date();
+                      const currentQuarter = Math.floor(now.getMonth() / 3);
+                      const prevQuarter = currentQuarter === 0 ? 3 : currentQuarter - 1;
+                      const year = currentQuarter === 0 ? now.getFullYear() - 1 : now.getFullYear();
+                      const prevQuarterStart = new Date(year, prevQuarter * 3, 1);
+                      const prevQuarterEnd = new Date(year, prevQuarter * 3 + 3, 0);
+                      setStatsDateRange({ from: prevQuarterStart, to: prevQuarterEnd });
+                    }}
+                  >
+                    {t("previousQuarter")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start text-left"
+                    onClick={() => {
+                      const now = new Date();
+                      const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 6, 1);
+                      setStatsDateRange({ from: sixMonthsAgo, to: now });
+                    }}
+                  >
+                    {t("last6Months")}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full justify-start text-left"
+                    onClick={() => {
+                      const now = new Date();
+                      const yearStart = new Date(now.getFullYear(), 0, 1);
+                      setStatsDateRange({ from: yearStart, to: now });
+                    }}
+                  >
+                    {t("thisYear")}
                   </Button>
                 </div>
-              )}
+                <div>
+                  <CalendarComponent
+                    initialFocus
+                    mode="range"
+                    defaultMonth={statsDateRange?.from}
+                    selected={statsDateRange}
+                    onSelect={setStatsDateRange}
+                    numberOfMonths={2}
+                  />
+                </div>
+              </div>
+              <div className="p-2 border-t">
+                <Button 
+                  variant="ghost" 
+                  size="sm" 
+                  className="w-full"
+                  onClick={() => setStatsDateRange(undefined)}
+                >
+                  {t("clearFilter")}
+                </Button>
+              </div>
             </PopoverContent>
           </Popover>
         </div>
