@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Package, Check, Star, AlertTriangle, Calendar, CreditCard, Clock, ArrowUp } from "lucide-react";
+import { Package, Check, Star, AlertTriangle, AlertCircle, Calendar, CreditCard, Clock, ArrowUp } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
@@ -487,7 +487,15 @@ export default function Subscriptions() {
                     </p>
                   </div>
                 )}
-                <p className="text-destructive font-medium">{t("allCreditsWillBeDeleted")}</p>
+                <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-3 mt-3">
+                  <p className="text-destructive font-bold flex items-center gap-2">
+                    <AlertCircle className="h-4 w-4" />
+                    {t("immediateCreditsRemoval")}
+                  </p>
+                  <p className="text-sm text-destructive/80 mt-1">
+                    {activeSubscription?.creditsPerMonth} {t("creditsWillBeRemovedNow")}
+                  </p>
+                </div>
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
