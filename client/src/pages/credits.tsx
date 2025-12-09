@@ -425,30 +425,42 @@ function PricingCard({
           </div>
         </div>
         
-        <ul className="space-y-3 text-sm mb-6 flex-1">
+        <ul className="space-y-2 text-sm mb-6 flex-1">
           <li className="flex items-center gap-3">
             <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
               <Check className="h-3 w-3 text-green-500" />
             </div>
-            <span>{t("validForever")}</span>
+            <span>{t("creditsNeverExpire")}</span>
           </li>
           <li className="flex items-center gap-3">
             <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
               <Check className="h-3 w-3 text-green-500" />
             </div>
-            <span>{t("instantDelivery")}</span>
+            <span>{t("whatsappSupport")}</span>
           </li>
           <li className="flex items-center gap-3">
             <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
               <Check className="h-3 w-3 text-green-500" />
             </div>
-            <span>{t("fullApiAccess")}</span>
+            <span>{t("highestQualityService")}</span>
           </li>
           <li className="flex items-center gap-3">
             <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
               <Check className="h-3 w-3 text-green-500" />
             </div>
-            <span>{t("prioritySupport")}</span>
+            <span>{t("moreClients")}</span>
+          </li>
+          <li className="flex items-center gap-3">
+            <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+              <Check className="h-3 w-3 text-green-500" />
+            </div>
+            <span>{t("bestSolutionsVip")}</span>
+          </li>
+          <li className="flex items-center gap-3">
+            <div className="w-5 h-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+              <Check className="h-3 w-3 text-green-500" />
+            </div>
+            <span>{t("lowPrices")}</span>
           </li>
         </ul>
         
