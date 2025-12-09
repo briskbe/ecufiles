@@ -427,7 +427,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     <div className="min-h-screen bg-background text-foreground flex overflow-hidden">
       {isSidebarOpen && (
         <div 
-          className="fixed inset-0 z-40 bg-black/50 lg:hidden" 
+          className="fixed inset-0 z-40 bg-black/50 xl:hidden" 
           onClick={closeSidebar}
           data-testid="sidebar-overlay"
         />
@@ -435,14 +435,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <aside 
         className={`fixed inset-y-0 left-0 z-50 w-72 bg-sidebar border-r border-sidebar-border transition-transform duration-300 ease-in-out ${
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
-        } lg:relative lg:translate-x-0`}
+        } xl:relative xl:translate-x-0`}
       >
         <div className="h-full flex flex-col">
           <div className="h-16 flex items-center justify-between px-6 border-b border-sidebar-border">
             <a href="/" className="flex items-center gap-2" data-testid="link-logo-home">
               <img src={logoUrl} alt="HP Chiptuning Files" className="h-5 w-auto object-contain" />
             </a>
-            <Button variant="ghost" size="icon" className="lg:hidden" onClick={closeSidebar} data-testid="button-close-sidebar">
+            <Button variant="ghost" size="icon" className="xl:hidden" onClick={closeSidebar} data-testid="button-close-sidebar">
               <X className="h-5 w-5" />
             </Button>
           </div>
@@ -518,7 +518,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <header className="h-16 flex items-center justify-between px-4 md:px-6 border-b border-border bg-background/50 backdrop-blur-md sticky top-0 z-40">
-          <Button variant="ghost" size="icon" className="lg:hidden" onClick={toggleSidebar} data-testid="button-menu">
+          <Button variant="ghost" size="icon" className="xl:hidden" onClick={toggleSidebar} data-testid="button-menu">
             <Menu className="h-5 w-5" />
           </Button>
 

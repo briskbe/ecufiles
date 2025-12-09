@@ -266,7 +266,7 @@ export default function AdminDashboard() {
               variant="outline"
               data-testid="date-range-picker"
               className={cn(
-                "w-[280px] justify-start text-left font-normal",
+                "w-full sm:w-[280px] justify-start text-left font-normal",
                 !dateRange && "text-muted-foreground"
               )}
             >
