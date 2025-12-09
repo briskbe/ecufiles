@@ -215,7 +215,7 @@ export default function AdminDashboard() {
 
     const fetchOrders = async () => {
       try {
-        const res = await fetch("/api/admin/orders", { credentials: "include" });
+        const res = await fetch("/api/admin/orders-with-company", { credentials: "include" });
         if (res.ok) {
           const data = await res.json();
           setOrders(data);
@@ -358,6 +358,66 @@ export default function AdminDashboard() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Prominent Pending Orders Block */}
+      {stats.pendingOrders > 0 && (
+        <Card className="bg-gradient-to-r from-orange-500/10 to-amber-500/10 border-orange-500/30" data-testid="pending-orders-alert">
+          <CardContent className="p-6">
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div className="flex items-center gap-4">
+                <div className="h-14 w-14 rounded-full bg-orange-500/20 flex items-center justify-center">
+                  <Activity className="h-7 w-7 text-orange-500" />
+                </div>
+                <div>
+                  <h3 className="text-xl font-bold flex items-center gap-2">
+                    <span className="h-3 w-3 rounded-full bg-orange-500 animate-pulse" />
+                    {stats.pendingOrders} {(t as any)("customersWaiting") || "Customers Waiting"}
+                  </h3>
+                  <p className="text-muted-foreground">
+                    {(t as any)("pendingFileServicesNeedAttention") || "Pending file services need your attention"}
+                  </p>
+                </div>
+              </div>
+              <Link href="/admin/file-services">
+                <Button className="bg-orange-500 hover:bg-orange-600" data-testid="button-view-pending">
+                  {(t as any)("viewPendingOrders") || "View Pending Orders"}
+                  <ChevronRight className="h-4 w-4 ml-2" />
+                </Button>
+              </Link>
+            </div>
+            
+            {/* Quick list of pending orders */}
+            {orders.filter(o => o.status === 'pending').length > 0 && (
+              <div className="mt-4 pt-4 border-t border-orange-500/20">
+                <p className="text-sm font-medium text-muted-foreground mb-2">{(t as any)("recentPendingOrders") || "Recent pending orders"}:</p>
+                <div className="space-y-2">
+                  {orders
+                    .filter(o => o.status === 'pending')
+                    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+                    .slice(0, 5)
+                    .map(order => (
+                      <Link key={order.id} href={`/admin/file-services/${order.id}`}>
+                        <div className="flex items-center justify-between p-2 rounded-lg bg-background/50 hover:bg-background/80 cursor-pointer transition-colors" data-testid={`pending-order-${order.id}`}>
+                          <div className="flex items-center gap-3">
+                            <FileCode className="h-4 w-4 text-orange-500" />
+                            <div>
+                              <p className="font-medium text-sm">#{order.id} - {order.vehicleMake} {order.vehicleModel}</p>
+                              <p className="text-xs text-muted-foreground">{order.company?.name || order.company?.email || `Company #${order.companyId}`}</p>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-xs text-muted-foreground">{formatDate(order.createdAt)}</span>
+                            <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                          </div>
+                        </div>
+                      </Link>
+                    ))}
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
 
       <div className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-2">

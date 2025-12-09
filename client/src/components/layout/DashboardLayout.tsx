@@ -98,7 +98,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     const fetchPendingOrders = async () => {
       if (!user?.isAdmin) return;
       try {
-        const res = await fetch("/api/admin/file-orders", { credentials: "include" });
+        const res = await fetch("/api/admin/orders", { credentials: "include" });
         if (res.ok) {
           const orders = await res.json();
           const pendingCount = orders.filter((order: any) => order.status === "pending").length;
@@ -109,7 +109,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       }
     };
     fetchPendingOrders();
-    const interval = setInterval(fetchPendingOrders, 60000);
+    const interval = setInterval(fetchPendingOrders, 30000);
     return () => clearInterval(interval);
   }, [user?.isAdmin]);
 
@@ -146,22 +146,26 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     let reconnectTimeout: NodeJS.Timeout;
 
     const playNotificationSound = () => {
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      const oscillator = audioContext.createOscillator();
-      const gainNode = audioContext.createGain();
-      
-      oscillator.connect(gainNode);
-      gainNode.connect(audioContext.destination);
-      
-      oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
-      oscillator.frequency.setValueAtTime(1100, audioContext.currentTime + 0.1);
-      oscillator.frequency.setValueAtTime(880, audioContext.currentTime + 0.2);
-      
-      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-      
-      oscillator.start(audioContext.currentTime);
-      oscillator.stop(audioContext.currentTime + 0.5);
+      try {
+        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const oscillator = audioContext.createOscillator();
+        const gainNode = audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(audioContext.destination);
+        
+        oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
+        oscillator.frequency.setValueAtTime(1100, audioContext.currentTime + 0.1);
+        oscillator.frequency.setValueAtTime(880, audioContext.currentTime + 0.2);
+        
+        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+        
+        oscillator.start(audioContext.currentTime);
+        oscillator.stop(audioContext.currentTime + 0.5);
+      } catch (e) {
+        console.log("Audio notification failed:", e);
+      }
     };
 
     const showBrowserNotification = (data: any) => {
