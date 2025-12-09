@@ -442,14 +442,33 @@ export default function AdminInvoices() {
                         </TableCell>
                         <TableCell>
                           {invoice.pdfUrl && (
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              onClick={() => window.open(invoice.pdfUrl!, "_blank")}
-                              data-testid={`button-download-${invoice.id}`}
-                            >
-                              <ExternalLink className="h-4 w-4" />
-                            </Button>
+                            <div className="flex gap-1">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => {
+                                  const link = document.createElement('a');
+                                  link.href = invoice.pdfUrl!;
+                                  link.download = `${invoice.invoiceNumber}.pdf`;
+                                  document.body.appendChild(link);
+                                  link.click();
+                                  document.body.removeChild(link);
+                                }}
+                                data-testid={`button-download-${invoice.id}`}
+                                title={t("download")}
+                              >
+                                <Download className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => window.open(invoice.pdfUrl!, "_blank")}
+                                data-testid={`button-view-${invoice.id}`}
+                                title={t("view")}
+                              >
+                                <ExternalLink className="h-4 w-4" />
+                              </Button>
+                            </div>
                           )}
                         </TableCell>
                       </TableRow>
