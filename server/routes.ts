@@ -4471,7 +4471,7 @@ Guidelines:
         if (currentSubscription.packageId === packageId) {
           console.log(`Upgrade already processed for subscription ${currentSubscriptionId}`);
           const subscription = await storage.getCompanySubscription(company.id);
-          return res.json({ processed: false, subscription });
+          return res.json({ processed: true, subscription });
         }
         
         console.log(`Processing pending upgrade payment ${payment.id} for company ${company.id}`);
