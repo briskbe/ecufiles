@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { getCarLogoUrl } from "@/lib/car-logos";
 import { formatDate } from "@/lib/date-utils";
 import confetti from "canvas-confetti";
+import { useFileOrderUpdates } from "@/hooks/useFileOrderUpdates";
 
 interface FileOrder {
   id: number;
@@ -35,6 +36,37 @@ export default function FileHistory() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [showPaymentSuccess, setShowPaymentSuccess] = useState(false);
+
+  const fetchFiles = useCallback(async () => {
+    try {
+      const res = await fetch("/api/files", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        setFiles(data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch files:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const handleOrderUpdate = useCallback((update: any) => {
+    if (update.type === "order_completed" || update.type === "order_status_updated") {
+      fetchFiles();
+      
+      if (update.type === "order_completed") {
+        confetti({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#22c55e", "#16a34a", "#15803d", "#fbbf24", "#f59e0b"],
+        });
+      }
+    }
+  }, [fetchFiles]);
+
+  useFileOrderUpdates(handleOrderUpdate);
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
@@ -68,21 +100,8 @@ export default function FileHistory() {
   }, []);
 
   useEffect(() => {
-    const fetchFiles = async () => {
-      try {
-        const res = await fetch("/api/files", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          setFiles(data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch files:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
     fetchFiles();
-  }, []);
+  }, [fetchFiles]);
 
   const filteredFiles = files.filter((file) => {
     const searchLower = searchTerm.toLowerCase();

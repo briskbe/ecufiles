@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { getCarLogoUrl } from "@/lib/car-logos";
 import { formatDate } from "@/lib/date-utils";
+import { useFileOrderUpdates } from "@/hooks/useFileOrderUpdates";
 import { 
   FileCode, 
   Clock, 
@@ -76,47 +77,54 @@ export default function Dashboard() {
   });
   const [pendingFiles, setPendingFiles] = useState<FileOrder[]>([]);
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const [filesRes, updatesRes, ticketsRes] = await Promise.all([
-          fetch("/api/files", { credentials: "include" }),
-          fetch("/api/system-updates", { credentials: "include" }),
-          fetch("/api/tickets", { credentials: "include" })
-        ]);
+  const fetchData = useCallback(async () => {
+    try {
+      const [filesRes, updatesRes, ticketsRes] = await Promise.all([
+        fetch("/api/files", { credentials: "include" }),
+        fetch("/api/system-updates", { credentials: "include" }),
+        fetch("/api/tickets", { credentials: "include" })
+      ]);
+      
+      if (filesRes.ok) {
+        const data = await filesRes.json();
+        setRecentFiles(data.slice(0, 5));
+        const inProgress = data.filter((f: FileOrder) => f.status === "pending" || f.status === "processing");
+        setPendingFiles(inProgress);
         
-        if (filesRes.ok) {
-          const data = await filesRes.json();
-          setRecentFiles(data.slice(0, 5));
-          const inProgress = data.filter((f: FileOrder) => f.status === "pending" || f.status === "processing");
-          setPendingFiles(inProgress);
-          
-          let openTicketsCount = 0;
-          if (ticketsRes.ok) {
-            const ticketsData = await ticketsRes.json();
-            openTicketsCount = ticketsData.filter((t: any) => t.status === "open" || t.status === "in_progress").length;
-          }
-          
-          setStats({
-            total: data.length,
-            processing: inProgress.length,
-            openTickets: openTicketsCount
-          });
+        let openTicketsCount = 0;
+        if (ticketsRes.ok) {
+          const ticketsData = await ticketsRes.json();
+          openTicketsCount = ticketsData.filter((t: any) => t.status === "open" || t.status === "in_progress").length;
         }
         
-        if (updatesRes.ok) {
-          const updatesData = await updatesRes.json();
-          setAllUpdates(updatesData);
-          setSystemUpdates(updatesData.slice(0, 2));
-        }
-      } catch (error) {
-        console.error("Failed to fetch data:", error);
-      } finally {
-        setIsLoading(false);
+        setStats({
+          total: data.length,
+          processing: inProgress.length,
+          openTickets: openTicketsCount
+        });
       }
-    };
-    fetchData();
+      
+      if (updatesRes.ok) {
+        const updatesData = await updatesRes.json();
+        setAllUpdates(updatesData);
+        setSystemUpdates(updatesData.slice(0, 2));
+      }
+    } catch (error) {
+      console.error("Failed to fetch data:", error);
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
+
+  const handleOrderUpdate = useCallback(() => {
+    fetchData();
+  }, [fetchData]);
+
+  useFileOrderUpdates(handleOrderUpdate);
+
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
 
   const formatTimeAgo = (dateStr: string) => {
     const date = new Date(dateStr);

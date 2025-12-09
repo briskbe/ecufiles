@@ -27,6 +27,19 @@ import type { Company, EmailType } from "@shared/schema";
 import { generateInvoicePdf } from "./invoice-pdf";
 
 const adminWebSocketClients = new Set<WebSocket>();
+const customerWebSocketClients = new Map<number, Set<WebSocket>>();
+
+function broadcastToCustomer(companyId: number, message: object) {
+  const clients = customerWebSocketClients.get(companyId);
+  if (clients) {
+    const data = JSON.stringify(message);
+    clients.forEach((client) => {
+      if (client.readyState === WebSocket.OPEN) {
+        client.send(data);
+      }
+    });
+  }
+}
 
 // Helper function to send templated emails
 async function sendTemplatedEmail(
@@ -1081,6 +1094,15 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Order not found" });
       }
 
+      // Broadcast status update to customer
+      broadcastToCustomer(order.companyId, {
+        type: "order_status_updated",
+        orderId: order.id,
+        vehicleMake: order.vehicleMake,
+        vehicleModel: order.vehicleModel,
+        status: order.status,
+      });
+
       res.json(order);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
@@ -1125,6 +1147,15 @@ export async function registerRoutes(
           type: "order_completed",
           isRead: false,
           relatedId: completedOrder.id,
+        });
+        
+        // Broadcast real-time update to customer
+        broadcastToCustomer(completedOrder.companyId, {
+          type: "order_completed",
+          orderId: completedOrder.id,
+          vehicleMake: completedOrder.vehicleMake,
+          vehicleModel: completedOrder.vehicleModel,
+          status: "completed",
         });
         
         // Send order_completed_customer email
@@ -3251,6 +3282,56 @@ export async function registerRoutes(
     ws.on("error", (error) => {
       console.error("WebSocket error:", error);
       adminWebSocketClients.delete(ws);
+    });
+  });
+
+  // WebSocket server for customer real-time notifications
+  const customerWss = new WebSocketServer({ server: httpServer, path: "/ws/customer" });
+  
+  customerWss.on("connection", (ws, req) => {
+    let companyId: number | null = null;
+    
+    ws.on("message", (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        if (message.type === "auth" && message.companyId) {
+          companyId = parseInt(message.companyId);
+          if (!customerWebSocketClients.has(companyId)) {
+            customerWebSocketClients.set(companyId, new Set());
+          }
+          customerWebSocketClients.get(companyId)!.add(ws);
+          console.log(`Customer WebSocket client connected for company ${companyId}`);
+          ws.send(JSON.stringify({ type: "connected", companyId }));
+        }
+      } catch (e) {
+        console.error("Error parsing WebSocket message:", e);
+      }
+    });
+    
+    ws.on("close", () => {
+      if (companyId !== null) {
+        const clients = customerWebSocketClients.get(companyId);
+        if (clients) {
+          clients.delete(ws);
+          if (clients.size === 0) {
+            customerWebSocketClients.delete(companyId);
+          }
+        }
+        console.log(`Customer WebSocket client disconnected for company ${companyId}`);
+      }
+    });
+    
+    ws.on("error", (error) => {
+      console.error("Customer WebSocket error:", error);
+      if (companyId !== null) {
+        const clients = customerWebSocketClients.get(companyId);
+        if (clients) {
+          clients.delete(ws);
+          if (clients.size === 0) {
+            customerWebSocketClients.delete(companyId);
+          }
+        }
+      }
     });
   });
 
