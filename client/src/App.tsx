@@ -9,6 +9,8 @@ import NotFound from "@/pages/not-found";
 
 import LandingPage from "@/pages/landing";
 import AuthPage from "@/pages/auth";
+import ForgotPassword from "@/pages/forgot-password";
+import ResetPassword from "@/pages/reset-password";
 import Dashboard from "@/pages/dashboard";
 import NewFile from "@/pages/new-file";
 import FileHistory from "@/pages/files";
@@ -50,6 +52,8 @@ function Router() {
     <Switch>
       <Route path="/" component={LandingPage} />
       <Route path="/auth" component={AuthPage} />
+      <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/reset-password" component={ResetPassword} />
       
       <Route path="/dashboard">
         <RequireAuth>

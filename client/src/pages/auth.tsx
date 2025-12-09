@@ -653,7 +653,7 @@ export default function AuthPage() {
               <div className="flex items-center justify-between">
                 <Label htmlFor="password">{t("password")} *</Label>
                 {!isRegister && (
-                  <a href="#" className="text-sm text-primary hover:underline">{t("forgotPassword")}</a>
+                  <Link href="/forgot-password" className="text-sm text-primary hover:underline" data-testid="link-forgot-password">{t("forgotPassword")}</Link>
                 )}
               </div>
               <div className="relative">
