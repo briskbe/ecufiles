@@ -235,6 +235,7 @@ export default function AuthPage() {
   const [lastName, setLastName] = useState("");
   const [country, setCountry] = useState("");
   const [street, setStreet] = useState("");
+  const [streetHasNumber, setStreetHasNumber] = useState(false);
   const [houseNumber, setHouseNumber] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [city, setCity] = useState("");
@@ -511,9 +512,17 @@ export default function AuthPage() {
                       required 
                       className="bg-muted/50"
                       value={street}
-                      onChange={(e) => setStreet(e.target.value)}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        const hasNumbers = /\d/.test(value);
+                        setStreetHasNumber(hasNumbers);
+                        setStreet(value.replace(/\d/g, ''));
+                      }}
                       data-testid="input-street"
                     />
+                    {streetHasNumber && (
+                      <p className="text-xs text-amber-600">{t("streetNumberWarning")}</p>
+                    )}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="houseNumber">{t("houseNumber")} *</Label>
