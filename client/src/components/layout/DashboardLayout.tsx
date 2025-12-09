@@ -256,7 +256,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     };
 
     const showBrowserNotification = (data: any) => {
-      if (Notification.permission === "granted") {
+      if (typeof Notification !== "undefined" && Notification.permission === "granted") {
         new Notification("New File Request!", {
           body: `${data.vehicle} - ${data.service}\nFrom: ${data.company}`,
           icon: "/favicon.ico",
@@ -297,7 +297,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     };
 
     // Request notification permission
-    if (Notification.permission === "default") {
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
       Notification.requestPermission();
     }
 
