@@ -1,12 +1,22 @@
 // Gmail Integration - Using Replit Gmail Connector
 import { google } from 'googleapis';
 
-let connectionSettings: any;
+let connectionSettings: any = null;
+
+// Clear cached connection settings (call when reconnecting)
+export function clearConnectionCache() {
+  connectionSettings = null;
+  console.log('[Gmail] Connection cache cleared');
+}
 
 async function getAccessToken() {
+  // Always fetch fresh if no cached settings or if expired
   if (connectionSettings && connectionSettings.settings?.expires_at && new Date(connectionSettings.settings.expires_at).getTime() > Date.now()) {
     return connectionSettings.settings?.access_token || connectionSettings.settings?.oauth?.credentials?.access_token;
   }
+  
+  // Clear any stale cache
+  connectionSettings = null;
   
   const hostname = process.env.REPLIT_CONNECTORS_HOSTNAME;
   const xReplitToken = process.env.REPL_IDENTITY 
