@@ -2855,5 +2855,57 @@ Guidelines:
     }
   });
 
+  app.get("/api/admin/billing-settings", isAdmin, async (req, res) => {
+    try {
+      const settings = await storage.getBillingSettings();
+      res.json(settings || {});
+    } catch (error) {
+      console.error("Error fetching billing settings:", error);
+      res.status(500).json({ message: "Failed to fetch billing settings" });
+    }
+  });
+
+  app.put("/api/admin/billing-settings", isAdmin, async (req, res) => {
+    try {
+      const updated = await storage.updateBillingSettings(req.body);
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating billing settings:", error);
+      res.status(500).json({ message: "Failed to update billing settings" });
+    }
+  });
+
+  app.put("/api/admin/profile", isAdmin, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+      const { firstName, lastName, email, phone, preferredLanguage, currentPassword, newPassword } = req.body;
+      
+      const company = await storage.getCompany(userId);
+      if (!company) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const updateData: any = { firstName, lastName, email, phone, preferredLanguage };
+      
+      if (newPassword && currentPassword) {
+        const bcrypt = await import("bcrypt");
+        const isValid = await bcrypt.compare(currentPassword, company.password);
+        if (!isValid) {
+          return res.status(400).json({ message: "Current password is incorrect" });
+        }
+        updateData.password = await bcrypt.hash(newPassword, 10);
+      }
+
+      const updated = await storage.updateCompanyProfile(userId, updateData);
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating admin profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
   return httpServer;
 }

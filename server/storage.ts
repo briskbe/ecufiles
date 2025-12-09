@@ -18,6 +18,7 @@ import {
   emailTemplateTranslations,
   sentMails,
   invoices,
+  billingSettings,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -55,7 +56,9 @@ import {
   type SentMail,
   type InsertSentMail,
   type Invoice,
-  type InsertInvoice
+  type InsertInvoice,
+  type BillingSettings,
+  type InsertBillingSettings
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -186,6 +189,9 @@ export interface IStorage {
   getAllInvoices(): Promise<Invoice[]>;
   getNextInvoiceNumber(): Promise<string>;
   updateInvoicePdfUrl(id: number, pdfUrl: string): Promise<Invoice | undefined>;
+  
+  getBillingSettings(): Promise<BillingSettings | undefined>;
+  updateBillingSettings(data: Partial<InsertBillingSettings>): Promise<BillingSettings | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1000,6 +1006,29 @@ export class DatabaseStorage implements IStorage {
       .where(eq(invoices.id, id))
       .returning();
     return updated || undefined;
+  }
+
+  async getBillingSettings(): Promise<BillingSettings | undefined> {
+    const [settings] = await db.select().from(billingSettings).limit(1);
+    return settings || undefined;
+  }
+
+  async updateBillingSettings(data: Partial<InsertBillingSettings>): Promise<BillingSettings | undefined> {
+    const existing = await this.getBillingSettings();
+    if (existing) {
+      const [updated] = await db
+        .update(billingSettings)
+        .set({ ...data, updatedAt: new Date() })
+        .where(eq(billingSettings.id, existing.id))
+        .returning();
+      return updated || undefined;
+    } else {
+      const [created] = await db
+        .insert(billingSettings)
+        .values(data as InsertBillingSettings)
+        .returning();
+      return created;
+    }
   }
 }
 

@@ -529,3 +529,30 @@ export const insertInvoiceSchema = createInsertSchema(invoices).omit({
 
 export type InsertInvoice = z.infer<typeof insertInvoiceSchema>;
 export type Invoice = typeof invoices.$inferSelect;
+
+export const billingSettings = pgTable("billing_settings", {
+  id: serial("id").primaryKey(),
+  companyName: text("company_name").notNull().default("ECU Group BV"),
+  vatNumber: text("vat_number").notNull().default("BE1021559062"),
+  street: text("street").notNull().default("Jan Habexlaan 17/17"),
+  postalCode: text("postal_code").notNull().default("3600"),
+  city: text("city").notNull().default("Genk"),
+  country: text("country").notNull().default("Belgium"),
+  email: text("email"),
+  phone: text("phone"),
+  website: text("website"),
+  iban: text("iban"),
+  bic: text("bic"),
+  bankName: text("bank_name"),
+  invoicePrefix: text("invoice_prefix").notNull().default("INV"),
+  invoiceFooter: text("invoice_footer"),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertBillingSettingsSchema = createInsertSchema(billingSettings).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export type InsertBillingSettings = z.infer<typeof insertBillingSettingsSchema>;
+export type BillingSettings = typeof billingSettings.$inferSelect;

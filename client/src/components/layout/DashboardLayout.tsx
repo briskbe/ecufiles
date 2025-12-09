@@ -507,8 +507,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>{t("myAccount")}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <DropdownMenuItem>{t("profile")}</DropdownMenuItem>
-                <DropdownMenuItem>{t("billing")}</DropdownMenuItem>
+                <Link href="/admin/profile">
+                  <DropdownMenuItem data-testid="menu-profile">{t("profile")}</DropdownMenuItem>
+                </Link>
+                <Link href="/admin/billing">
+                  <DropdownMenuItem data-testid="menu-billing">{t("billing")}</DropdownMenuItem>
+                </Link>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem className="text-destructive" onClick={logout} data-testid="button-logout">
                   <LogOut className="mr-2 h-4 w-4" />
