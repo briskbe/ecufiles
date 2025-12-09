@@ -520,7 +520,7 @@ export default function AuthPage() {
                       }}
                       data-testid="input-street"
                     />
-                    {streetHasNumber && (
+                    {streetHasNumber && !houseNumber && (
                       <p className="text-xs text-amber-600">{t("streetNumberWarning")}</p>
                     )}
                   </div>
