@@ -5107,5 +5107,132 @@ Guidelines:
     }
   });
 
+  // Admin endpoint to seed ALL production data (tuning groups, options, credit packages, subscription packages, opening hours)
+  app.post("/api/admin/seed-production-data", isAdmin, async (req, res) => {
+    try {
+      const results = { 
+        tuningGroups: { created: 0, skipped: 0 },
+        tuningOptions: { created: 0, skipped: 0 },
+        creditPackages: { created: 0, skipped: 0 },
+        subscriptionPackages: { created: 0, skipped: 0 },
+        openingHours: { created: 0, skipped: 0 },
+        errors: [] as string[]
+      };
+
+      // Seed Tuning Groups
+      const tuningGroupSeeds = [
+        { name: 'Car Stage 1', credits: '1.00', description: '', isActive: true, sortOrder: 0, priceEuro: '0.00' },
+        { name: 'Car Stage 2', credits: '2.00', description: '', isActive: true, sortOrder: 1, priceEuro: '0.00' },
+        { name: 'Car Stage 3', credits: '6.00', description: '', isActive: true, sortOrder: 2, priceEuro: '0.00' },
+        { name: 'Car ECO Tuning', credits: '1.00', description: '', isActive: true, sortOrder: 3, priceEuro: '0.00' },
+        { name: 'Standalone options (DPF, AdBlue, EGR, ...)', credits: '0.00', description: '', isActive: true, sortOrder: 4, priceEuro: '0.00' },
+        { name: 'TCU Automatic Stage 1', credits: '1.00', description: '', isActive: true, sortOrder: 5, priceEuro: '0.00' },
+        { name: 'TCU Automatic Stage 2', credits: '1.50', description: '', isActive: true, sortOrder: 6, priceEuro: '0.00' },
+        { name: 'E85 Flexfuel', credits: '2.00', description: '', isActive: true, sortOrder: 7, priceEuro: '0.00' },
+        { name: 'Unlock NO READ ECU', credits: '1.00', description: '', isActive: true, sortOrder: 8, priceEuro: '0.00' },
+        { name: 'Immo Off', credits: '1.00', description: '', isActive: true, sortOrder: 9, priceEuro: '0.00' },
+        { name: 'Original file request', credits: '0.50', description: '', isActive: true, sortOrder: 10, priceEuro: '0.00' },
+        { name: 'Back to stock', credits: '0.50', description: '', isActive: true, sortOrder: 11, priceEuro: '0.00' },
+      ];
+
+      const existingGroups = await storage.getAllTuningGroups();
+      for (const seed of tuningGroupSeeds) {
+        if (!existingGroups.find(g => g.name === seed.name)) {
+          await storage.createTuningGroup(seed);
+          results.tuningGroups.created++;
+        } else {
+          results.tuningGroups.skipped++;
+        }
+      }
+
+      // Seed Tuning Options
+      const tuningOptionSeeds = [
+        { name: 'DPF/OPF', credits: '1.00', priceEuro: '55.00', description: 'DPF Removal. Please provide the complete DTC codes stored in the system.', isActive: true, sortOrder: 0 },
+        { name: 'EGR Block/Remove', credits: '0.50', priceEuro: '27.50', description: 'Modify the ECU to disable or block the EGR system.', isActive: true, sortOrder: 1 },
+        { name: 'DPF & EGR', credits: '1.20', priceEuro: '66.00', description: 'DPF + EGR Removal. Please provide the full DTC codes.', isActive: true, sortOrder: 3 },
+        { name: 'MAF Removal', credits: '0.50', priceEuro: '27.50', description: 'If possible.', isActive: true, sortOrder: 4 },
+        { name: 'Vmax', credits: '0.50', priceEuro: '27.50', description: 'Removal of maximum speed limit.', isActive: true, sortOrder: 5 },
+        { name: 'DTC/P-code remove', credits: '0.50', priceEuro: '27.50', description: 'Clear DTC or P-code from the ECU.', isActive: true, sortOrder: 6 },
+      ];
+
+      const existingOptions = await storage.getAllTuningOptions();
+      for (const seed of tuningOptionSeeds) {
+        if (!existingOptions.find(o => o.name === seed.name)) {
+          await storage.createTuningOption(seed);
+          results.tuningOptions.created++;
+        } else {
+          results.tuningOptions.skipped++;
+        }
+      }
+
+      // Seed Credit Packages
+      const creditPackageSeeds = [
+        { credits: 1, pricePerCredit: '55.00', totalPrice: '55.00', isPopular: false, isActive: true, sortOrder: 0, discountPercent: 0 },
+        { credits: 2, pricePerCredit: '55.00', totalPrice: '110.00', isPopular: false, isActive: true, sortOrder: 1, discountPercent: 5 },
+        { credits: 5, pricePerCredit: '55.00', totalPrice: '275.00', isPopular: false, isActive: true, sortOrder: 2, discountPercent: 10 },
+        { credits: 10, pricePerCredit: '55.00', totalPrice: '550.00', isPopular: true, isActive: true, sortOrder: 3, discountPercent: 15 },
+        { credits: 25, pricePerCredit: '55.00', totalPrice: '1375.00', isPopular: false, isActive: true, sortOrder: 4, discountPercent: 20 },
+        { credits: 50, pricePerCredit: '55.00', totalPrice: '2750.00', isPopular: false, isActive: true, sortOrder: 5, discountPercent: 25 },
+        { credits: 100, pricePerCredit: '55.00', totalPrice: '5500.00', isPopular: false, isActive: true, sortOrder: 6, discountPercent: 30 },
+      ];
+
+      const existingPackages = await storage.getAllCreditPackages();
+      for (const seed of creditPackageSeeds) {
+        if (!existingPackages.find(p => p.credits === seed.credits)) {
+          await storage.createCreditPackage(seed);
+          results.creditPackages.created++;
+        } else {
+          results.creditPackages.skipped++;
+        }
+      }
+
+      // Seed Subscription Packages
+      const subscriptionPackageSeeds = [
+        { name: 'Basic', description: 'Basic plan for hobby tuners', creditsPerMonth: 10, monthlyPrice: '299.00', includedServices: ['Stage 1 tuning', 'Stage 2 tuning', 'Options (DPF, Adblue, Flexfuel, ...)'], isPopular: false, isActive: true, sortOrder: 0, regularPrice: '550.00', minCommitment3Months: true, minCommitment6Months: true, minCommitment12Months: true, annualDiscountPercent: 10 },
+        { name: 'Pro', description: 'Pro plan for existing tuning companies', creditsPerMonth: 20, monthlyPrice: '549.00', includedServices: ['Stage 1 tuning', 'Stage 2 tuning', 'Options (DPF, Adblue, Flexfuel, ...)'], isPopular: false, isActive: true, sortOrder: 1, regularPrice: '1100.00', minCommitment3Months: true, minCommitment6Months: true, minCommitment12Months: true, annualDiscountPercent: 10 },
+        { name: 'Unlimited', description: 'Unlimited everything subscription', creditsPerMonth: 200, monthlyPrice: '1499.00', includedServices: ['Stage 1 tuning', 'Stage 2 tuning', 'Options (DPF, Adblue, Flexfuel, ...)', 'Heavy Duty Vehicles included', 'Coding'], isPopular: true, isActive: true, sortOrder: 2, regularPrice: '11000.00', minCommitment3Months: true, minCommitment6Months: true, minCommitment12Months: true, annualDiscountPercent: 10 },
+      ];
+
+      const existingSubPackages = await storage.getAllSubscriptionPackages();
+      for (const seed of subscriptionPackageSeeds) {
+        if (!existingSubPackages.find(p => p.name === seed.name)) {
+          await storage.createSubscriptionPackage(seed);
+          results.subscriptionPackages.created++;
+        } else {
+          results.subscriptionPackages.skipped++;
+        }
+      }
+
+      // Seed Opening Hours
+      const openingHourSeeds = [
+        { dayOfWeek: 1, openTime: '09:00', closeTime: '18:00', isClosed: false },
+        { dayOfWeek: 2, openTime: '09:00', closeTime: '18:00', isClosed: false },
+        { dayOfWeek: 3, openTime: '09:00', closeTime: '18:00', isClosed: false },
+        { dayOfWeek: 4, openTime: '09:00', closeTime: '18:00', isClosed: false },
+        { dayOfWeek: 5, openTime: '09:00', closeTime: '18:00', isClosed: false },
+        { dayOfWeek: 6, openTime: null, closeTime: null, isClosed: false },
+        { dayOfWeek: 0, openTime: null, closeTime: null, isClosed: true },
+      ];
+
+      const existingHours = await storage.getAllOpeningHours();
+      for (const seed of openingHourSeeds) {
+        if (!existingHours.find(h => h.dayOfWeek === seed.dayOfWeek)) {
+          await storage.createOpeningHour(seed as any);
+          results.openingHours.created++;
+        } else {
+          results.openingHours.skipped++;
+        }
+      }
+
+      res.json({
+        message: 'Production data seeded successfully',
+        results
+      });
+    } catch (error: any) {
+      console.error("Error seeding production data:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }
