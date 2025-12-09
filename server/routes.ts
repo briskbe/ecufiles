@@ -262,7 +262,7 @@ export async function registerRoutes(
         "Get Started",
         undefined,
         company.id
-      );
+      ).catch(err => console.error("[EMAIL ERROR] Failed to send account_created email:", err));
       
       req.login(company, (err) => {
         if (err) {
@@ -829,7 +829,7 @@ export async function registerRoutes(
             "View Ticket",
             `${baseUrl}/admin/support`,
             admin.id
-          );
+          ).catch(err => console.error("[EMAIL ERROR] Failed to send ticket_created_file_service email:", err));
         }
         
         if (company) {
@@ -847,7 +847,7 @@ export async function registerRoutes(
             "View Ticket",
             `${baseUrl}/support`,
             company.id
-          );
+          ).catch(err => console.error("[EMAIL ERROR] Failed to send ticket_created_customer email:", err));
         }
         
         res.status(201).json({ ticket, message: "Message sent successfully" });
@@ -1202,7 +1202,7 @@ export async function registerRoutes(
             "Download File",
             `${baseUrl}/file-services`,
             customer.id
-          );
+          ).catch(err => console.error("[EMAIL ERROR] Failed to send order_completed_customer email:", err));
         }
       }
       
@@ -2202,7 +2202,7 @@ export async function registerRoutes(
                 undefined,
                 company.id,
                 [invoiceAttachment]
-              );
+              ).catch(err => console.error("[EMAIL ERROR] Failed to send invoice_email:", err));
               
               console.log(`Invoice ${invoiceNumber} created for subscription payment`);
             } catch (invoiceError) {
@@ -2225,7 +2225,7 @@ export async function registerRoutes(
               undefined,
               undefined,
               company.id
-            );
+            ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_purchased_customer email:", err));
             
             // Send subscription purchased email to admin
             const admins = await storage.getAllCompanies();
@@ -2244,7 +2244,7 @@ export async function registerRoutes(
                   commitmentMonths: commitmentMonths.toString(),
                 },
                 admin.preferredLanguage || "en"
-              );
+              ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_purchased_admin email:", err));
             }
           }
           
@@ -2367,7 +2367,7 @@ export async function registerRoutes(
                     undefined,
                     company.id,
                     [invoiceAttachment]
-                  );
+                  ).catch(err => console.error("[EMAIL ERROR] Failed to send upgrade invoice_email:", err));
                   
                   console.log(`Invoice ${invoiceNumber} created for upgrade payment`);
                 }
@@ -2492,7 +2492,7 @@ export async function registerRoutes(
                     undefined,
                     company.id,
                     [invoiceAttachment]
-                  );
+                  ).catch(err => console.error("[EMAIL ERROR] Failed to send recurring invoice_email:", err));
                   
                   console.log(`Invoice ${invoiceNumber} created for recurring subscription payment`);
                 } catch (invoiceError) {
@@ -2571,7 +2571,7 @@ export async function registerRoutes(
             "View Balance",
             undefined,
             company.id
-          );
+          ).catch(err => console.error("[EMAIL ERROR] Failed to send credits_added email:", err));
           
           // Create invoice for this payment
           try {
@@ -2660,7 +2660,7 @@ export async function registerRoutes(
               undefined,
               company.id,
               [invoiceAttachment]
-            );
+            ).catch(err => console.error("[EMAIL ERROR] Failed to send credits invoice_email:", err));
             
             console.log(`Invoice ${invoiceNumber} created for company ${company.id}`);
           } catch (invoiceError) {
@@ -2821,7 +2821,7 @@ export async function registerRoutes(
           "View Ticket",
           `${baseUrl}/admin/support`,
           admin.id
-        );
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send ticket_created email:", err));
       }
       
       res.status(201).json(ticket);
@@ -3908,7 +3908,7 @@ Guidelines:
         undefined,
         undefined,
         company.id
-      );
+      ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_cancelled_customer email:", err));
       
       // Send cancellation email to admins
       const admins = await storage.getAllCompanies();
@@ -3925,7 +3925,7 @@ Guidelines:
             endDate: endDateFormatted,
           },
           admin.preferredLanguage || "en"
-        );
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_cancelled_admin email:", err));
       }
 
       res.json({ subscription: cancelled, effectiveDate });
@@ -3981,7 +3981,7 @@ Guidelines:
         undefined,
         undefined,
         company.id
-      );
+      ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_reactivated_customer email:", err));
       
       // Send reactivation email to admins
       const admins = await storage.getAllCompanies();
@@ -3997,7 +3997,7 @@ Guidelines:
             subscriptionName,
           },
           admin.preferredLanguage || "en"
-        );
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_reactivated_admin email:", err));
       }
 
       res.json({ subscription: reactivated });
@@ -4286,7 +4286,7 @@ Guidelines:
               undefined,
               company.id,
               [invoiceAttachment]
-            );
+            ).catch(err => console.error("[EMAIL ERROR] Failed to send upgrade invoice_email:", err));
             
             console.log(`Invoice ${invoiceNumber} created for upgrade payment`);
           }
