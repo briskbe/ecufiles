@@ -360,7 +360,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* Prominent Pending Orders Block */}
-      {stats.pendingOrders > 0 && (
+      {!isLoadingOrders && stats.pendingOrders > 0 && (
         <Card className="bg-gradient-to-r from-orange-500/10 to-amber-500/10 border-orange-500/30" data-testid="pending-orders-alert">
           <CardContent className="p-6">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -402,7 +402,7 @@ export default function AdminDashboard() {
                             <FileCode className="h-4 w-4 text-orange-500" />
                             <div>
                               <p className="font-medium text-sm">#{order.id} - {order.vehicleMake} {order.vehicleModel}</p>
-                              <p className="text-xs text-muted-foreground">{order.company?.name || order.company?.email || `Company #${order.companyId}`}</p>
+                              <p className="text-xs text-muted-foreground">{order.company?.name || order.company?.email || "Unknown Company"}</p>
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
