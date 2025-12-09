@@ -1617,7 +1617,7 @@ export default function NewFile() {
                         <div 
                           key={group.id} 
                           className={cn(
-                            "relative p-5 rounded-xl border-2 transition-all duration-200 cursor-pointer group",
+                            "relative p-5 rounded-xl border-2 transition-all duration-200 cursor-pointer group flex flex-col h-full min-h-[140px]",
                             selectedGroups.includes(group.id) 
                               ? "border-primary bg-primary/10 shadow-lg shadow-primary/20" 
                               : "border-border hover:border-primary/50 hover:bg-muted/50"
@@ -1644,9 +1644,9 @@ export default function NewFile() {
                               className="h-5 w-5"
                             />
                           </div>
-                          <div className="space-y-3">
-                            <h3 className="font-semibold text-base pr-6">{group.name}</h3>
-                            <div className="pt-2 border-t border-border/50">
+                          <div className="flex flex-col h-full">
+                            <h3 className="font-semibold text-base pr-6 flex-grow">{group.name}</h3>
+                            <div className="pt-2 mt-auto border-t border-border/50">
                               <div className="flex items-center justify-between">
                                 <span className="text-2xl font-bold text-primary">{group.credits}</span>
                                 <span className="text-sm text-muted-foreground">credits</span>
