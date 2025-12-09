@@ -31,7 +31,8 @@ import {
   Mail,
   Send,
   Receipt,
-  Package
+  Package,
+  Coins
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -438,6 +439,22 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               </Badge>
             )}
             <LanguageSwitcher />
+            
+            {!isAdmin && (
+              <Link href="/credits">
+                <Button 
+                  variant="ghost" 
+                  className="flex items-center gap-2 px-3 h-9 rounded-full bg-primary/10 hover:bg-primary/20 border border-primary/20"
+                  data-testid="button-header-credits"
+                >
+                  <Coins className="h-4 w-4 text-primary" />
+                  <span className="font-semibold text-primary" data-testid="text-header-credits">
+                    {user?.creditBalance || 0}
+                  </span>
+                  <span className="text-xs text-primary/70 hidden sm:inline">{t("credits")}</span>
+                </Button>
+              </Link>
+            )}
             
             {!isAdmin && (
               <DropdownMenu open={notificationOpen} onOpenChange={setNotificationOpen}>
