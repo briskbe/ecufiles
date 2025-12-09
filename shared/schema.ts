@@ -367,6 +367,8 @@ export const EMAIL_TYPES = [
   "ticket_open_reminder",
   "ticket_updated_admin",
   "ticket_updated_customer",
+  "ticket_created_customer",
+  "ticket_created_admin",
   "vat_number_submitted",
   "account_created",
   "account_confirm",
@@ -387,6 +389,14 @@ export const EMAIL_TYPES = [
   "subscription_cancelled_admin",
   "subscription_reactivated_customer",
   "subscription_reactivated_admin",
+  "subscription_renewed_customer",
+  "subscription_renewed_admin",
+  "subscription_payment_failed_customer",
+  "welcome_customer",
+  "password_reset",
+  "invoice_email",
+  "credit_purchase_customer",
+  "credit_purchase_admin",
 ] as const;
 
 export type EmailType = typeof EMAIL_TYPES[number];
@@ -397,6 +407,8 @@ export const EMAIL_TYPE_VARIABLES: Record<EmailType, string[]> = {
   ticket_open_reminder: ["ticketId", "ticketSubject", "customerName", "daysSinceCreated"],
   ticket_updated_admin: ["ticketId", "ticketSubject", "customerName", "customerEmail", "message"],
   ticket_updated_customer: ["ticketId", "ticketSubject", "customerName", "message"],
+  ticket_created_customer: ["ticketId", "ticketSubject", "customerName"],
+  ticket_created_admin: ["ticketId", "ticketSubject", "customerName", "customerEmail"],
   vat_number_submitted: ["customerName", "customerEmail", "vatNumber"],
   account_created: ["customerName", "customerEmail"],
   account_confirm: ["customerName", "confirmationLink"],
@@ -417,6 +429,14 @@ export const EMAIL_TYPE_VARIABLES: Record<EmailType, string[]> = {
   subscription_cancelled_admin: ["customerName", "customerEmail", "subscriptionName", "endDate"],
   subscription_reactivated_customer: ["customerName", "subscriptionName"],
   subscription_reactivated_admin: ["customerName", "customerEmail", "subscriptionName"],
+  subscription_renewed_customer: ["customerName", "subscriptionName", "creditsAdded", "nextBillingDate"],
+  subscription_renewed_admin: ["customerName", "customerEmail", "subscriptionName", "creditsAdded"],
+  subscription_payment_failed_customer: ["customerName", "subscriptionName", "amount"],
+  welcome_customer: ["customerName"],
+  password_reset: ["customerName", "resetLink"],
+  invoice_email: ["customerName", "invoiceNumber", "amount", "invoiceDate", "dueDate"],
+  credit_purchase_customer: ["customerName", "creditsAdded", "newBalance"],
+  credit_purchase_admin: ["customerName", "customerEmail", "creditsAdded", "amount"],
 };
 
 export const emailTemplates = pgTable("email_templates", {
