@@ -1071,6 +1071,28 @@ export async function registerRoutes(
         balanceAfter: newBalance,
       });
 
+      // Send email notification to customer about credit change
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+        : 'https://hp-chiptuningfiles.com';
+      
+      const emailType = amount > 0 ? "credits_added" : "credits_deducted";
+      sendTemplatedEmail(
+        emailType,
+        company.email,
+        company.name || company.firstName || "Customer",
+        {
+          customerName: company.name || company.firstName || "Customer",
+          creditAmount: Math.abs(amount).toString(),
+          newBalance: newBalance.toString(),
+          reason: description || defaultDescription,
+        },
+        company.preferredLanguage || "en",
+        "View Account",
+        `${baseUrl}/credits`,
+        company.id
+      ).catch(err => console.error(`[EMAIL ERROR] Failed to send ${emailType} email:`, err));
+
       res.json({ transaction, newBalance });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
