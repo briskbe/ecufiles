@@ -185,9 +185,13 @@ export default function Subscriptions() {
       }
       return res.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/my-subscription"] });
-      toast({ title: t("success"), description: t("subscriptionDowngraded") });
+      const scheduledDate = data.scheduledDate ? format(new Date(data.scheduledDate), "dd MMMM yyyy") : "";
+      toast({ 
+        title: t("success"), 
+        description: `${t("downgradeScheduledSuccess")} ${scheduledDate}` 
+      });
       setDowngradeDialogOpen(false);
     },
     onError: (error: Error) => {
@@ -736,14 +740,14 @@ export default function Subscriptions() {
           </DialogContent>
         </Dialog>
 
-        <Dialog open={downgradeDialogOpen} onOpenChange={setDowngradeDialogOpen}>
-          <DialogContent className="max-w-lg">
-            <DialogHeader>
-              <DialogTitle>{t("downgradeSubscription")}</DialogTitle>
-              <DialogDescription>
+        <AlertDialog open={downgradeDialogOpen} onOpenChange={setDowngradeDialogOpen}>
+          <AlertDialogContent className="max-w-lg">
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("downgradeSubscription")}</AlertDialogTitle>
+              <AlertDialogDescription>
                 {t("downgradeToPackage")} {downgradePackage?.name}
-              </DialogDescription>
-            </DialogHeader>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
             {downgradePackage && activeSubscription && (
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
@@ -803,21 +807,28 @@ export default function Subscriptions() {
                 </div>
                 
                 <div className="bg-orange-500/10 border border-orange-500/20 rounded-lg p-3">
-                  <p className="text-sm text-orange-600 font-medium">{t("downgradeWarning")}</p>
-                  <p className="text-xs text-muted-foreground">{t("downgradeNoRefund")}</p>
+                  <div className="flex items-start gap-2">
+                    <AlertTriangle className="h-4 w-4 text-orange-500 shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-sm text-orange-600 font-medium">{t("downgradeWarning")}</p>
+                      <p className="text-xs text-muted-foreground">{t("downgradeScheduledInfo")}</p>
+                    </div>
+                  </div>
                 </div>
               </div>
             )}
-            <DialogFooter>
-              <Button variant="outline" onClick={() => setDowngradeDialogOpen(false)}>
-                {t("cancel")}
-              </Button>
-              <Button variant="destructive" onClick={handleDowngrade} disabled={downgradeMutation.isPending}>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+              <AlertDialogAction 
+                onClick={handleDowngrade} 
+                disabled={downgradeMutation.isPending}
+                className="bg-orange-500 hover:bg-orange-600"
+              >
                 {downgradeMutation.isPending ? t("processing") : t("confirmDowngrade")}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       </div>
     </DashboardLayout>
   );

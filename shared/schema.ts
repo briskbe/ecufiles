@@ -612,6 +612,10 @@ export const companySubscriptions = pgTable("company_subscriptions", {
   commitmentEndDate: timestamp("commitment_end_date").notNull(),
   cancelledAt: timestamp("cancelled_at"),
   cancellationEffectiveDate: timestamp("cancellation_effective_date"),
+  pendingDowngradePackageId: integer("pending_downgrade_package_id").references(() => subscriptionPackages.id),
+  pendingDowngradeMonthlyPrice: numeric("pending_downgrade_monthly_price", { precision: 10, scale: 2 }),
+  pendingDowngradeCreditsPerMonth: integer("pending_downgrade_credits_per_month"),
+  pendingDowngradeCommitmentMonths: integer("pending_downgrade_commitment_months"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

@@ -3900,7 +3900,7 @@ Guidelines:
     }
   });
 
-  // Downgrade subscription (no payment required, immediate effect)
+  // Downgrade subscription (scheduled for next billing cycle, no refund)
   app.post("/api/subscriptions/downgrade", isAuthenticated, async (req, res) => {
     try {
       const company = req.user as Company;
@@ -3920,42 +3920,50 @@ Guidelines:
         return res.status(400).json({ message: "Can only downgrade to a lower plan" });
       }
 
-      // Calculate new commitment end date if a new commitment is selected
-      const now = new Date();
-      let newCommitmentEndDate = currentSubscription.commitmentEndDate;
-      if (commitmentMonths) {
-        newCommitmentEndDate = new Date(now);
-        newCommitmentEndDate.setMonth(newCommitmentEndDate.getMonth() + commitmentMonths);
-      }
-
       // Calculate new monthly price based on commitment
       let newMonthlyPrice = parseFloat(newPackage.monthlyPrice);
       if (commitmentMonths === 12 && newPackage.annualDiscountPercent > 0) {
         newMonthlyPrice = newMonthlyPrice * (1 - newPackage.annualDiscountPercent / 100);
       }
 
-      // Downgrade immediately - no refund
+      // Schedule downgrade for next billing cycle - store pending downgrade info
+      // The new package will be billed at the next billing date
+      const nextBillingDate = currentSubscription.nextBillingDate 
+        ? new Date(currentSubscription.nextBillingDate) 
+        : new Date();
+
+      // Store pending downgrade in subscription metadata
       const updated = await storage.updateCompanySubscription(currentSubscription.id, {
-        packageId,
-        monthlyPrice: newMonthlyPrice.toFixed(2),
-        creditsPerMonth: newPackage.creditsPerMonth,
-        commitmentMonths: commitmentMonths || currentSubscription.commitmentMonths,
-        commitmentEndDate: newCommitmentEndDate,
+        pendingDowngradePackageId: packageId,
+        pendingDowngradeMonthlyPrice: newMonthlyPrice.toFixed(2),
+        pendingDowngradeCreditsPerMonth: newPackage.creditsPerMonth,
+        pendingDowngradeCommitmentMonths: commitmentMonths || 3,
       });
 
       // Create notification
+      const formattedDate = nextBillingDate.toLocaleDateString("nl-NL", { 
+        day: "numeric", 
+        month: "long", 
+        year: "numeric" 
+      });
+      
       await storage.createNotification({
         companyId: company.id,
-        title: "Subscription Downgraded",
-        message: `Your subscription has been downgraded to ${newPackage.name}. Changes take effect immediately.`,
+        title: "Subscription Downgrade Scheduled",
+        message: `Your subscription will be downgraded to ${newPackage.name} on ${formattedDate}. The new price of €${newMonthlyPrice.toFixed(2)}/month will be billed at the next billing cycle.`,
         type: "subscription",
         isRead: false,
       });
 
-      res.json({ subscription: updated });
+      res.json({ 
+        subscription: updated, 
+        scheduledDate: nextBillingDate,
+        newPackageName: newPackage.name,
+        newMonthlyPrice: newMonthlyPrice.toFixed(2),
+      });
     } catch (error) {
-      console.error("Error downgrading subscription:", error);
-      res.status(500).json({ message: "Failed to downgrade subscription" });
+      console.error("Error scheduling subscription downgrade:", error);
+      res.status(500).json({ message: "Failed to schedule subscription downgrade" });
     }
   });
 
