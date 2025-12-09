@@ -327,11 +327,28 @@ export default function Subscriptions() {
                       €{pkg.regularPrice} {t("regularPriceLabel")}
                     </p>
                   )}
-                  {hasAnnualDiscount && (
-                    <Badge variant="secondary" className="mt-2 bg-green-500/10 text-green-600">
-                      {t("save")} {pkg.annualDiscountPercent}% {t("with12Months")}
-                    </Badge>
-                  )}
+                  {hasAnnualDiscount && (() => {
+                    const monthlySavings = parseFloat(pkg.monthlyPrice) * (pkg.annualDiscountPercent / 100);
+                    const annualSavings = monthlySavings * 12;
+                    return (
+                      <div className="mt-3 relative">
+                        <div className="absolute inset-0 bg-gradient-to-r from-green-500/20 via-emerald-500/20 to-green-500/20 rounded-lg blur-sm animate-pulse" />
+                        <div className="relative bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30 rounded-lg p-3 space-y-1">
+                          <div className="flex items-center justify-center gap-2">
+                            <span className="text-xs uppercase font-bold tracking-wider text-green-400 animate-pulse">
+                              🔥 {t("limitedOffer")}
+                            </span>
+                          </div>
+                          <p className="text-lg font-bold text-green-500">
+                            {t("save")} €{annualSavings.toFixed(0)}/{t("year")}
+                          </p>
+                          <p className="text-xs text-green-600/80">
+                            {pkg.annualDiscountPercent}% {t("offWith12Months")}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </CardHeader>
                 <CardContent className="space-y-4">
                   <div className="text-center">
