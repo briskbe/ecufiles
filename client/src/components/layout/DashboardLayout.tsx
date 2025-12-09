@@ -1,6 +1,8 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
+import { useFileOrderUpdates, playNotificationChime } from "@/hooks/useFileOrderUpdates";
+import { useToast } from "@/hooks/use-toast";
 import { 
   LayoutDashboard, 
   CreditCard, 
@@ -91,9 +93,27 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
   const [openTicketsCount, setOpenTicketsCount] = useState(0);
+  const [completedOrdersCount, setCompletedOrdersCount] = useState(0);
   const audioContextRef = useRef<AudioContext | null>(null);
   
   const isAdmin = user?.isAdmin || false;
+
+  const { toast } = useToast();
+
+  // Use shared customer WebSocket for badge counter - this handler plays sound/toast
+  useFileOrderUpdates(
+    useCallback((update: any) => {
+      if (update.type === "order_completed") {
+        setCompletedOrdersCount(prev => prev + 1);
+        playNotificationChime();
+        toast({
+          title: "File Ready!",
+          description: `Your tuning file for ${update.vehicleMake} ${update.vehicleModel} is ready for download.`,
+          duration: 10000,
+        });
+      }
+    }, [toast])
+  );
 
   const getAudioContext = () => {
     if (!audioContextRef.current) {
@@ -239,6 +259,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       ws?.close();
     };
   }, [user?.isAdmin]);
+
+  // Reset completed orders badge when navigating to /files
+  useEffect(() => {
+    if (location === "/files") {
+      setCompletedOrdersCount(0);
+    }
+  }, [location]);
 
   useEffect(() => {
     const fetchNotifications = async () => {
@@ -403,7 +430,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
                   <NavGroup label={t("navFileservice")} icon={<FileCode />}>
                     <NavItem href="/files/new" label={t("navUploadNewFile")} icon={<Upload className="h-4 w-4" />} active={location === "/files/new"} isChild testId="nav-upload-file" onNavigate={closeSidebar} />
-                    <NavItem href="/files" label={t("navHistory")} icon={<History className="h-4 w-4" />} active={location === "/files"} isChild testId="nav-file-history" onNavigate={closeSidebar} />
+                    <NavItem href="/files" label={t("navHistory")} icon={<History className="h-4 w-4" />} active={location === "/files"} isChild testId="nav-file-history" onNavigate={closeSidebar} badgeCount={completedOrdersCount} />
                     <NavItem href="/database" label={t("navOriginalFiles")} icon={<Database className="h-4 w-4" />} active={location === "/database"} isChild testId="nav-original-files" onNavigate={closeSidebar} />
                   </NavGroup>
 
