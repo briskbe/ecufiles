@@ -209,6 +209,7 @@ export interface IStorage {
   deleteSubscriptionPackage(id: number): Promise<boolean>;
   
   getCompanySubscription(companyId: number): Promise<CompanySubscription | undefined>;
+  getCompanySubscriptionById(id: number): Promise<CompanySubscription | undefined>;
   createCompanySubscription(sub: InsertCompanySubscription): Promise<CompanySubscription>;
   updateCompanySubscription(id: number, data: Partial<InsertCompanySubscription>): Promise<CompanySubscription | undefined>;
   cancelCompanySubscription(id: number, effectiveDate: Date): Promise<CompanySubscription | undefined>;
@@ -1100,6 +1101,14 @@ export class DatabaseStorage implements IStorage {
       ))
       .orderBy(desc(companySubscriptions.createdAt))
       .limit(1);
+    return sub || undefined;
+  }
+
+  async getCompanySubscriptionById(id: number): Promise<CompanySubscription | undefined> {
+    const [sub] = await db
+      .select()
+      .from(companySubscriptions)
+      .where(eq(companySubscriptions.id, id));
     return sub || undefined;
   }
 

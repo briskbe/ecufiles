@@ -2012,6 +2012,105 @@ export async function registerRoutes(
       }
       
       if (payment.status === "paid") {
+        const metadata = payment.metadata as Record<string, string> | null;
+        const paymentType = metadata?.type;
+        
+        // Handle subscription first payment
+        if (paymentType === "subscription_first") {
+          const companyId = parseInt(metadata!.companyId);
+          const packageId = parseInt(metadata!.packageId);
+          const commitmentMonths = parseInt(metadata!.commitmentMonths);
+          const monthlyPrice = metadata!.monthlyPrice;
+          const creditsPerMonth = parseInt(metadata!.creditsPerMonth);
+          const startDate = new Date(metadata!.startDate);
+          const nextBillingDate = new Date(metadata!.nextBillingDate);
+          const commitmentEndDate = new Date(metadata!.commitmentEndDate);
+          
+          // Check if subscription already exists (idempotency)
+          const existingSubscription = await storage.getCompanySubscription(companyId);
+          if (existingSubscription) {
+            console.log(`Subscription already exists for company ${companyId}, skipping`);
+            return res.status(200).send("OK");
+          }
+          
+          // Create the subscription
+          await storage.createCompanySubscription({
+            companyId,
+            packageId,
+            commitmentMonths,
+            monthlyPrice,
+            creditsPerMonth,
+            status: "active",
+            startDate,
+            nextBillingDate,
+            commitmentEndDate,
+          });
+          
+          // Add credits to company
+          const company = await storage.getCompany(companyId);
+          if (company) {
+            const newBalance = (company.creditBalance || 0) + creditsPerMonth;
+            await storage.updateCompanyCredits(companyId, newBalance);
+            
+            await storage.createCreditTransaction({
+              companyId,
+              amount: creditsPerMonth,
+              type: "subscription",
+              description: `Subscription activated - ${creditsPerMonth} credits added`,
+              balanceAfter: newBalance,
+            });
+            
+            await storage.createNotification({
+              companyId,
+              title: "Subscription Activated",
+              message: `Your subscription is now active. ${creditsPerMonth} credits have been added to your account.`,
+              type: "subscription",
+              isRead: false,
+            });
+          }
+          
+          console.log(`Subscription created for company ${companyId} with ${creditsPerMonth} credits`);
+          return res.status(200).send("OK");
+        }
+        
+        // Handle subscription upgrade payment
+        if (paymentType === "subscription_upgrade") {
+          const companyId = parseInt(metadata!.companyId);
+          const packageId = parseInt(metadata!.packageId);
+          const currentSubscriptionId = parseInt(metadata!.currentSubscriptionId);
+          
+          const newPackage = await storage.getSubscriptionPackage(packageId);
+          const currentSubscription = await storage.getCompanySubscriptionById(currentSubscriptionId);
+          
+          if (newPackage && currentSubscription) {
+            const creditsDifference = newPackage.creditsPerMonth - currentSubscription.creditsPerMonth;
+            
+            const company = await storage.getCompany(companyId);
+            if (company) {
+              const newBalance = (company.creditBalance || 0) + creditsDifference;
+              await storage.updateCompanyCredits(companyId, newBalance);
+              
+              await storage.createCreditTransaction({
+                companyId,
+                amount: creditsDifference,
+                type: "subscription_upgrade",
+                description: `Subscription upgraded - ${creditsDifference} extra credits added`,
+                balanceAfter: newBalance,
+              });
+            }
+            
+            await storage.updateCompanySubscription(currentSubscriptionId, {
+              packageId,
+              monthlyPrice: newPackage.monthlyPrice,
+              creditsPerMonth: newPackage.creditsPerMonth,
+            });
+            
+            console.log(`Subscription upgraded for company ${companyId}`);
+          }
+          
+          return res.status(200).send("OK");
+        }
+        
         // Look up the pending payment in our database (not from request body)
         const pendingPayment = await storage.getPendingPaymentByMollieId(id);
         
@@ -3037,6 +3136,7 @@ Guidelines:
           customerId: mollieCustomerId,
           description: `${pkg.name} Subscription - First Payment`,
           redirectUrl: `${baseUrl}/subscription-success`,
+          webhookUrl: `${baseUrl}/api/payments/webhook`,
           sequenceType: "first",
           metadata: {
             companyId: company.id.toString(),
@@ -3044,6 +3144,9 @@ Guidelines:
             commitmentMonths: commitmentMonths.toString(),
             monthlyPrice: monthlyPrice.toFixed(2),
             creditsPerMonth: pkg.creditsPerMonth.toString(),
+            startDate: startDate.toISOString(),
+            nextBillingDate: nextBillingDate.toISOString(),
+            commitmentEndDate: commitmentEndDate.toISOString(),
             type: "subscription_first",
           },
         });
@@ -3177,6 +3280,7 @@ Guidelines:
           customerId: (company as any).mollieCustomerId,
           description: `Upgrade to ${newPackage.name} - Prorated Amount`,
           redirectUrl: `${baseUrl}/subscription-success`,
+          webhookUrl: `${baseUrl}/api/payments/webhook`,
           metadata: {
             companyId: company.id.toString(),
             packageId: packageId.toString(),
