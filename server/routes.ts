@@ -2180,6 +2180,9 @@ export async function registerRoutes(
               isRead: false,
             });
             
+            // Fetch subscription package for use in invoice and emails
+            const pkg = await storage.getSubscriptionPackage(packageId);
+            
             // Create invoice for subscription payment
             try {
               const invoiceNumber = await storage.getNextInvoiceNumber();
@@ -2203,8 +2206,6 @@ export async function registerRoutes(
                 vatAmount = priceAmount - subtotalAmount;
                 totalAmount = priceAmount;
               }
-              
-              const pkg = await storage.getSubscriptionPackage(packageId);
               const customerAddress = [
                 company.street,
                 company.houseNumber,
