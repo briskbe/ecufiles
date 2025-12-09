@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/lib/auth";
 import { 
@@ -91,8 +91,20 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [notificationOpen, setNotificationOpen] = useState(false);
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
   const [openTicketsCount, setOpenTicketsCount] = useState(0);
+  const audioContextRef = useRef<AudioContext | null>(null);
   
   const isAdmin = user?.isAdmin || false;
+
+  const getAudioContext = () => {
+    if (!audioContextRef.current) {
+      try {
+        audioContextRef.current = new (window.AudioContext || (window as any).webkitAudioContext)();
+      } catch (e) {
+        console.log("Failed to create AudioContext:", e);
+      }
+    }
+    return audioContextRef.current;
+  };
 
   const fetchPendingCount = async () => {
     if (!user?.isAdmin) return;
@@ -147,7 +159,13 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
     const playNotificationSound = () => {
       try {
-        const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+        const audioContext = getAudioContext();
+        if (!audioContext) return;
+        
+        if (audioContext.state === 'suspended') {
+          audioContext.resume();
+        }
+        
         const oscillator = audioContext.createOscillator();
         const gainNode = audioContext.createGain();
         
