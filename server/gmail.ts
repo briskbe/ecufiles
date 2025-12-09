@@ -79,6 +79,17 @@ async function getUncachableGmailClient() {
   return google.gmail({ version: 'v1', auth: oauth2Client });
 }
 
+async function getSenderEmail(): Promise<string> {
+  try {
+    const gmail = await getUncachableGmailClient();
+    const profile = await gmail.users.getProfile({ userId: 'me' });
+    return profile.data.emailAddress || 'noreply@example.com';
+  } catch (error) {
+    console.error('[Gmail] Failed to get sender email:', error);
+    return 'noreply@example.com';
+  }
+}
+
 export interface EmailAttachment {
   filename: string;
   content: Buffer;
@@ -100,8 +111,10 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
   
   try {
     const gmail = await getUncachableGmailClient();
+    const senderEmail = await getSenderEmail();
     
     const utf8Subject = `=?utf-8?B?${Buffer.from(options.subject).toString('base64')}?=`;
+    const fromHeader = `=?utf-8?B?${Buffer.from('HP Chiptuningfiles').toString('base64')}?= <${senderEmail}>`;
     const toHeader = options.toName 
       ? `"${options.toName}" <${options.to}>`
       : options.to;
@@ -113,7 +126,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
       const boundary = `----=_Part_${Date.now()}_${Math.random().toString(36).substring(2)}`;
       
       const headers = [
-        'From: "HP Chiptuningfiles" <info@hpchiptuningfiles.com>',
+        `From: ${fromHeader}`,
         `To: ${toHeader}`,
         'MIME-Version: 1.0',
         `Subject: ${utf8Subject}`,
@@ -141,7 +154,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
       console.log(`[Gmail] Multipart message built, total size: ${message.length} chars`);
     } else {
       const messageParts = [
-        'From: "HP Chiptuningfiles" <info@hpchiptuningfiles.com>',
+        `From: ${fromHeader}`,
         `To: ${toHeader}`,
         'MIME-Version: 1.0',
         'Content-Type: text/html; charset=utf-8',
