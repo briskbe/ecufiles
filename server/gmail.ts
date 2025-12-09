@@ -90,6 +90,30 @@ async function getSenderEmail(): Promise<string> {
   }
 }
 
+async function ensureSenderDisplayName(): Promise<void> {
+  try {
+    const gmail = await getUncachableGmailClient();
+    const senderEmail = await getSenderEmail();
+    
+    // Try to update the sendAs display name
+    await gmail.users.settings.sendAs.update({
+      userId: 'me',
+      sendAsEmail: senderEmail,
+      requestBody: {
+        displayName: 'HP Chiptuningfiles',
+        sendAsEmail: senderEmail
+      }
+    });
+    console.log('[Gmail] Updated sendAs display name to HP Chiptuningfiles');
+  } catch (error: any) {
+    console.error('[Gmail] Could not update sendAs display name:', error.message);
+    // This might fail if we don't have the required scope - that's okay, we'll try the From header
+  }
+}
+
+// Initialize the sender display name on startup
+let displayNameInitialized = false;
+
 export interface EmailAttachment {
   filename: string;
   content: Buffer;
@@ -110,6 +134,12 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
   console.log(`[Gmail] Has attachments: ${options.attachments ? options.attachments.length : 0}`);
   
   try {
+    // Try to set the display name if not already done
+    if (!displayNameInitialized) {
+      await ensureSenderDisplayName();
+      displayNameInitialized = true;
+    }
+    
     const gmail = await getUncachableGmailClient();
     const senderEmail = await getSenderEmail();
     
