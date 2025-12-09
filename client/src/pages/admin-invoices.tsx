@@ -427,8 +427,17 @@ export default function AdminInvoices() {
                           {formatDate(invoice.createdAt)}
                         </TableCell>
                         <TableCell>
-                          <Badge variant={invoice.status === "paid" ? "default" : "secondary"}>
-                            {t(invoice.status as "paid" | "pending" | "failed" | "expired")}
+                          <Badge 
+                            className={
+                              invoice.status === "paid" 
+                                ? "bg-green-500/20 text-green-400 border-green-500/30 hover:bg-green-500/30" 
+                                : invoice.status === "canceled" || invoice.status === "failed" || invoice.status === "expired"
+                                ? "bg-red-500/20 text-red-400 border-red-500/30 hover:bg-red-500/30"
+                                : "bg-yellow-500/20 text-yellow-400 border-yellow-500/30 hover:bg-yellow-500/30"
+                            }
+                            variant="outline"
+                          >
+                            {t(invoice.status as "paid" | "pending" | "failed" | "expired" | "canceled")}
                           </Badge>
                         </TableCell>
                         <TableCell>
