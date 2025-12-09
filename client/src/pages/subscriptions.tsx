@@ -37,6 +37,19 @@ export default function Subscriptions() {
   const { toast } = useToast();
   const { user } = useAuth();
 
+  const isBelgian = user?.country?.toLowerCase() === "belgium" || user?.country?.toLowerCase() === "be";
+  const hasVatNumber = !!user?.vatNumber && user.vatNumber.length > 0;
+  const isVatExempted = !isBelgian && hasVatNumber;
+  const vatRate = 0.21;
+
+  const formatPrice = (price: string | number): string => {
+    const numPrice = typeof price === 'string' ? parseFloat(price) : price;
+    if (isVatExempted) {
+      return numPrice.toFixed(2);
+    }
+    return (numPrice * (1 + vatRate)).toFixed(2);
+  };
+
   const getTranslatedDescription = (pkg: SubscriptionPackage): string | undefined => {
     if (pkg.descriptionTranslations && typeof pkg.descriptionTranslations === 'object') {
       const translations = pkg.descriptionTranslations as Record<string, string>;
@@ -209,10 +222,11 @@ export default function Subscriptions() {
 
   const calculatePrice = (pkg: SubscriptionPackage, months: number) => {
     const basePrice = parseFloat(pkg.monthlyPrice);
+    let price = basePrice;
     if (months === 12 && pkg.annualDiscountPercent > 0) {
-      return basePrice * (1 - pkg.annualDiscountPercent / 100);
+      price = basePrice * (1 - pkg.annualDiscountPercent / 100);
     }
-    return basePrice;
+    return isVatExempted ? price : price * (1 + vatRate);
   };
 
   const openSubscribeDialog = (pkg: SubscriptionPackage) => {
@@ -300,7 +314,8 @@ export default function Subscriptions() {
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">{t("monthlyPriceLabel")}</p>
-                  <p className="text-2xl font-bold" data-testid="subscription-price">€{activeSubscription.monthlyPrice}</p>
+                  <p className="text-2xl font-bold" data-testid="subscription-price">€{formatPrice(activeSubscription.monthlyPrice)}</p>
+                  <p className="text-xs text-muted-foreground">{isVatExempted ? t("excludingVat") : t("includingVat")}</p>
                 </div>
                 <div>
                   <p className="text-sm text-muted-foreground">{t("commitment")}</p>
@@ -346,7 +361,7 @@ export default function Subscriptions() {
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">{t("newMonthlyPrice")}</p>
-                          <p className="text-lg font-bold text-blue-500">€{activeSubscription.pendingDowngradeMonthlyPrice}</p>
+                          <p className="text-lg font-bold text-blue-500">€{formatPrice(activeSubscription.pendingDowngradeMonthlyPrice || "0")}</p>
                         </div>
                         <div>
                           <p className="text-xs text-muted-foreground">{t("effectiveFrom")}</p>
@@ -455,16 +470,21 @@ export default function Subscriptions() {
                     <CardDescription>{getTranslatedDescription(pkg)}</CardDescription>
                   )}
                   <div className="mt-4">
-                    <span className="text-4xl font-bold">€{pkg.monthlyPrice}</span>
+                    <span className="text-4xl font-bold">€{formatPrice(pkg.monthlyPrice)}</span>
                     <span className="text-muted-foreground">/{t("month")}</span>
                   </div>
+                  <p className="text-xs text-muted-foreground">
+                    {isVatExempted ? t("excludingVat") : t("includingVat")}
+                  </p>
                   {pkg.regularPrice && parseFloat(pkg.regularPrice) > parseFloat(pkg.monthlyPrice) && (
                     <p className="text-sm text-muted-foreground line-through">
-                      €{pkg.regularPrice} {t("regularPriceLabel")}
+                      €{formatPrice(pkg.regularPrice)} {t("regularPriceLabel")}
                     </p>
                   )}
                   {hasAnnualDiscount && (() => {
-                    const monthlySavings = parseFloat(pkg.monthlyPrice) * (pkg.annualDiscountPercent / 100);
+                    const baseMonthlyPrice = parseFloat(pkg.monthlyPrice);
+                    const displayPrice = isVatExempted ? baseMonthlyPrice : baseMonthlyPrice * (1 + vatRate);
+                    const monthlySavings = displayPrice * (pkg.annualDiscountPercent / 100);
                     const annualSavings = monthlySavings * 12;
                     return (
                       <div className="mt-3 relative">
@@ -626,7 +646,7 @@ export default function Subscriptions() {
                                 <p className="font-bold">€{price.toFixed(2)}/{t("month")}</p>
                                 {hasDiscount && (
                                   <p className="text-xs text-muted-foreground line-through">
-                                    €{selectedPackage.monthlyPrice}/{t("month")}
+                                    €{formatPrice(selectedPackage.monthlyPrice)}/{t("month")}
                                   </p>
                                 )}
                               </div>
@@ -706,12 +726,12 @@ export default function Subscriptions() {
                   <div className="bg-muted/50 p-3 rounded-lg">
                     <p className="text-sm text-muted-foreground">{t("currentPlan")}</p>
                     <p className="font-bold">{activeSubscription.creditsPerMonth} {t("creditsPerMonth")}</p>
-                    <p className="text-sm">€{activeSubscription.monthlyPrice}/{t("month")}</p>
+                    <p className="text-sm">€{formatPrice(activeSubscription.monthlyPrice)}/{t("month")}</p>
                   </div>
                   <div className="bg-primary/10 p-3 rounded-lg border border-primary">
                     <p className="text-sm text-primary">{t("newPlan")}</p>
                     <p className="font-bold">{upgradePackage.creditsPerMonth} {t("creditsPerMonth")}</p>
-                    <p className="text-sm">€{upgradePackage.monthlyPrice}/{t("month")}</p>
+                    <p className="text-sm">€{formatPrice(upgradePackage.monthlyPrice)}/{t("month")}</p>
                   </div>
                 </div>
                 
@@ -746,7 +766,7 @@ export default function Subscriptions() {
                                 <p className="font-bold">€{price.toFixed(2)}/{t("month")}</p>
                                 {hasDiscount && (
                                   <p className="text-xs text-muted-foreground line-through">
-                                    €{upgradePackage.monthlyPrice}/{t("month")}
+                                    €{formatPrice(upgradePackage.monthlyPrice)}/{t("month")}
                                   </p>
                                 )}
                               </div>
@@ -786,12 +806,12 @@ export default function Subscriptions() {
                   <div className="bg-muted/50 p-3 rounded-lg">
                     <p className="text-sm text-muted-foreground">{t("currentPlan")}</p>
                     <p className="font-bold">{activeSubscription.creditsPerMonth} {t("creditsPerMonth")}</p>
-                    <p className="text-sm">€{activeSubscription.monthlyPrice}/{t("month")}</p>
+                    <p className="text-sm">€{formatPrice(activeSubscription.monthlyPrice)}/{t("month")}</p>
                   </div>
                   <div className="bg-orange-500/10 p-3 rounded-lg border border-orange-500/30">
                     <p className="text-sm text-orange-600">{t("newPlan")}</p>
                     <p className="font-bold">{downgradePackage.creditsPerMonth} {t("creditsPerMonth")}</p>
-                    <p className="text-sm">€{downgradePackage.monthlyPrice}/{t("month")}</p>
+                    <p className="text-sm">€{formatPrice(downgradePackage.monthlyPrice)}/{t("month")}</p>
                   </div>
                 </div>
                 
@@ -826,7 +846,7 @@ export default function Subscriptions() {
                                 <p className="font-bold">€{price.toFixed(2)}/{t("month")}</p>
                                 {hasDiscount && (
                                   <p className="text-xs text-muted-foreground line-through">
-                                    €{downgradePackage.monthlyPrice}/{t("month")}
+                                    €{formatPrice(downgradePackage.monthlyPrice)}/{t("month")}
                                   </p>
                                 )}
                               </div>
