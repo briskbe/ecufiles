@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Package, Check, Star, AlertTriangle, AlertCircle, Calendar, CreditCard, Clock, ArrowUp, ArrowDown } from "lucide-react";
+import { Package, Check, Star, AlertTriangle, AlertCircle, Calendar, CreditCard, Clock, ArrowUp, ArrowDown, ArrowDownCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
@@ -326,6 +326,38 @@ export default function Subscriptions() {
                         ? format(new Date(activeSubscription.cancellationEffectiveDate), "dd MMMM yyyy")
                         : format(new Date(activeSubscription.commitmentEndDate), "dd MMMM yyyy")}
                     </p>
+                  </div>
+                </div>
+              )}
+
+              {activeSubscription.pendingDowngradePackageId && !activeSubscription.cancelledAt && (
+                <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-4" data-testid="pending-downgrade-notice">
+                  <div className="flex items-start gap-3">
+                    <ArrowDownCircle className="h-5 w-5 text-blue-500 shrink-0 mt-0.5" />
+                    <div className="flex-1">
+                      <p className="font-medium text-blue-500">{t("downgradeScheduledTitle")}</p>
+                      <p className="text-sm text-muted-foreground mt-1">
+                        {t("downgradeScheduledInfo")}
+                      </p>
+                      <div className="mt-3 grid grid-cols-2 md:grid-cols-3 gap-4 p-3 bg-background/50 rounded-lg border border-blue-500/10">
+                        <div>
+                          <p className="text-xs text-muted-foreground">{t("newCreditsPerMonth")}</p>
+                          <p className="text-lg font-bold text-blue-500">{activeSubscription.pendingDowngradeCreditsPerMonth}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">{t("newMonthlyPrice")}</p>
+                          <p className="text-lg font-bold text-blue-500">€{activeSubscription.pendingDowngradeMonthlyPrice}</p>
+                        </div>
+                        <div>
+                          <p className="text-xs text-muted-foreground">{t("effectiveFrom")}</p>
+                          <p className="text-lg font-bold text-blue-500">
+                            {activeSubscription.nextBillingDate 
+                              ? format(new Date(activeSubscription.nextBillingDate), "dd MMM yyyy")
+                              : "-"}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
                 </div>
               )}
