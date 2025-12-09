@@ -33,9 +33,17 @@ import {
 import type { SubscriptionPackage, CompanySubscription } from "@shared/schema";
 
 export default function Subscriptions() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { toast } = useToast();
   const { user } = useAuth();
+
+  const getTranslatedDescription = (pkg: SubscriptionPackage): string | undefined => {
+    if (pkg.descriptionTranslations && typeof pkg.descriptionTranslations === 'object') {
+      const translations = pkg.descriptionTranslations as Record<string, string>;
+      return translations[language] || translations['en'] || pkg.description || undefined;
+    }
+    return pkg.description || undefined;
+  };
   const queryClient = useQueryClient();
   const [selectedPackage, setSelectedPackage] = useState<SubscriptionPackage | null>(null);
   const [selectedCommitment, setSelectedCommitment] = useState<number>(3);
@@ -307,8 +315,8 @@ export default function Subscriptions() {
                 )}
                 <CardHeader className="text-center">
                   <CardTitle className="text-xl">{pkg.name}</CardTitle>
-                  {pkg.description && (
-                    <CardDescription>{pkg.description}</CardDescription>
+                  {getTranslatedDescription(pkg) && (
+                    <CardDescription>{getTranslatedDescription(pkg)}</CardDescription>
                   )}
                   <div className="mt-4">
                     <span className="text-4xl font-bold">€{pkg.monthlyPrice}</span>

@@ -170,9 +170,21 @@ export default function AdminSubscriptions() {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingPackage, setEditingPackage] = useState<SubscriptionPackage | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
+  const supportedLanguages = ["en", "de", "nl", "fr", "tr", "hr", "sr"];
+  const languageNames: Record<string, string> = {
+    en: "English",
+    de: "Deutsch",
+    nl: "Nederlands",
+    fr: "Français",
+    tr: "Türkçe",
+    hr: "Hrvatski",
+    sr: "Srpski"
+  };
+  
   const [formData, setFormData] = useState({
     name: "",
     description: "",
+    descriptionTranslations: {} as Record<string, string>,
     creditsPerMonth: 10,
     monthlyPrice: "49.00",
     regularPrice: "",
@@ -294,6 +306,7 @@ export default function AdminSubscriptions() {
     setFormData({
       name: "",
       description: "",
+      descriptionTranslations: {},
       creditsPerMonth: 10,
       monthlyPrice: "49.00",
       regularPrice: "",
@@ -319,6 +332,7 @@ export default function AdminSubscriptions() {
     setFormData({
       name: pkg.name,
       description: pkg.description || "",
+      descriptionTranslations: (pkg.descriptionTranslations as Record<string, string>) || {},
       creditsPerMonth: pkg.creditsPerMonth,
       monthlyPrice: pkg.monthlyPrice,
       regularPrice: pkg.regularPrice || "",
@@ -335,9 +349,13 @@ export default function AdminSubscriptions() {
   };
 
   const handleSubmit = () => {
+    const cleanedTranslations = Object.fromEntries(
+      Object.entries(formData.descriptionTranslations).filter(([_, v]) => v && v.trim())
+    );
     const data = {
       name: formData.name,
       description: formData.description || null,
+      descriptionTranslations: Object.keys(cleanedTranslations).length > 0 ? cleanedTranslations : null,
       creditsPerMonth: formData.creditsPerMonth,
       monthlyPrice: formData.monthlyPrice,
       regularPrice: formData.regularPrice || null,
@@ -461,7 +479,7 @@ export default function AdminSubscriptions() {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description">{t("description")}</Label>
+                <Label htmlFor="description">{t("description")} (Default/English)</Label>
                 <Input
                   id="description"
                   value={formData.description}
@@ -469,6 +487,33 @@ export default function AdminSubscriptions() {
                   placeholder={t("optionalDescription")}
                   data-testid="input-subscription-description"
                 />
+              </div>
+
+              <div className="space-y-2">
+                <Label>{t("description")} Translations</Label>
+                <div className="grid grid-cols-2 gap-2 p-3 bg-muted/50 rounded-lg">
+                  {supportedLanguages.map((lang) => (
+                    <div key={lang} className="space-y-1">
+                      <Label htmlFor={`desc-${lang}`} className="text-xs text-muted-foreground">
+                        {languageNames[lang]}
+                      </Label>
+                      <Input
+                        id={`desc-${lang}`}
+                        value={formData.descriptionTranslations[lang] || ""}
+                        onChange={(e) => setFormData({
+                          ...formData,
+                          descriptionTranslations: {
+                            ...formData.descriptionTranslations,
+                            [lang]: e.target.value
+                          }
+                        })}
+                        placeholder={`Description in ${languageNames[lang]}`}
+                        className="text-sm"
+                        data-testid={`input-description-${lang}`}
+                      />
+                    </div>
+                  ))}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">

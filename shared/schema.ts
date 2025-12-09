@@ -562,6 +562,7 @@ export const subscriptionPackages = pgTable("subscription_packages", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   description: text("description"),
+  descriptionTranslations: jsonb("description_translations").$type<Record<string, string>>(),
   creditsPerMonth: integer("credits_per_month").notNull(),
   monthlyPrice: numeric("monthly_price", { precision: 10, scale: 2 }).notNull(),
   regularPrice: numeric("regular_price", { precision: 10, scale: 2 }),
