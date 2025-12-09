@@ -13,7 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Upload, Download, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock, X, Info, PartyPopper, CreditCard } from "lucide-react";
+import { Upload, Download, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock, X, Info, PartyPopper, CreditCard, Car } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
@@ -146,6 +146,83 @@ export default function NewFile() {
   const [yearComboOpen, setYearComboOpen] = useState(false);
   const [fuelTypeComboOpen, setFuelTypeComboOpen] = useState(false);
   const [readMethodComboOpen, setReadMethodComboOpen] = useState(false);
+  const [animatingCardId, setAnimatingCardId] = useState<number | null>(null);
+
+  const triggerTurboAnimation = (event: React.MouseEvent, isAdding: boolean) => {
+    if (!isAdding) return;
+    
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = (rect.left + rect.width / 2) / window.innerWidth;
+    const y = (rect.top + rect.height / 2) / window.innerHeight;
+
+    const exhaustColors = ['#ff6b00', '#ff8c00', '#ffa500', '#ffcc00', '#ff4500', '#ff0000'];
+    const smokeColors = ['#666666', '#888888', '#aaaaaa', '#cccccc'];
+    
+    confetti({
+      particleCount: 30,
+      spread: 60,
+      origin: { x, y },
+      colors: exhaustColors,
+      startVelocity: 25,
+      gravity: 0.8,
+      scalar: 1.2,
+      ticks: 60,
+      shapes: ['circle'],
+    });
+    
+    setTimeout(() => {
+      confetti({
+        particleCount: 20,
+        spread: 40,
+        origin: { x: x - 0.05, y },
+        colors: smokeColors,
+        startVelocity: 15,
+        gravity: 0.3,
+        scalar: 1.5,
+        ticks: 80,
+        shapes: ['circle'],
+        drift: -0.5,
+      });
+    }, 50);
+    
+    setTimeout(() => {
+      confetti({
+        particleCount: 25,
+        spread: 50,
+        origin: { x: x + 0.05, y },
+        colors: exhaustColors,
+        startVelocity: 20,
+        gravity: 0.6,
+        scalar: 0.8,
+        ticks: 50,
+      });
+    }, 100);
+
+    setTimeout(() => {
+      confetti({
+        particleCount: 15,
+        angle: 60,
+        spread: 30,
+        origin: { x: x - 0.1, y: y + 0.1 },
+        colors: ['#ff6b00', '#ff8c00'],
+        startVelocity: 35,
+        gravity: 1.2,
+        scalar: 0.6,
+        ticks: 40,
+      });
+      confetti({
+        particleCount: 15,
+        angle: 120,
+        spread: 30,
+        origin: { x: x + 0.1, y: y + 0.1 },
+        colors: ['#ff6b00', '#ff8c00'],
+        startVelocity: 35,
+        gravity: 1.2,
+        scalar: 0.6,
+        ticks: 40,
+      });
+    }, 150);
+  };
 
   const [currentStep, setCurrentStep] = useState(0);
   const steps = [
@@ -1617,21 +1694,29 @@ export default function NewFile() {
                         <div 
                           key={group.id} 
                           className={cn(
-                            "relative p-5 rounded-xl border-2 transition-all duration-200 cursor-pointer group flex flex-col h-full min-h-[140px]",
+                            "relative p-5 rounded-xl border-2 transition-all duration-300 cursor-pointer group flex flex-col h-full min-h-[140px] overflow-hidden",
                             selectedGroups.includes(group.id) 
                               ? "border-primary bg-primary/10 shadow-lg shadow-primary/20" 
-                              : "border-border hover:border-primary/50 hover:bg-muted/50"
+                              : "border-border hover:border-primary/50 hover:bg-muted/50",
+                            animatingCardId === group.id && "animate-pulse scale-[1.02]"
                           )}
-                          onClick={() => {
-                            if (selectedGroups.includes(group.id)) {
-                              setSelectedGroups(selectedGroups.filter(id => id !== group.id));
-                            } else {
+                          onClick={(e) => {
+                            const isAdding = !selectedGroups.includes(group.id);
+                            if (isAdding) {
+                              setAnimatingCardId(group.id);
+                              triggerTurboAnimation(e, true);
+                              setTimeout(() => setAnimatingCardId(null), 500);
                               setSelectedGroups([...selectedGroups, group.id]);
+                            } else {
+                              setSelectedGroups(selectedGroups.filter(id => id !== group.id));
                             }
                           }}
                           data-testid={`radio-group-${group.id}`}
                         >
-                          <div className="absolute top-3 right-3">
+                          {animatingCardId === group.id && (
+                            <div className="absolute inset-0 bg-gradient-to-r from-orange-500/20 via-yellow-500/20 to-red-500/20 animate-pulse pointer-events-none" />
+                          )}
+                          <div className="absolute top-3 right-3 z-10">
                             <Checkbox
                               checked={selectedGroups.includes(group.id)}
                               onCheckedChange={(checked) => {
@@ -1644,11 +1729,19 @@ export default function NewFile() {
                               className="h-5 w-5"
                             />
                           </div>
-                          <div className="flex flex-col h-full">
-                            <h3 className="font-semibold text-base pr-6 flex-grow">{group.name}</h3>
+                          <div className="flex flex-col h-full relative z-10">
+                            <div className="flex items-start gap-2">
+                              <h3 className="font-semibold text-base pr-6 flex-grow">{group.name}</h3>
+                              {animatingCardId === group.id && (
+                                <Car className="h-5 w-5 text-primary animate-bounce" />
+                              )}
+                            </div>
                             <div className="pt-2 mt-auto border-t border-border/50">
                               <div className="flex items-center justify-between">
-                                <span className="text-2xl font-bold text-primary">{group.credits}</span>
+                                <span className={cn(
+                                  "text-2xl font-bold text-primary transition-all duration-300",
+                                  animatingCardId === group.id && "scale-110"
+                                )}>{group.credits}</span>
                                 <span className="text-sm text-muted-foreground">credits</span>
                               </div>
                               <p className="text-sm text-muted-foreground mt-1">
