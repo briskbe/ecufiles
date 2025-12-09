@@ -30,7 +30,8 @@ import {
   List,
   Mail,
   Send,
-  Receipt
+  Receipt,
+  Package
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -363,6 +364,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavItem href="/admin/tuning-groups" icon={<Layers />} label={t("navTuningGroups")} active={location === "/admin/tuning-groups"} testId="nav-admin-tuning-groups" onNavigate={closeSidebar} />
                   <NavItem href="/admin/tuning-options" icon={<ToggleLeft />} label={t("navTuningOptions")} active={location === "/admin/tuning-options"} testId="nav-admin-tuning-options" onNavigate={closeSidebar} />
                   <NavItem href="/admin/invoices" icon={<Receipt />} label={t("invoices")} active={location === "/admin/invoices"} testId="nav-admin-invoices" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/subscriptions" icon={<Package />} label={t("subscriptions")} active={location === "/admin/subscriptions"} testId="nav-admin-subscriptions" onNavigate={closeSidebar} />
                   <NavItem href="/admin/email-templates" icon={<Mail />} label={t("emailTemplates")} active={location === "/admin/email-templates"} testId="nav-admin-email-templates" onNavigate={closeSidebar} />
                   <NavItem href="/admin/sent-mails" icon={<Send />} label={t("sentMails")} active={location === "/admin/sent-mails"} testId="nav-admin-sent-mails" onNavigate={closeSidebar} />
                 </>

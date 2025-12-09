@@ -19,6 +19,7 @@ import {
   sentMails,
   invoices,
   billingSettings,
+  subscriptionPackages,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -58,7 +59,9 @@ import {
   type Invoice,
   type InsertInvoice,
   type BillingSettings,
-  type InsertBillingSettings
+  type InsertBillingSettings,
+  type SubscriptionPackage,
+  type InsertSubscriptionPackage
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -192,6 +195,12 @@ export interface IStorage {
   
   getBillingSettings(): Promise<BillingSettings | undefined>;
   updateBillingSettings(data: Partial<InsertBillingSettings>): Promise<BillingSettings | undefined>;
+  
+  getAllSubscriptionPackages(): Promise<SubscriptionPackage[]>;
+  getSubscriptionPackage(id: number): Promise<SubscriptionPackage | undefined>;
+  createSubscriptionPackage(pkg: InsertSubscriptionPackage): Promise<SubscriptionPackage>;
+  updateSubscriptionPackage(id: number, data: Partial<InsertSubscriptionPackage>): Promise<SubscriptionPackage | undefined>;
+  deleteSubscriptionPackage(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1029,6 +1038,34 @@ export class DatabaseStorage implements IStorage {
         .returning();
       return created;
     }
+  }
+
+  async getAllSubscriptionPackages(): Promise<SubscriptionPackage[]> {
+    return db.select().from(subscriptionPackages).orderBy(subscriptionPackages.sortOrder);
+  }
+
+  async getSubscriptionPackage(id: number): Promise<SubscriptionPackage | undefined> {
+    const [pkg] = await db.select().from(subscriptionPackages).where(eq(subscriptionPackages.id, id));
+    return pkg || undefined;
+  }
+
+  async createSubscriptionPackage(pkg: InsertSubscriptionPackage): Promise<SubscriptionPackage> {
+    const [created] = await db.insert(subscriptionPackages).values(pkg).returning();
+    return created;
+  }
+
+  async updateSubscriptionPackage(id: number, data: Partial<InsertSubscriptionPackage>): Promise<SubscriptionPackage | undefined> {
+    const [updated] = await db
+      .update(subscriptionPackages)
+      .set(data)
+      .where(eq(subscriptionPackages.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteSubscriptionPackage(id: number): Promise<boolean> {
+    const result = await db.delete(subscriptionPackages).where(eq(subscriptionPackages.id, id));
+    return true;
   }
 }
 

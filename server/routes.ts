@@ -2956,5 +2956,50 @@ Guidelines:
     }
   });
 
+  app.get("/api/admin/subscription-packages", isAdmin, async (req, res) => {
+    try {
+      const packages = await storage.getAllSubscriptionPackages();
+      res.json(packages);
+    } catch (error) {
+      console.error("Error fetching subscription packages:", error);
+      res.status(500).json({ message: "Failed to fetch subscription packages" });
+    }
+  });
+
+  app.post("/api/admin/subscription-packages", isAdmin, async (req, res) => {
+    try {
+      const pkg = await storage.createSubscriptionPackage(req.body);
+      res.json(pkg);
+    } catch (error) {
+      console.error("Error creating subscription package:", error);
+      res.status(500).json({ message: "Failed to create subscription package" });
+    }
+  });
+
+  app.put("/api/admin/subscription-packages/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const updated = await storage.updateSubscriptionPackage(id, req.body);
+      if (!updated) {
+        return res.status(404).json({ message: "Package not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating subscription package:", error);
+      res.status(500).json({ message: "Failed to update subscription package" });
+    }
+  });
+
+  app.delete("/api/admin/subscription-packages/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      await storage.deleteSubscriptionPackage(id);
+      res.json({ success: true });
+    } catch (error) {
+      console.error("Error deleting subscription package:", error);
+      res.status(500).json({ message: "Failed to delete subscription package" });
+    }
+  });
+
   return httpServer;
 }
