@@ -403,7 +403,7 @@ export default function AuthPage() {
                         placeholder="DE123456789" 
                         className="bg-muted/50"
                         value={vatNumber}
-                        onChange={(e) => setVatNumber(e.target.value)}
+                        onChange={(e) => setVatNumber(e.target.value.replace(/[\s.,]/g, ''))}
                         data-testid="input-vat-number"
                       />
                     </div>
