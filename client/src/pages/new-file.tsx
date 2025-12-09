@@ -1645,17 +1645,7 @@ export default function NewFile() {
                             />
                           </div>
                           <div className="space-y-3">
-                            <div className="flex items-start gap-2">
-                              <h3 className="font-semibold text-base pr-6">{group.name}</h3>
-                              <Tooltip>
-                                <TooltipTrigger asChild>
-                                  <Info className="h-4 w-4 text-muted-foreground cursor-help hover:text-primary flex-shrink-0 mt-0.5" onClick={(e) => e.stopPropagation()} />
-                                </TooltipTrigger>
-                                <TooltipContent side="top" className="max-w-xs">
-                                  <p>{group.description || group.name}</p>
-                                </TooltipContent>
-                              </Tooltip>
-                            </div>
+                            <h3 className="font-semibold text-base pr-6">{group.name}</h3>
                             <div className="pt-2 border-t border-border/50">
                               <div className="flex items-center justify-between">
                                 <span className="text-2xl font-bold text-primary">{group.credits}</span>
@@ -1701,15 +1691,13 @@ export default function NewFile() {
                   <div className="space-y-4">
                     <Label className="text-base">{t("additionalOptions")}</Label>
                     <TooltipProvider>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                      <div className="space-y-1">
                         {filteredTuningOptions.map((opt) => (
                           <div 
                             key={opt.id} 
                             className={cn(
-                              "relative p-5 rounded-xl border-2 transition-all duration-200 cursor-pointer group",
-                              selectedOptions.includes(opt.id) 
-                                ? "border-primary bg-primary/10 shadow-lg shadow-primary/20" 
-                                : "border-border hover:border-primary/50 hover:bg-muted/50"
+                              "flex items-center justify-between py-3 px-4 border-l-4 bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer",
+                              selectedOptions.includes(opt.id) ? "border-l-primary bg-primary/5" : "border-l-transparent"
                             )}
                             onClick={() => {
                               if (selectedOptions.includes(opt.id)) {
@@ -1719,7 +1707,19 @@ export default function NewFile() {
                               }
                             }}
                           >
-                            <div className="absolute top-3 right-3">
+                            <span className="font-medium">{opt.name}</span>
+                            <div className="flex items-center gap-3">
+                              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                                <Tooltip>
+                                  <TooltipTrigger asChild>
+                                    <Info className="h-4 w-4 cursor-help hover:text-primary" onClick={(e) => e.stopPropagation()} />
+                                  </TooltipTrigger>
+                                  <TooltipContent side="left" className="max-w-xs">
+                                    <p>{opt.description || opt.name}</p>
+                                  </TooltipContent>
+                                </Tooltip>
+                                <span className="font-medium">{opt.credits} credits / €{(parseFloat(opt.credits) * basePricePerCredit).toFixed(2)}</span>
+                              </div>
                               <Checkbox
                                 checked={selectedOptions.includes(opt.id)}
                                 onCheckedChange={(checked) => {
@@ -1732,28 +1732,6 @@ export default function NewFile() {
                                 className="h-5 w-5"
                                 data-testid={`checkbox-option-${opt.id}`}
                               />
-                            </div>
-                            <div className="space-y-3">
-                              <div className="flex items-start gap-2">
-                                <h3 className="font-semibold text-base pr-6">{opt.name}</h3>
-                                <Tooltip>
-                                  <TooltipTrigger asChild>
-                                    <Info className="h-4 w-4 text-muted-foreground cursor-help hover:text-primary flex-shrink-0 mt-0.5" onClick={(e) => e.stopPropagation()} />
-                                  </TooltipTrigger>
-                                  <TooltipContent side="top" className="max-w-xs">
-                                    <p>{opt.description || opt.name}</p>
-                                  </TooltipContent>
-                                </Tooltip>
-                              </div>
-                              <div className="pt-2 border-t border-border/50">
-                                <div className="flex items-center justify-between">
-                                  <span className="text-2xl font-bold text-primary">{opt.credits}</span>
-                                  <span className="text-sm text-muted-foreground">credits</span>
-                                </div>
-                                <p className="text-sm text-muted-foreground mt-1">
-                                  €{(parseFloat(opt.credits) * basePricePerCredit).toFixed(2)}
-                                </p>
-                              </div>
                             </div>
                           </div>
                         ))}
