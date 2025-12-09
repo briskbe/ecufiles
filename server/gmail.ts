@@ -96,6 +96,7 @@ export interface SendEmailOptions {
 export async function sendEmail(options: SendEmailOptions): Promise<{ success: boolean; messageId?: string; error?: string }> {
   console.log(`[Gmail] sendEmail called for: ${options.to}`);
   console.log(`[Gmail] Subject: ${options.subject}`);
+  console.log(`[Gmail] Has attachments: ${options.attachments ? options.attachments.length : 0}`);
   
   try {
     const gmail = await getUncachableGmailClient();
@@ -108,6 +109,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
     let message: string;
     
     if (options.attachments && options.attachments.length > 0) {
+      console.log(`[Gmail] Building multipart email with ${options.attachments.length} attachments`);
       const boundary = `----=_Part_${Date.now()}_${Math.random().toString(36).substring(2)}`;
       
       const headers = [
@@ -124,6 +126,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
       ];
       
       for (const attachment of options.attachments) {
+        console.log(`[Gmail] Adding attachment: ${attachment.filename}, size: ${attachment.content.length} bytes`);
         headers.push(`--${boundary}`);
         headers.push(`Content-Type: ${attachment.contentType}; name="${attachment.filename}"`);
         headers.push('Content-Transfer-Encoding: base64');
@@ -134,16 +137,17 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
       
       headers.push(`--${boundary}--`);
       message = headers.join('\r\n');
+      console.log(`[Gmail] Multipart message built, total size: ${message.length} chars`);
     } else {
       const messageParts = [
         `To: ${toHeader}`,
-        'Content-Type: text/html; charset=utf-8',
         'MIME-Version: 1.0',
+        'Content-Type: text/html; charset=utf-8',
         `Subject: ${utf8Subject}`,
         '',
         options.htmlContent
       ];
-      message = messageParts.join('\n');
+      message = messageParts.join('\r\n');
     }
     
     const encodedMessage = Buffer.from(message)

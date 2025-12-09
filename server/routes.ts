@@ -2873,29 +2873,60 @@ export async function registerRoutes(
           
           // Send credit_purchase_customer email WITH invoice attached
           console.log(`[EMAIL] Sending credit purchase confirmation to customer: ${company.email}`);
-          const customerEmailResult = await sendTemplatedEmail(
-            "credit_purchase_customer",
-            company.email,
-            company.name || company.email,
-            {
-              customerName: company.name || company.firstName || "Customer",
-              credits: credits.toString(),
-              newBalance: newBalance.toString(),
-              amount: pendingPayment.amountEuros,
-              invoiceNumber: invoiceNumber || "N/A",
-              paymentMethod: "Mollie",
-            },
-            company.preferredLanguage || "en",
-            "View Balance",
-            undefined,
-            company.id,
-            invoiceAttachment ? [invoiceAttachment] : undefined
-          ).catch(err => {
-            console.error("[EMAIL ERROR] Failed to send credit_purchase_customer email:", err);
-            return false;
-          });
+          let customerEmailResult = false;
           
-          console.log(`[EMAIL] Customer email result: ${customerEmailResult ? 'SUCCESS' : 'FAILED'}`);
+          // Try sending with attachment first
+          if (invoiceAttachment) {
+            console.log(`[EMAIL] Attempting to send email with invoice attachment`);
+            customerEmailResult = await sendTemplatedEmail(
+              "credit_purchase_customer",
+              company.email,
+              company.name || company.email,
+              {
+                customerName: company.name || company.firstName || "Customer",
+                credits: credits.toString(),
+                newBalance: newBalance.toString(),
+                amount: pendingPayment.amountEuros,
+                invoiceNumber: invoiceNumber || "N/A",
+                paymentMethod: "Mollie",
+              },
+              company.preferredLanguage || "en",
+              "View Balance",
+              undefined,
+              company.id,
+              [invoiceAttachment]
+            ).catch(err => {
+              console.error("[EMAIL ERROR] Failed to send credit_purchase_customer email with attachment:", err);
+              return false;
+            });
+          }
+          
+          // If attachment email failed or no attachment, try without attachment
+          if (!customerEmailResult) {
+            console.log(`[EMAIL] Attempting to send email without attachment (fallback)`);
+            customerEmailResult = await sendTemplatedEmail(
+              "credit_purchase_customer",
+              company.email,
+              company.name || company.email,
+              {
+                customerName: company.name || company.firstName || "Customer",
+                credits: credits.toString(),
+                newBalance: newBalance.toString(),
+                amount: pendingPayment.amountEuros,
+                invoiceNumber: invoiceNumber || "N/A",
+                paymentMethod: "Mollie",
+              },
+              company.preferredLanguage || "en",
+              "View Balance",
+              undefined,
+              company.id
+            ).catch(err => {
+              console.error("[EMAIL ERROR] Failed to send credit_purchase_customer email without attachment:", err);
+              return false;
+            });
+          }
+          
+          console.log(`[EMAIL] Customer email final result: ${customerEmailResult ? 'SUCCESS' : 'FAILED'}`);
           
           // Send credit_purchase_admin email to admins
           const allAdmins = await storage.getAllCompanies();
