@@ -176,6 +176,10 @@ export default function AdminSubscriptions() {
     creditsPerMonth: 10,
     monthlyPrice: "49.00",
     regularPrice: "",
+    minCommitment3Months: true,
+    minCommitment6Months: true,
+    minCommitment12Months: true,
+    annualDiscountPercent: 10,
     includedServices: "",
     isPopular: false,
     isActive: true,
@@ -293,6 +297,10 @@ export default function AdminSubscriptions() {
       creditsPerMonth: 10,
       monthlyPrice: "49.00",
       regularPrice: "",
+      minCommitment3Months: true,
+      minCommitment6Months: true,
+      minCommitment12Months: true,
+      annualDiscountPercent: 10,
       includedServices: "",
       isPopular: false,
       isActive: true,
@@ -314,6 +322,10 @@ export default function AdminSubscriptions() {
       creditsPerMonth: pkg.creditsPerMonth,
       monthlyPrice: pkg.monthlyPrice,
       regularPrice: pkg.regularPrice || "",
+      minCommitment3Months: pkg.minCommitment3Months ?? true,
+      minCommitment6Months: pkg.minCommitment6Months ?? true,
+      minCommitment12Months: pkg.minCommitment12Months ?? true,
+      annualDiscountPercent: pkg.annualDiscountPercent ?? 0,
       includedServices: (pkg.includedServices || []).join("\n"),
       isPopular: pkg.isPopular,
       isActive: pkg.isActive,
@@ -329,6 +341,10 @@ export default function AdminSubscriptions() {
       creditsPerMonth: formData.creditsPerMonth,
       monthlyPrice: formData.monthlyPrice,
       regularPrice: formData.regularPrice || null,
+      minCommitment3Months: formData.minCommitment3Months,
+      minCommitment6Months: formData.minCommitment6Months,
+      minCommitment12Months: formData.minCommitment12Months,
+      annualDiscountPercent: formData.annualDiscountPercent,
       includedServices: formData.includedServices
         .split("\n")
         .map((s) => s.trim())
@@ -488,6 +504,58 @@ export default function AdminSubscriptions() {
                   data-testid="input-regular-price"
                 />
                 <p className="text-xs text-muted-foreground">{t("regularPriceHint")}</p>
+              </div>
+
+              <div className="space-y-3">
+                <Label>{t("minimumCommitment")}</Label>
+                <div className="flex flex-wrap gap-4">
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="minCommitment3Months"
+                      checked={formData.minCommitment3Months}
+                      onCheckedChange={(checked) => setFormData({ ...formData, minCommitment3Months: checked })}
+                      data-testid="switch-3-months"
+                    />
+                    <Label htmlFor="minCommitment3Months" className="font-normal">{t("3months")}</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="minCommitment6Months"
+                      checked={formData.minCommitment6Months}
+                      onCheckedChange={(checked) => setFormData({ ...formData, minCommitment6Months: checked })}
+                      data-testid="switch-6-months"
+                    />
+                    <Label htmlFor="minCommitment6Months" className="font-normal">{t("6months")}</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="minCommitment12Months"
+                      checked={formData.minCommitment12Months}
+                      onCheckedChange={(checked) => setFormData({ ...formData, minCommitment12Months: checked })}
+                      data-testid="switch-12-months"
+                    />
+                    <Label htmlFor="minCommitment12Months" className="font-normal">{t("12months")}</Label>
+                  </div>
+                </div>
+                <p className="text-xs text-muted-foreground">{t("commitmentHint")}</p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="annualDiscount">{t("annualDiscountPercent")}</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="annualDiscount"
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={formData.annualDiscountPercent}
+                    onChange={(e) => setFormData({ ...formData, annualDiscountPercent: parseInt(e.target.value) || 0 })}
+                    className="w-24"
+                    data-testid="input-annual-discount"
+                  />
+                  <span className="text-muted-foreground">%</span>
+                </div>
+                <p className="text-xs text-muted-foreground">{t("annualDiscountHint")}</p>
               </div>
 
               <div className="space-y-2">
