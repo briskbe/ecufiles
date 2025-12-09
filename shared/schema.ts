@@ -513,6 +513,7 @@ export const invoices = pgTable("invoices", {
   customerCountry: text("customer_country").notNull(),
   pdfUrl: text("pdf_url"),
   status: text("status").default("paid").notNull(),
+  description: text("description"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

@@ -2067,6 +2067,83 @@ export async function registerRoutes(
               type: "subscription",
               isRead: false,
             });
+            
+            // Create invoice for subscription payment
+            try {
+              const invoiceNumber = await storage.getNextInvoiceNumber();
+              const priceAmount = parseFloat(monthlyPrice);
+              
+              const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+              const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+              const vatExempted = !isBelgian && hasValidVatNumber;
+              const vatPercentage = vatExempted ? "0" : "21";
+              
+              let subtotalAmount: number;
+              let vatAmount: number;
+              let totalAmount: number;
+              
+              if (vatExempted) {
+                totalAmount = priceAmount;
+                subtotalAmount = priceAmount;
+                vatAmount = 0;
+              } else {
+                subtotalAmount = priceAmount / 1.21;
+                vatAmount = priceAmount - subtotalAmount;
+                totalAmount = priceAmount;
+              }
+              
+              const pkg = await storage.getSubscriptionPackage(packageId);
+              const customerAddress = [
+                company.street,
+                company.houseNumber,
+                company.postalCode,
+                company.city,
+                company.country,
+              ].filter(Boolean).join("\n");
+              
+              const invoice = await storage.createInvoice({
+                invoiceNumber,
+                companyId: company.id,
+                molliePaymentId: id,
+                credits: creditsPerMonth,
+                subtotalAmount: subtotalAmount.toFixed(2),
+                vatPercentage,
+                vatAmount: vatAmount.toFixed(2),
+                totalAmount: totalAmount.toFixed(2),
+                vatExempted,
+                customerName: company.name || `${company.firstName} ${company.lastName}`,
+                customerEmail: company.email,
+                customerAddress,
+                customerVatNumber: company.vatNumber,
+                customerCountry: company.country,
+                status: "paid",
+                description: `${pkg?.name || 'Subscription'} - ${commitmentMonths} months commitment`,
+              });
+              
+              const pdfUrl = await generateInvoicePdf(invoice);
+              await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+              
+              // Send invoice email
+              sendTemplatedEmail(
+                "invoice_created",
+                company.email,
+                company.name || company.email,
+                {
+                  customerName: company.name || company.firstName || "Customer",
+                  invoiceNumber: invoiceNumber,
+                  totalAmount: totalAmount.toFixed(2),
+                  description: `${pkg?.name || 'Subscription'} - ${commitmentMonths} months`,
+                },
+                company.preferredLanguage || "en",
+                "View Invoice",
+                undefined,
+                company.id
+              );
+              
+              console.log(`Invoice ${invoiceNumber} created for subscription payment`);
+            } catch (invoiceError) {
+              console.error("Failed to create subscription invoice:", invoiceError);
+            }
           }
           
           console.log(`Subscription created for company ${companyId} with ${creditsPerMonth} credits`);
@@ -2105,7 +2182,209 @@ export async function registerRoutes(
               creditsPerMonth: newPackage.creditsPerMonth,
             });
             
+            // Create invoice for upgrade payment
+            if (company) {
+              try {
+                const proratedAmount = payment.amount?.value ? parseFloat(payment.amount.value) : 0;
+                if (proratedAmount > 0) {
+                  const invoiceNumber = await storage.getNextInvoiceNumber();
+                  
+                  const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+                  const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+                  const vatExempted = !isBelgian && hasValidVatNumber;
+                  const vatPercentage = vatExempted ? "0" : "21";
+                  
+                  let subtotalAmount: number;
+                  let vatAmount: number;
+                  let totalAmount: number;
+                  
+                  if (vatExempted) {
+                    totalAmount = proratedAmount;
+                    subtotalAmount = proratedAmount;
+                    vatAmount = 0;
+                  } else {
+                    subtotalAmount = proratedAmount / 1.21;
+                    vatAmount = proratedAmount - subtotalAmount;
+                    totalAmount = proratedAmount;
+                  }
+                  
+                  const customerAddress = [
+                    company.street,
+                    company.houseNumber,
+                    company.postalCode,
+                    company.city,
+                    company.country,
+                  ].filter(Boolean).join("\n");
+                  
+                  const invoice = await storage.createInvoice({
+                    invoiceNumber,
+                    companyId: company.id,
+                    molliePaymentId: id,
+                    credits: creditsDifference,
+                    subtotalAmount: subtotalAmount.toFixed(2),
+                    vatPercentage,
+                    vatAmount: vatAmount.toFixed(2),
+                    totalAmount: totalAmount.toFixed(2),
+                    vatExempted,
+                    customerName: company.name || `${company.firstName} ${company.lastName}`,
+                    customerEmail: company.email,
+                    customerAddress,
+                    customerVatNumber: company.vatNumber,
+                    customerCountry: company.country,
+                    status: "paid",
+                    description: `Upgrade to ${newPackage.name} - Prorated amount`,
+                  });
+                  
+                  const pdfUrl = await generateInvoicePdf(invoice);
+                  await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+                  
+                  sendTemplatedEmail(
+                    "invoice_created",
+                    company.email,
+                    company.name || company.email,
+                    {
+                      customerName: company.name || company.firstName || "Customer",
+                      invoiceNumber: invoiceNumber,
+                      totalAmount: totalAmount.toFixed(2),
+                      description: `Upgrade to ${newPackage.name}`,
+                    },
+                    company.preferredLanguage || "en",
+                    "View Invoice",
+                    undefined,
+                    company.id
+                  );
+                  
+                  console.log(`Invoice ${invoiceNumber} created for upgrade payment`);
+                }
+              } catch (invoiceError) {
+                console.error("Failed to create upgrade invoice:", invoiceError);
+              }
+            }
+            
             console.log(`Subscription upgraded for company ${companyId}`);
+          }
+          
+          return res.status(200).send("OK");
+        }
+        
+        // Handle recurring subscription payment (monthly billing)
+        if (paymentType === "subscription_recurring" || (payment as any).sequenceType === "recurring") {
+          const subscriptionId = (payment as any).subscriptionId;
+          
+          if (subscriptionId) {
+            // Find the company subscription linked to this Mollie subscription
+            const companySubscription = await storage.getCompanySubscriptionByMollieId(subscriptionId);
+            
+            if (companySubscription) {
+              const company = await storage.getCompany(companySubscription.companyId);
+              
+              if (company) {
+                // Add monthly credits
+                const newBalance = (company.creditBalance || 0) + companySubscription.creditsPerMonth;
+                await storage.updateCompanyCredits(company.id, newBalance);
+                
+                await storage.createCreditTransaction({
+                  companyId: company.id,
+                  amount: companySubscription.creditsPerMonth,
+                  type: "subscription",
+                  description: `Monthly subscription - ${companySubscription.creditsPerMonth} credits added`,
+                  balanceAfter: newBalance,
+                });
+                
+                // Update next billing date
+                const nextBillingDate = new Date(companySubscription.nextBillingDate);
+                nextBillingDate.setMonth(nextBillingDate.getMonth() + 1);
+                await storage.updateCompanySubscription(companySubscription.id, {
+                  nextBillingDate,
+                });
+                
+                // Create invoice for recurring payment
+                try {
+                  const invoiceNumber = await storage.getNextInvoiceNumber();
+                  const priceAmount = parseFloat(companySubscription.monthlyPrice);
+                  
+                  const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+                  const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+                  const vatExempted = !isBelgian && hasValidVatNumber;
+                  const vatPercentage = vatExempted ? "0" : "21";
+                  
+                  let subtotalAmount: number;
+                  let vatAmount: number;
+                  let totalAmount: number;
+                  
+                  if (vatExempted) {
+                    totalAmount = priceAmount;
+                    subtotalAmount = priceAmount;
+                    vatAmount = 0;
+                  } else {
+                    subtotalAmount = priceAmount / 1.21;
+                    vatAmount = priceAmount - subtotalAmount;
+                    totalAmount = priceAmount;
+                  }
+                  
+                  const pkg = await storage.getSubscriptionPackage(companySubscription.packageId);
+                  const customerAddress = [
+                    company.street,
+                    company.houseNumber,
+                    company.postalCode,
+                    company.city,
+                    company.country,
+                  ].filter(Boolean).join("\n");
+                  
+                  const invoice = await storage.createInvoice({
+                    invoiceNumber,
+                    companyId: company.id,
+                    molliePaymentId: id,
+                    credits: companySubscription.creditsPerMonth,
+                    subtotalAmount: subtotalAmount.toFixed(2),
+                    vatPercentage,
+                    vatAmount: vatAmount.toFixed(2),
+                    totalAmount: totalAmount.toFixed(2),
+                    vatExempted,
+                    customerName: company.name || `${company.firstName} ${company.lastName}`,
+                    customerEmail: company.email,
+                    customerAddress,
+                    customerVatNumber: company.vatNumber,
+                    customerCountry: company.country,
+                    status: "paid",
+                    description: `${pkg?.name || 'Subscription'} - Monthly Payment`,
+                  });
+                  
+                  const pdfUrl = await generateInvoicePdf(invoice);
+                  await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+                  
+                  sendTemplatedEmail(
+                    "invoice_created",
+                    company.email,
+                    company.name || company.email,
+                    {
+                      customerName: company.name || company.firstName || "Customer",
+                      invoiceNumber: invoiceNumber,
+                      totalAmount: totalAmount.toFixed(2),
+                      description: `${pkg?.name || 'Subscription'} - Monthly Payment`,
+                    },
+                    company.preferredLanguage || "en",
+                    "View Invoice",
+                    undefined,
+                    company.id
+                  );
+                  
+                  console.log(`Invoice ${invoiceNumber} created for recurring subscription payment`);
+                } catch (invoiceError) {
+                  console.error("Failed to create recurring subscription invoice:", invoiceError);
+                }
+                
+                await storage.createNotification({
+                  companyId: company.id,
+                  title: "Subscription Renewed",
+                  message: `Your subscription has been renewed. ${companySubscription.creditsPerMonth} credits have been added to your account.`,
+                  type: "subscription",
+                  isRead: false,
+                });
+                
+                console.log(`Recurring subscription payment processed for company ${company.id}`);
+              }
+            }
           }
           
           return res.status(200).send("OK");

@@ -83,7 +83,8 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<string> {
 
     const itemY = tableTop + 35;
     doc.font("Helvetica").fillColor(textColor);
-    doc.text(`HP Chiptuningfiles Credits`, 60, itemY);
+    const itemDescription = invoice.description || `HP Chiptuningfiles Credits`;
+    doc.text(itemDescription, 60, itemY);
     doc.text(invoice.credits.toString(), 300, itemY, { width: 50, align: "center" });
 
     const subtotal = parseFloat(invoice.subtotalAmount) || 0;
