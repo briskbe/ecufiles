@@ -249,9 +249,9 @@ export async function registerRoutes(
       });
       const { password, ...safeCompany } = company;
       
-      // Send account_created email to new user
+      // Send welcome email to new user
       sendTemplatedEmail(
-        "account_created",
+        "welcome_customer",
         company.email,
         company.name || company.email,
         {
@@ -812,7 +812,7 @@ export async function registerRoutes(
         
         for (const admin of adminUsers) {
           sendTemplatedEmail(
-            "ticket_created_file_service",
+            "ticket_created_admin",
             admin.email,
             admin.name || admin.email,
             {
@@ -829,7 +829,7 @@ export async function registerRoutes(
             "View Ticket",
             `${baseUrl}/admin/support`,
             admin.id
-          ).catch(err => console.error("[EMAIL ERROR] Failed to send ticket_created_file_service email:", err));
+          ).catch(err => console.error("[EMAIL ERROR] Failed to send ticket_created_admin email:", err));
         }
         
         if (company) {
@@ -1203,6 +1203,28 @@ export async function registerRoutes(
             `${baseUrl}/file-services`,
             customer.id
           ).catch(err => console.error("[EMAIL ERROR] Failed to send order_completed_customer email:", err));
+          
+          // Send order_completed_admin email to admins
+          const admins = await storage.getAllCompanies();
+          for (const admin of admins.filter(c => c.isAdmin)) {
+            sendTemplatedEmail(
+              "order_completed_admin",
+              admin.email,
+              admin.name || admin.email,
+              {
+                orderId: completedOrder.id.toString(),
+                customerName: customer.name || customer.firstName || "Customer",
+                customerEmail: customer.email,
+                vehicleMake: completedOrder.vehicleMake || "N/A",
+                vehicleModel: completedOrder.vehicleModel || "N/A",
+                engine: completedOrder.engine || "N/A",
+              },
+              admin.preferredLanguage || "en",
+              "View Order",
+              `${baseUrl}/admin/orders`,
+              admin.id
+            ).catch(err => console.error("[EMAIL ERROR] Failed to send order_completed_admin email:", err));
+          }
         }
       }
       
@@ -2557,21 +2579,41 @@ export async function registerRoutes(
             isRead: false,
           });
           
-          // Send credits_added email
+          // Send credit_purchase_customer email
           sendTemplatedEmail(
-            "credits_added",
+            "credit_purchase_customer",
             company.email,
             company.name || company.email,
             {
               customerName: company.name || company.firstName || "Customer",
-              creditsAdded: credits.toString(),
+              credits: credits.toString(),
               newBalance: newBalance.toString(),
             },
             company.preferredLanguage || "en",
             "View Balance",
             undefined,
             company.id
-          ).catch(err => console.error("[EMAIL ERROR] Failed to send credits_added email:", err));
+          ).catch(err => console.error("[EMAIL ERROR] Failed to send credit_purchase_customer email:", err));
+          
+          // Send credit_purchase_admin email to admins
+          const allAdmins = await storage.getAllCompanies();
+          for (const admin of allAdmins.filter(c => c.isAdmin)) {
+            sendTemplatedEmail(
+              "credit_purchase_admin",
+              admin.email,
+              admin.name || admin.email,
+              {
+                customerName: company.name || company.firstName || "Customer",
+                customerEmail: company.email,
+                credits: credits.toString(),
+                amount: pendingPayment.amountEuros,
+              },
+              admin.preferredLanguage || "en",
+              "View Customer",
+              undefined,
+              admin.id
+            ).catch(err => console.error("[EMAIL ERROR] Failed to send credit_purchase_admin email:", err));
+          }
           
           // Create invoice for this payment
           try {
@@ -2807,7 +2849,7 @@ export async function registerRoutes(
       
       for (const admin of adminUsers) {
         sendTemplatedEmail(
-          "ticket_created",
+          "ticket_created_admin",
           admin.email,
           admin.name || admin.email,
           {
@@ -2821,7 +2863,7 @@ export async function registerRoutes(
           "View Ticket",
           `${baseUrl}/admin/support`,
           admin.id
-        ).catch(err => console.error("[EMAIL ERROR] Failed to send ticket_created email:", err));
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send ticket_created_admin email:", err));
       }
       
       res.status(201).json(ticket);
