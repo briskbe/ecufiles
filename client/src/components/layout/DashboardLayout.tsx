@@ -100,20 +100,69 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const { toast } = useToast();
 
-  // Use shared customer WebSocket for badge counter - this handler plays sound/toast
-  useFileOrderUpdates(
-    useCallback((update: any) => {
-      if (update.type === "order_completed") {
-        setCompletedOrdersCount(prev => prev + 1);
-        playNotificationChime();
-        toast({
-          title: "File Ready!",
-          description: `Your tuning file for ${update.vehicleMake} ${update.vehicleModel} is ready for download.`,
-          duration: 10000,
-        });
+  // Customer WebSocket for order completion notifications - plays sound and shows badge
+  useEffect(() => {
+    if (!user || user.isAdmin) return;
+
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${protocol}//${window.location.host}/ws/customer`;
+    
+    let ws: WebSocket | null = null;
+    let reconnectTimeout: NodeJS.Timeout;
+    let isCleanedUp = false;
+
+    const connect = () => {
+      if (isCleanedUp) return;
+      console.log("Customer notification WebSocket connecting for user:", user.id);
+      ws = new WebSocket(wsUrl);
+      
+      ws.onopen = () => {
+        console.log("Customer notification WebSocket connected");
+        ws?.send(JSON.stringify({ type: "auth", companyId: user.id }));
+      };
+      
+      ws.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          console.log("Customer notification received:", data);
+          
+          if (data.type === "order_completed") {
+            setCompletedOrdersCount(prev => prev + 1);
+            playNotificationChime();
+            toast({
+              title: "File Ready!",
+              description: `Your tuning file for ${data.vehicleMake} ${data.vehicleModel} is ready for download.`,
+              duration: 10000,
+            });
+          }
+        } catch (error) {
+          console.error("Customer WebSocket message parse error:", error);
+        }
+      };
+      
+      ws.onclose = () => {
+        console.log("Customer notification WebSocket disconnected");
+        if (!isCleanedUp) {
+          console.log("Reconnecting in 5 seconds...");
+          reconnectTimeout = setTimeout(connect, 5000);
+        }
+      };
+      
+      ws.onerror = (error) => {
+        console.error("Customer notification WebSocket error:", error);
+      };
+    };
+
+    connect();
+
+    return () => {
+      isCleanedUp = true;
+      clearTimeout(reconnectTimeout);
+      if (ws) {
+        ws.close();
       }
-    }, [toast])
-  );
+    };
+  }, [user?.id, user?.isAdmin]);
 
   const getAudioContext = () => {
     if (!audioContextRef.current) {

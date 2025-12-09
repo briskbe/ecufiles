@@ -22,6 +22,7 @@ let currentCompanyId: number | null = null;
 const listeners = new Set<OrderUpdateCallback>();
 
 export const playNotificationChime = () => {
+  console.log("playNotificationChime called");
   try {
     const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
     
@@ -141,11 +142,13 @@ export function useFileOrderUpdates(
     // Create internal listener that handles query invalidation only
     // Sound/toast is handled by consumer callback
     const internalListener: OrderUpdateCallback = (data) => {
+      console.log("Customer WebSocket internal listener received:", data);
       if (data.type === "order_completed" || data.type === "order_status_updated") {
         queryClient.invalidateQueries({ queryKey: ["/api/files"] });
       }
       
       // Call external callback if provided
+      console.log("Calling external callback:", !!onOrderUpdateRef.current);
       onOrderUpdateRef.current?.(data);
     };
 
