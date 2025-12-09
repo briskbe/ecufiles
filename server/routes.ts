@@ -2792,43 +2792,11 @@ export async function registerRoutes(
             isRead: false,
           });
           
-          // Send credit_purchase_customer email
-          sendTemplatedEmail(
-            "credit_purchase_customer",
-            company.email,
-            company.name || company.email,
-            {
-              customerName: company.name || company.firstName || "Customer",
-              credits: credits.toString(),
-              newBalance: newBalance.toString(),
-            },
-            company.preferredLanguage || "en",
-            "View Balance",
-            undefined,
-            company.id
-          ).catch(err => console.error("[EMAIL ERROR] Failed to send credit_purchase_customer email:", err));
+          // Create invoice FIRST so we can attach it to the customer email
+          let invoiceAttachment: EmailAttachment | null = null;
+          let invoiceNumber: string = "";
+          let totalAmount: number = 0;
           
-          // Send credit_purchase_admin email to admins
-          const allAdmins = await storage.getAllCompanies();
-          for (const admin of allAdmins.filter(c => c.isAdmin)) {
-            sendTemplatedEmail(
-              "credit_purchase_admin",
-              admin.email,
-              admin.name || admin.email,
-              {
-                customerName: company.name || company.firstName || "Customer",
-                customerEmail: company.email,
-                credits: credits.toString(),
-                amount: pendingPayment.amountEuros,
-              },
-              admin.preferredLanguage || "en",
-              "View Customer",
-              undefined,
-              admin.id
-            ).catch(err => console.error("[EMAIL ERROR] Failed to send credit_purchase_admin email:", err));
-          }
-          
-          // Create invoice for this payment
           try {
             const amountEuros = parseFloat(pendingPayment.amountEuros);
             
@@ -2847,7 +2815,6 @@ export async function registerRoutes(
             // Calculate amounts
             let subtotalAmount: number;
             let vatAmount: number;
-            let totalAmount: number;
             
             if (vatExempted) {
               // Total is the paid amount, no VAT
@@ -2861,7 +2828,7 @@ export async function registerRoutes(
               vatAmount = totalAmount - subtotalAmount;
             }
             
-            const invoiceNumber = await storage.getNextInvoiceNumber();
+            invoiceNumber = await storage.getNextInvoiceNumber();
             
             const customerAddress = [
               `${company.street} ${company.houseNumber}`,
@@ -2886,41 +2853,68 @@ export async function registerRoutes(
               status: "paid",
             });
             
-            // Generate PDF
+            // Generate PDF for storage
             const pdfUrl = await generateInvoicePdf(invoice);
             await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
             
             // Generate invoice PDF buffer for email attachment
             const pdfBuffer = await generateInvoicePdfBuffer(invoice);
-            const invoiceAttachment: EmailAttachment = {
+            invoiceAttachment = {
               filename: `invoice-${invoiceNumber}.pdf`,
               content: pdfBuffer,
               contentType: "application/pdf",
             };
             
-            // Send invoice email with PDF attachment
-            sendTemplatedEmail(
-              "invoice_email",
-              company.email,
-              company.name || company.email,
-              {
-                customerName: company.name || company.firstName || "Customer",
-                invoiceNumber: invoiceNumber,
-                amount: totalAmount.toFixed(2),
-                invoiceDate: new Date().toLocaleDateString("en-GB"),
-                dueDate: new Date().toLocaleDateString("en-GB"),
-              },
-              company.preferredLanguage || "en",
-              "View Invoice",
-              undefined,
-              company.id,
-              [invoiceAttachment]
-            ).catch(err => console.error("[EMAIL ERROR] Failed to send credits invoice_email:", err));
-            
             console.log(`Invoice ${invoiceNumber} created for company ${company.id}`);
           } catch (invoiceError) {
             console.error("Failed to create invoice:", invoiceError);
-            // Don't fail the webhook, invoice creation is secondary
+            // Continue with email even if invoice fails
+          }
+          
+          // Send credit_purchase_customer email WITH invoice attached
+          console.log(`[EMAIL] Sending credit purchase confirmation to customer: ${company.email}`);
+          const customerEmailResult = await sendTemplatedEmail(
+            "credit_purchase_customer",
+            company.email,
+            company.name || company.email,
+            {
+              customerName: company.name || company.firstName || "Customer",
+              credits: credits.toString(),
+              newBalance: newBalance.toString(),
+              amount: pendingPayment.amountEuros,
+              invoiceNumber: invoiceNumber || "N/A",
+              paymentMethod: "Mollie",
+            },
+            company.preferredLanguage || "en",
+            "View Balance",
+            undefined,
+            company.id,
+            invoiceAttachment ? [invoiceAttachment] : undefined
+          ).catch(err => {
+            console.error("[EMAIL ERROR] Failed to send credit_purchase_customer email:", err);
+            return false;
+          });
+          
+          console.log(`[EMAIL] Customer email result: ${customerEmailResult ? 'SUCCESS' : 'FAILED'}`);
+          
+          // Send credit_purchase_admin email to admins
+          const allAdmins = await storage.getAllCompanies();
+          for (const admin of allAdmins.filter(c => c.isAdmin)) {
+            sendTemplatedEmail(
+              "credit_purchase_admin",
+              admin.email,
+              admin.name || admin.email,
+              {
+                customerName: company.name || company.firstName || "Customer",
+                customerEmail: company.email,
+                credits: credits.toString(),
+                amount: pendingPayment.amountEuros,
+              },
+              admin.preferredLanguage || "en",
+              "View Customer",
+              undefined,
+              admin.id
+            ).catch(err => console.error("[EMAIL ERROR] Failed to send credit_purchase_admin email:", err));
           }
         }
       }
