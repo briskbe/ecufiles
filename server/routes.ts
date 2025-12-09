@@ -2964,6 +2964,48 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Ticket not found" });
       }
       
+      // Send email to customer when ticket status is changed
+      const customer = await storage.getCompany(ticket.companyId);
+      if (customer) {
+        const statusLabels: Record<string, string> = {
+          open: "Open",
+          in_progress: "In Progress",
+          resolved: "Resolved",
+          closed: "Closed",
+        };
+        const statusLabel = statusLabels[status] || status;
+        
+        const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+          ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+          : 'https://hp-chiptuningfiles.com';
+        
+        sendTemplatedEmail(
+          "ticket_status_changed",
+          customer.email,
+          customer.name || customer.firstName || "Customer",
+          {
+            customerName: customer.name || customer.firstName || "Customer",
+            ticketId: ticket.id.toString(),
+            ticketSubject: ticket.subject,
+            newStatus: statusLabel,
+          },
+          customer.preferredLanguage || "en",
+          "View Ticket",
+          `${baseUrl}/support`,
+          customer.id
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send ticket_status_changed email:", err));
+        
+        // Create notification for customer
+        await storage.createNotification({
+          companyId: ticket.companyId,
+          title: "Ticket Status Updated",
+          message: `Your ticket "${ticket.subject}" status has been changed to ${statusLabel}`,
+          type: "support_ticket",
+          isRead: false,
+          relatedId: ticketId,
+        });
+      }
+      
       res.json(ticket);
     } catch (error: any) {
       console.error("Update ticket status error:", error);
