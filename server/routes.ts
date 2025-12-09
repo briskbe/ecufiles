@@ -2214,11 +2214,14 @@ export async function registerRoutes(
               });
             }
             
+            // Update subscription and also reactivate if it was cancelled
             await storage.updateCompanySubscription(currentSubscriptionId, {
               packageId,
               monthlyPrice: newPackage.monthlyPrice,
               creditsPerMonth: newPackage.creditsPerMonth,
-            });
+              cancelledAt: null,
+              cancellationEffectiveDate: null,
+            } as any);
             
             // Create invoice for upgrade payment
             if (company) {
@@ -3720,6 +3723,154 @@ Guidelines:
     } catch (error) {
       console.error("Error upgrading subscription:", error);
       res.status(500).json({ message: "Failed to upgrade subscription" });
+    }
+  });
+
+  // Check and process pending upgrade payments (fallback for when webhooks don't work)
+  app.post("/api/subscriptions/check-upgrade-payment", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const mollieApiKey = process.env.MOLLIE_API_KEY;
+      
+      if (!mollieApiKey || !(company as any).mollieCustomerId) {
+        return res.status(400).json({ message: "Payment system not configured" });
+      }
+      
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+      
+      // Get recent payments for this customer
+      const payments = await mollieClient.customerPayments.page({
+        customerId: (company as any).mollieCustomerId,
+        limit: 10,
+      });
+      
+      // Find subscription_upgrade payment that is paid but not yet processed
+      for (const payment of payments) {
+        const metadata = payment.metadata as any;
+        if (metadata?.type === "subscription_upgrade" && payment.status === "paid") {
+          const packageId = parseInt(metadata.packageId);
+          const currentSubscriptionId = parseInt(metadata.currentSubscriptionId);
+          
+          const currentSubscription = await storage.getCompanySubscriptionById(currentSubscriptionId);
+          
+          // Check if already upgraded (creditsPerMonth matches the new package)
+          const newPackage = await storage.getSubscriptionPackage(packageId);
+          if (!newPackage || !currentSubscription) continue;
+          
+          // Skip if already processed (subscription already has the new package credits)
+          if (currentSubscription.packageId === packageId) {
+            console.log(`Upgrade already processed for subscription ${currentSubscriptionId}`);
+            continue;
+          }
+          
+          console.log(`Processing pending upgrade payment ${payment.id} for company ${company.id}`);
+          
+          // Process the upgrade
+          const creditsDifference = newPackage.creditsPerMonth - currentSubscription.creditsPerMonth;
+          
+          const currentBalance = company.creditBalance || 0;
+          const newBalance = currentBalance + creditsDifference;
+          await storage.updateCompanyCredits(company.id, newBalance);
+          
+          await storage.createCreditTransaction({
+            companyId: company.id,
+            amount: creditsDifference,
+            type: "subscription_upgrade",
+            description: `Subscription upgraded - ${creditsDifference} extra credits added`,
+            balanceAfter: newBalance,
+          });
+          
+          // Update subscription and reactivate if cancelled
+          await storage.updateCompanySubscription(currentSubscriptionId, {
+            packageId,
+            monthlyPrice: newPackage.monthlyPrice,
+            creditsPerMonth: newPackage.creditsPerMonth,
+            cancelledAt: null,
+            cancellationEffectiveDate: null,
+          } as any);
+          
+          // Create invoice
+          try {
+            const proratedAmount = payment.amount?.value ? parseFloat(payment.amount.value) : 0;
+            if (proratedAmount > 0) {
+              const invoiceNumber = await storage.getNextInvoiceNumber();
+              
+              const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+              const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+              const vatExempted = !isBelgian && hasValidVatNumber;
+              const vatPercentage = vatExempted ? "0" : "21";
+              
+              let subtotalAmount: number;
+              let vatAmount: number;
+              let totalAmount: number;
+              
+              if (vatExempted) {
+                totalAmount = proratedAmount;
+                subtotalAmount = proratedAmount;
+                vatAmount = 0;
+              } else {
+                subtotalAmount = proratedAmount / 1.21;
+                vatAmount = proratedAmount - subtotalAmount;
+                totalAmount = proratedAmount;
+              }
+              
+              const customerAddress = [
+                company.street,
+                company.houseNumber,
+                company.postalCode,
+                company.city,
+                company.country,
+              ].filter(Boolean).join("\n");
+              
+              const invoice = await storage.createInvoice({
+                invoiceNumber,
+                companyId: company.id,
+                molliePaymentId: payment.id,
+                credits: creditsDifference,
+                subtotalAmount: subtotalAmount.toFixed(2),
+                vatPercentage,
+                vatAmount: vatAmount.toFixed(2),
+                totalAmount: totalAmount.toFixed(2),
+                vatExempted,
+                customerName: company.name || `${company.firstName} ${company.lastName}`,
+                customerEmail: company.email,
+                customerAddress,
+                customerVatNumber: company.vatNumber,
+                customerCountry: company.country,
+                status: "paid",
+                description: `Upgrade to ${newPackage.name} - Prorated amount`,
+              });
+              
+              const pdfUrl = await generateInvoicePdf(invoice);
+              await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+              
+              console.log(`Invoice ${invoiceNumber} created for upgrade payment`);
+            }
+          } catch (invoiceError) {
+            console.error("Failed to create upgrade invoice:", invoiceError);
+          }
+          
+          // Create notification
+          await storage.createNotification({
+            companyId: company.id,
+            title: "Subscription Upgraded",
+            message: `Your subscription has been upgraded. ${creditsDifference} additional credits have been added.`,
+            type: "subscription",
+            isRead: false,
+          });
+          
+          // Return the updated subscription
+          const updatedSubscription = await storage.getCompanySubscription(company.id);
+          return res.json({ processed: true, subscription: updatedSubscription });
+        }
+      }
+      
+      // No pending upgrade found
+      const subscription = await storage.getCompanySubscription(company.id);
+      return res.json({ processed: false, subscription });
+    } catch (error) {
+      console.error("Error checking upgrade payment:", error);
+      res.status(500).json({ message: "Failed to check upgrade payment" });
     }
   });
 

@@ -1,10 +1,10 @@
-import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { CheckCircle, Calendar, CreditCard, Clock, ArrowRight } from "lucide-react";
+import { CheckCircle, Calendar, CreditCard, Clock, ArrowRight, Loader2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { format } from "date-fns";
 import confetti from "canvas-confetti";
@@ -12,6 +12,34 @@ import type { CompanySubscription } from "@shared/schema";
 
 export default function SubscriptionSuccess() {
   const { t } = useI18n();
+  const queryClient = useQueryClient();
+  const [isCheckingUpgrade, setIsCheckingUpgrade] = useState(true);
+
+  // Check for pending upgrade payments and process them
+  useEffect(() => {
+    const checkUpgradePayment = async () => {
+      try {
+        const res = await fetch("/api/subscriptions/check-upgrade-payment", {
+          method: "POST",
+          credentials: "include",
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.processed) {
+            // Invalidate queries to refresh data
+            queryClient.invalidateQueries({ queryKey: ["/api/my-subscription"] });
+            queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+          }
+        }
+      } catch (error) {
+        console.error("Failed to check upgrade payment:", error);
+      } finally {
+        setIsCheckingUpgrade(false);
+      }
+    };
+    
+    checkUpgradePayment();
+  }, [queryClient]);
 
   const { data: subscription, isLoading } = useQuery<CompanySubscription>({
     queryKey: ["/api/my-subscription"],
@@ -20,21 +48,25 @@ export default function SubscriptionSuccess() {
       if (!res.ok) throw new Error("Failed to fetch subscription");
       return res.json();
     },
+    enabled: !isCheckingUpgrade,
   });
 
   useEffect(() => {
-    confetti({
-      particleCount: 100,
-      spread: 70,
-      origin: { y: 0.6 },
-    });
-  }, []);
+    if (!isCheckingUpgrade && subscription) {
+      confetti({
+        particleCount: 100,
+        spread: 70,
+        origin: { y: 0.6 },
+      });
+    }
+  }, [isCheckingUpgrade, subscription]);
 
-  if (isLoading) {
+  if (isCheckingUpgrade || isLoading) {
     return (
       <DashboardLayout>
-        <div className="flex items-center justify-center min-h-[400px]">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+        <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">{t("processingPayment") || "Processing your payment..."}</p>
         </div>
       </DashboardLayout>
     );
