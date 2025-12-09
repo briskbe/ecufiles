@@ -3745,18 +3745,42 @@ Guidelines:
         limit: 10,
       });
       
-      // Find the MOST RECENT subscription_upgrade payment that is paid but not yet processed
+      // Find the MOST RECENT subscription_upgrade payment
       // Mollie returns payments in descending order (newest first), so the first match is the most recent
       let mostRecentUpgradePayment = null;
       for (const payment of payments) {
         const metadata = payment.metadata as any;
-        if (metadata?.type === "subscription_upgrade" && payment.status === "paid") {
+        if (metadata?.type === "subscription_upgrade") {
           mostRecentUpgradePayment = payment;
           break; // Found the most recent one, stop searching
         }
       }
       
+      // Check if there's a recent payment that was cancelled or failed
       if (mostRecentUpgradePayment) {
+        const paymentStatus = mostRecentUpgradePayment.status;
+        
+        // If payment was cancelled, return cancelled status
+        if (paymentStatus === "canceled" || paymentStatus === "cancelled") {
+          console.log(`Payment ${mostRecentUpgradePayment.id} was cancelled`);
+          return res.json({ processed: false, status: "canceled", noPayment: false });
+        }
+        
+        // If payment failed or expired, return failed status
+        if (paymentStatus === "failed" || paymentStatus === "expired") {
+          console.log(`Payment ${mostRecentUpgradePayment.id} failed or expired`);
+          return res.json({ processed: false, status: "failed", noPayment: false });
+        }
+        
+        // If payment is still open/pending, return pending status
+        if (paymentStatus === "open" || paymentStatus === "pending") {
+          console.log(`Payment ${mostRecentUpgradePayment.id} is still pending`);
+          return res.json({ processed: false, status: "pending", noPayment: false });
+        }
+      }
+      
+      // Only process if payment status is "paid"
+      if (mostRecentUpgradePayment && mostRecentUpgradePayment.status === "paid") {
         const payment = mostRecentUpgradePayment;
         const metadata = payment.metadata as any;
         const packageId = parseInt(metadata.packageId);
@@ -3893,7 +3917,7 @@ Guidelines:
       
       // No pending upgrade found
       const subscription = await storage.getCompanySubscription(company.id);
-      return res.json({ processed: false, subscription });
+      return res.json({ processed: false, noPayment: true, subscription });
     } catch (error) {
       console.error("Error checking upgrade payment:", error);
       res.status(500).json({ message: "Failed to check upgrade payment" });

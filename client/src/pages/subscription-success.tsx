@@ -1,19 +1,24 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { CheckCircle, Calendar, CreditCard, Clock, ArrowRight, Loader2 } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
+import { CheckCircle, Calendar, CreditCard, Clock, ArrowRight, Loader2, XCircle, RefreshCw } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { format } from "date-fns";
 import confetti from "canvas-confetti";
 import type { CompanySubscription } from "@shared/schema";
 
+type PaymentStatus = "checking" | "success" | "failed" | "cancelled";
+
 export default function SubscriptionSuccess() {
   const { t } = useI18n();
   const queryClient = useQueryClient();
-  const [isCheckingUpgrade, setIsCheckingUpgrade] = useState(true);
+  const [, setLocation] = useLocation();
+  const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("checking");
+  const [isRetrying, setIsRetrying] = useState(false);
+  const [retryError, setRetryError] = useState("");
 
   // Check for pending upgrade payments and process them
   useEffect(() => {
@@ -23,18 +28,43 @@ export default function SubscriptionSuccess() {
           method: "POST",
           credentials: "include",
         });
+        
         if (res.ok) {
           const data = await res.json();
           if (data.processed) {
-            // Invalidate queries to refresh data
+            // Payment was processed successfully
             queryClient.invalidateQueries({ queryKey: ["/api/my-subscription"] });
             queryClient.invalidateQueries({ queryKey: ["/api/auth/me"] });
+            setPaymentStatus("success");
+          } else if (data.status === "canceled" || data.status === "cancelled") {
+            // Payment was cancelled by user
+            setPaymentStatus("cancelled");
+          } else if (data.status === "failed" || data.status === "expired") {
+            // Payment failed or expired
+            setPaymentStatus("failed");
+          } else if (data.noPayment) {
+            // No pending payment found - check if subscription exists
+            const subRes = await fetch("/api/my-subscription", { credentials: "include" });
+            if (subRes.ok) {
+              const subscription = await subRes.json();
+              if (subscription && subscription.status === "active") {
+                setPaymentStatus("success");
+              } else {
+                setPaymentStatus("failed");
+              }
+            } else {
+              setPaymentStatus("failed");
+            }
+          } else {
+            // Payment is still pending - keep checking
+            setTimeout(checkUpgradePayment, 2000);
           }
+        } else {
+          setPaymentStatus("failed");
         }
       } catch (error) {
         console.error("Failed to check upgrade payment:", error);
-      } finally {
-        setIsCheckingUpgrade(false);
+        setPaymentStatus("failed");
       }
     };
     
@@ -48,20 +78,35 @@ export default function SubscriptionSuccess() {
       if (!res.ok) throw new Error("Failed to fetch subscription");
       return res.json();
     },
-    enabled: !isCheckingUpgrade,
+    enabled: paymentStatus === "success",
   });
 
   useEffect(() => {
-    if (!isCheckingUpgrade && subscription) {
+    if (paymentStatus === "success" && subscription) {
       confetti({
         particleCount: 100,
         spread: 70,
         origin: { y: 0.6 },
       });
     }
-  }, [isCheckingUpgrade, subscription]);
+  }, [paymentStatus, subscription]);
 
-  if (isCheckingUpgrade || isLoading) {
+  const handleRetry = async () => {
+    setIsRetrying(true);
+    setRetryError("");
+    
+    try {
+      // Redirect back to subscriptions page to start fresh
+      setLocation("/subscriptions");
+    } catch (error: any) {
+      setRetryError(error.message || t("retryFailed"));
+    } finally {
+      setIsRetrying(false);
+    }
+  };
+
+  // Loading state
+  if (paymentStatus === "checking") {
     return (
       <DashboardLayout>
         <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
@@ -72,6 +117,78 @@ export default function SubscriptionSuccess() {
     );
   }
 
+  // Failed or cancelled state
+  if (paymentStatus === "failed" || paymentStatus === "cancelled") {
+    return (
+      <DashboardLayout>
+        <div className="max-w-2xl mx-auto space-y-6">
+          <Card className="border-destructive/20 bg-destructive/5">
+            <CardHeader className="text-center pb-2">
+              <div className="mx-auto mb-4 w-16 h-16 rounded-full bg-destructive/20 flex items-center justify-center">
+                <XCircle className="h-10 w-10 text-destructive" />
+              </div>
+              <CardTitle className="text-2xl text-destructive">
+                {paymentStatus === "cancelled" ? t("paymentCancelled") : t("paymentFailed")}
+              </CardTitle>
+              <CardDescription>
+                {paymentStatus === "cancelled" 
+                  ? t("paymentCancelledDesc") 
+                  : t("paymentFailedDesc")}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4 text-center">
+              <p className="text-sm text-muted-foreground">
+                {t("paymentFailedExplanation")}
+              </p>
+              
+              {retryError && (
+                <p className="text-sm text-destructive">{retryError}</p>
+              )}
+            </CardContent>
+            <CardFooter className="flex flex-col sm:flex-row gap-3 pt-4">
+              <Button 
+                onClick={handleRetry}
+                disabled={isRetrying}
+                className="flex-1"
+                data-testid="button-retry-payment"
+              >
+                {isRetrying ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    {t("processing")}
+                  </>
+                ) : (
+                  <>
+                    <RefreshCw className="mr-2 h-4 w-4" />
+                    {t("tryAgain")}
+                  </>
+                )}
+              </Button>
+              <Link href="/dashboard" className="flex-1">
+                <Button variant="outline" className="w-full" data-testid="button-back-dashboard">
+                  {t("backToDashboard")}
+                </Button>
+              </Link>
+            </CardFooter>
+          </Card>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  // Success state - loading subscription data
+  if (isLoading) {
+    return (
+      <DashboardLayout>
+        <div className="flex flex-col items-center justify-center min-h-[400px] gap-4">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-muted-foreground">{t("loading")}</p>
+        </div>
+      </DashboardLayout>
+    );
+  }
+
+  // Success state
   return (
     <DashboardLayout>
       <div className="max-w-2xl mx-auto space-y-6">
