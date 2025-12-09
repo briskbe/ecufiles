@@ -10,6 +10,7 @@ import {
   Menu,
   X
 } from "lucide-react";
+import logoUrl from "@assets/Group_16_1765310783985.png";
 
 const languages = [
   { code: "en", name: "English", flag: "🇬🇧" },
@@ -105,7 +106,7 @@ export default function LandingPage() {
             {/* Logo */}
             <Link href="/" className="flex items-center" data-testid="link-logo">
               <img 
-                src="/attached_assets/Group_16_1765310783985.png" 
+                src={logoUrl} 
                 alt="HP Chiptuningfiles" 
                 className="h-8 sm:h-10"
               />
