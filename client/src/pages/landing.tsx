@@ -108,7 +108,7 @@ export default function LandingPage() {
               <img 
                 src={logoUrl} 
                 alt="HP Chiptuningfiles" 
-                className="h-2.5 sm:h-3"
+                className="h-3 sm:h-4"
               />
             </Link>
 
