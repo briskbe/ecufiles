@@ -51,6 +51,7 @@ export default function Subscriptions() {
   const [cancelDialogOpen, setCancelDialogOpen] = useState(false);
   const [upgradeDialogOpen, setUpgradeDialogOpen] = useState(false);
   const [upgradePackage, setUpgradePackage] = useState<SubscriptionPackage | null>(null);
+  const [selectedUpgradeCommitment, setSelectedUpgradeCommitment] = useState<number>(3);
 
   const { data: packages = [], isLoading: loadingPackages } = useQuery<SubscriptionPackage[]>({
     queryKey: ["/api/subscription-packages"],
@@ -140,7 +141,7 @@ export default function Subscriptions() {
   });
 
   const upgradeMutation = useMutation({
-    mutationFn: async (data: { packageId: number }) => {
+    mutationFn: async (data: { packageId: number; commitmentMonths?: number }) => {
       const res = await fetch("/api/subscriptions/upgrade", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -192,6 +193,8 @@ export default function Subscriptions() {
 
   const openUpgradeDialog = (pkg: SubscriptionPackage) => {
     setUpgradePackage(pkg);
+    const options = getCommitmentOptions(pkg);
+    setSelectedUpgradeCommitment(options[0] || 3);
     setUpgradeDialogOpen(true);
   };
 
@@ -205,7 +208,10 @@ export default function Subscriptions() {
 
   const handleUpgrade = () => {
     if (!upgradePackage) return;
-    upgradeMutation.mutate({ packageId: upgradePackage.id });
+    upgradeMutation.mutate({ 
+      packageId: upgradePackage.id,
+      commitmentMonths: selectedUpgradeCommitment,
+    });
   };
 
   const isLoading = loadingPackages || loadingSubscription;
@@ -597,7 +603,7 @@ export default function Subscriptions() {
         </AlertDialog>
 
         <Dialog open={upgradeDialogOpen} onOpenChange={setUpgradeDialogOpen}>
-          <DialogContent>
+          <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle>{t("upgradeSubscription")}</DialogTitle>
               <DialogDescription>
@@ -618,6 +624,50 @@ export default function Subscriptions() {
                     <p className="text-sm">€{upgradePackage.monthlyPrice}/{t("month")}</p>
                   </div>
                 </div>
+                
+                <Separator />
+                
+                <div>
+                  <Label className="text-base font-medium">{t("selectCommitmentPeriod")}</Label>
+                  <RadioGroup
+                    value={selectedUpgradeCommitment.toString()}
+                    onValueChange={(v) => setSelectedUpgradeCommitment(parseInt(v))}
+                    className="mt-2 space-y-2"
+                  >
+                    {getCommitmentOptions(upgradePackage).map((months) => {
+                      const price = calculatePrice(upgradePackage, months);
+                      const isAnnual = months === 12;
+                      const hasDiscount = isAnnual && upgradePackage.annualDiscountPercent > 0;
+                      
+                      return (
+                        <div key={months} className="flex items-center space-x-3 border rounded-lg p-3">
+                          <RadioGroupItem value={months.toString()} id={`upgrade-commitment-${months}`} />
+                          <Label htmlFor={`upgrade-commitment-${months}`} className="flex-1 cursor-pointer">
+                            <div className="flex justify-between items-center">
+                              <div>
+                                <span className="font-medium">{months} {t("months")}</span>
+                                {hasDiscount && (
+                                  <Badge className="ml-2 bg-green-500/10 text-green-600">
+                                    {t("save")} {upgradePackage.annualDiscountPercent}%
+                                  </Badge>
+                                )}
+                              </div>
+                              <div className="text-right">
+                                <p className="font-bold">€{price.toFixed(2)}/{t("month")}</p>
+                                {hasDiscount && (
+                                  <p className="text-xs text-muted-foreground line-through">
+                                    €{upgradePackage.monthlyPrice}/{t("month")}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </Label>
+                        </div>
+                      );
+                    })}
+                  </RadioGroup>
+                </div>
+                
                 <p className="text-sm text-muted-foreground">{t("upgradeProrationInfo")}</p>
               </div>
             )}
