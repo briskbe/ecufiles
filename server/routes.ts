@@ -24,7 +24,8 @@ const openai = new OpenAI({
 import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema, insertSupportTicketSchema, insertEmailTemplateSchema } from "@shared/schema";
 import { sendEmail, replaceVariables, wrapEmailContent } from "./gmail";
 import type { Company, EmailType } from "@shared/schema";
-import { generateInvoicePdf } from "./invoice-pdf";
+import { generateInvoicePdf, generateInvoicePdfBuffer } from "./invoice-pdf";
+import type { EmailAttachment } from "./gmail";
 
 const adminWebSocketClients = new Set<WebSocket>();
 const customerWebSocketClients = new Map<number, Set<WebSocket>>();
@@ -50,7 +51,8 @@ async function sendTemplatedEmail(
   preferredLanguage: string = "en",
   buttonText?: string,
   buttonUrl?: string,
-  companyId?: number
+  companyId?: number,
+  attachments?: EmailAttachment[]
 ): Promise<boolean> {
   try {
     const { storage } = await import("./storage");
@@ -82,6 +84,7 @@ async function sendTemplatedEmail(
       toName: recipientName,
       subject,
       htmlContent,
+      attachments,
     });
     
     if (result.success) {
@@ -2164,21 +2167,31 @@ export async function registerRoutes(
               const pdfUrl = await generateInvoicePdf(invoice);
               await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
               
-              // Send invoice email
+              // Generate invoice PDF buffer for email attachment
+              const pdfBuffer = await generateInvoicePdfBuffer(invoice);
+              const invoiceAttachment: EmailAttachment = {
+                filename: `invoice-${invoiceNumber}.pdf`,
+                content: pdfBuffer,
+                contentType: "application/pdf",
+              };
+              
+              // Send invoice email with PDF attachment
               sendTemplatedEmail(
-                "invoice_created",
+                "invoice_email",
                 company.email,
                 company.name || company.email,
                 {
                   customerName: company.name || company.firstName || "Customer",
                   invoiceNumber: invoiceNumber,
-                  totalAmount: totalAmount.toFixed(2),
-                  description: `${pkg?.name || 'Subscription'} - ${commitmentMonths} months`,
+                  amount: totalAmount.toFixed(2),
+                  invoiceDate: new Date().toLocaleDateString("en-GB"),
+                  dueDate: new Date().toLocaleDateString("en-GB"),
                 },
                 company.preferredLanguage || "en",
                 "View Invoice",
                 undefined,
-                company.id
+                company.id,
+                [invoiceAttachment]
               );
               
               console.log(`Invoice ${invoiceNumber} created for subscription payment`);
@@ -2320,20 +2333,30 @@ export async function registerRoutes(
                   const pdfUrl = await generateInvoicePdf(invoice);
                   await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
                   
+                  // Generate invoice PDF buffer for email attachment
+                  const pdfBuffer = await generateInvoicePdfBuffer(invoice);
+                  const invoiceAttachment: EmailAttachment = {
+                    filename: `invoice-${invoiceNumber}.pdf`,
+                    content: pdfBuffer,
+                    contentType: "application/pdf",
+                  };
+                  
                   sendTemplatedEmail(
-                    "invoice_created",
+                    "invoice_email",
                     company.email,
                     company.name || company.email,
                     {
                       customerName: company.name || company.firstName || "Customer",
                       invoiceNumber: invoiceNumber,
-                      totalAmount: totalAmount.toFixed(2),
-                      description: `Upgrade to ${newPackage.name}`,
+                      amount: totalAmount.toFixed(2),
+                      invoiceDate: new Date().toLocaleDateString("en-GB"),
+                      dueDate: new Date().toLocaleDateString("en-GB"),
                     },
                     company.preferredLanguage || "en",
                     "View Invoice",
                     undefined,
-                    company.id
+                    company.id,
+                    [invoiceAttachment]
                   );
                   
                   console.log(`Invoice ${invoiceNumber} created for upgrade payment`);
@@ -2435,20 +2458,30 @@ export async function registerRoutes(
                   const pdfUrl = await generateInvoicePdf(invoice);
                   await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
                   
+                  // Generate invoice PDF buffer for email attachment
+                  const pdfBuffer = await generateInvoicePdfBuffer(invoice);
+                  const invoiceAttachment: EmailAttachment = {
+                    filename: `invoice-${invoiceNumber}.pdf`,
+                    content: pdfBuffer,
+                    contentType: "application/pdf",
+                  };
+                  
                   sendTemplatedEmail(
-                    "invoice_created",
+                    "invoice_email",
                     company.email,
                     company.name || company.email,
                     {
                       customerName: company.name || company.firstName || "Customer",
                       invoiceNumber: invoiceNumber,
-                      totalAmount: totalAmount.toFixed(2),
-                      description: `${pkg?.name || 'Subscription'} - Monthly Payment`,
+                      amount: totalAmount.toFixed(2),
+                      invoiceDate: new Date().toLocaleDateString("en-GB"),
+                      dueDate: new Date().toLocaleDateString("en-GB"),
                     },
                     company.preferredLanguage || "en",
                     "View Invoice",
                     undefined,
-                    company.id
+                    company.id,
+                    [invoiceAttachment]
                   );
                   
                   console.log(`Invoice ${invoiceNumber} created for recurring subscription payment`);
@@ -2591,6 +2624,33 @@ export async function registerRoutes(
             // Generate PDF
             const pdfUrl = await generateInvoicePdf(invoice);
             await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+            
+            // Generate invoice PDF buffer for email attachment
+            const pdfBuffer = await generateInvoicePdfBuffer(invoice);
+            const invoiceAttachment: EmailAttachment = {
+              filename: `invoice-${invoiceNumber}.pdf`,
+              content: pdfBuffer,
+              contentType: "application/pdf",
+            };
+            
+            // Send invoice email with PDF attachment
+            sendTemplatedEmail(
+              "invoice_email",
+              company.email,
+              company.name || company.email,
+              {
+                customerName: company.name || company.firstName || "Customer",
+                invoiceNumber: invoiceNumber,
+                amount: totalAmount.toFixed(2),
+                invoiceDate: new Date().toLocaleDateString("en-GB"),
+                dueDate: new Date().toLocaleDateString("en-GB"),
+              },
+              company.preferredLanguage || "en",
+              "View Invoice",
+              undefined,
+              company.id,
+              [invoiceAttachment]
+            );
             
             console.log(`Invoice ${invoiceNumber} created for company ${company.id}`);
           } catch (invoiceError) {
@@ -4158,6 +4218,33 @@ Guidelines:
             
             const pdfUrl = await generateInvoicePdf(invoice);
             await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+            
+            // Generate invoice PDF buffer for email attachment
+            const pdfBuffer = await generateInvoicePdfBuffer(invoice);
+            const invoiceAttachment: EmailAttachment = {
+              filename: `invoice-${invoiceNumber}.pdf`,
+              content: pdfBuffer,
+              contentType: "application/pdf",
+            };
+            
+            // Send invoice email with PDF attachment
+            sendTemplatedEmail(
+              "invoice_email",
+              company.email,
+              company.name || company.email,
+              {
+                customerName: company.name || company.firstName || "Customer",
+                invoiceNumber: invoiceNumber,
+                amount: totalAmount.toFixed(2),
+                invoiceDate: new Date().toLocaleDateString("en-GB"),
+                dueDate: new Date().toLocaleDateString("en-GB"),
+              },
+              company.preferredLanguage || "en",
+              "View Invoice",
+              undefined,
+              company.id,
+              [invoiceAttachment]
+            );
             
             console.log(`Invoice ${invoiceNumber} created for upgrade payment`);
           }

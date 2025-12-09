@@ -48,11 +48,18 @@ async function getUncachableGmailClient() {
   return google.gmail({ version: 'v1', auth: oauth2Client });
 }
 
+export interface EmailAttachment {
+  filename: string;
+  content: Buffer;
+  contentType: string;
+}
+
 export interface SendEmailOptions {
   to: string;
   subject: string;
   htmlContent: string;
   toName?: string;
+  attachments?: EmailAttachment[];
 }
 
 export async function sendEmail(options: SendEmailOptions): Promise<{ success: boolean; messageId?: string; error?: string }> {
@@ -64,16 +71,47 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
       ? `"${options.toName}" <${options.to}>`
       : options.to;
     
-    const messageParts = [
-      `To: ${toHeader}`,
-      'Content-Type: text/html; charset=utf-8',
-      'MIME-Version: 1.0',
-      `Subject: ${utf8Subject}`,
-      '',
-      options.htmlContent
-    ];
+    let message: string;
     
-    const message = messageParts.join('\n');
+    if (options.attachments && options.attachments.length > 0) {
+      const boundary = `----=_Part_${Date.now()}_${Math.random().toString(36).substring(2)}`;
+      
+      const headers = [
+        `To: ${toHeader}`,
+        'MIME-Version: 1.0',
+        `Subject: ${utf8Subject}`,
+        `Content-Type: multipart/mixed; boundary="${boundary}"`,
+        '',
+        `--${boundary}`,
+        'Content-Type: text/html; charset=utf-8',
+        'Content-Transfer-Encoding: base64',
+        '',
+        Buffer.from(options.htmlContent).toString('base64')
+      ];
+      
+      for (const attachment of options.attachments) {
+        headers.push(`--${boundary}`);
+        headers.push(`Content-Type: ${attachment.contentType}; name="${attachment.filename}"`);
+        headers.push('Content-Transfer-Encoding: base64');
+        headers.push(`Content-Disposition: attachment; filename="${attachment.filename}"`);
+        headers.push('');
+        headers.push(attachment.content.toString('base64'));
+      }
+      
+      headers.push(`--${boundary}--`);
+      message = headers.join('\r\n');
+    } else {
+      const messageParts = [
+        `To: ${toHeader}`,
+        'Content-Type: text/html; charset=utf-8',
+        'MIME-Version: 1.0',
+        `Subject: ${utf8Subject}`,
+        '',
+        options.htmlContent
+      ];
+      message = messageParts.join('\n');
+    }
+    
     const encodedMessage = Buffer.from(message)
       .toString('base64')
       .replace(/\+/g, '-')
