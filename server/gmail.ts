@@ -36,7 +36,7 @@ async function getAccessToken() {
     const response = await fetch(url, {
       headers: {
         'Accept': 'application/json',
-        'X-REPLIT-TOKEN': xReplitToken
+        'X_REPLIT_TOKEN': xReplitToken
       }
     });
     
