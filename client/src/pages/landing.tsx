@@ -105,7 +105,7 @@ export default function LandingPage() {
             {/* Logo */}
             <Link href="/" className="flex items-center" data-testid="link-logo">
               <img 
-                src="/attached_assets/logoo_1765035066147.png" 
+                src="/attached_assets/Group_16_1765310783985.png" 
                 alt="HP Chiptuningfiles" 
                 className="h-8 sm:h-10"
               />
