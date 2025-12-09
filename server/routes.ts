@@ -3191,19 +3191,6 @@ Guidelines:
       const effectiveDate = new Date(subscription.commitmentEndDate);
       const cancelled = await storage.cancelCompanySubscription(subscription.id, effectiveDate);
 
-      const creditsToRemove = subscription.creditsPerMonth;
-      const currentCredits = company.creditBalance || 0;
-      const newBalance = Math.max(0, currentCredits - creditsToRemove);
-      await storage.updateCompanyCredits(company.id, newBalance);
-      
-      await storage.createCreditTransaction({
-        companyId: company.id,
-        amount: -creditsToRemove,
-        type: "subscription_cancelled",
-        description: `Subscription credits removed due to cancellation`,
-        balanceAfter: newBalance,
-      });
-
       const mollieApiKey = process.env.MOLLIE_API_KEY;
       if (mollieApiKey && subscription.mollieSubscriptionId && (company as any).mollieCustomerId) {
         try {
@@ -3216,7 +3203,7 @@ Guidelines:
         }
       }
 
-      res.json({ subscription: cancelled, effectiveDate, creditsRemoved: creditsToRemove });
+      res.json({ subscription: cancelled, effectiveDate });
     } catch (error) {
       console.error("Error cancelling subscription:", error);
       res.status(500).json({ message: "Failed to cancel subscription" });

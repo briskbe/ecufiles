@@ -487,13 +487,13 @@ export default function Subscriptions() {
                     </p>
                   </div>
                 )}
-                <div className="bg-destructive/10 border border-destructive/30 rounded-lg p-3 mt-3">
-                  <p className="text-destructive font-bold flex items-center gap-2">
+                <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-3 mt-3">
+                  <p className="text-amber-600 font-bold flex items-center gap-2">
                     <AlertCircle className="h-4 w-4" />
-                    {t("immediateCreditsRemoval")}
+                    {t("creditsRemovedOnEndDate")}
                   </p>
-                  <p className="text-sm text-destructive/80 mt-1">
-                    {activeSubscription?.creditsPerMonth} {t("creditsWillBeRemovedNow")}
+                  <p className="text-sm text-amber-600/80 mt-1">
+                    {activeSubscription?.creditsPerMonth} {t("creditsWillBeRemovedOnDate")}
                   </p>
                 </div>
               </AlertDialogDescription>
