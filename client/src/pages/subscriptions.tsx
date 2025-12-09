@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
-import { Package, Check, Star, AlertTriangle, AlertCircle, Calendar, CreditCard, Clock, ArrowUp } from "lucide-react";
+import { Package, Check, Star, AlertTriangle, AlertCircle, Calendar, CreditCard, Clock, ArrowUp, ArrowDown } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
@@ -52,6 +52,9 @@ export default function Subscriptions() {
   const [upgradeDialogOpen, setUpgradeDialogOpen] = useState(false);
   const [upgradePackage, setUpgradePackage] = useState<SubscriptionPackage | null>(null);
   const [selectedUpgradeCommitment, setSelectedUpgradeCommitment] = useState<number>(3);
+  const [downgradeDialogOpen, setDowngradeDialogOpen] = useState(false);
+  const [downgradePackage, setDowngradePackage] = useState<SubscriptionPackage | null>(null);
+  const [selectedDowngradeCommitment, setSelectedDowngradeCommitment] = useState<number>(3);
 
   const { data: packages = [], isLoading: loadingPackages } = useQuery<SubscriptionPackage[]>({
     queryKey: ["/api/subscription-packages"],
@@ -168,6 +171,30 @@ export default function Subscriptions() {
     },
   });
 
+  const downgradeMutation = useMutation({
+    mutationFn: async (data: { packageId: number; commitmentMonths?: number }) => {
+      const res = await fetch("/api/subscriptions/downgrade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) {
+        const error = await res.json();
+        throw new Error(error.message || "Failed to downgrade");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/my-subscription"] });
+      toast({ title: t("success"), description: t("subscriptionDowngraded") });
+      setDowngradeDialogOpen(false);
+    },
+    onError: (error: Error) => {
+      toast({ title: t("error"), description: error.message, variant: "destructive" });
+    },
+  });
+
   const getCommitmentOptions = (pkg: SubscriptionPackage) => {
     const options: number[] = [];
     if (pkg.minCommitment3Months) options.push(3);
@@ -211,6 +238,21 @@ export default function Subscriptions() {
     upgradeMutation.mutate({ 
       packageId: upgradePackage.id,
       commitmentMonths: selectedUpgradeCommitment,
+    });
+  };
+
+  const openDowngradeDialog = (pkg: SubscriptionPackage) => {
+    setDowngradePackage(pkg);
+    const options = getCommitmentOptions(pkg);
+    setSelectedDowngradeCommitment(options[0] || 3);
+    setDowngradeDialogOpen(true);
+  };
+
+  const handleDowngrade = () => {
+    if (!downgradePackage) return;
+    downgradeMutation.mutate({ 
+      packageId: downgradePackage.id,
+      commitmentMonths: selectedDowngradeCommitment,
     });
   };
 
@@ -333,6 +375,8 @@ export default function Subscriptions() {
               pkg.creditsPerMonth > (activeSubscription?.creditsPerMonth || 0);
             const canUpgradeFromCancelled = activeSubscription && isCancelled && 
               pkg.creditsPerMonth > (activeSubscription?.creditsPerMonth || 0);
+            const canDowngrade = activeSubscription && !isCancelled && 
+              pkg.creditsPerMonth < (activeSubscription?.creditsPerMonth || 0);
             const canReactivate = isCurrentPackage && isCancelled;
             const commitmentOptions = getCommitmentOptions(pkg);
             const hasAnnualDiscount = pkg.minCommitment12Months && pkg.annualDiscountPercent > 0;
@@ -476,6 +520,16 @@ export default function Subscriptions() {
                     >
                       <ArrowUp className="h-4 w-4 mr-2" />
                       {t("upgradeTo")} {pkg.name}
+                    </Button>
+                  ) : canDowngrade ? (
+                    <Button 
+                      className="w-full" 
+                      variant="outline"
+                      onClick={() => openDowngradeDialog(pkg)}
+                      data-testid={`button-downgrade-${pkg.id}`}
+                    >
+                      <ArrowDown className="h-4 w-4 mr-2" />
+                      {t("downgradeTo")} {pkg.name}
                     </Button>
                   ) : !activeSubscription ? (
                     <Button 
@@ -677,6 +731,89 @@ export default function Subscriptions() {
               </Button>
               <Button onClick={handleUpgrade} disabled={upgradeMutation.isPending}>
                 {upgradeMutation.isPending ? t("processing") : t("confirmUpgrade")}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        <Dialog open={downgradeDialogOpen} onOpenChange={setDowngradeDialogOpen}>
+          <DialogContent className="max-w-lg">
+            <DialogHeader>
+              <DialogTitle>{t("downgradeSubscription")}</DialogTitle>
+              <DialogDescription>
+                {t("downgradeToPackage")} {downgradePackage?.name}
+              </DialogDescription>
+            </DialogHeader>
+            {downgradePackage && activeSubscription && (
+              <div className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-muted/50 p-3 rounded-lg">
+                    <p className="text-sm text-muted-foreground">{t("currentPlan")}</p>
+                    <p className="font-bold">{activeSubscription.creditsPerMonth} {t("creditsPerMonth")}</p>
+                    <p className="text-sm">€{activeSubscription.monthlyPrice}/{t("month")}</p>
+                  </div>
+                  <div className="bg-orange-500/10 p-3 rounded-lg border border-orange-500/30">
+                    <p className="text-sm text-orange-600">{t("newPlan")}</p>
+                    <p className="font-bold">{downgradePackage.creditsPerMonth} {t("creditsPerMonth")}</p>
+                    <p className="text-sm">€{downgradePackage.monthlyPrice}/{t("month")}</p>
+                  </div>
+                </div>
+                
+                <Separator />
+                
+                <div>
+                  <Label className="text-base font-medium">{t("selectCommitmentPeriod")}</Label>
+                  <RadioGroup
+                    value={selectedDowngradeCommitment.toString()}
+                    onValueChange={(v) => setSelectedDowngradeCommitment(parseInt(v))}
+                    className="mt-2 space-y-2"
+                  >
+                    {getCommitmentOptions(downgradePackage).map((months) => {
+                      const price = calculatePrice(downgradePackage, months);
+                      const isAnnual = months === 12;
+                      const hasDiscount = isAnnual && downgradePackage.annualDiscountPercent > 0;
+                      
+                      return (
+                        <div key={months} className="flex items-center space-x-3 border rounded-lg p-3">
+                          <RadioGroupItem value={months.toString()} id={`downgrade-commitment-${months}`} />
+                          <Label htmlFor={`downgrade-commitment-${months}`} className="flex-1 cursor-pointer">
+                            <div className="flex justify-between items-center">
+                              <div>
+                                <span className="font-medium">{months} {t("months")}</span>
+                                {hasDiscount && (
+                                  <Badge className="ml-2 bg-green-500/10 text-green-600">
+                                    {t("save")} {downgradePackage.annualDiscountPercent}%
+                                  </Badge>
+                                )}
+                              </div>
+                              <div className="text-right">
+                                <p className="font-bold">€{price.toFixed(2)}/{t("month")}</p>
+                                {hasDiscount && (
+                                  <p className="text-xs text-muted-foreground line-through">
+                                    €{downgradePackage.monthlyPrice}/{t("month")}
+                                  </p>
+                                )}
+                              </div>
+                            </div>
+                          </Label>
+                        </div>
+                      );
+                    })}
+                  </RadioGroup>
+                </div>
+                
+                <div className="bg-orange-500/10 border border-orange-500/20 rounded-lg p-3">
+                  <p className="text-sm text-orange-600 font-medium">{t("downgradeWarning")}</p>
+                  <p className="text-xs text-muted-foreground">{t("downgradeNoRefund")}</p>
+                </div>
+              </div>
+            )}
+            <DialogFooter>
+              <Button variant="outline" onClick={() => setDowngradeDialogOpen(false)}>
+                {t("cancel")}
+              </Button>
+              <Button variant="destructive" onClick={handleDowngrade} disabled={downgradeMutation.isPending}>
+                {downgradeMutation.isPending ? t("processing") : t("confirmDowngrade")}
               </Button>
             </DialogFooter>
           </DialogContent>

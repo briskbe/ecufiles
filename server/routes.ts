@@ -3900,6 +3900,65 @@ Guidelines:
     }
   });
 
+  // Downgrade subscription (no payment required, immediate effect)
+  app.post("/api/subscriptions/downgrade", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const { packageId, commitmentMonths } = req.body;
+
+      const currentSubscription = await storage.getCompanySubscription(company.id);
+      if (!currentSubscription) {
+        return res.status(400).json({ message: "No active subscription to downgrade" });
+      }
+
+      const newPackage = await storage.getSubscriptionPackage(packageId);
+      if (!newPackage || !newPackage.isActive) {
+        return res.status(404).json({ message: "Package not found" });
+      }
+
+      if (newPackage.creditsPerMonth >= currentSubscription.creditsPerMonth) {
+        return res.status(400).json({ message: "Can only downgrade to a lower plan" });
+      }
+
+      // Calculate new commitment end date if a new commitment is selected
+      const now = new Date();
+      let newCommitmentEndDate = currentSubscription.commitmentEndDate;
+      if (commitmentMonths) {
+        newCommitmentEndDate = new Date(now);
+        newCommitmentEndDate.setMonth(newCommitmentEndDate.getMonth() + commitmentMonths);
+      }
+
+      // Calculate new monthly price based on commitment
+      let newMonthlyPrice = parseFloat(newPackage.monthlyPrice);
+      if (commitmentMonths === 12 && newPackage.annualDiscountPercent > 0) {
+        newMonthlyPrice = newMonthlyPrice * (1 - newPackage.annualDiscountPercent / 100);
+      }
+
+      // Downgrade immediately - no refund
+      const updated = await storage.updateCompanySubscription(currentSubscription.id, {
+        packageId,
+        monthlyPrice: newMonthlyPrice.toFixed(2),
+        creditsPerMonth: newPackage.creditsPerMonth,
+        commitmentMonths: commitmentMonths || currentSubscription.commitmentMonths,
+        commitmentEndDate: newCommitmentEndDate,
+      });
+
+      // Create notification
+      await storage.createNotification({
+        companyId: company.id,
+        title: "Subscription Downgraded",
+        message: `Your subscription has been downgraded to ${newPackage.name}. Changes take effect immediately.`,
+        type: "subscription",
+        isRead: false,
+      });
+
+      res.json({ subscription: updated });
+    } catch (error) {
+      console.error("Error downgrading subscription:", error);
+      res.status(500).json({ message: "Failed to downgrade subscription" });
+    }
+  });
+
   app.get("/api/admin/subscription-packages", isAdmin, async (req, res) => {
     try {
       const packages = await storage.getAllSubscriptionPackages();
