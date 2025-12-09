@@ -21,7 +21,17 @@ export default function BuyCredits() {
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [selectedPackage, setSelectedPackage] = useState<number | null>(null);
-  const [recentBuyers, setRecentBuyers] = useState(Math.floor(Math.random() * 15) + 8);
+  const calculateBuyerCount = () => {
+    const now = new Date();
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const minutesSinceStart = Math.floor((now.getTime() - startOfDay.getTime()) / 60000);
+    const increments = Math.floor(minutesSinceStart / 2);
+    const baseCount = 87;
+    const incrementAmount = 7;
+    return baseCount + (increments * incrementAmount);
+  };
+  
+  const [recentBuyers, setRecentBuyers] = useState(calculateBuyerCount);
 
   const { data: packages = [], isLoading: packagesLoading } = useQuery<CreditPackage[]>({
     queryKey: ["/api/credit-packages"],
@@ -34,11 +44,8 @@ export default function BuyCredits() {
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setRecentBuyers(prev => {
-        const change = Math.random() > 0.5 ? 1 : -1;
-        return Math.max(5, Math.min(25, prev + change));
-      });
-    }, 8000);
+      setRecentBuyers(calculateBuyerCount());
+    }, 120000);
     return () => clearInterval(interval);
   }, []);
 
