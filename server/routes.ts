@@ -304,16 +304,20 @@ export async function registerRoutes(
 
   app.post("/api/credits/purchase", isAuthenticated, async (req, res) => {
     try {
-      const { packageType } = req.body;
-      const packages: Record<string, { credits: number; price: number }> = {
-        basic: { credits: 10, price: 50 },
-        standard: { credits: 50, price: 200 },
-        premium: { credits: 100, price: 350 },
-      };
+      const { packageId } = req.body;
+      
+      if (!packageId) {
+        return res.status(400).json({ message: "Package ID is required" });
+      }
 
-      const selectedPackage = packages[packageType];
-      if (!selectedPackage) {
-        return res.status(400).json({ message: "Invalid package type" });
+      const mollieApiKey = process.env.MOLLIE_API_KEY;
+      if (!mollieApiKey) {
+        return res.status(500).json({ message: "Payment system not configured" });
+      }
+
+      const creditPackage = await storage.getCreditPackage(parseInt(packageId));
+      if (!creditPackage || !creditPackage.isActive) {
+        return res.status(400).json({ message: "Invalid or inactive package" });
       }
 
       const company = await storage.getCompany(req.user!.id);
@@ -321,19 +325,64 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Company not found" });
       }
 
-      const newBalance = company.creditBalance + selectedPackage.credits;
-      await storage.updateCompanyCredits(company.id, newBalance);
+      // Calculate price with discount
+      const basePrice = parseFloat(creditPackage.totalPrice);
+      const discountedPrice = creditPackage.discountPercent > 0 
+        ? basePrice * (1 - creditPackage.discountPercent / 100) 
+        : basePrice;
 
-      const transaction = await storage.createCreditTransaction({
-        companyId: company.id,
-        amount: selectedPackage.credits,
-        type: "purchase",
-        description: `Purchased ${packageType} package (${selectedPackage.credits} credits for €${selectedPackage.price})`,
-        balanceAfter: newBalance,
+      // VAT calculation based on company profile
+      const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+      const hasVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+      const isVatExempted = !isBelgian && hasVatNumber;
+      
+      const vatRate = isVatExempted ? 0 : 0.21;
+      const vatAmount = discountedPrice * vatRate;
+      const totalAmount = discountedPrice + vatAmount;
+
+      // Create Mollie payment
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+      
+      let baseUrl = "http://localhost:5000";
+      const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+      
+      if (isProduction && process.env.REPLIT_DOMAINS) {
+        const domains = process.env.REPLIT_DOMAINS.split(',');
+        const primaryDomain = domains.find(d => d.includes('.replit.app')) || domains[0];
+        if (primaryDomain) {
+          baseUrl = `https://${primaryDomain}`;
+        }
+      } else if (!isProduction && process.env.REPLIT_DEV_DOMAIN) {
+        baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+      }
+
+      const payment = await mollieClient.payments.create({
+        amount: {
+          currency: "EUR",
+          value: totalAmount.toFixed(2),
+        },
+        description: `Purchase ${creditPackage.credits} credits for HP Chiptuningfiles`,
+        redirectUrl: `${baseUrl}/payment-status`,
+        webhookUrl: `${baseUrl}/api/payments/webhook`,
+        metadata: {
+          companyId: company.id,
+          credits: creditPackage.credits,
+          packageId: creditPackage.id,
+        },
       });
 
-      res.json({ transaction, newBalance });
+      // Store pending payment
+      await storage.createPendingPayment({
+        molliePaymentId: payment.id,
+        companyId: company.id,
+        credits: creditPackage.credits,
+        amountEuros: totalAmount.toFixed(2),
+        status: "pending",
+      });
+
+      res.json({ redirectUrl: payment.getCheckoutUrl() });
     } catch (error: any) {
+      console.error("Credits purchase error:", error);
       res.status(500).json({ message: error.message });
     }
   });
