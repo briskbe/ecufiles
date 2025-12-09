@@ -216,12 +216,50 @@ export default function AdminInvoices() {
     }
   };
 
-  const handleExportAll = () => {
-    filteredInvoices.forEach(inv => {
-      if (inv.pdfUrl) {
-        window.open(inv.pdfUrl, "_blank");
-      }
-    });
+  const [isExportingAll, setIsExportingAll] = useState(false);
+
+  const handleExportAll = async () => {
+    const toExport = filteredInvoices.filter(inv => inv.pdfUrl);
+    if (toExport.length === 0) return;
+
+    if (toExport.length === 1 && toExport[0].pdfUrl) {
+      const link = document.createElement('a');
+      link.href = toExport[0].pdfUrl;
+      link.download = `${toExport[0].invoiceNumber}.pdf`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      return;
+    }
+
+    setIsExportingAll(true);
+    try {
+      const zip = new JSZip();
+      
+      await Promise.all(
+        toExport.map(async (inv) => {
+          if (inv.pdfUrl) {
+            const response = await fetch(inv.pdfUrl);
+            const blob = await response.blob();
+            zip.file(`${inv.invoiceNumber}.pdf`, blob);
+          }
+        })
+      );
+
+      const content = await zip.generateAsync({ type: "blob" });
+      const url = URL.createObjectURL(content);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `all-invoices-${new Date().toISOString().split('T')[0]}.zip`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Error creating zip file:", error);
+    } finally {
+      setIsExportingAll(false);
+    }
   };
 
   const formatDate = (dateStr: string) => {
@@ -348,10 +386,14 @@ export default function AdminInvoices() {
                   variant="outline"
                   size="sm"
                   onClick={handleExportAll}
-                  disabled={filteredInvoices.length === 0}
+                  disabled={filteredInvoices.length === 0 || isExportingAll}
                   data-testid="button-export-all"
                 >
-                  <FileDown className="h-4 w-4 mr-2" />
+                  {isExportingAll ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <FileDown className="h-4 w-4 mr-2" />
+                  )}
                   {t("exportAll")}
                 </Button>
               </div>
