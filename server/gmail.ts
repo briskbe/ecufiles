@@ -100,40 +100,8 @@ async function getSenderEmail(): Promise<string> {
   }
 }
 
-async function ensureSenderDisplayName(): Promise<void> {
-  try {
-    const gmail = await getUncachableGmailClient();
-    const senderEmail = await getSenderEmail();
-    
-    // First, check what the current sendAs settings are
-    try {
-      const sendAsResponse = await gmail.users.settings.sendAs.get({
-        userId: 'me',
-        sendAsEmail: senderEmail
-      });
-      console.log('[Gmail] Current sendAs settings:', JSON.stringify(sendAsResponse.data, null, 2));
-    } catch (e: any) {
-      console.log('[Gmail] Could not get sendAs settings:', e.message);
-    }
-    
-    // Try to update the sendAs display name
-    await gmail.users.settings.sendAs.update({
-      userId: 'me',
-      sendAsEmail: senderEmail,
-      requestBody: {
-        displayName: 'HP Chiptuningfiles',
-        sendAsEmail: senderEmail
-      }
-    });
-    console.log('[Gmail] Updated sendAs display name to HP Chiptuningfiles');
-  } catch (error: any) {
-    console.error('[Gmail] Could not update sendAs display name:', error.message);
-    // This might fail if we don't have the required scope - that's okay, we'll try the From header
-  }
-}
-
-// Initialize the sender display name on startup
-let displayNameInitialized = false;
+// Note: Gmail will use the "Send mail as" name configured in Gmail settings
+// We cannot programmatically change this without additional OAuth scopes
 
 export interface EmailAttachment {
   filename: string;
@@ -155,12 +123,6 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
   console.log(`[Gmail] Has attachments: ${options.attachments ? options.attachments.length : 0}`);
   
   try {
-    // Try to set the display name if not already done
-    if (!displayNameInitialized) {
-      await ensureSenderDisplayName();
-      displayNameInitialized = true;
-    }
-    
     const gmail = await getUncachableGmailClient();
     const senderEmail = await getSenderEmail();
     
