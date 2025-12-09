@@ -1192,6 +1192,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createPasswordResetToken(data: InsertPasswordResetToken): Promise<PasswordResetToken> {
+    // Invalidate any existing unused tokens for this user
+    await db
+      .delete(passwordResetTokens)
+      .where(and(
+        eq(passwordResetTokens.companyId, data.companyId),
+        isNull(passwordResetTokens.usedAt)
+      ));
     const [created] = await db.insert(passwordResetTokens).values(data).returning();
     return created;
   }
