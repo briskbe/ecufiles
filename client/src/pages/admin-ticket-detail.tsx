@@ -35,14 +35,12 @@ const statusColors: Record<string, string> = {
   open: "bg-blue-500",
   in_progress: "bg-yellow-500",
   resolved: "bg-green-500",
-  closed: "bg-gray-500",
 };
 
 const statusTranslations: Record<string, string> = {
   open: "ticketStatusOpen",
   in_progress: "ticketStatusInprogress",
   resolved: "ticketStatusResolved",
-  closed: "ticketStatusClosed",
 };
 
 const categoryLabels: Record<string, string> = {
@@ -349,12 +347,6 @@ export default function AdminTicketDetail() {
                   {t("ticketStatusResolved")}
                 </div>
               </SelectItem>
-              <SelectItem value="closed" className="focus:bg-gray-500/20">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-gray-500" />
-                  {t("ticketStatusClosed")}
-                </div>
-              </SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -466,7 +458,7 @@ export default function AdminTicketDetail() {
               </CardContent>
             </Card>
 
-            {ticket.status !== "closed" && (
+            {ticket.status !== "resolved" && (
               <Card>
                 <CardHeader className="pb-3">
                   <CardTitle className="text-lg">{t("sendReply")}</CardTitle>
@@ -535,10 +527,10 @@ export default function AdminTicketDetail() {
               </Card>
             )}
 
-            {ticket.status === "closed" && (
+            {ticket.status === "resolved" && (
               <Card>
                 <CardContent className="py-6 text-center text-muted-foreground">
-                  {t("ticketClosed")}
+                  {t("ticketStatusResolved")}
                 </CardContent>
               </Card>
             )}

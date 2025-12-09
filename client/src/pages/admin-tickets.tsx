@@ -88,9 +88,8 @@ export default function AdminTickets() {
     const open = tickets.filter(t => t.status === 'open').length;
     const inProgress = tickets.filter(t => t.status === 'in_progress').length;
     const resolved = tickets.filter(t => t.status === 'resolved').length;
-    const closed = tickets.filter(t => t.status === 'closed').length;
     
-    return { open, inProgress, resolved, closed, total: tickets.length };
+    return { open, inProgress, resolved, total: tickets.length };
   }, [tickets]);
 
   const filteredTickets = useMemo(() => {
@@ -126,8 +125,6 @@ export default function AdminTickets() {
         return <Badge className="bg-blue-500 hover:bg-blue-600"><Clock className="h-3 w-3 mr-1" />{t("ticketStatusInprogress")}</Badge>;
       case "resolved":
         return <Badge className="bg-green-500 hover:bg-green-600"><CheckCircle2 className="h-3 w-3 mr-1" />{t("ticketStatusResolved")}</Badge>;
-      case "closed":
-        return <Badge className="bg-gray-500 hover:bg-gray-600"><XCircle className="h-3 w-3 mr-1" />{t("ticketStatusClosed")}</Badge>;
       default:
         return <Badge variant="outline">{status}</Badge>;
     }
@@ -229,12 +226,6 @@ export default function AdminTickets() {
               <p className="text-xs text-muted-foreground">{t("ticketStatusResolved")}</p>
             </CardContent>
           </Card>
-          <Card className="border-gray-500/50">
-            <CardContent className="pt-4">
-              <div className="text-2xl font-bold text-gray-500" data-testid="text-closed-tickets">{stats.closed}</div>
-              <p className="text-xs text-muted-foreground">{t("ticketStatusClosed")}</p>
-            </CardContent>
-          </Card>
         </div>
 
         <Card>
@@ -259,7 +250,6 @@ export default function AdminTickets() {
                   <SelectItem value="open">{t("ticketStatusOpen")}</SelectItem>
                   <SelectItem value="in_progress">{t("ticketStatusInprogress")}</SelectItem>
                   <SelectItem value="resolved">{t("ticketStatusResolved")}</SelectItem>
-                  <SelectItem value="closed">{t("ticketStatusClosed")}</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={categoryFilter} onValueChange={setCategoryFilter}>
@@ -455,7 +445,6 @@ export default function AdminTickets() {
                     <SelectItem value="open">{t("ticketStatusOpen")}</SelectItem>
                     <SelectItem value="in_progress">{t("ticketStatusInprogress")}</SelectItem>
                     <SelectItem value="resolved">{t("ticketStatusResolved")}</SelectItem>
-                    <SelectItem value="closed">{t("ticketStatusClosed")}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
