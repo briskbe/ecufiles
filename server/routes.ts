@@ -2956,6 +2956,241 @@ Guidelines:
     }
   });
 
+  app.get("/api/subscription-packages", isAuthenticated, async (req, res) => {
+    try {
+      const packages = await storage.getAllSubscriptionPackages();
+      const activePackages = packages.filter(p => p.isActive);
+      res.json(activePackages);
+    } catch (error) {
+      console.error("Error fetching subscription packages:", error);
+      res.status(500).json({ message: "Failed to fetch subscription packages" });
+    }
+  });
+
+  app.get("/api/my-subscription", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const subscription = await storage.getCompanySubscription(company.id);
+      res.json(subscription || null);
+    } catch (error) {
+      console.error("Error fetching subscription:", error);
+      res.status(500).json({ message: "Failed to fetch subscription" });
+    }
+  });
+
+  app.post("/api/subscriptions/subscribe", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const { packageId, commitmentMonths } = req.body;
+
+      const existingSubscription = await storage.getCompanySubscription(company.id);
+      if (existingSubscription) {
+        return res.status(400).json({ message: "You already have an active subscription" });
+      }
+
+      const pkg = await storage.getSubscriptionPackage(packageId);
+      if (!pkg || !pkg.isActive) {
+        return res.status(404).json({ message: "Package not found" });
+      }
+
+      let monthlyPrice = parseFloat(pkg.monthlyPrice);
+      if (commitmentMonths === 12 && pkg.annualDiscountPercent > 0) {
+        monthlyPrice = monthlyPrice * (1 - pkg.annualDiscountPercent / 100);
+      }
+
+      const startDate = new Date();
+      const commitmentEndDate = new Date(startDate);
+      commitmentEndDate.setMonth(commitmentEndDate.getMonth() + commitmentMonths);
+
+      const nextBillingDate = new Date(startDate);
+      nextBillingDate.setMonth(nextBillingDate.getMonth() + 1);
+
+      const mollieApiKey = process.env.MOLLIE_API_KEY;
+      if (mollieApiKey) {
+        const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+        
+        let mollieCustomerId = (company as any).mollieCustomerId;
+        if (!mollieCustomerId) {
+          const customer = await mollieClient.customers.create({
+            name: company.name || `${company.firstName} ${company.lastName}`,
+            email: company.email,
+          });
+          mollieCustomerId = customer.id;
+          await storage.updateCompanyMollieCustomerId(company.id, mollieCustomerId);
+        }
+
+        let baseUrl = "http://localhost:5000";
+        const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+        if (isProduction && process.env.REPLIT_DOMAINS) {
+          const domains = process.env.REPLIT_DOMAINS.split(",");
+          const primaryDomain = domains.find(d => !d.includes("replit")) || domains[0];
+          baseUrl = `https://${primaryDomain}`;
+        } else if (process.env.REPLIT_DEV_DOMAIN) {
+          baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+        }
+
+        const firstPayment = await mollieClient.payments.create({
+          amount: {
+            currency: "EUR",
+            value: monthlyPrice.toFixed(2),
+          },
+          customerId: mollieCustomerId,
+          description: `${pkg.name} Subscription - First Payment`,
+          redirectUrl: `${baseUrl}/subscriptions?status=success`,
+          sequenceType: "first",
+          metadata: {
+            companyId: company.id.toString(),
+            packageId: packageId.toString(),
+            commitmentMonths: commitmentMonths.toString(),
+            monthlyPrice: monthlyPrice.toFixed(2),
+            creditsPerMonth: pkg.creditsPerMonth.toString(),
+            type: "subscription_first",
+          },
+        });
+
+        return res.json({ checkoutUrl: firstPayment.getCheckoutUrl() });
+      }
+
+      const subscription = await storage.createCompanySubscription({
+        companyId: company.id,
+        packageId,
+        commitmentMonths,
+        monthlyPrice: monthlyPrice.toFixed(2),
+        creditsPerMonth: pkg.creditsPerMonth,
+        status: "active",
+        startDate,
+        nextBillingDate,
+        commitmentEndDate,
+      });
+
+      await storage.updateCompanyCredits(company.id, (company.creditBalance || 0) + pkg.creditsPerMonth);
+      
+      res.json({ subscription });
+    } catch (error) {
+      console.error("Error creating subscription:", error);
+      res.status(500).json({ message: "Failed to create subscription" });
+    }
+  });
+
+  app.post("/api/subscriptions/cancel", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const subscription = await storage.getCompanySubscription(company.id);
+      
+      if (!subscription) {
+        return res.status(404).json({ message: "No active subscription found" });
+      }
+
+      if (subscription.cancelledAt) {
+        return res.status(400).json({ message: "Subscription is already scheduled for cancellation" });
+      }
+
+      const effectiveDate = new Date(subscription.commitmentEndDate);
+      const cancelled = await storage.cancelCompanySubscription(subscription.id, effectiveDate);
+
+      const mollieApiKey = process.env.MOLLIE_API_KEY;
+      if (mollieApiKey && subscription.mollieSubscriptionId && (company as any).mollieCustomerId) {
+        try {
+          const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+          await mollieClient.customerSubscriptions.cancel(subscription.mollieSubscriptionId, {
+            customerId: (company as any).mollieCustomerId,
+          });
+        } catch (mollieError) {
+          console.error("Error cancelling Mollie subscription:", mollieError);
+        }
+      }
+
+      res.json({ subscription: cancelled, effectiveDate });
+    } catch (error) {
+      console.error("Error cancelling subscription:", error);
+      res.status(500).json({ message: "Failed to cancel subscription" });
+    }
+  });
+
+  app.post("/api/subscriptions/upgrade", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const { packageId } = req.body;
+
+      const currentSubscription = await storage.getCompanySubscription(company.id);
+      if (!currentSubscription) {
+        return res.status(400).json({ message: "No active subscription to upgrade" });
+      }
+
+      const newPackage = await storage.getSubscriptionPackage(packageId);
+      if (!newPackage || !newPackage.isActive) {
+        return res.status(404).json({ message: "Package not found" });
+      }
+
+      if (newPackage.creditsPerMonth <= currentSubscription.creditsPerMonth) {
+        return res.status(400).json({ message: "Can only upgrade to a higher plan" });
+      }
+
+      const now = new Date();
+      const startDate = currentSubscription.startDate ? new Date(currentSubscription.startDate) : new Date();
+      const nextBilling = currentSubscription.nextBillingDate ? new Date(currentSubscription.nextBillingDate) : new Date();
+      
+      const daysInPeriod = Math.max(1, Math.ceil((nextBilling.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24)));
+      const daysRemaining = Math.max(0, Math.ceil((nextBilling.getTime() - now.getTime()) / (1000 * 60 * 60 * 24)));
+      
+      if (daysRemaining <= 0) {
+        return res.status(400).json({ message: "Cannot upgrade at this time. Please try again after your next billing date." });
+      }
+      
+      const currentMonthlyPrice = parseFloat(currentSubscription.monthlyPrice);
+      const newMonthlyPrice = parseFloat(newPackage.monthlyPrice);
+      const priceDiff = newMonthlyPrice - currentMonthlyPrice;
+      const proratedAmount = Math.max(0.01, (priceDiff / daysInPeriod) * daysRemaining);
+
+      const mollieApiKey = process.env.MOLLIE_API_KEY;
+      if (mollieApiKey && (company as any).mollieCustomerId) {
+        const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+        
+        let baseUrl = "http://localhost:5000";
+        const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+        if (isProduction && process.env.REPLIT_DOMAINS) {
+          const domains = process.env.REPLIT_DOMAINS.split(",");
+          const primaryDomain = domains.find(d => !d.includes("replit")) || domains[0];
+          baseUrl = `https://${primaryDomain}`;
+        } else if (process.env.REPLIT_DEV_DOMAIN) {
+          baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+        }
+
+        const payment = await mollieClient.payments.create({
+          amount: {
+            currency: "EUR",
+            value: proratedAmount.toFixed(2),
+          },
+          customerId: (company as any).mollieCustomerId,
+          description: `Upgrade to ${newPackage.name} - Prorated Amount`,
+          redirectUrl: `${baseUrl}/subscriptions?status=upgraded`,
+          metadata: {
+            companyId: company.id.toString(),
+            packageId: packageId.toString(),
+            currentSubscriptionId: currentSubscription.id.toString(),
+            type: "subscription_upgrade",
+          },
+        });
+
+        return res.json({ checkoutUrl: payment.getCheckoutUrl() });
+      }
+
+      const creditsDifference = newPackage.creditsPerMonth - currentSubscription.creditsPerMonth;
+      await storage.updateCompanyCredits(company.id, (company.creditBalance || 0) + creditsDifference);
+
+      const updated = await storage.updateCompanySubscription(currentSubscription.id, {
+        packageId,
+        monthlyPrice: newPackage.monthlyPrice,
+        creditsPerMonth: newPackage.creditsPerMonth,
+      });
+
+      res.json({ subscription: updated });
+    } catch (error) {
+      console.error("Error upgrading subscription:", error);
+      res.status(500).json({ message: "Failed to upgrade subscription" });
+    }
+  });
+
   app.get("/api/admin/subscription-packages", isAdmin, async (req, res) => {
     try {
       const packages = await storage.getAllSubscriptionPackages();

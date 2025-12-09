@@ -40,6 +40,7 @@ import Tickets from "@/pages/tickets";
 import CreateTicket from "@/pages/create-ticket";
 import TicketDetail from "@/pages/ticket-detail";
 import PaymentStatus from "@/pages/payment-status";
+import Subscriptions from "@/pages/subscriptions";
 
 function Router() {
   return (
@@ -74,6 +75,12 @@ function Router() {
       <Route path="/credits">
         <RequireAuth>
           <BuyCredits />
+        </RequireAuth>
+      </Route>
+      
+      <Route path="/subscriptions">
+        <RequireAuth>
+          <Subscriptions />
         </RequireAuth>
       </Route>
       

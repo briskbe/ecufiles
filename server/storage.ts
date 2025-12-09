@@ -20,6 +20,8 @@ import {
   invoices,
   billingSettings,
   subscriptionPackages,
+  companySubscriptions,
+  subscriptionInvoices,
   type Company, 
   type InsertCompany,
   type CreditTransaction,
@@ -61,10 +63,14 @@ import {
   type BillingSettings,
   type InsertBillingSettings,
   type SubscriptionPackage,
-  type InsertSubscriptionPackage
+  type InsertSubscriptionPackage,
+  type CompanySubscription,
+  type InsertCompanySubscription,
+  type SubscriptionInvoice,
+  type InsertSubscriptionInvoice
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, or, gt, isNull } from "drizzle-orm";
 
 export interface IStorage {
   getCompany(id: number): Promise<Company | undefined>;
@@ -201,6 +207,17 @@ export interface IStorage {
   createSubscriptionPackage(pkg: InsertSubscriptionPackage): Promise<SubscriptionPackage>;
   updateSubscriptionPackage(id: number, data: Partial<InsertSubscriptionPackage>): Promise<SubscriptionPackage | undefined>;
   deleteSubscriptionPackage(id: number): Promise<boolean>;
+  
+  getCompanySubscription(companyId: number): Promise<CompanySubscription | undefined>;
+  createCompanySubscription(sub: InsertCompanySubscription): Promise<CompanySubscription>;
+  updateCompanySubscription(id: number, data: Partial<InsertCompanySubscription>): Promise<CompanySubscription | undefined>;
+  cancelCompanySubscription(id: number, effectiveDate: Date): Promise<CompanySubscription | undefined>;
+  
+  getSubscriptionInvoices(companyId: number): Promise<SubscriptionInvoice[]>;
+  createSubscriptionInvoice(invoice: InsertSubscriptionInvoice): Promise<SubscriptionInvoice>;
+  updateSubscriptionInvoice(id: number, data: Partial<InsertSubscriptionInvoice>): Promise<SubscriptionInvoice | undefined>;
+  
+  updateCompanyMollieCustomerId(companyId: number, mollieCustomerId: string): Promise<Company | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1066,6 +1083,81 @@ export class DatabaseStorage implements IStorage {
   async deleteSubscriptionPackage(id: number): Promise<boolean> {
     const result = await db.delete(subscriptionPackages).where(eq(subscriptionPackages.id, id));
     return true;
+  }
+
+  async getCompanySubscription(companyId: number): Promise<CompanySubscription | undefined> {
+    const now = new Date();
+    const [sub] = await db
+      .select()
+      .from(companySubscriptions)
+      .where(and(
+        eq(companySubscriptions.companyId, companyId),
+        eq(companySubscriptions.status, "active"),
+        or(
+          isNull(companySubscriptions.cancellationEffectiveDate),
+          gt(companySubscriptions.cancellationEffectiveDate, now)
+        )
+      ))
+      .orderBy(desc(companySubscriptions.createdAt))
+      .limit(1);
+    return sub || undefined;
+  }
+
+  async createCompanySubscription(sub: InsertCompanySubscription): Promise<CompanySubscription> {
+    const [created] = await db.insert(companySubscriptions).values(sub).returning();
+    return created;
+  }
+
+  async updateCompanySubscription(id: number, data: Partial<InsertCompanySubscription>): Promise<CompanySubscription | undefined> {
+    const [updated] = await db
+      .update(companySubscriptions)
+      .set(data)
+      .where(eq(companySubscriptions.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async cancelCompanySubscription(id: number, effectiveDate: Date): Promise<CompanySubscription | undefined> {
+    const [updated] = await db
+      .update(companySubscriptions)
+      .set({ 
+        cancelledAt: new Date(),
+        cancellationEffectiveDate: effectiveDate,
+      })
+      .where(eq(companySubscriptions.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async getSubscriptionInvoices(companyId: number): Promise<SubscriptionInvoice[]> {
+    return db
+      .select()
+      .from(subscriptionInvoices)
+      .where(eq(subscriptionInvoices.companyId, companyId))
+      .orderBy(desc(subscriptionInvoices.createdAt));
+  }
+
+  async createSubscriptionInvoice(invoice: InsertSubscriptionInvoice): Promise<SubscriptionInvoice> {
+    const [created] = await db.insert(subscriptionInvoices).values(invoice).returning();
+    return created;
+  }
+
+  async updateSubscriptionInvoice(id: number, data: Partial<InsertSubscriptionInvoice>): Promise<SubscriptionInvoice | undefined> {
+    const [updated] = await db
+      .update(subscriptionInvoices)
+      .set(data)
+      .where(eq(subscriptionInvoices.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async updateCompanyMollieCustomerId(companyId: number, mollieCustomerId: string): Promise<Company | undefined> {
+    const [updated] = await db
+      .update(companies)
+      .set({ mollieCustomerId })
+      .where(eq(companies.id, companyId))
+      .returning();
+    return updated || undefined;
   }
 }
 
