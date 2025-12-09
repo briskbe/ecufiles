@@ -113,6 +113,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
       const boundary = `----=_Part_${Date.now()}_${Math.random().toString(36).substring(2)}`;
       
       const headers = [
+        'From: "HP Chiptuningfiles" <info@hpchiptuningfiles.com>',
         `To: ${toHeader}`,
         'MIME-Version: 1.0',
         `Subject: ${utf8Subject}`,
@@ -140,6 +141,7 @@ export async function sendEmail(options: SendEmailOptions): Promise<{ success: b
       console.log(`[Gmail] Multipart message built, total size: ${message.length} chars`);
     } else {
       const messageParts = [
+        'From: "HP Chiptuningfiles" <info@hpchiptuningfiles.com>',
         `To: ${toHeader}`,
         'MIME-Version: 1.0',
         'Content-Type: text/html; charset=utf-8',
