@@ -268,7 +268,14 @@ export async function registerRoutes(
         if (err) {
           return res.status(500).json({ message: "Login failed after registration" });
         }
-        res.status(201).json(safeCompany);
+        // Explicitly save session to ensure cookie is set before response
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error("[AUTH] Session save error:", saveErr);
+            return res.status(500).json({ message: "Session save failed" });
+          }
+          res.status(201).json(safeCompany);
+        });
       });
     } catch (error: any) {
       res.status(400).json({ message: error.message || "Registration failed" });
@@ -299,8 +306,15 @@ export async function registerRoutes(
         if (rememberMe && req.session) {
           req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
         }
-        const { password, ...safeUser } = user;
-        res.json(safeUser);
+        // Explicitly save session to ensure cookie is set before response
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            console.error("[AUTH] Session save error:", saveErr);
+            return res.status(500).json({ message: "Session save failed" });
+          }
+          const { password, ...safeUser } = user;
+          res.json(safeUser);
+        });
       });
     })(req, res, next);
   });
