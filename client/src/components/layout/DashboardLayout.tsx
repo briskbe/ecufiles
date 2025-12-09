@@ -394,8 +394,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                     <NavItem href="/tickets/new" label={t("navCreateTicket")} icon={<Plus className="h-4 w-4" />} active={location === "/tickets/new"} isChild testId="nav-create-ticket" onNavigate={closeSidebar} />
                     <NavItem href="/tickets" label={t("navAllTickets")} icon={<List className="h-4 w-4" />} active={location === "/tickets"} isChild testId="nav-all-tickets" onNavigate={closeSidebar} badgeCount={openTicketsCount} />
                   </NavGroup>
-
-                  <NavItem href="/account" icon={<User />} label={t("navAccount")} active={location === "/account"} testId="nav-account" onNavigate={closeSidebar} />
                 </>
               )}
             </nav>
