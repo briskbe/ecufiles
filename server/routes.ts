@@ -4609,6 +4609,47 @@ Guidelines:
           isRead: false,
         });
         
+        // Get old package name for email
+        const currentPackage = await storage.getSubscriptionPackage(currentSubscription.packageId);
+        
+        // Send subscription upgraded email to customer
+        sendTemplatedEmail(
+          "subscription_upgraded_customer",
+          company.email,
+          company.name || company.email,
+          {
+            customerName: company.name || company.firstName || "Customer",
+            oldPlanName: currentPackage?.name || "Previous Plan",
+            newPlanName: newPackage.name,
+            creditsAdded: creditsDifference.toString(),
+            newMonthlyPrice: newPackage.monthlyPrice,
+          },
+          company.preferredLanguage || "en",
+          undefined,
+          undefined,
+          company.id
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_upgraded_customer email:", err));
+        
+        // Send subscription upgraded email to admins
+        const adminsForUpgrade = await storage.getAllCompanies();
+        const adminUsersForUpgrade = adminsForUpgrade.filter((c: Company) => c.isAdmin && c.email);
+        for (const admin of adminUsersForUpgrade) {
+          sendTemplatedEmail(
+            "subscription_upgraded_admin",
+            admin.email,
+            admin.name || admin.email,
+            {
+              customerName: company.name || company.firstName || "Customer",
+              customerEmail: company.email,
+              oldPlanName: currentPackage?.name || "Previous Plan",
+              newPlanName: newPackage.name,
+              creditsAdded: creditsDifference.toString(),
+              newMonthlyPrice: newPackage.monthlyPrice,
+            },
+            admin.preferredLanguage || "en"
+          ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_upgraded_admin email:", err));
+        }
+        
         // Return the updated subscription
         const updatedSubscription = await storage.getCompanySubscription(company.id);
         return res.json({ processed: true, subscription: updatedSubscription });
@@ -4677,6 +4718,47 @@ Guidelines:
         type: "subscription",
         isRead: false,
       });
+
+      // Get current package name for email
+      const currentPackage = await storage.getSubscriptionPackage(currentSubscription.packageId);
+      
+      // Send subscription downgraded email to customer
+      sendTemplatedEmail(
+        "subscription_downgraded_customer",
+        company.email,
+        company.name || company.email,
+        {
+          customerName: company.name || company.firstName || "Customer",
+          currentPlanName: currentPackage?.name || "Current Plan",
+          newPlanName: newPackage.name,
+          effectiveDate: formattedDate,
+          newMonthlyPrice: newMonthlyPrice.toFixed(2),
+        },
+        company.preferredLanguage || "en",
+        undefined,
+        undefined,
+        company.id
+      ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_downgraded_customer email:", err));
+      
+      // Send subscription downgraded email to admins
+      const adminsForDowngrade = await storage.getAllCompanies();
+      const adminUsersForDowngrade = adminsForDowngrade.filter((c: Company) => c.isAdmin && c.email);
+      for (const admin of adminUsersForDowngrade) {
+        sendTemplatedEmail(
+          "subscription_downgraded_admin",
+          admin.email,
+          admin.name || admin.email,
+          {
+            customerName: company.name || company.firstName || "Customer",
+            customerEmail: company.email,
+            currentPlanName: currentPackage?.name || "Current Plan",
+            newPlanName: newPackage.name,
+            effectiveDate: formattedDate,
+            newMonthlyPrice: newMonthlyPrice.toFixed(2),
+          },
+          admin.preferredLanguage || "en"
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_downgraded_admin email:", err));
+      }
 
       res.json({ 
         subscription: updated, 
