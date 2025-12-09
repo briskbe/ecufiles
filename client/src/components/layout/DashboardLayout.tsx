@@ -53,7 +53,7 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useI18n } from "@/lib/i18n";
-import AIChatWidget from "@/components/AIChatWidget";
+import WhatsAppButton from "@/components/WhatsAppButton";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -551,7 +551,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </ScrollArea>
       </main>
       
-      {!user?.isAdmin && <AIChatWidget />}
+      {!user?.isAdmin && <WhatsAppButton />}
     </div>
   );
 }
