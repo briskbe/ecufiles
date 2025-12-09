@@ -1858,112 +1858,171 @@ export default function NewFile() {
           </div>
 
           <div className="lg:col-span-2">
-            <div className="sticky top-24 space-y-6">
-              <Card className="bg-primary/5 border-primary/20">
-                <CardHeader>
-                  <CardTitle>{t("orderSummary")}</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{t("tuningStage")} ({selectedGroups.length})</span>
-                    <span>{groupCredits.toFixed(2)} {t("credits")}</span>
-                  </div>
-                  <div className="flex justify-between text-sm">
-                    <span className="text-muted-foreground">{t("options")} ({selectedOptions.length})</span>
-                    <span>{optionsCredits.toFixed(2)} {t("credits")}</span>
-                  </div>
-                  <Separator />
-                  <div className="flex justify-between font-bold text-lg">
-                    <span>{t("total")}</span>
-                    <span className="text-primary" data-testid="text-total-credits">{totalCredits} {t("credits")}</span>
-                  </div>
-                  {!hasEnoughCredits && totalCredits > 0 && (
-                    <>
-                      <div className="flex justify-between text-sm">
-                        <span className="text-muted-foreground">{t("creditsToPurchase")}</span>
-                        <span className="font-semibold">{creditsNeeded.toFixed(2)} {t("credits")}</span>
+            <div className="sticky top-24 space-y-4">
+              <div className="rounded-2xl overflow-hidden bg-gradient-to-b from-card to-card/80 border border-border/50 shadow-2xl">
+                <div className="bg-gradient-to-r from-primary/20 via-primary/10 to-primary/20 px-6 py-4 border-b border-border/50">
+                  <h3 className="text-lg font-bold flex items-center gap-2">
+                    <div className="w-8 h-8 rounded-lg bg-primary/20 flex items-center justify-center">
+                      <CreditCard className="h-4 w-4 text-primary" />
+                    </div>
+                    {t("orderSummary")}
+                  </h3>
+                </div>
+                
+                <div className="p-6 space-y-5">
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
+                          <Zap className="h-3 w-3 text-primary" />
+                        </div>
+                        <span className="text-sm">{t("tuningStage")}</span>
+                        <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">{selectedGroups.length}</span>
                       </div>
-                      <div className="bg-muted/50 rounded-lg p-3 space-y-1 text-xs">
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">{t("subtotal")}:</span>
-                          <span>€{eurosNeeded.toFixed(2)}</span>
+                      <span className="font-semibold text-sm">{groupCredits.toFixed(2)} <span className="text-xs text-muted-foreground">{t("credits")}</span></span>
+                    </div>
+                    
+                    <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
+                      <div className="flex items-center gap-2">
+                        <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
+                          <Settings className="h-3 w-3 text-primary" />
                         </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">{t("vat")} (21%):</span>
-                          <span>{isVatExempted ? t("vatExempted") : `€${vatAmount.toFixed(2)}`}</span>
+                        <span className="text-sm">{t("options")}</span>
+                        <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">{selectedOptions.length}</span>
+                      </div>
+                      <span className="font-semibold text-sm">{optionsCredits.toFixed(2)} <span className="text-xs text-muted-foreground">{t("credits")}</span></span>
+                    </div>
+                  </div>
+                  
+                  <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                      <div className="w-full border-t border-dashed border-border/70"></div>
+                    </div>
+                  </div>
+                  
+                  <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 rounded-xl p-4 border border-primary/20">
+                    <div className="flex items-center justify-between">
+                      <span className="font-semibold text-base">{t("total")}</span>
+                      <div className="text-right">
+                        <span className="text-3xl font-bold text-primary" data-testid="text-total-credits">{totalCredits}</span>
+                        <span className="text-sm text-muted-foreground ml-1">{t("credits")}</span>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="flex items-center gap-2 text-sm">
+                    <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse"></div>
+                    <span className="text-muted-foreground">{t("yourBalance")}:</span>
+                    <span className="font-bold text-foreground">{user?.creditBalance || 0} {t("credits")}</span>
+                  </div>
+
+                  {!hasEnoughCredits && totalCredits > 0 && (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-orange-500/10 border border-orange-500/30">
+                        <span className="text-sm text-orange-400">{t("creditsToPurchase")}</span>
+                        <span className="font-bold text-orange-500">{creditsNeeded.toFixed(2)} {t("credits")}</span>
+                      </div>
+                      
+                      <div className="rounded-xl bg-muted/30 border border-border/50 overflow-hidden">
+                        <div className="px-4 py-2 bg-muted/50 border-b border-border/50">
+                          <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t("paymentBreakdown")}</span>
                         </div>
-                        <div className="flex justify-between font-bold border-t border-border pt-1 mt-1">
-                          <span>{t("total")}:</span>
-                          <span>€{totalWithVat.toFixed(2)}</span>
+                        <div className="p-4 space-y-2">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">{t("subtotal")}</span>
+                            <span>€{eurosNeeded.toFixed(2)}</span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-muted-foreground">{t("vat")} (21%)</span>
+                            <span>{isVatExempted ? t("vatExempted") : `€${vatAmount.toFixed(2)}`}</span>
+                          </div>
+                          <div className="pt-2 mt-2 border-t border-border/50">
+                            <div className="flex justify-between items-center">
+                              <span className="font-semibold">{t("total")}</span>
+                              <span className="text-xl font-bold text-primary">€{totalWithVat.toFixed(2)}</span>
+                            </div>
+                          </div>
                         </div>
                       </div>
-                    </>
-                  )}
-                  <div className="text-xs text-muted-foreground">
-                    {t("yourBalance")} <span className="font-bold">{user?.creditBalance || 0}</span> {t("credits")}
-                  </div>
-                  {!hasEnoughCredits && totalCredits > 0 && (
-                    <div className="bg-red-500/20 border-2 border-red-500 rounded-lg p-4 text-sm animate-pulse">
-                      <p className="text-red-500 font-bold text-base">{t("notEnoughCredits")}</p>
-                      <p className="text-red-400 text-sm mt-1">{t("purchaseCreditsFirst")}</p>
+                      
+                      <div className="flex items-start gap-3 p-4 rounded-xl bg-gradient-to-r from-red-500/10 via-red-500/5 to-red-500/10 border border-red-500/30">
+                        <div className="w-10 h-10 rounded-full bg-red-500/20 flex items-center justify-center flex-shrink-0">
+                          <AlertCircle className="h-5 w-5 text-red-500" />
+                        </div>
+                        <div>
+                          <p className="font-semibold text-red-500">{t("notEnoughCredits")}</p>
+                          <p className="text-sm text-red-400/80 mt-0.5">{t("purchaseCreditsFirst")}</p>
+                        </div>
+                      </div>
                     </div>
                   )}
-                </CardContent>
-                <CardFooter className="flex-col gap-4 pt-6">
+                </div>
+                
+                <div className="p-6 pt-0">
                   {!hasEnoughCredits && totalCredits > 0 ? (
                     <Button
-                      className="w-full h-11 text-base bg-green-600 hover:bg-green-700 shadow-lg shadow-green-500/25"
+                      className="w-full h-12 text-base font-semibold bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 shadow-xl shadow-green-500/30 rounded-xl transition-all duration-300 hover:scale-[1.02]"
                       onClick={handleBuyCredits}
                       disabled={isSubmitting}
                       data-testid="button-buy-credits"
                     >
                       {isSubmitting ? (
                         <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                           {t("loading")}
                         </>
                       ) : (
                         <>
-                          <CreditCard className="mr-2 h-4 w-4" />
+                          <CreditCard className="mr-2 h-5 w-5" />
                           {t("buyCreditsNow")} (€{totalWithVat.toFixed(2)})
                         </>
                       )}
                     </Button>
                   ) : (
                     <Button
-                      className="w-full h-11 text-base shadow-lg shadow-primary/25"
+                      className="w-full h-12 text-base font-semibold shadow-xl shadow-primary/30 rounded-xl transition-all duration-300 hover:scale-[1.02]"
                       onClick={handleSubmit}
                       disabled={isSubmitting || !hasEnoughCredits || selectedGroups.length === 0 || selectedOptions.length === 0}
                       data-testid="button-submit"
                     >
                       {isSubmitting ? (
                         <>
-                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          <Loader2 className="mr-2 h-5 w-5 animate-spin" />
                           {t("uploading")}
                         </>
                       ) : (
-                        t("submitRequest")
+                        <>
+                          <Upload className="mr-2 h-5 w-5" />
+                          {t("submitRequest")}
+                        </>
                       )}
                     </Button>
                   )}
-                </CardFooter>
-              </Card>
+                </div>
+              </div>
 
-              <div className="bg-gradient-to-r from-green-500/30 to-emerald-500/30 border-2 border-green-500 rounded-lg p-4 shadow-lg shadow-green-500/20">
-                <div className="flex items-center gap-3">
-                  <div className="flex-shrink-0 w-12 h-12 bg-green-500 rounded-full flex items-center justify-center shadow-lg shadow-green-500/40">
-                    <Clock className="h-6 w-6 text-white" />
+              <div className="rounded-xl overflow-hidden bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30">
+                <div className="p-4 flex items-center gap-4">
+                  <div className="relative">
+                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-green-500/30">
+                      <Clock className="h-6 w-6 text-white" />
+                    </div>
+                    <div className="absolute -bottom-1 -right-1 w-4 h-4 bg-green-500 rounded-full border-2 border-card flex items-center justify-center">
+                      <Check className="h-2 w-2 text-white" />
+                    </div>
                   </div>
                   <div>
-                    <p className="text-base font-bold text-green-500">{t("estimatedDelivery")}</p>
-                    <p className="text-sm font-semibold text-green-400">{t("deliveryTimeRange")}</p>
+                    <p className="font-semibold text-green-500">{t("estimatedDelivery")}</p>
+                    <p className="text-lg font-bold text-green-400">{t("deliveryTimeRange")}</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-muted/50 rounded-lg p-4 flex gap-3 text-sm text-muted-foreground">
-                <AlertCircle className="h-5 w-5 flex-shrink-0 text-orange-500" />
-                <p>{t("ecuWarning")}</p>
+              <div className="rounded-xl bg-muted/30 border border-border/50 p-4 flex gap-3">
+                <div className="w-8 h-8 rounded-lg bg-orange-500/10 flex items-center justify-center flex-shrink-0">
+                  <AlertCircle className="h-4 w-4 text-orange-500" />
+                </div>
+                <p className="text-sm text-muted-foreground leading-relaxed">{t("ecuWarning")}</p>
               </div>
             </div>
           </div>
