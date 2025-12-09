@@ -434,6 +434,13 @@ export default function NewFile() {
     setEcuType("");
   }, [engine]);
 
+  // Auto-select ECU type when there's exactly one option
+  useEffect(() => {
+    if (ecus.length === 1 && ecuType === "") {
+      setEcuType(ecus[0]);
+    }
+  }, [ecus, ecuType]);
+
   const validOptionIds = useMemo(() => {
     if (selectedGroups.length === 0) return new Set<number>();
     return new Set(
