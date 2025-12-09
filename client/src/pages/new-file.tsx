@@ -129,7 +129,7 @@ export default function NewFile() {
   const [vehicleYear, setVehicleYear] = useState("");
   const [gearbox, setGearbox] = useState("");
   const [licensePlate, setLicensePlate] = useState("");
-  const [octaneRating, setOctaneRating] = useState("");
+  const [fuelType, setFuelType] = useState("");
   const [readMethod, setReadMethod] = useState("");
   const [customReadMethod, setCustomReadMethod] = useState("");
   const [hardwareNumber, setHardwareNumber] = useState("");
@@ -144,7 +144,7 @@ export default function NewFile() {
   const [engineComboOpen, setEngineComboOpen] = useState(false);
   const [powerGainsModalOpen, setPowerGainsModalOpen] = useState(false);
   const [yearComboOpen, setYearComboOpen] = useState(false);
-  const [octaneComboOpen, setOctaneComboOpen] = useState(false);
+  const [fuelTypeComboOpen, setFuelTypeComboOpen] = useState(false);
   const [readMethodComboOpen, setReadMethodComboOpen] = useState(false);
 
   const [currentStep, setCurrentStep] = useState(0);
@@ -166,12 +166,14 @@ export default function NewFile() {
     return yearList;
   }, []);
 
-  const octaneOptions = [
+  const fuelTypeOptions = [
     "91AKI / 95 RON",
     "93AKI / 98 RON",
     "95AKI / 102 RON",
     "Racegas 100+ RON / 105+ RON",
-    "Diesel"
+    "Diesel",
+    "Electric",
+    "Hybride"
   ];
 
   const readMethodOptions = [
@@ -522,7 +524,7 @@ export default function NewFile() {
     formData.append("vehicleYear", vehicleYear);
     formData.append("gearbox", gearbox);
     formData.append("licensePlate", licensePlate);
-    formData.append("octaneRating", octaneRating);
+    formData.append("fuelType", fuelType);
     const finalReadMethod = readMethod === OTHER_VALUE ? customReadMethod : readMethod;
     formData.append("readMethod", finalReadMethod);
     formData.append("hardwareNumber", hardwareNumber);
@@ -1203,20 +1205,20 @@ export default function NewFile() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>{t("octaneRating")} ({t("optional")})</Label>
-                    <Popover open={octaneComboOpen} onOpenChange={setOctaneComboOpen}>
+                    <Label>{t("fuelTypeLabel")} ({t("optional")})</Label>
+                    <Popover open={fuelTypeComboOpen} onOpenChange={setFuelTypeComboOpen}>
                       <PopoverTrigger asChild>
                         <Button
                           variant="outline"
                           role="combobox"
-                          aria-expanded={octaneComboOpen}
+                          aria-expanded={fuelTypeComboOpen}
                           className="w-full justify-between font-normal"
-                          data-testid="select-octane"
+                          data-testid="select-fuel-type"
                         >
-                          {octaneRating ? (
-                            <span>{octaneRating}</span>
+                          {fuelType ? (
+                            <span>{fuelType}</span>
                           ) : (
-                            <span className="text-muted-foreground">{t("selectOctane")}</span>
+                            <span className="text-muted-foreground">{t("selectFuelType")}</span>
                           )}
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                         </Button>
@@ -1227,20 +1229,20 @@ export default function NewFile() {
                           <CommandList>
                             <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
                             <CommandGroup>
-                              {octaneOptions.map((option) => (
+                              {fuelTypeOptions.map((option) => (
                                 <CommandItem
                                   key={option}
                                   value={option}
                                   onSelect={() => {
-                                    setOctaneRating(option);
-                                    setOctaneComboOpen(false);
+                                    setFuelType(option);
+                                    setFuelTypeComboOpen(false);
                                   }}
                                 >
                                   <span>{option}</span>
                                   <Check
                                     className={cn(
                                       "ml-auto h-4 w-4",
-                                      octaneRating === option ? "opacity-100" : "opacity-0"
+                                      fuelType === option ? "opacity-100" : "opacity-0"
                                     )}
                                   />
                                 </CommandItem>
