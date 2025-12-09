@@ -2880,6 +2880,24 @@ export async function registerRoutes(
         ).catch(err => console.error("[EMAIL ERROR] Failed to send ticket_created_admin email:", err));
       }
       
+      // Send confirmation email to customer
+      if (ticketCreator) {
+        sendTemplatedEmail(
+          "ticket_created_customer",
+          ticketCreator.email,
+          ticketCreator.name || ticketCreator.firstName || "Customer",
+          {
+            customerName: ticketCreator.name || ticketCreator.firstName || "Customer",
+            ticketId: ticket.id.toString(),
+            ticketSubject: subject,
+          },
+          ticketCreator.preferredLanguage || "en",
+          "View Ticket",
+          `${baseUrl}/support`,
+          ticketCreator.id
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send ticket_created_customer email:", err));
+      }
+      
       res.status(201).json(ticket);
     } catch (error: any) {
       console.error("Create ticket error:", error);
