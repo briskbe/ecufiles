@@ -50,7 +50,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useI18n } from "@/lib/i18n";
 import AIChatWidget from "@/components/AIChatWidget";
@@ -515,6 +515,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               <DropdownMenuTrigger asChild>
                 <Button variant="ghost" className="flex items-center gap-2 md:gap-3 p-2 md:pl-2 md:pr-4 h-10 rounded-full hover:bg-sidebar-accent" data-testid="button-user-menu">
                   <Avatar className="h-8 w-8 border border-border">
+                    {user?.profilePicture && <AvatarImage src={user.profilePicture} alt="Profile" />}
                     <AvatarFallback>{user ? getInitials(user.name) : 'U'}</AvatarFallback>
                   </Avatar>
                   <div className="hidden sm:flex flex-col items-start text-sm">
@@ -527,10 +528,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>{t("myAccount")}</DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                <Link href="/admin/profile">
+                <Link href={user?.isAdmin ? "/admin/profile" : "/profile"}>
                   <DropdownMenuItem data-testid="menu-profile">{t("profile")}</DropdownMenuItem>
                 </Link>
-                <Link href="/admin/billing">
+                <Link href={user?.isAdmin ? "/admin/billing" : "/billing"}>
                   <DropdownMenuItem data-testid="menu-billing">{t("billing")}</DropdownMenuItem>
                 </Link>
                 <DropdownMenuSeparator />

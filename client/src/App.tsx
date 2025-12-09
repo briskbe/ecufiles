@@ -42,6 +42,8 @@ import TicketDetail from "@/pages/ticket-detail";
 import PaymentStatus from "@/pages/payment-status";
 import Subscriptions from "@/pages/subscriptions";
 import SubscriptionSuccess from "@/pages/subscription-success";
+import Profile from "@/pages/profile";
+import Billing from "@/pages/billing";
 
 function Router() {
   return (
@@ -238,6 +240,18 @@ function Router() {
       <Route path="/account">
         <RequireAuth>
           <PlaceholderPage />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/profile">
+        <RequireAuth>
+          <Profile />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/billing">
+        <RequireAuth>
+          <Billing />
         </RequireAuth>
       </Route>
 

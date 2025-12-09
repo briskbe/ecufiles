@@ -15,10 +15,12 @@ interface User {
   postalCode: string;
   city: string;
   phone: string | null;
+  contactPerson: string | null;
   preferredLanguage: string;
   isAdmin: boolean;
   status: string;
   creditBalance: number;
+  profilePicture: string | null;
   createdAt: string;
 }
 

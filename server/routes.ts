@@ -3375,6 +3375,179 @@ Guidelines:
     }
   });
 
+  app.put("/api/profile", isAuthenticated, upload.single("profilePicture"), async (req, res) => {
+    try {
+      const userId = (req.user as any)?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+      const { firstName, lastName, email, phone, preferredLanguage, street, houseNumber, postalCode, city, country, currentPassword, newPassword } = req.body;
+      
+      const company = await storage.getCompany(userId);
+      if (!company) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const updateData: any = { firstName, lastName, email, phone, preferredLanguage, street, houseNumber, postalCode, city, country };
+      
+      if (req.file) {
+        updateData.profilePicture = `/uploads/${req.file.filename}`;
+      }
+      
+      if (newPassword && currentPassword) {
+        const bcrypt = await import("bcrypt");
+        const isValid = await bcrypt.compare(currentPassword, company.password);
+        if (!isValid) {
+          return res.status(400).json({ message: "Current password is incorrect" });
+        }
+        updateData.password = await bcrypt.hash(newPassword, 10);
+      }
+
+      const updated = await storage.updateCompanyProfile(userId, updateData);
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating profile:", error);
+      res.status(500).json({ message: "Failed to update profile" });
+    }
+  });
+
+  app.put("/api/billing", isAuthenticated, async (req, res) => {
+    try {
+      const userId = (req.user as any)?.id;
+      if (!userId) {
+        return res.status(401).json({ message: "Not authenticated" });
+      }
+      const { customerType, name, vatNumber, contactPerson, vatChanged } = req.body;
+      
+      const company = await storage.getCompany(userId);
+      if (!company) {
+        return res.status(404).json({ message: "User not found" });
+      }
+
+      const updateData: any = { customerType, name, vatNumber, contactPerson };
+      const updated = await storage.updateCompanyProfile(userId, updateData);
+
+      if (vatChanged && vatNumber !== company.vatNumber) {
+        try {
+          const variables = {
+            firstName: company.firstName,
+            lastName: company.lastName,
+            companyName: name || company.name || "",
+            oldVatNumber: company.vatNumber || "None",
+            newVatNumber: vatNumber || "None",
+            email: company.email,
+          };
+          await sendTemplatedEmail(
+            "vat_number_submitted",
+            company.email,
+            `${company.firstName} ${company.lastName}`,
+            variables,
+            company.preferredLanguage,
+            "View Account",
+            undefined,
+            company.id
+          );
+        } catch (emailError) {
+          console.error("Failed to send VAT change email:", emailError);
+        }
+      }
+
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating billing:", error);
+      res.status(500).json({ message: "Failed to update billing" });
+    }
+  });
+
+  app.get("/api/invoices", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const invoices = await storage.getCompanyInvoices(company.id);
+      res.json(invoices);
+    } catch (error) {
+      console.error("Error fetching invoices:", error);
+      res.status(500).json({ message: "Failed to fetch invoices" });
+    }
+  });
+
+  app.get("/api/invoices/:id/download", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const invoiceId = parseInt(req.params.id);
+      const invoice = await storage.getInvoice(invoiceId);
+      
+      if (!invoice || invoice.companyId !== company.id) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+
+      const PDFDocument = (await import("pdfkit")).default;
+      const doc = new PDFDocument({ margin: 50 });
+      
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename=invoice-${invoice.invoiceNumber}.pdf`);
+      
+      doc.pipe(res);
+      
+      doc.fontSize(20).text("INVOICE", { align: "center" });
+      doc.moveDown();
+      doc.fontSize(12).text(`Invoice Number: ${invoice.invoiceNumber}`);
+      doc.text(`Date: ${new Date(invoice.createdAt).toLocaleDateString()}`);
+      doc.text(`Amount: €${parseFloat(invoice.totalAmount).toFixed(2)}`);
+      doc.text(`Status: ${invoice.status}`);
+      doc.moveDown();
+      doc.text(`Credits: ${invoice.credits}`);
+      
+      doc.end();
+    } catch (error) {
+      console.error("Error downloading invoice:", error);
+      res.status(500).json({ message: "Failed to download invoice" });
+    }
+  });
+
+  app.get("/api/subscription-invoices", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const invoices = await storage.getSubscriptionInvoices(company.id);
+      res.json(invoices);
+    } catch (error) {
+      console.error("Error fetching subscription invoices:", error);
+      res.status(500).json({ message: "Failed to fetch subscription invoices" });
+    }
+  });
+
+  app.get("/api/subscription-invoices/:id/download", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const invoiceId = parseInt(req.params.id);
+      const invoices = await storage.getSubscriptionInvoices(company.id);
+      const invoice = invoices.find(inv => inv.id === invoiceId);
+      
+      if (!invoice || invoice.companyId !== company.id) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+
+      const PDFDocument = (await import("pdfkit")).default;
+      const doc = new PDFDocument({ margin: 50 });
+      
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `attachment; filename=invoice-${invoice.invoiceNumber}.pdf`);
+      
+      doc.pipe(res);
+      
+      doc.fontSize(20).text("SUBSCRIPTION INVOICE", { align: "center" });
+      doc.moveDown();
+      doc.fontSize(12).text(`Invoice Number: ${invoice.invoiceNumber}`);
+      doc.text(`Date: ${new Date(invoice.createdAt).toLocaleDateString()}`);
+      doc.text(`Amount: €${parseFloat(invoice.totalAmount).toFixed(2)}`);
+      doc.text(`Status: ${invoice.status}`);
+      
+      doc.end();
+    } catch (error) {
+      console.error("Error downloading subscription invoice:", error);
+      res.status(500).json({ message: "Failed to download invoice" });
+    }
+  });
+
   app.get("/api/subscription-packages", isAuthenticated, async (req, res) => {
     try {
       const packages = await storage.getAllSubscriptionPackages();
