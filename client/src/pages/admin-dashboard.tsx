@@ -270,12 +270,13 @@ export default function AdminDashboard() {
                 !dateRange && "text-muted-foreground"
               )}
             >
-              <CalendarIcon className="mr-2 h-4 w-4" />
+              <CalendarIcon className="mr-2 h-4 w-4 shrink-0" />
+              <span className="truncate">
               {dateRange?.from ? (
                 dateRange.to ? (
                   <>
-                    {format(dateRange.from, "LLL dd, y")} -{" "}
-                    {format(dateRange.to, "LLL dd, y")}
+                    <span className="hidden md:inline">{format(dateRange.from, "LLL dd, y")} - {format(dateRange.to, "LLL dd, y")}</span>
+                    <span className="md:hidden">{format(dateRange.from, "MMM dd")} - {format(dateRange.to, "MMM dd")}</span>
                   </>
                 ) : (
                   format(dateRange.from, "LLL dd, y")
@@ -283,6 +284,7 @@ export default function AdminDashboard() {
               ) : (
                 <span>{t("selectDateRange") || "Select date range"}</span>
               )}
+              </span>
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto p-0" align="end">
@@ -316,45 +318,45 @@ export default function AdminDashboard() {
         </Popover>
       </div>
 
-      <div className="grid gap-4 grid-cols-2 md:grid-cols-4">
-        <Card className="bg-card/50 backdrop-blur" data-testid="stat-companies">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("totalCompanies")}</CardTitle>
-            <Building2 className="h-4 w-4 text-blue-500" />
+      <div className="grid gap-3 md:gap-4 grid-cols-2 lg:grid-cols-4">
+        <Card className="bg-card/50 backdrop-blur min-w-0" data-testid="stat-companies">
+          <CardHeader className="flex flex-row items-center justify-between pb-2 gap-2">
+            <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground truncate">{t("totalCompanies")}</CardTitle>
+            <Building2 className="h-4 w-4 text-blue-500 shrink-0" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.totalCompanies}</div>
-            <p className="text-xs text-muted-foreground">{stats.activeCompanies} {t("active")}</p>
+            <div className="text-xl md:text-2xl font-bold">{stats.totalCompanies}</div>
+            <p className="text-xs text-muted-foreground truncate">{stats.activeCompanies} {t("active")}</p>
           </CardContent>
         </Card>
-        <Card className="bg-card/50 backdrop-blur" data-testid="stat-active">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("activeCompanies")}</CardTitle>
-            <Users className="h-4 w-4 text-green-500" />
+        <Card className="bg-card/50 backdrop-blur min-w-0" data-testid="stat-active">
+          <CardHeader className="flex flex-row items-center justify-between pb-2 gap-2">
+            <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground truncate">{t("activeCompanies")}</CardTitle>
+            <Users className="h-4 w-4 text-green-500 shrink-0" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.activeCompanies}</div>
-            <p className="text-xs text-muted-foreground">{t("currentlyActive")}</p>
+            <div className="text-xl md:text-2xl font-bold">{stats.activeCompanies}</div>
+            <p className="text-xs text-muted-foreground truncate">{t("currentlyActive")}</p>
           </CardContent>
         </Card>
-        <Card className="bg-card/50 backdrop-blur" data-testid="stat-pending">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("pendingOrders")}</CardTitle>
-            <Activity className="h-4 w-4 text-orange-500" />
+        <Card className="bg-card/50 backdrop-blur min-w-0" data-testid="stat-pending">
+          <CardHeader className="flex flex-row items-center justify-between pb-2 gap-2">
+            <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground truncate">{t("pendingOrders")}</CardTitle>
+            <Activity className="h-4 w-4 text-orange-500 shrink-0" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.pendingOrders}</div>
-            <p className="text-xs text-muted-foreground">{t("awaitingProcessing")}</p>
+            <div className="text-xl md:text-2xl font-bold">{stats.pendingOrders}</div>
+            <p className="text-xs text-muted-foreground truncate">{t("awaitingProcessing")}</p>
           </CardContent>
         </Card>
-        <Card className="bg-card/50 backdrop-blur" data-testid="stat-completed">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("completedOrders")}</CardTitle>
-            <FileCode className="h-4 w-4 text-purple-500" />
+        <Card className="bg-card/50 backdrop-blur min-w-0" data-testid="stat-completed">
+          <CardHeader className="flex flex-row items-center justify-between pb-2 gap-2">
+            <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground truncate">{t("completedOrders")}</CardTitle>
+            <FileCode className="h-4 w-4 text-purple-500 shrink-0" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{stats.completedOrders}</div>
-            <p className="text-xs text-muted-foreground">{t("totalCompleted")}</p>
+            <div className="text-xl md:text-2xl font-bold">{stats.completedOrders}</div>
+            <p className="text-xs text-muted-foreground truncate">{t("totalCompleted")}</p>
           </CardContent>
         </Card>
       </div>
@@ -378,10 +380,11 @@ export default function AdminDashboard() {
                   </p>
                 </div>
               </div>
-              <Link href="/admin/file-services">
-                <Button className="bg-orange-500 hover:bg-orange-600" data-testid="button-view-pending">
-                  {t("viewPendingOrders")}
-                  <ChevronRight className="h-4 w-4 ml-2" />
+              <Link href="/admin/file-services" className="shrink-0">
+                <Button className="bg-orange-500 hover:bg-orange-600 whitespace-nowrap" data-testid="button-view-pending">
+                  <span className="hidden sm:inline">{t("viewPendingOrders")}</span>
+                  <span className="sm:hidden">{t("view")}</span>
+                  <ChevronRight className="h-4 w-4 ml-1 sm:ml-2" />
                 </Button>
               </Link>
             </div>
@@ -421,10 +424,10 @@ export default function AdminDashboard() {
 
       <div className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-2">
-            <Card data-testid="file-services-chart">
+            <Card data-testid="file-services-chart" className="min-w-0 overflow-hidden">
               <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-semibold">{t("fileServices") || "File Services"}</CardTitle>
-                <p className="text-sm text-muted-foreground">{t("fileServicesPlacedWithinPeriod") || "File services placed within the selected period"}</p>
+                <CardTitle className="text-base md:text-lg font-semibold">{t("fileServices") || "File Services"}</CardTitle>
+                <p className="text-xs md:text-sm text-muted-foreground line-clamp-2">{t("fileServicesPlacedWithinPeriod") || "File services placed within the selected period"}</p>
               </CardHeader>
               <CardContent>
                 <div className="h-[200px] mb-4">
@@ -455,10 +458,10 @@ export default function AdminDashboard() {
               </CardContent>
             </Card>
 
-            <Card data-testid="revenue-chart">
+            <Card data-testid="revenue-chart" className="min-w-0 overflow-hidden">
               <CardHeader className="pb-2">
-                <CardTitle className="text-lg font-semibold">{t("revenue") || "Revenue"}</CardTitle>
-                <p className="text-sm text-muted-foreground">{t("revenueForCompletedOrders") || "Revenue for completed orders within the selected period"}</p>
+                <CardTitle className="text-base md:text-lg font-semibold">{t("revenue") || "Revenue"}</CardTitle>
+                <p className="text-xs md:text-sm text-muted-foreground line-clamp-2">{t("revenueForCompletedOrders") || "Revenue for completed orders within the selected period"}</p>
               </CardHeader>
               <CardContent>
                 <div className="h-[200px] mb-4">
