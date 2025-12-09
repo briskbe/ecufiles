@@ -333,6 +333,92 @@ export async function registerRoutes(
     res.json(safeUser);
   });
 
+  // Password reset - request reset link
+  app.post("/api/auth/forgot-password", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email) {
+        return res.status(400).json({ message: "Email is required" });
+      }
+
+      const company = await storage.getCompanyByEmail(email);
+      if (!company) {
+        // Don't reveal if email exists
+        return res.json({ message: "If the email exists, a reset link has been sent." });
+      }
+
+      // Generate secure token
+      const crypto = await import("crypto");
+      const token = crypto.randomBytes(32).toString("hex");
+      const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+      await storage.createPasswordResetToken({
+        companyId: company.id,
+        token,
+        expiresAt,
+      });
+
+      // Build reset link
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+        : 'https://hp-chiptuningfiles.com';
+      const resetLink = `${baseUrl}/reset-password?token=${token}`;
+
+      // Send password reset email
+      sendTemplatedEmail(
+        "password_reset",
+        company.email,
+        company.name || company.email,
+        {
+          customerName: company.name || company.firstName || "Customer",
+          resetLink,
+        },
+        company.preferredLanguage || "en",
+        "Reset Password",
+        resetLink,
+        company.id
+      ).catch(err => console.error("[EMAIL ERROR] Failed to send password_reset email:", err));
+
+      res.json({ message: "If the email exists, a reset link has been sent." });
+    } catch (error: any) {
+      console.error("Forgot password error:", error);
+      res.status(500).json({ message: "Failed to process request" });
+    }
+  });
+
+  // Password reset - reset password with token
+  app.post("/api/auth/reset-password", async (req, res) => {
+    try {
+      const { token, newPassword } = req.body;
+      if (!token || !newPassword) {
+        return res.status(400).json({ message: "Token and new password are required" });
+      }
+
+      if (newPassword.length < 6) {
+        return res.status(400).json({ message: "Password must be at least 6 characters" });
+      }
+
+      const resetToken = await storage.getPasswordResetToken(token);
+      if (!resetToken) {
+        return res.status(400).json({ message: "Invalid or expired reset link" });
+      }
+
+      if (new Date() > new Date(resetToken.expiresAt)) {
+        return res.status(400).json({ message: "Reset link has expired" });
+      }
+
+      // Hash new password and update
+      const hashedPassword = await bcrypt.hash(newPassword, 10);
+      await storage.updateCompanyPassword(resetToken.companyId, hashedPassword);
+      await storage.markPasswordResetTokenUsed(token);
+
+      res.json({ message: "Password has been reset successfully" });
+    } catch (error: any) {
+      console.error("Reset password error:", error);
+      res.status(500).json({ message: "Failed to reset password" });
+    }
+  });
+
   app.get("/api/credits/transactions", isAuthenticated, async (req, res) => {
     try {
       const transactions = await storage.getCompanyTransactions(req.user!.id);
@@ -2120,6 +2206,50 @@ export async function registerRoutes(
       if (payment.status === "failed" || payment.status === "expired" || payment.status === "canceled") {
         await storage.updatePendingPaymentStatus(id, payment.status);
         console.log(`Payment ${id} marked as ${payment.status}`);
+        
+        // Check if this is a subscription payment and send failure email
+        const metadata = payment.metadata as Record<string, string> | null;
+        const paymentType = metadata?.type;
+        
+        if (paymentType === "subscription_first" || paymentType === "subscription_recurring") {
+          const companyId = metadata?.companyId ? parseInt(metadata.companyId) : null;
+          const packageId = metadata?.packageId ? parseInt(metadata.packageId) : null;
+          const monthlyPrice = metadata?.monthlyPrice;
+          
+          if (companyId) {
+            const company = await storage.getCompany(companyId);
+            if (company) {
+              const pkg = packageId ? await storage.getSubscriptionPackage(packageId) : null;
+              const subscriptionName = pkg?.name || "Subscription";
+              const amount = monthlyPrice || payment.amount?.value || "0.00";
+              
+              sendTemplatedEmail(
+                "subscription_payment_failed_customer",
+                company.email,
+                company.name || company.email,
+                {
+                  customerName: company.name || company.firstName || "Customer",
+                  subscriptionName,
+                  amount,
+                },
+                company.preferredLanguage || "en",
+                undefined,
+                undefined,
+                company.id
+              ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_payment_failed_customer email:", err));
+              
+              // Create notification for customer
+              await storage.createNotification({
+                companyId: company.id,
+                title: "Payment Failed",
+                message: `Your subscription payment of €${amount} has failed. Please update your payment method.`,
+                type: "payment",
+                isRead: false,
+              });
+            }
+          }
+        }
+        
         return res.status(200).send("OK");
       }
       
@@ -2565,6 +2695,43 @@ export async function registerRoutes(
                   type: "subscription",
                   isRead: false,
                 });
+                
+                // Send subscription renewed email to customer
+                const pkg = await storage.getSubscriptionPackage(companySubscription.packageId);
+                const nextBillingFormatted = new Date(companySubscription.nextBillingDate).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+                sendTemplatedEmail(
+                  "subscription_renewed_customer",
+                  company.email,
+                  company.name || company.email,
+                  {
+                    customerName: company.name || company.firstName || "Customer",
+                    subscriptionName: pkg?.name || "Subscription",
+                    creditsAdded: companySubscription.creditsPerMonth.toString(),
+                    nextBillingDate: nextBillingFormatted,
+                  },
+                  company.preferredLanguage || "en",
+                  undefined,
+                  undefined,
+                  company.id
+                ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_renewed_customer email:", err));
+                
+                // Send subscription renewed email to admins
+                const admins = await storage.getAllCompanies();
+                const adminUsers = admins.filter((c: Company) => c.isAdmin && c.email);
+                for (const admin of adminUsers) {
+                  sendTemplatedEmail(
+                    "subscription_renewed_admin",
+                    admin.email,
+                    admin.name || admin.email,
+                    {
+                      customerName: company.name || company.firstName || "Customer",
+                      customerEmail: company.email,
+                      subscriptionName: pkg?.name || "Subscription",
+                      creditsAdded: companySubscription.creditsPerMonth.toString(),
+                    },
+                    admin.preferredLanguage || "en"
+                  ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_renewed_admin email:", err));
+                }
                 
                 console.log(`Recurring subscription payment processed for company ${company.id}`);
               }

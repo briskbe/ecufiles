@@ -22,8 +22,11 @@ import {
   subscriptionPackages,
   companySubscriptions,
   subscriptionInvoices,
+  passwordResetTokens,
   type Company, 
   type InsertCompany,
+  type PasswordResetToken,
+  type InsertPasswordResetToken,
   type CreditTransaction,
   type InsertCreditTransaction,
   type FileOrder,
@@ -1183,6 +1186,35 @@ export class DatabaseStorage implements IStorage {
     const [updated] = await db
       .update(companies)
       .set({ mollieCustomerId })
+      .where(eq(companies.id, companyId))
+      .returning();
+    return updated || undefined;
+  }
+
+  async createPasswordResetToken(data: InsertPasswordResetToken): Promise<PasswordResetToken> {
+    const [created] = await db.insert(passwordResetTokens).values(data).returning();
+    return created;
+  }
+
+  async getPasswordResetToken(token: string): Promise<PasswordResetToken | undefined> {
+    const [result] = await db
+      .select()
+      .from(passwordResetTokens)
+      .where(and(eq(passwordResetTokens.token, token), isNull(passwordResetTokens.usedAt)));
+    return result;
+  }
+
+  async markPasswordResetTokenUsed(token: string): Promise<void> {
+    await db
+      .update(passwordResetTokens)
+      .set({ usedAt: new Date() })
+      .where(eq(passwordResetTokens.token, token));
+  }
+
+  async updateCompanyPassword(companyId: number, hashedPassword: string): Promise<Company | undefined> {
+    const [updated] = await db
+      .update(companies)
+      .set({ password: hashedPassword })
       .where(eq(companies.id, companyId))
       .returning();
     return updated || undefined;
