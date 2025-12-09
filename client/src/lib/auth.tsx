@@ -34,7 +34,7 @@ interface AuthContextType {
 }
 
 interface RegisterData {
-  customerType: "private" | "company";
+  customerType: "private" | "business";
   name?: string;
   vatNumber?: string;
   email: string;

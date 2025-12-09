@@ -228,7 +228,7 @@ export default function AuthPage() {
   const [rememberMe, setRememberMe] = useState(false);
 
   // Registration fields
-  const [customerType, setCustomerType] = useState<"private" | "company">("private");
+  const [customerType, setCustomerType] = useState<"private" | "business">("private");
   const [companyName, setCompanyName] = useState("");
   const [vatNumber, setVatNumber] = useState("");
   const [firstName, setFirstName] = useState("");
@@ -251,7 +251,7 @@ export default function AuthPage() {
   const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
   const isPasswordValid = hasNumber && hasSpecialChar && hasUppercase;
   const isCountrySelected = country.length > 0;
-  const isCompanyValid = customerType === "private" || (customerType === "company" && companyName.length > 0);
+  const isCompanyValid = customerType === "private" || (customerType === "business" && companyName.length > 0);
   const isFormValid = isPasswordValid && passwordsMatch && isCountrySelected && isCompanyValid;
 
   if (authLoading) {
@@ -282,8 +282,8 @@ export default function AuthPage() {
         }
         await register({
           customerType,
-          name: customerType === "company" ? companyName : undefined,
-          vatNumber: customerType === "company" ? vatNumber : undefined,
+          name: customerType === "business" ? companyName : undefined,
+          vatNumber: customerType === "business" ? vatNumber : undefined,
           email,
           password,
           firstName,
@@ -397,10 +397,10 @@ export default function AuthPage() {
                     </button>
                     <button
                       type="button"
-                      onClick={() => setCustomerType("company")}
+                      onClick={() => setCustomerType("business")}
                       className={cn(
                         "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all duration-200 cursor-pointer",
-                        customerType === "company"
+                        customerType === "business"
                           ? "border-primary bg-primary/10 shadow-md scale-[1.02]"
                           : "border-muted-foreground/20 bg-muted/30 hover:border-muted-foreground/40 hover:bg-muted/50"
                       )}
@@ -408,7 +408,7 @@ export default function AuthPage() {
                     >
                       <div className={cn(
                         "flex items-center justify-center w-12 h-12 rounded-full transition-all duration-200",
-                        customerType === "company"
+                        customerType === "business"
                           ? "bg-primary text-primary-foreground"
                           : "bg-muted-foreground/10 text-muted-foreground"
                       )}>
@@ -416,11 +416,11 @@ export default function AuthPage() {
                       </div>
                       <span className={cn(
                         "font-medium text-sm transition-colors duration-200",
-                        customerType === "company" ? "text-primary" : "text-muted-foreground"
+                        customerType === "business" ? "text-primary" : "text-muted-foreground"
                       )}>
                         {t("company")}
                       </span>
-                      {customerType === "company" && (
+                      {customerType === "business" && (
                         <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
                           <Check className="h-3 w-3 text-primary-foreground" />
                         </div>
@@ -430,7 +430,7 @@ export default function AuthPage() {
                 </div>
 
                 {/* Company fields (conditional) */}
-                {customerType === "company" && (
+                {customerType === "business" && (
                   <>
                     <div className="space-y-2">
                       <Label htmlFor="companyName">{t("companyName")} *</Label>
