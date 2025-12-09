@@ -85,6 +85,22 @@ export default function AdminInvoices() {
             return invDate >= weekAgo;
           case "month":
             return invDate.getMonth() === now.getMonth() && invDate.getFullYear() === now.getFullYear();
+          case "quarter": {
+            const currentQuarter = Math.floor(now.getMonth() / 3);
+            const invQuarter = Math.floor(invDate.getMonth() / 3);
+            return invQuarter === currentQuarter && invDate.getFullYear() === now.getFullYear();
+          }
+          case "prevQuarter": {
+            const currentQuarter = Math.floor(now.getMonth() / 3);
+            const prevQuarter = currentQuarter === 0 ? 3 : currentQuarter - 1;
+            const prevQuarterYear = currentQuarter === 0 ? now.getFullYear() - 1 : now.getFullYear();
+            const invQuarter = Math.floor(invDate.getMonth() / 3);
+            return invQuarter === prevQuarter && invDate.getFullYear() === prevQuarterYear;
+          }
+          case "last6Months": {
+            const sixMonthsAgo = new Date(now.getFullYear(), now.getMonth() - 6, 1);
+            return invDate >= sixMonthsAgo;
+          }
           case "year":
             return invDate.getFullYear() === now.getFullYear();
           default:
@@ -322,6 +338,9 @@ export default function AdminInvoices() {
                     <SelectItem value="today">{t("today")}</SelectItem>
                     <SelectItem value="week">{t("thisWeek")}</SelectItem>
                     <SelectItem value="month">{t("thisMonth")}</SelectItem>
+                    <SelectItem value="quarter">{t("thisQuarter")}</SelectItem>
+                    <SelectItem value="prevQuarter">{t("previousQuarter")}</SelectItem>
+                    <SelectItem value="last6Months">{t("last6Months")}</SelectItem>
                     <SelectItem value="year">{t("thisYear")}</SelectItem>
                   </SelectContent>
                 </Select>
@@ -409,7 +428,7 @@ export default function AdminInvoices() {
                         </TableCell>
                         <TableCell>
                           <Badge variant={invoice.status === "paid" ? "default" : "secondary"}>
-                            {invoice.status}
+                            {t(invoice.status as "paid" | "pending" | "failed" | "expired")}
                           </Badge>
                         </TableCell>
                         <TableCell>
