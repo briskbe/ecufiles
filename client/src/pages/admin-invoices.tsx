@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import JSZip from "jszip";
+import { format } from "date-fns";
+import { DateRange } from "react-day-picker";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -9,6 +11,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar as CalendarComponent } from "@/components/ui/calendar";
 import { 
   Receipt, 
   Search, 
@@ -20,7 +24,8 @@ import {
   Users,
   Filter,
   Loader2,
-  ExternalLink
+  ExternalLink,
+  Wallet
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
@@ -51,6 +56,7 @@ export default function AdminInvoices() {
   const [selectedInvoices, setSelectedInvoices] = useState<number[]>([]);
   const [dateFilter, setDateFilter] = useState<string>("all");
   const [countryFilter, setCountryFilter] = useState<string>("all");
+  const [dateRange, setDateRange] = useState<DateRange | undefined>(undefined);
 
   const { data: invoices = [], isLoading } = useQuery<Invoice[]>({
     queryKey: ["/api/admin/invoices"],
@@ -114,8 +120,17 @@ export default function AdminInvoices() {
       filtered = filtered.filter(inv => inv.customerCountry.toLowerCase() === countryFilter.toLowerCase());
     }
 
+    if (dateRange?.from) {
+      filtered = filtered.filter(inv => {
+        const invDate = new Date(inv.createdAt);
+        if (dateRange.from && invDate < dateRange.from) return false;
+        if (dateRange.to && invDate > new Date(dateRange.to.getTime() + 24 * 60 * 60 * 1000 - 1)) return false;
+        return true;
+      });
+    }
+
     return filtered.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  }, [invoices, searchTerm, dateFilter, countryFilter]);
+  }, [invoices, searchTerm, dateFilter, countryFilter, dateRange]);
 
   const stats = useMemo(() => {
     const now = new Date();
@@ -130,6 +145,7 @@ export default function AdminInvoices() {
     });
 
     const totalRevenue = invoices.reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
+    const netRevenue = invoices.reduce((sum, inv) => sum + parseFloat(inv.subtotalAmount), 0);
     const thisMonthRevenue = thisMonth.reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
     const lastMonthRevenue = lastMonth.reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
     const totalVat = invoices.reduce((sum, inv) => sum + parseFloat(inv.vatAmount), 0);
@@ -141,6 +157,7 @@ export default function AdminInvoices() {
 
     return {
       totalRevenue,
+      netRevenue,
       thisMonthRevenue,
       lastMonthRevenue,
       totalVat,
@@ -293,7 +310,7 @@ export default function AdminInvoices() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <Card>
             <CardHeader className="pb-2">
               <CardDescription className="flex items-center gap-2">
@@ -307,6 +324,23 @@ export default function AdminInvoices() {
               </p>
               <p className="text-xs text-muted-foreground">
                 {stats.totalInvoices} {t("invoices").toLowerCase()}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-2">
+              <CardDescription className="flex items-center gap-2">
+                <Wallet className="h-4 w-4" />
+                {t("netRevenue")}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <p className="text-2xl font-bold" data-testid="stat-net-revenue">
+                {formatCurrency(stats.netRevenue)}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t("excludingVat")}
               </p>
             </CardContent>
           </Card>
@@ -411,10 +445,56 @@ export default function AdminInvoices() {
                   data-testid="input-search"
                 />
               </div>
-              <div className="flex gap-2">
-                <Select value={dateFilter} onValueChange={setDateFilter}>
-                  <SelectTrigger className="w-[140px]" data-testid="select-date-filter">
-                    <Calendar className="h-4 w-4 mr-2" />
+              <div className="flex flex-wrap gap-2">
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className="w-[220px] justify-start text-left font-normal"
+                      data-testid="date-range-picker"
+                    >
+                      <Calendar className="mr-2 h-4 w-4" />
+                      {dateRange?.from ? (
+                        dateRange.to ? (
+                          <>
+                            {format(dateRange.from, "dd/MM/yyyy")} - {format(dateRange.to, "dd/MM/yyyy")}
+                          </>
+                        ) : (
+                          format(dateRange.from, "dd/MM/yyyy")
+                        )
+                      ) : (
+                        <span>{t("selectDateRange")}</span>
+                      )}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <CalendarComponent
+                      initialFocus
+                      mode="range"
+                      defaultMonth={dateRange?.from}
+                      selected={dateRange}
+                      onSelect={(range) => {
+                        setDateRange(range);
+                        if (range?.from) setDateFilter("all");
+                      }}
+                      numberOfMonths={2}
+                    />
+                    {dateRange?.from && (
+                      <div className="p-2 border-t">
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="w-full"
+                          onClick={() => setDateRange(undefined)}
+                        >
+                          {t("clearFilter")}
+                        </Button>
+                      </div>
+                    )}
+                  </PopoverContent>
+                </Popover>
+                <Select value={dateFilter} onValueChange={(v) => { setDateFilter(v); if (v !== "all") setDateRange(undefined); }}>
+                  <SelectTrigger className="w-[160px]" data-testid="select-date-filter">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
