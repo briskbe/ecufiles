@@ -45,78 +45,97 @@ export function useFileOrderUpdates(
   const { toast } = useToast();
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const onOrderUpdateRef = useRef(onOrderUpdate);
+  
+  // Keep callback ref updated
+  useEffect(() => {
+    onOrderUpdateRef.current = onOrderUpdate;
+  }, [onOrderUpdate]);
 
-  const connect = useCallback(() => {
-    if (!user || user.isAdmin || wsRef.current?.readyState === WebSocket.OPEN) {
+  useEffect(() => {
+    // Only connect for authenticated non-admin users
+    if (!user || user.isAdmin) {
+      return;
+    }
+    
+    // Don't create new connection if already connected
+    if (wsRef.current?.readyState === WebSocket.OPEN) {
       return;
     }
 
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const wsUrl = `${protocol}//${window.location.host}/ws/customer`;
+    
+    const connect = () => {
+      try {
+        console.log("Customer WebSocket connecting for user:", user.id);
+        wsRef.current = new WebSocket(wsUrl);
 
-    try {
-      wsRef.current = new WebSocket(wsUrl);
+        wsRef.current.onopen = () => {
+          console.log("Customer WebSocket connected, authenticating...");
+          wsRef.current?.send(
+            JSON.stringify({ type: "auth", companyId: user.id })
+          );
+        };
 
-      wsRef.current.onopen = () => {
-        console.log("Customer WebSocket connected");
-        wsRef.current?.send(
-          JSON.stringify({ type: "auth", companyId: user.id })
-        );
-      };
+        wsRef.current.onmessage = (event) => {
+          try {
+            const data: OrderUpdate = JSON.parse(event.data);
+            console.log("Customer WebSocket message received:", data);
 
-      wsRef.current.onmessage = (event) => {
-        try {
-          const data: OrderUpdate = JSON.parse(event.data);
-          console.log("WebSocket message received:", data);
+            if (data.type === "order_completed") {
+              playNotificationChime();
+              
+              toast({
+                title: "File Ready!",
+                description: `Your tuning file for ${data.vehicleMake} ${data.vehicleModel} is ready for download.`,
+                duration: 10000,
+              });
 
-          if (data.type === "order_completed") {
-            playNotificationChime();
-            
-            toast({
-              title: "File Ready!",
-              description: `Your tuning file for ${data.vehicleMake} ${data.vehicleModel} is ready for download.`,
-              duration: 10000,
-            });
-
-            queryClient.invalidateQueries({ queryKey: ["/api/files"] });
-            
-            onOrderUpdate?.(data);
-          } else if (data.type === "order_status_updated") {
-            queryClient.invalidateQueries({ queryKey: ["/api/files"] });
-            onOrderUpdate?.(data);
+              queryClient.invalidateQueries({ queryKey: ["/api/files"] });
+              
+              onOrderUpdateRef.current?.(data);
+            } else if (data.type === "order_status_updated") {
+              queryClient.invalidateQueries({ queryKey: ["/api/files"] });
+              onOrderUpdateRef.current?.(data);
+            } else if (data.type === "connected") {
+              console.log("Customer WebSocket authenticated for company:", data.companyId);
+            }
+          } catch (error) {
+            console.error("Failed to parse WebSocket message:", error);
           }
-        } catch (error) {
-          console.error("Failed to parse WebSocket message:", error);
-        }
-      };
+        };
 
-      wsRef.current.onclose = () => {
-        console.log("Customer WebSocket disconnected");
-        reconnectTimeoutRef.current = setTimeout(() => {
-          connect();
-        }, 5000);
-      };
+        wsRef.current.onclose = () => {
+          console.log("Customer WebSocket disconnected, reconnecting in 5s...");
+          reconnectTimeoutRef.current = setTimeout(() => {
+            if (user && !user.isAdmin) {
+              connect();
+            }
+          }, 5000);
+        };
 
-      wsRef.current.onerror = (error) => {
-        console.error("Customer WebSocket error:", error);
-      };
-    } catch (error) {
-      console.error("Failed to create WebSocket connection:", error);
-    }
-  }, [user, toast, queryClient, onOrderUpdate]);
-
-  useEffect(() => {
+        wsRef.current.onerror = (error) => {
+          console.error("Customer WebSocket error:", error);
+        };
+      } catch (error) {
+        console.error("Failed to create WebSocket connection:", error);
+      }
+    };
+    
     connect();
 
     return () => {
       if (reconnectTimeoutRef.current) {
         clearTimeout(reconnectTimeoutRef.current);
+        reconnectTimeoutRef.current = null;
       }
       if (wsRef.current) {
         wsRef.current.close();
+        wsRef.current = null;
       }
     };
-  }, [connect]);
+  }, [user, toast, queryClient]);
 
   return {
     isConnected: wsRef.current?.readyState === WebSocket.OPEN,

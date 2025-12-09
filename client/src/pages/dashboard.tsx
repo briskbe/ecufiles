@@ -116,8 +116,18 @@ export default function Dashboard() {
     }
   }, []);
 
-  const handleOrderUpdate = useCallback(() => {
+  const handleOrderUpdate = useCallback((update: { type: string }) => {
     fetchData();
+    if (update.type === "order_completed") {
+      import("canvas-confetti").then((confetti) => {
+        confetti.default({
+          particleCount: 100,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#22c55e", "#16a34a", "#15803d", "#fbbf24", "#f59e0b"],
+        });
+      });
+    }
   }, [fetchData]);
 
   useFileOrderUpdates(handleOrderUpdate);
@@ -686,7 +696,7 @@ function CompanyInfoCard() {
                 <tbody>
                   {openingHours.map((item, index) => (
                     <tr key={item.day} className={index % 2 === 0 ? "bg-muted/30" : "bg-transparent"}>
-                      <td className="px-4 py-2.5 font-medium">{t(item.day.toLowerCase()) || item.day}</td>
+                      <td className="px-4 py-2.5 font-medium">{t(item.day.toLowerCase() as any) || item.day}</td>
                       <td className="px-4 py-2.5 text-muted-foreground text-right font-mono text-xs">{item.hours}</td>
                     </tr>
                   ))}
