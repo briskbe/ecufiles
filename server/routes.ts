@@ -55,22 +55,27 @@ async function sendTemplatedEmail(
   attachments?: EmailAttachment[]
 ): Promise<boolean> {
   try {
+    console.log(`[EMAIL] Attempting to send ${emailType} email to ${recipientEmail}`);
     const { storage } = await import("./storage");
     const template = await storage.getEmailTemplateByType(emailType);
     
     if (!template || !template.isActive) {
-      console.log(`No active template found for email type: ${emailType}`);
+      console.log(`[EMAIL] No active template found for email type: ${emailType}`);
       return false;
     }
+    
+    console.log(`[EMAIL] Found template: ${template.name} (id: ${template.id})`);
     
     const translation = template.translations.find(t => t.language === preferredLanguage) 
       || template.translations.find(t => t.language === "en")
       || template.translations[0];
     
     if (!translation) {
-      console.log(`No translation found for template: ${template.name}`);
+      console.log(`[EMAIL] No translation found for template: ${template.name}`);
       return false;
     }
+    
+    console.log(`[EMAIL] Using translation: ${translation.language}`);
     
     const subject = replaceVariables(translation.subject, variables);
     const rawContent = replaceVariables(translation.htmlContent, variables);
@@ -78,6 +83,8 @@ async function sendTemplatedEmail(
       ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
       : 'https://hp-chiptuningfiles.com';
     const htmlContent = wrapEmailContent(rawContent, buttonText || "Go to Platform", buttonUrl || baseUrl);
+    
+    console.log(`[EMAIL] Sending email with subject: ${subject}`);
     
     const result = await sendEmail({
       to: recipientEmail,
@@ -88,6 +95,7 @@ async function sendTemplatedEmail(
     });
     
     if (result.success) {
+      console.log(`[EMAIL] Email sent successfully to ${recipientEmail}, messageId: ${result.messageId}`);
       await storage.createSentMail({
         templateId: template.id,
         companyId: companyId || null,
@@ -96,11 +104,13 @@ async function sendTemplatedEmail(
         htmlContent: rawContent,
         status: "sent",
       });
+    } else {
+      console.log(`[EMAIL] Failed to send email to ${recipientEmail}: ${result.error}`);
     }
     
     return result.success;
   } catch (error) {
-    console.error(`Failed to send ${emailType} email:`, error);
+    console.error(`[EMAIL] Failed to send ${emailType} email:`, error);
     return false;
   }
 }
@@ -632,7 +642,7 @@ export async function registerRoutes(
         "View Order",
         `${baseUrl}/file-services`,
         company.id
-      );
+      ).catch(err => console.error("[EMAIL ERROR] Failed to send customer order email:", err));
       
       // Send order_placed_admin email to all admins
       const admins = await storage.getAllCompanies();
@@ -654,7 +664,7 @@ export async function registerRoutes(
           "View Order",
           `${baseUrl}/admin/orders`,
           admin.id
-        );
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send admin order email:", err));
       }
 
       res.status(201).json({ order, newBalance });
@@ -3333,6 +3343,38 @@ export async function registerRoutes(
       res.json({ success: true, sentMail });
     } catch (error: any) {
       console.error("Send email error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Test email endpoint to verify email system
+  app.post("/api/admin/test-email", isAdmin, async (req, res) => {
+    try {
+      const { recipientEmail } = req.body;
+      const testEmail = recipientEmail || req.user!.email;
+      
+      console.log(`[EMAIL TEST] Testing email to: ${testEmail}`);
+      
+      const result = await sendTemplatedEmail(
+        "order_placed_customer",
+        testEmail,
+        "Test Customer",
+        {
+          customerName: "Test Customer",
+          orderId: "TEST-123",
+          vehicleMake: "Test Make",
+          vehicleModel: "Test Model",
+          engine: "2.0 TDI",
+        },
+        "en",
+        "View Order",
+        undefined,
+        undefined
+      );
+      
+      res.json({ success: result, message: result ? "Email sent successfully" : "Email sending failed" });
+    } catch (error: any) {
+      console.error("[EMAIL TEST] Error:", error);
       res.status(500).json({ message: error.message });
     }
   });
