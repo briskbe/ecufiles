@@ -5032,5 +5032,80 @@ Guidelines:
     }
   });
 
+  // Admin endpoint to seed email templates (for production database sync)
+  app.post("/api/admin/seed-email-templates", isAdmin, async (req, res) => {
+    try {
+      const templateSeeds = [
+        { emailType: "ticket_updated_admin", name: "Update support ticket voor admin", description: "Dit wordt gebruikt wanneer een support ticket wordt aangepast.", variables: ["ticketId", "ticketSubject", "customerName", "message"] },
+        { emailType: "order_placed_admin", name: "Orderbevestiging", description: "Wanneer een order geplaatst maar nog niet betaald is.", variables: ["orderId", "customerName", "customerEmail", "vehicleMake", "vehicleModel", "engine", "ecuType"] },
+        { emailType: "subscription_purchased_customer", name: "Subscription Purchased - Customer", description: "Sent to customer when they purchase a new subscription", variables: ["customerName", "subscriptionName", "creditsPerMonth", "monthlyPrice", "commitmentMonths"] },
+        { emailType: "subscription_purchased_admin", name: "Subscription Purchased - Admin", description: "Sent to admin when a customer purchases a new subscription", variables: ["customerName", "customerEmail", "subscriptionName", "creditsPerMonth", "monthlyPrice", "commitmentMonths"] },
+        { emailType: "subscription_cancelled_customer", name: "Subscription Cancelled - Customer", description: "Sent to customer when they cancel their subscription", variables: ["customerName", "subscriptionName", "endDate"] },
+        { emailType: "subscription_cancelled_admin", name: "Subscription Cancelled - Admin", description: "Sent to admin when a customer cancels their subscription", variables: ["customerName", "customerEmail", "subscriptionName", "endDate"] },
+        { emailType: "subscription_reactivated_customer", name: "Subscription Reactivated - Customer", description: "Sent to customer when they reactivate their subscription", variables: ["customerName", "subscriptionName"] },
+        { emailType: "subscription_reactivated_admin", name: "Subscription Reactivated - Admin", description: "Sent to admin when a customer reactivates their subscription", variables: ["customerName", "customerEmail", "subscriptionName"] },
+        { emailType: "welcome_customer", name: "Welcome Email", description: "Sent to new customers after registration", variables: ["customerName", "loginUrl"] },
+        { emailType: "order_placed_customer", name: "Order Placed - Customer", description: "Confirmation sent to customer when they submit a file order", variables: ["customerName", "orderId", "vehicleMake", "vehicleModel", "engine", "ecuType", "creditsUsed"] },
+        { emailType: "order_completed_customer", name: "Order Completed - Customer", description: "Sent to customer when their tuning file is ready", variables: ["customerName", "orderId", "vehicleMake", "vehicleModel", "downloadUrl"] },
+        { emailType: "order_completed_admin", name: "Order Completed - Admin", description: "Notification to admin when an order is marked as completed", variables: ["orderId", "customerName", "customerEmail", "vehicleMake", "vehicleModel"] },
+        { emailType: "credit_purchase_customer", name: "Credit Purchase - Customer", description: "Confirmation sent to customer after purchasing credits", variables: ["customerName", "credits", "amount", "invoiceNumber", "paymentMethod"] },
+        { emailType: "credit_purchase_admin", name: "Credit Purchase - Admin", description: "Notification to admin when customer purchases credits", variables: ["customerName", "customerEmail", "credits", "amount", "paymentMethod"] },
+        { emailType: "ticket_created_customer", name: "Ticket Created - Customer", description: "Confirmation sent to customer when they create a support ticket", variables: ["customerName", "ticketId", "ticketSubject"] },
+        { emailType: "ticket_created_admin", name: "Ticket Created - Admin", description: "Notification to admin when a new support ticket is created", variables: ["customerName", "customerEmail", "ticketId", "ticketSubject", "message"] },
+        { emailType: "ticket_updated_customer", name: "Ticket Reply - Customer", description: "Sent to customer when admin replies to their ticket", variables: ["customerName", "ticketId", "ticketSubject", "replyMessage"] },
+        { emailType: "password_reset", name: "Password Reset", description: "Password reset email with reset link", variables: ["customerName", "resetLink", "expiryTime"] },
+        { emailType: "invoice_email", name: "Invoice Email", description: "Invoice email sent with PDF attachment", variables: ["customerName", "invoiceNumber", "amount", "invoiceDate", "dueDate"] },
+        { emailType: "subscription_payment_failed_customer", name: "Subscription Payment Failed", description: "Sent when subscription payment fails", variables: ["customerName", "subscriptionName", "retryDate"] },
+        { emailType: "subscription_renewed_customer", name: "Subscription Renewed - Customer", description: "Sent when subscription is successfully renewed", variables: ["customerName", "subscriptionName", "creditsAdded", "nextBillingDate"] },
+        { emailType: "subscription_renewed_admin", name: "Subscription Renewed - Admin", description: "Admin notification when subscription renews", variables: ["customerName", "customerEmail", "subscriptionName", "creditsAdded"] },
+        { emailType: "vat_number_submitted", name: "VAT Number Updated", description: "Sent when customer updates their VAT number", variables: ["customerName", "vatNumber", "email"] },
+        { emailType: "ticket_status_changed", name: "Ticket Status Changed", description: "Email sent to customer when their support ticket status is changed", variables: ["customerName", "ticketId", "ticketSubject", "newStatus"] },
+        { emailType: "credits_added", name: "Credits Added by Admin", description: "Email sent to customer when admin adds credits", variables: ["customerName", "creditAmount", "newBalance", "reason"] },
+        { emailType: "credits_deducted", name: "Credits Deducted by Admin", description: "Email sent to customer when admin removes credits", variables: ["customerName", "creditAmount", "newBalance", "reason"] },
+        { emailType: "subscription_upgraded_customer", name: "Subscription Upgraded - Customer", description: "Email sent to customer when subscription is upgraded", variables: [] },
+        { emailType: "subscription_upgraded_admin", name: "Subscription Upgraded - Admin", description: "Email sent to admin when customer upgrades subscription", variables: [] },
+        { emailType: "subscription_downgraded_customer", name: "Subscription Downgraded - Customer", description: "Email sent to customer when subscription downgrade is scheduled", variables: [] },
+        { emailType: "subscription_downgraded_admin", name: "Subscription Downgraded - Admin", description: "Email sent to admin when customer schedules subscription downgrade", variables: [] },
+      ];
+
+      const results = { created: 0, skipped: 0, errors: [] as string[] };
+
+      for (const seed of templateSeeds) {
+        try {
+          const existing = await storage.getEmailTemplateByType(seed.emailType as any);
+          if (existing) {
+            results.skipped++;
+            continue;
+          }
+
+          await storage.createEmailTemplate({
+            emailType: seed.emailType as any,
+            name: seed.name,
+            description: seed.description,
+            variables: seed.variables,
+            defaultLanguage: "en",
+            isActive: true,
+            translations: [{
+              language: "en",
+              subject: `${seed.name} - HP Chiptuningfiles`,
+              htmlContent: `<h2>${seed.name}</h2><p>This is a placeholder email template. Please customize the content in the admin panel.</p>`,
+            }],
+          });
+          results.created++;
+        } catch (err: any) {
+          results.errors.push(`${seed.emailType}: ${err.message}`);
+        }
+      }
+
+      res.json({
+        message: `Email templates seeded: ${results.created} created, ${results.skipped} skipped`,
+        ...results,
+      });
+    } catch (error: any) {
+      console.error("Error seeding email templates:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }
