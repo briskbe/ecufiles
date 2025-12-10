@@ -167,7 +167,7 @@ export default function LandingPage() {
       </div>
 
       {/* Main Navigation */}
-      <nav className="bg-[#1a1a1a]/95 backdrop-blur-sm sticky top-0 z-40 border-b border-white/10">
+      <nav className="relative z-40 bg-black/50 backdrop-blur-xl border-b border-white/10 sticky top-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             {/* Logo */}
@@ -185,17 +185,18 @@ export default function LandingPage() {
                 <Link 
                   key={item.href} 
                   href={item.href}
-                  className="text-gray-300 hover:text-white transition-colors text-sm font-medium"
+                  className="text-gray-300 hover:text-white transition-colors text-sm font-medium relative group"
                   data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                 >
                   {item.label}
+                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full" />
                 </Link>
               ))}
             </div>
 
             {/* Auth Buttons */}
             <div className="hidden lg:flex items-center gap-3">
-              <Link href="/auth" asChild>
+              <Link href="/auth">
                 <Button 
                   variant="ghost" 
                   className="text-gray-300 hover:text-white hover:bg-white/10"
@@ -204,9 +205,9 @@ export default function LandingPage() {
                   {t("signIn")}
                 </Button>
               </Link>
-              <Link href="/auth?register=true" asChild>
+              <Link href="/auth?register=true">
                 <Button 
-                  className="bg-primary hover:bg-primary/90 text-black font-semibold px-6"
+                  className="bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold px-6"
                   data-testid="button-register-nav"
                 >
                   {t("registerNow")}
@@ -238,13 +239,13 @@ export default function LandingPage() {
                   </Link>
                 ))}
                 <div className="flex gap-2 mt-4 px-4">
-                  <Link href="/auth" asChild>
+                  <Link href="/auth">
                     <Button variant="outline" className="flex-1 border-white/20 text-white hover:bg-white/10">
                       {t("signIn")}
                     </Button>
                   </Link>
-                  <Link href="/auth?register=true" asChild>
-                    <Button className="flex-1 bg-primary hover:bg-primary/90 text-black font-semibold">
+                  <Link href="/auth?register=true">
+                    <Button className="flex-1 bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold">
                       {t("registerNow")}
                     </Button>
                   </Link>
