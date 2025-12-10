@@ -357,13 +357,14 @@ export async function registerRoutes(
       
       // Store the original admin's ID in session
       const adminId = req.user!.id;
-      (req.session as any).impersonatedBy = adminId;
       
       // Switch to the target user
       req.login(targetCompany, (err) => {
         if (err) {
           return res.status(500).json({ message: "Failed to impersonate user" });
         }
+        // Set impersonatedBy AFTER login to ensure it's on the new session
+        (req.session as any).impersonatedBy = adminId;
         req.session.save((saveErr) => {
           if (saveErr) {
             return res.status(500).json({ message: "Session save failed" });
