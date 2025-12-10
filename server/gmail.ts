@@ -90,14 +90,9 @@ async function getUncachableGmailClient() {
 }
 
 async function getSenderEmail(): Promise<string> {
-  try {
-    const gmail = await getUncachableGmailClient();
-    const profile = await gmail.users.getProfile({ userId: 'me' });
-    return profile.data.emailAddress || 'noreply@example.com';
-  } catch (error) {
-    console.error('[Gmail] Failed to get sender email:', error);
-    return 'noreply@example.com';
-  }
+  // Use the known email address directly since the Gmail connector
+  // doesn't have permission to query gmail.users.getProfile
+  return 'info@hp-chiptuningfiles.com';
 }
 
 // Note: Gmail will use the "Send mail as" name configured in Gmail settings
