@@ -2073,8 +2073,33 @@ export async function registerRoutes(
   app.get("/api/vehicles", async (req, res) => {
     try {
       const vehicleDataPath = path.join(process.cwd(), "server", "vehicle-data.json");
-      const vehicleData = JSON.parse(fs.readFileSync(vehicleDataPath, "utf-8"));
-      res.json(vehicleData);
+      const rawData = JSON.parse(fs.readFileSync(vehicleDataPath, "utf-8"));
+      
+      // Transform the nested structure into the expected format
+      const makes = Object.keys(rawData).sort();
+      const models: Record<string, string[]> = {};
+      const generations: Record<string, Record<string, string[]>> = {};
+      const engines: Record<string, Record<string, Record<string, string[]>>> = {};
+      
+      for (const make of makes) {
+        const makeData = rawData[make];
+        models[make] = Object.keys(makeData).sort();
+        generations[make] = {};
+        engines[make] = {};
+        
+        for (const model of models[make]) {
+          const modelData = makeData[model];
+          generations[make][model] = Object.keys(modelData).sort();
+          engines[make][model] = {};
+          
+          for (const gen of generations[make][model]) {
+            const genData = modelData[gen];
+            engines[make][model][gen] = Object.keys(genData).sort();
+          }
+        }
+      }
+      
+      res.json({ makes, models, generations, engines });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
