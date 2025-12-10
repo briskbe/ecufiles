@@ -35,6 +35,7 @@ import AdminInvoices from "@/pages/admin-invoices";
 import AdminProfile from "@/pages/admin-profile";
 import AdminBilling from "@/pages/admin-billing";
 import AdminSubscriptions from "@/pages/admin-subscriptions";
+import AdminIframes from "@/pages/admin-iframes";
 import PlaceholderPage from "@/pages/placeholder";
 import IframeLanding from "@/pages/iframe-landing";
 import Orders from "@/pages/orders";
@@ -203,6 +204,12 @@ function Router() {
       <Route path="/admin/subscriptions">
         <RequireAuth adminOnly>
           <AdminSubscriptions />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/iframes">
+        <RequireAuth adminOnly>
+          <AdminIframes />
         </RequireAuth>
       </Route>
 

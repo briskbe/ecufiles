@@ -3861,6 +3861,21 @@ export async function registerRoutes(
     }
   });
 
+  // iFrame Subscriptions (Admin only)
+  app.get("/api/admin/iframes", isAdmin, async (req, res) => {
+    try {
+      const allInvoices = await storage.getAllInvoices();
+      // Filter to only iFrame subscription invoices
+      const iframeInvoices = allInvoices.filter(inv => 
+        inv.description?.toLowerCase().includes("iframe")
+      );
+      res.json(iframeInvoices);
+    } catch (error: any) {
+      console.error("Get iFrame subscriptions error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Invoices (Admin only)
   app.get("/api/admin/invoices", isAdmin, async (req, res) => {
     try {
