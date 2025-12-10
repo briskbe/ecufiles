@@ -5779,22 +5779,6 @@ Guidelines:
     }
   });
 
-  app.get("/api/dtc/:code", isAuthenticated, async (req, res) => {
-    try {
-      const code = req.params.code.toUpperCase();
-      const description = dtcDatabase[code];
-      
-      if (!description) {
-        return res.status(404).json({ message: "DTC code not found" });
-      }
-
-      res.json({ code, description });
-    } catch (error) {
-      console.error("Error fetching DTC code:", error);
-      res.status(500).json({ message: "Failed to fetch DTC code" });
-    }
-  });
-
   app.get("/api/dtc/stats", isAuthenticated, async (req, res) => {
     try {
       const totalCodes = Object.keys(dtcDatabase).length;
@@ -5816,6 +5800,22 @@ Guidelines:
     } catch (error) {
       console.error("Error fetching DTC stats:", error);
       res.status(500).json({ message: "Failed to fetch DTC stats" });
+    }
+  });
+
+  app.get("/api/dtc/:code", isAuthenticated, async (req, res) => {
+    try {
+      const code = req.params.code.toUpperCase();
+      const description = dtcDatabase[code];
+      
+      if (!description) {
+        return res.status(404).json({ message: "DTC code not found" });
+      }
+
+      res.json({ code, description });
+    } catch (error) {
+      console.error("Error fetching DTC code:", error);
+      res.status(500).json({ message: "Failed to fetch DTC code" });
     }
   });
 
