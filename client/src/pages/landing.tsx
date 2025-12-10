@@ -693,14 +693,14 @@ export default function LandingPage() {
         {/* Feature Badges */}
         <div className="absolute bottom-0 left-0 right-0 bg-black/60 backdrop-blur-sm border-t border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-wrap justify-center lg:justify-between gap-4 py-4">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center lg:justify-between gap-2 sm:gap-4 py-3 sm:py-4">
               {featureBadges.map((badge, index) => (
                 <div 
                   key={index} 
-                  className="flex items-center gap-2 text-sm text-gray-300"
+                  className="flex items-center gap-2 text-xs sm:text-sm text-gray-300"
                   data-testid={`badge-feature-${index}`}
                 >
-                  <span className="flex items-center justify-center h-5 w-5 rounded-full bg-green-500/20 text-green-400">
+                  <span className="flex items-center justify-center h-4 w-4 sm:h-5 sm:w-5 rounded-full bg-green-500/20 text-green-400">
                     {badge.icon}
                   </span>
                   <span>{badge.text}</span>
