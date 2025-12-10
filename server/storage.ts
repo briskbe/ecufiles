@@ -23,6 +23,7 @@ import {
   companySubscriptions,
   subscriptionInvoices,
   passwordResetTokens,
+  websiteConfig,
   type Company, 
   type InsertCompany,
   type PasswordResetToken,
@@ -70,7 +71,9 @@ import {
   type CompanySubscription,
   type InsertCompanySubscription,
   type SubscriptionInvoice,
-  type InsertSubscriptionInvoice
+  type InsertSubscriptionInvoice,
+  type WebsiteConfig,
+  type InsertWebsiteConfig
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, gt, isNull } from "drizzle-orm";
@@ -225,6 +228,11 @@ export interface IStorage {
   updateSubscriptionInvoice(id: number, data: Partial<InsertSubscriptionInvoice>): Promise<SubscriptionInvoice | undefined>;
   
   updateCompanyMollieCustomerId(companyId: number, mollieCustomerId: string): Promise<Company | undefined>;
+  
+  getWebsiteConfig(pageId: string): Promise<WebsiteConfig[]>;
+  getWebsiteBlockConfig(pageId: string, blockId: string): Promise<WebsiteConfig | undefined>;
+  upsertWebsiteConfig(pageId: string, blockId: string, config: Record<string, unknown>): Promise<WebsiteConfig>;
+  getAllWebsiteConfig(): Promise<WebsiteConfig[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1225,6 +1233,40 @@ export class DatabaseStorage implements IStorage {
       .where(eq(companies.id, companyId))
       .returning();
     return updated || undefined;
+  }
+
+  async getWebsiteConfig(pageId: string): Promise<WebsiteConfig[]> {
+    return db.select().from(websiteConfig).where(eq(websiteConfig.pageId, pageId));
+  }
+
+  async getWebsiteBlockConfig(pageId: string, blockId: string): Promise<WebsiteConfig | undefined> {
+    const [config] = await db
+      .select()
+      .from(websiteConfig)
+      .where(and(eq(websiteConfig.pageId, pageId), eq(websiteConfig.blockId, blockId)));
+    return config || undefined;
+  }
+
+  async upsertWebsiteConfig(pageId: string, blockId: string, config: Record<string, unknown>): Promise<WebsiteConfig> {
+    const existing = await this.getWebsiteBlockConfig(pageId, blockId);
+    if (existing) {
+      const [updated] = await db
+        .update(websiteConfig)
+        .set({ config, updatedAt: new Date() })
+        .where(and(eq(websiteConfig.pageId, pageId), eq(websiteConfig.blockId, blockId)))
+        .returning();
+      return updated;
+    } else {
+      const [created] = await db
+        .insert(websiteConfig)
+        .values({ pageId, blockId, config })
+        .returning();
+      return created;
+    }
+  }
+
+  async getAllWebsiteConfig(): Promise<WebsiteConfig[]> {
+    return db.select().from(websiteConfig);
   }
 }
 
