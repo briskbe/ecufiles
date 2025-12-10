@@ -2937,9 +2937,17 @@ export async function registerRoutes(
         };
         const paymentMethodName = `Mollie - ${methodNames[mollieMethod] || mollieMethod}`;
         
-        const company = await storage.getCompany(companyId);
-        if (company) {
-          const newBalance = company.creditBalance + credits;
+        // Check if this is an iFrame subscription payment - skip credit processing if so
+        const paymentMetadata = payment.metadata as Record<string, string> | null;
+        const metadataType = paymentMetadata?.type;
+        
+        if (metadataType === "iframe_subscription") {
+          // This will be handled by the iFrame subscription handler below
+          console.log(`Skipping credit processing for iFrame subscription payment ${id}`);
+        } else {
+          const company = await storage.getCompany(companyId);
+          if (company) {
+            const newBalance = company.creditBalance + credits;
           await storage.updateCompanyCredits(companyId, newBalance);
           
           await storage.createCreditTransaction({
@@ -3115,6 +3123,7 @@ export async function registerRoutes(
             ).catch(err => console.error("[EMAIL ERROR] Failed to send credit_purchase_admin email:", err));
           }
         }
+        } // Close the else block for non-iFrame payments
       }
       
       // Handle iFrame subscription payment
