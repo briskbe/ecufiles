@@ -476,7 +476,7 @@ export default function NewFile() {
     const opt = tuningOptions.find(o => o.id === optId);
     return sum + (opt ? parseFloat(opt.credits) : 0);
   }, 0);
-  const totalCredits = groupCredits + optionsCredits;
+  const totalCredits = Math.round((groupCredits + optionsCredits) * 100) / 100;
 
   const groupEuros = selectedGroups.reduce((sum, groupId) => {
     const group = tuningGroups.find(g => g.id === groupId);
@@ -1973,7 +1973,7 @@ export default function NewFile() {
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-base">{t("total")}</span>
                       <div className="text-right">
-                        <span className="text-3xl font-bold text-primary" data-testid="text-total-credits">{totalCredits}</span>
+                        <span className="text-3xl font-bold text-primary" data-testid="text-total-credits">{totalCredits.toFixed(2)}</span>
                         <span className="text-sm text-muted-foreground ml-1">{t("credits")}</span>
                       </div>
                     </div>
