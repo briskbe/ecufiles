@@ -1737,14 +1737,8 @@ export default function NewFile() {
                               setTimeout(() => setAnimatingCardId(null), 500);
                               const newSelectedGroups = [...selectedGroups, group.id];
                               setSelectedGroups(newSelectedGroups);
-                              // Auto-advance to step 6 (options) if Truck & Agri, Standalone options, or Only options selected
-                              const groupName = group.name?.toLowerCase() || '';
-                              const isOptionsGroup = groupName.includes('standalone') || 
-                                (groupName.includes('truck') && groupName.includes('agri')) ||
-                                (groupName.includes('only') && groupName.includes('option'));
-                              if (isOptionsGroup) {
-                                setTimeout(() => setCurrentStep(6), 600);
-                              }
+                              // Auto-advance to step 7 (options) when any group is selected
+                              setTimeout(() => setCurrentStep(6), 600);
                             } else {
                               setSelectedGroups(selectedGroups.filter(id => id !== group.id));
                             }
@@ -1760,14 +1754,8 @@ export default function NewFile() {
                               onCheckedChange={(checked) => {
                                 if (checked) {
                                   setSelectedGroups([...selectedGroups, group.id]);
-                                  // Auto-advance to step 6 (options) if Truck & Agri, Standalone options, or Only options selected
-                                  const groupName = group.name?.toLowerCase() || '';
-                                  const isOptionsGroup = groupName.includes('standalone') || 
-                                    (groupName.includes('truck') && groupName.includes('agri')) ||
-                                    (groupName.includes('only') && groupName.includes('option'));
-                                  if (isOptionsGroup) {
-                                    setTimeout(() => setCurrentStep(6), 600);
-                                  }
+                                  // Auto-advance to step 7 (options) when any group is selected
+                                  setTimeout(() => setCurrentStep(6), 600);
                                 } else {
                                   setSelectedGroups(selectedGroups.filter(id => id !== group.id));
                                 }
