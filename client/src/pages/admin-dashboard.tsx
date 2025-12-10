@@ -51,6 +51,32 @@ interface SupportTicket {
   company?: { name: string; email: string };
 }
 
+interface Invoice {
+  id: number;
+  invoiceNumber: string;
+  companyId: number;
+  credits: number;
+  totalAmount: string;
+  description: string | null;
+  status: string;
+  createdAt: string;
+  company?: { name: string; email: string };
+}
+
+type OrderType = 'file_order' | 'subscription' | 'iframe' | 'credits';
+
+interface UnifiedOrder {
+  id: number;
+  type: OrderType;
+  companyId: number;
+  companyName: string;
+  description: string;
+  amount: number;
+  status: string;
+  createdAt: string;
+  link: string;
+}
+
 const datePresets = [
   { label: "today", days: 0 },
   { label: "yesterday", days: 1 },
@@ -68,9 +94,11 @@ export default function AdminDashboard() {
   const { resolveStage } = useTuningGroupResolver();
   const [companies, setCompanies] = useState<Company[]>([]);
   const [orders, setOrders] = useState<FileOrder[]>([]);
+  const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);
   const [isLoadingCompanies, setIsLoadingCompanies] = useState(true);
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
+  const [isLoadingInvoices, setIsLoadingInvoices] = useState(true);
   const [isLoadingTickets, setIsLoadingTickets] = useState(true);
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 30),
@@ -198,6 +226,81 @@ export default function AdminDashboard() {
       .slice(0, 10);
   }, [filteredCompletedOrders]);
 
+  const getOrderType = (description: string | null): OrderType => {
+    if (!description) return 'credits';
+    const desc = description.toLowerCase();
+    if (desc.includes('iframe')) return 'iframe';
+    if (desc.includes('subscription')) return 'subscription';
+    return 'credits';
+  };
+
+  const getOrderTypeLabel = (type: OrderType): string => {
+    switch (type) {
+      case 'file_order': return t("fileServices") || 'File Service';
+      case 'subscription': return t("subscription") || 'Subscription';
+      case 'iframe': return 'iFrame';
+      case 'credits': return t("credits") || 'Credits';
+    }
+  };
+
+  const getOrderTypeBadgeColor = (type: OrderType): string => {
+    switch (type) {
+      case 'file_order': return 'bg-blue-600 hover:bg-blue-700';
+      case 'subscription': return 'bg-purple-600 hover:bg-purple-700';
+      case 'iframe': return 'bg-green-600 hover:bg-green-700';
+      case 'credits': return 'bg-orange-600 hover:bg-orange-700';
+    }
+  };
+
+  const unifiedLatestOrders = useMemo((): UnifiedOrder[] => {
+    const unified: UnifiedOrder[] = [];
+
+    // Add completed file orders
+    filteredCompletedOrders.forEach(order => {
+      const company = companies.find(c => c.id === order.companyId);
+      unified.push({
+        id: order.id,
+        type: 'file_order',
+        companyId: order.companyId,
+        companyName: company?.name || 'Unknown',
+        description: `${order.vehicleMake} ${order.vehicleModel}`,
+        amount: order.creditsUsed * CREDIT_PRICE,
+        status: order.status,
+        createdAt: order.completedAt || order.createdAt,
+        link: `/admin/file-services/${order.id}`,
+      });
+    });
+
+    // Add paid invoices (subscriptions, iFrame, credits)
+    invoices
+      .filter(inv => inv.status === 'paid')
+      .filter(inv => {
+        if (!normalizedDateRange) return true;
+        const invDate = new Date(inv.createdAt);
+        return invDate >= normalizedDateRange.from && invDate <= normalizedDateRange.to;
+      })
+      .forEach(inv => {
+        const company = companies.find(c => c.id === inv.companyId);
+        const type = getOrderType(inv.description);
+        unified.push({
+          id: inv.id,
+          type,
+          companyId: inv.companyId,
+          companyName: company?.name || 'Unknown',
+          description: inv.description || `${inv.credits} credits`,
+          amount: parseFloat(inv.totalAmount),
+          status: 'completed',
+          createdAt: inv.createdAt,
+          link: `/admin/invoices`,
+        });
+      });
+
+    // Sort by date and take latest 10
+    return unified
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 10);
+  }, [filteredCompletedOrders, invoices, companies, normalizedDateRange]);
+
   useEffect(() => {
     const fetchCompanies = async () => {
       try {
@@ -241,9 +344,24 @@ export default function AdminDashboard() {
       }
     };
 
+    const fetchInvoices = async () => {
+      try {
+        const res = await fetch("/api/admin/invoices", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          setInvoices(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch invoices:", error);
+      } finally {
+        setIsLoadingInvoices(false);
+      }
+    };
+
     fetchCompanies();
     fetchOrders();
     fetchTickets();
+    fetchInvoices();
   }, []);
 
   const stats = {
@@ -300,7 +418,7 @@ export default function AdminDashboard() {
                     onClick={() => applyPreset(preset)}
                     data-testid={`preset-${preset.label}`}
                   >
-                    {t(preset.label) || preset.label}
+                    {t(preset.label as any) || preset.label}
                   </Button>
                 ))}
               </div>
@@ -506,28 +624,29 @@ export default function AdminDashboard() {
             <CardContent>
               <ScrollArea className="w-full whitespace-nowrap">
                 <div className="flex gap-4 pb-4">
-                  {latestCompletedOrders.length === 0 ? (
+                  {unifiedLatestOrders.length === 0 ? (
                     <p className="text-muted-foreground py-4">{t("noCompletedOrdersYet") || "No completed orders yet"}</p>
                   ) : (
-                    latestCompletedOrders.map(order => {
-                      const orderCompany = companies.find(c => c.id === order.companyId);
-                      return (
-                        <Link key={order.id} href={`/admin/file-services/${order.id}`}>
-                          <div className="flex-shrink-0 w-[280px] p-4 rounded-lg border bg-card hover:bg-accent transition-colors cursor-pointer" data-testid={`latest-order-${order.id}`}>
-                            <div className="flex items-start justify-between mb-2">
-                              <span className="text-xs text-muted-foreground">Order nr. #{order.id}</span>
-                              <Badge variant="default" className="text-xs">{order.status}</Badge>
-                            </div>
-                            <p className="text-sm font-medium mb-1">{orderCompany?.name || 'Unknown'}</p>
-                            <p className="text-xs text-muted-foreground mb-2">{order.vehicleMake} {order.vehicleModel}</p>
-                            <div className="flex items-center justify-between">
-                              <span className="text-xs text-muted-foreground">{formatDate(order.completedAt || order.createdAt)}</span>
-                              <span className="text-sm font-bold text-primary">€{(order.creditsUsed * CREDIT_PRICE).toFixed(2)}</span>
-                            </div>
+                    unifiedLatestOrders.map(order => (
+                      <Link key={`${order.type}-${order.id}`} href={order.link}>
+                        <div className="flex-shrink-0 w-[280px] p-4 rounded-lg border bg-card hover:bg-accent transition-colors cursor-pointer" data-testid={`latest-order-${order.type}-${order.id}`}>
+                          <div className="flex items-start justify-between mb-2">
+                            <span className="text-xs text-muted-foreground">
+                              {order.type === 'file_order' ? `Order nr. #${order.id}` : `#${order.id}`}
+                            </span>
+                            <Badge variant="default" className={`text-xs ${getOrderTypeBadgeColor(order.type)}`}>
+                              {getOrderTypeLabel(order.type)}
+                            </Badge>
                           </div>
-                        </Link>
-                      );
-                    })
+                          <p className="text-sm font-medium mb-1">{order.companyName}</p>
+                          <p className="text-xs text-muted-foreground mb-2 truncate">{order.description}</p>
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs text-muted-foreground">{formatDate(order.createdAt)}</span>
+                            <span className="text-sm font-bold text-primary">€{order.amount.toFixed(2)}</span>
+                          </div>
+                        </div>
+                      </Link>
+                    ))
                   )}
                 </div>
                 <ScrollBar orientation="horizontal" />
