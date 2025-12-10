@@ -725,6 +725,106 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Nr1 Tuning Fileservice Section */}
+      <section className="relative py-16 sm:py-24 bg-gradient-to-b from-gray-900 via-black to-gray-900">
+        {/* Decorative elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+            {/* Image Side */}
+            <div className="relative order-2 lg:order-1">
+              <div className="relative rounded-2xl overflow-hidden">
+                {/* Glow effect */}
+                <div className="absolute -inset-2 bg-gradient-to-r from-primary/20 to-orange-500/20 rounded-2xl blur-xl opacity-50" />
+                
+                {/* Image container */}
+                <div className="relative aspect-[4/3] rounded-xl overflow-hidden border border-white/10">
+                  <img 
+                    src={heroImageUrl}
+                    alt="Professional ECU tuning"
+                    className="w-full h-full object-cover"
+                  />
+                  {/* Gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                  
+                  {/* Logo overlay */}
+                  <div className="absolute bottom-4 left-4 flex items-center gap-2">
+                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" />
+                  </div>
+                </div>
+                
+                {/* Accent line */}
+                <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-primary to-transparent rounded-full" />
+              </div>
+            </div>
+
+            {/* Content Side */}
+            <div className="order-1 lg:order-2 space-y-6">
+              {/* Badge */}
+              <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm">
+                <span className="text-sm font-medium text-gray-300">{t("justEasySteps")}</span>
+              </div>
+
+              {/* Title */}
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+                <span className="text-white">{t("nr1TuningTitle").split("FROM")[0]}</span>
+                <span className="text-primary">FROM EUROPE</span>
+              </h2>
+
+              {/* Description */}
+              <p className="text-gray-400 text-lg leading-relaxed">
+                {t("nr1TuningDesc")}
+              </p>
+
+              {/* Features List */}
+              <div className="space-y-3 pt-4">
+                {[
+                  t("automaticInvoicing"),
+                  t("yourOwnPortal"),
+                  t("receiveIn30Mins"),
+                  t("whatsappSupport"),
+                ].map((feature, index) => (
+                  <div key={index} className="flex items-center gap-3">
+                    <div className="flex items-center justify-center h-6 w-6 rounded-full bg-green-500/20">
+                      <Check className="h-4 w-4 text-green-400" />
+                    </div>
+                    <span className="text-gray-300">{feature}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* CTA Buttons */}
+              <div className="flex flex-col sm:flex-row gap-4 pt-6">
+                <Link href="/auth?register=true">
+                  <div className="relative group">
+                    <div className="absolute -inset-0.5 bg-gradient-to-r from-primary to-orange-500 rounded-lg blur opacity-40 group-hover:opacity-60 transition duration-300" />
+                    <Button 
+                      className="relative bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black font-bold px-8 py-6 text-base rounded-lg shadow-lg shadow-primary/20"
+                      data-testid="button-try-us"
+                    >
+                      {t("tryUsOffer")}
+                    </Button>
+                  </div>
+                </Link>
+                <Link href="/subscriptions">
+                  <Button 
+                    variant="outline"
+                    className="border-white/20 text-white hover:bg-white/10 hover:border-white/40 font-semibold px-8 py-6 text-base rounded-lg"
+                    data-testid="button-subscriptions-cta"
+                  >
+                    {t("subscriptions")}
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
