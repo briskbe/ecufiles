@@ -470,11 +470,17 @@ export default function NewFile() {
     return sum + (group ? parseFloat(group.credits) * basePricePerCredit : 0);
   }, 0);
 
-  // Check if "Standalone options (DPF, AdBlue, EGR, ...)" is selected (id=5)
-  // If this group is selected, step 7 (options) becomes mandatory
-  const standaloneOptionsGroupId = 5;
-  const isStandaloneOptionsSelected = selectedGroups.includes(standaloneOptionsGroupId);
-  const isOptionsStepRequired = isStandaloneOptionsSelected;
+  // Check if "Standalone options (DPF, AdBlue, EGR, ...)" or "Truck & Agri Options" is selected
+  // If either group is selected, step 7 (options) becomes mandatory
+  const isStandaloneOptionsSelected = selectedGroups.some(groupId => {
+    const group = tuningGroups.find(g => g.id === groupId);
+    return group?.name?.toLowerCase().includes('standalone');
+  });
+  const isTruckAgriSelected = selectedGroups.some(groupId => {
+    const group = tuningGroups.find(g => g.id === groupId);
+    return group?.name?.toLowerCase().includes('truck') && group?.name?.toLowerCase().includes('agri');
+  });
+  const isOptionsStepRequired = isStandaloneOptionsSelected || isTruckAgriSelected;
   const optionsEuros = selectedOptions.reduce((sum, optId) => {
     const opt = tuningOptions.find(o => o.id === optId);
     return sum + (opt ? parseFloat(opt.credits) * basePricePerCredit : 0);
