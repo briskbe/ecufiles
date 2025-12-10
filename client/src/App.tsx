@@ -48,6 +48,7 @@ import Subscriptions from "@/pages/subscriptions";
 import SubscriptionSuccess from "@/pages/subscription-success";
 import Profile from "@/pages/profile";
 import Billing from "@/pages/billing";
+import DTCDatabase from "@/pages/dtc-database";
 
 function Router() {
   return (
@@ -264,6 +265,18 @@ function Router() {
       <Route path="/billing">
         <RequireAuth>
           <Billing />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/dtc-database">
+        <RequireAuth>
+          <DTCDatabase />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/dtc-database">
+        <RequireAuth adminOnly>
+          <DTCDatabase />
         </RequireAuth>
       </Route>
 

@@ -35,7 +35,8 @@ import {
   Receipt,
   Package,
   Coins,
-  Code2
+  Code2,
+  AlertTriangle
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -492,6 +493,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavItem href="/admin/iframes" icon={<Code2 />} label={t("navIframes")} active={location === "/admin/iframes"} testId="nav-admin-iframes" onNavigate={closeSidebar} />
                   <NavItem href="/admin/email-templates" icon={<Mail />} label={t("emailTemplates")} active={location === "/admin/email-templates"} testId="nav-admin-email-templates" onNavigate={closeSidebar} />
                   <NavItem href="/admin/sent-mails" icon={<Send />} label={t("sentMails")} active={location === "/admin/sent-mails"} testId="nav-admin-sent-mails" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/dtc-database" icon={<AlertTriangle />} label={t("dtcDatabase")} active={location === "/admin/dtc-database"} testId="nav-admin-dtc-database" onNavigate={closeSidebar} />
                 </>
               ) : (
                 <>
@@ -510,6 +512,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
                   <NavGroup label={t("navTools")} icon={<Wrench />}>
                     <NavItem href="/tools/iframe" label={t("navIframe")} active={location === "/tools/iframe"} isChild testId="nav-tools-iframe" onNavigate={closeSidebar} />
+                    <NavItem href="/dtc-database" label={t("dtcDatabase")} icon={<AlertTriangle className="h-4 w-4" />} active={location === "/dtc-database"} isChild testId="nav-dtc-database" onNavigate={closeSidebar} />
                   </NavGroup>
 
                   <NavGroup label={t("navSupportTickets")} icon={<Ticket />}>
