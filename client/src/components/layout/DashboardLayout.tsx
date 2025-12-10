@@ -541,6 +541,36 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </aside>
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        {(user as any)?.impersonatedBy && (
+          <div className="bg-blue-500 text-white px-4 py-2 flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-medium">
+                You are viewing as: {user?.name || `${user?.firstName} ${user?.lastName}`} ({user?.email})
+              </span>
+            </div>
+            <Button
+              size="sm"
+              variant="secondary"
+              className="bg-white text-blue-600 hover:bg-blue-50"
+              onClick={async () => {
+                try {
+                  const res = await fetch('/api/admin/stop-impersonation', {
+                    method: 'POST',
+                    credentials: 'include',
+                  });
+                  if (res.ok) {
+                    window.location.href = '/admin/companies';
+                  }
+                } catch (error) {
+                  console.error('Failed to stop impersonation:', error);
+                }
+              }}
+              data-testid="button-exit-impersonation"
+            >
+              Exit Impersonation
+            </Button>
+          </div>
+        )}
         <header className="h-16 flex items-center justify-between px-4 md:px-6 border-b border-border bg-background/50 backdrop-blur-md sticky top-0 z-40">
           <Button variant="ghost" size="icon" className="xl:hidden" onClick={toggleSidebar} data-testid="button-menu">
             <Menu className="h-5 w-5" />

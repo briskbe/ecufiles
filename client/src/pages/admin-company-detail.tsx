@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { ArrowLeft, Save, Plus, Minus, CheckCircle, XCircle, Building2, CreditCard, FileCode, History, Loader2, ChevronsUpDown, Check, Trash2, AlertTriangle, Calendar, ShoppingCart, Wallet, Clock, MessageSquare, Activity, FileText, Download } from "lucide-react";
+import { ArrowLeft, Save, Plus, Minus, CheckCircle, XCircle, Building2, CreditCard, FileCode, History, Loader2, ChevronsUpDown, Check, Trash2, AlertTriangle, Calendar, ShoppingCart, Wallet, Clock, MessageSquare, Activity, FileText, Download, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
@@ -566,6 +566,31 @@ export default function AdminCompanyDetail() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <Button 
+            variant="outline" 
+            size="sm"
+            onClick={async () => {
+              try {
+                const res = await fetch(`/api/admin/impersonate/${company.id}`, {
+                  method: 'POST',
+                  credentials: 'include',
+                });
+                if (res.ok) {
+                  window.location.href = '/dashboard';
+                } else {
+                  const data = await res.json();
+                  toast({ title: "Error", description: data.message, variant: "destructive" });
+                }
+              } catch (error) {
+                toast({ title: "Error", description: "Failed to impersonate user", variant: "destructive" });
+              }
+            }}
+            className="bg-blue-500/10 border-blue-500/30 text-blue-500 hover:bg-blue-500/20"
+            data-testid="button-impersonate"
+          >
+            <UserCheck className="h-4 w-4 mr-1" />
+            Impersonate
+          </Button>
           {company.status === 'active' ? (
             <Button 
               variant="destructive" 

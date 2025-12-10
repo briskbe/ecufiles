@@ -336,7 +336,85 @@ export async function registerRoutes(
 
   app.get("/api/auth/me", isAuthenticated, (req, res) => {
     const { password, ...safeUser } = req.user!;
-    res.json(safeUser);
+    // Include impersonation info if present
+    const impersonatedBy = (req.session as any).impersonatedBy;
+    res.json({ ...safeUser, impersonatedBy: impersonatedBy || null });
+  });
+
+  // Admin impersonation - start impersonating a customer
+  app.post("/api/admin/impersonate/:companyId", isAdmin, async (req, res) => {
+    try {
+      const companyId = parseInt(req.params.companyId, 10);
+      const targetCompany = await storage.getCompany(companyId);
+      
+      if (!targetCompany) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      
+      if (targetCompany.isAdmin) {
+        return res.status(400).json({ message: "Cannot impersonate an admin user" });
+      }
+      
+      // Store the original admin's ID in session
+      const adminId = req.user!.id;
+      (req.session as any).impersonatedBy = adminId;
+      
+      // Switch to the target user
+      req.login(targetCompany, (err) => {
+        if (err) {
+          return res.status(500).json({ message: "Failed to impersonate user" });
+        }
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            return res.status(500).json({ message: "Session save failed" });
+          }
+          const { password, ...safeUser } = targetCompany;
+          res.json({ ...safeUser, impersonatedBy: adminId });
+        });
+      });
+    } catch (error) {
+      console.error("Impersonation error:", error);
+      res.status(500).json({ message: "Failed to impersonate user" });
+    }
+  });
+
+  // Admin impersonation - stop impersonating and return to admin
+  app.post("/api/admin/stop-impersonation", isAuthenticated, async (req, res) => {
+    try {
+      const impersonatedBy = (req.session as any).impersonatedBy;
+      
+      if (!impersonatedBy) {
+        return res.status(400).json({ message: "Not currently impersonating" });
+      }
+      
+      const adminUser = await storage.getCompany(impersonatedBy);
+      
+      if (!adminUser || !adminUser.isAdmin) {
+        // Clear the session and force re-login
+        delete (req.session as any).impersonatedBy;
+        return res.status(400).json({ message: "Original admin not found, please re-login" });
+      }
+      
+      // Clear impersonation flag
+      delete (req.session as any).impersonatedBy;
+      
+      // Switch back to admin
+      req.login(adminUser, (err) => {
+        if (err) {
+          return res.status(500).json({ message: "Failed to restore admin session" });
+        }
+        req.session.save((saveErr) => {
+          if (saveErr) {
+            return res.status(500).json({ message: "Session save failed" });
+          }
+          const { password, ...safeUser } = adminUser;
+          res.json(safeUser);
+        });
+      });
+    } catch (error) {
+      console.error("Stop impersonation error:", error);
+      res.status(500).json({ message: "Failed to stop impersonation" });
+    }
   });
 
   // Password reset - request reset link
