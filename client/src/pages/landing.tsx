@@ -358,24 +358,36 @@ export default function LandingPage() {
 
             {/* CTA Buttons */}
             {(heroConfig.showCTA !== false) && (
-              <div className="flex flex-col sm:flex-row gap-3 mb-8">
-                <Link href="/auth" asChild>
-                  <Button 
-                    variant="outline" 
-                    className="bg-white text-black hover:bg-gray-100 border-white px-6 py-2.5 text-sm font-semibold"
-                    data-testid="button-signin-hero"
-                  >
-                    {heroConfig.ctaButtonText || t("signIn")}
-                  </Button>
-                </Link>
-                <Link href="/auth?register=true" asChild>
-                  <Button 
-                    className="bg-primary hover:bg-primary/90 text-black px-6 py-2.5 text-sm font-semibold"
-                    data-testid="button-register-hero"
-                  >
-                    {heroConfig.ctaButton2Text || t("registerNow")}
-                  </Button>
-                </Link>
+              <div className="flex flex-col gap-3 mb-8">
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Link href="/auth" asChild>
+                    <Button 
+                      className="bg-primary hover:bg-primary/90 text-black px-6 py-2.5 text-sm font-semibold"
+                      data-testid="button-signin-hero"
+                    >
+                      {heroConfig.ctaButtonText || t("signIn")}
+                    </Button>
+                  </Link>
+                  <div className="relative group">
+                    <div className="absolute -inset-1 bg-gradient-to-r from-primary via-orange-500 to-primary rounded-lg blur opacity-60 group-hover:opacity-100 animate-pulse transition duration-300" />
+                    <Link href="/auth?register=true" asChild>
+                      <Button 
+                        className="relative bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black px-6 py-2.5 text-sm font-bold shadow-lg shadow-primary/30"
+                        data-testid="button-buy-tuning-hero"
+                      >
+                        {heroConfig.ctaButton2Text || "Buy Tuning Files"}
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 bg-gradient-to-r from-primary/20 to-orange-500/10 border border-primary/30 rounded-lg px-3 py-2 max-w-fit animate-pulse">
+                  <span className="flex h-2 w-2 relative">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                  </span>
+                  <span className="text-xs font-semibold text-primary uppercase tracking-wide">Limited Time Offer</span>
+                  <span className="text-xs text-gray-300">— Get 20% extra credits on first purchase!</span>
+                </div>
               </div>
             )}
           </div>
