@@ -716,3 +716,19 @@ export const insertSubscriptionInvoiceSchema = createInsertSchema(subscriptionIn
 
 export type InsertSubscriptionInvoice = z.infer<typeof insertSubscriptionInvoiceSchema>;
 export type SubscriptionInvoice = typeof subscriptionInvoices.$inferSelect;
+
+export const websiteConfig = pgTable("website_config", {
+  id: serial("id").primaryKey(),
+  pageId: text("page_id").notNull(),
+  blockId: text("block_id").notNull(),
+  config: jsonb("config").notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertWebsiteConfigSchema = createInsertSchema(websiteConfig).omit({
+  id: true,
+  updatedAt: true,
+});
+
+export type InsertWebsiteConfig = z.infer<typeof insertWebsiteConfigSchema>;
+export type WebsiteConfig = typeof websiteConfig.$inferSelect;
