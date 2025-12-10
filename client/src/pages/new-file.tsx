@@ -1717,7 +1717,15 @@ export default function NewFile() {
                               setAnimatingCardId(group.id);
                               triggerTurboAnimation(e, true);
                               setTimeout(() => setAnimatingCardId(null), 500);
-                              setSelectedGroups([...selectedGroups, group.id]);
+                              const newSelectedGroups = [...selectedGroups, group.id];
+                              setSelectedGroups(newSelectedGroups);
+                              // Auto-advance to step 6 (options) if Truck & Agri or Standalone options selected
+                              const groupName = group.name?.toLowerCase() || '';
+                              const isOptionsGroup = groupName.includes('standalone') || 
+                                (groupName.includes('truck') && groupName.includes('agri'));
+                              if (isOptionsGroup) {
+                                setTimeout(() => setCurrentStep(6), 600);
+                              }
                             } else {
                               setSelectedGroups(selectedGroups.filter(id => id !== group.id));
                             }
@@ -1733,6 +1741,13 @@ export default function NewFile() {
                               onCheckedChange={(checked) => {
                                 if (checked) {
                                   setSelectedGroups([...selectedGroups, group.id]);
+                                  // Auto-advance to step 6 (options) if Truck & Agri or Standalone options selected
+                                  const groupName = group.name?.toLowerCase() || '';
+                                  const isOptionsGroup = groupName.includes('standalone') || 
+                                    (groupName.includes('truck') && groupName.includes('agri'));
+                                  if (isOptionsGroup) {
+                                    setTimeout(() => setCurrentStep(6), 600);
+                                  }
                                 } else {
                                   setSelectedGroups(selectedGroups.filter(id => id !== group.id));
                                 }
