@@ -650,6 +650,18 @@ export async function registerRoutes(
         tuningStage,
         options,
         additionalComments,
+        engineHP,
+        engineKW,
+        vehicleYear,
+        gearbox,
+        licensePlate,
+        fuelType,
+        readMethod,
+        hardwareNumber,
+        softwareNumber,
+        serviceTimeframe,
+        onDyno,
+        serviceInfo,
       } = req.body;
 
       // Parse tuningStage - support both new JSON array format and legacy single string
@@ -748,6 +760,18 @@ export async function registerRoutes(
         modifiedFileUrl: null,
         status: "pending",
         creditsUsed: creditsRounded,
+        engineHP: engineHP || null,
+        engineKW: engineKW || null,
+        vehicleYear: vehicleYear || null,
+        gearbox: gearbox || null,
+        licensePlate: licensePlate || null,
+        fuelType: fuelType || null,
+        readMethod: readMethod || null,
+        hardwareNumber: hardwareNumber || null,
+        softwareNumber: softwareNumber || null,
+        serviceTimeframe: serviceTimeframe || null,
+        onDyno: onDyno || null,
+        serviceInfo: serviceInfo || null,
       });
 
       // Create notification for all admin users

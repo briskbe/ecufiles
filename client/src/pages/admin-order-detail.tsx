@@ -60,6 +60,18 @@ interface FileOrder {
   creditsUsed: number;
   createdAt: string;
   completedAt: string | null;
+  engineHP: string | null;
+  engineKW: string | null;
+  vehicleYear: string | null;
+  gearbox: string | null;
+  licensePlate: string | null;
+  fuelType: string | null;
+  readMethod: string | null;
+  hardwareNumber: string | null;
+  softwareNumber: string | null;
+  serviceTimeframe: string | null;
+  onDyno: string | null;
+  serviceInfo: string | null;
 }
 
 interface Company {
@@ -390,6 +402,42 @@ export default function AdminOrderDetail() {
                       <p className="font-medium">{order.engine}</p>
                     </div>
                   )}
+                  {order.vehicleYear && (
+                    <div>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wide">Year</label>
+                      <p className="font-medium">{order.vehicleYear}</p>
+                    </div>
+                  )}
+                  {order.gearbox && (
+                    <div>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wide">Gearbox</label>
+                      <p className="font-medium">{order.gearbox}</p>
+                    </div>
+                  )}
+                  {order.fuelType && (
+                    <div>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wide">Fuel Type</label>
+                      <p className="font-medium">{order.fuelType}</p>
+                    </div>
+                  )}
+                  {order.engineHP && (
+                    <div>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wide">Engine HP</label>
+                      <p className="font-medium">{order.engineHP} hp</p>
+                    </div>
+                  )}
+                  {order.engineKW && (
+                    <div>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wide">Engine kW</label>
+                      <p className="font-medium">{order.engineKW} kW</p>
+                    </div>
+                  )}
+                  {order.licensePlate && (
+                    <div>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wide">License Plate</label>
+                      <p className="font-medium">{order.licensePlate}</p>
+                    </div>
+                  )}
                 </div>
                 {order.vin && (
                   <>
@@ -424,7 +472,50 @@ export default function AdminOrderDetail() {
                       <p className="font-medium">{order.toolUsed}</p>
                     </div>
                   )}
+                  {order.readMethod && (
+                    <div>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wide">Read Method</label>
+                      <p className="font-medium">{order.readMethod}</p>
+                    </div>
+                  )}
+                  {order.hardwareNumber && (
+                    <div>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wide">Hardware #</label>
+                      <p className="font-mono text-sm">{order.hardwareNumber}</p>
+                    </div>
+                  )}
+                  {order.softwareNumber && (
+                    <div>
+                      <label className="text-xs text-muted-foreground uppercase tracking-wide">Software #</label>
+                      <p className="font-mono text-sm">{order.softwareNumber}</p>
+                    </div>
+                  )}
                 </div>
+                {(order.serviceTimeframe || order.onDyno || order.serviceInfo) && (
+                  <>
+                    <Separator />
+                    <div className="grid grid-cols-2 gap-4">
+                      {order.serviceTimeframe && (
+                        <div>
+                          <label className="text-xs text-muted-foreground uppercase tracking-wide">Service Timeframe</label>
+                          <p className="font-medium">{order.serviceTimeframe}</p>
+                        </div>
+                      )}
+                      {order.onDyno && (
+                        <div>
+                          <label className="text-xs text-muted-foreground uppercase tracking-wide">On Dyno</label>
+                          <p className="font-medium">{order.onDyno}</p>
+                        </div>
+                      )}
+                      {order.serviceInfo && (
+                        <div className="col-span-2">
+                          <label className="text-xs text-muted-foreground uppercase tracking-wide">Service Info</label>
+                          <p className="text-sm mt-1">{order.serviceInfo}</p>
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
               </CardContent>
             </Card>
 

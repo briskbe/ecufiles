@@ -80,6 +80,18 @@ interface FileOrder {
   creditsUsed: number;
   createdAt: string;
   completedAt: string | null;
+  engineHP: string | null;
+  engineKW: string | null;
+  vehicleYear: string | null;
+  gearbox: string | null;
+  licensePlate: string | null;
+  fuelType: string | null;
+  readMethod: string | null;
+  hardwareNumber: string | null;
+  softwareNumber: string | null;
+  serviceTimeframe: string | null;
+  onDyno: string | null;
+  serviceInfo: string | null;
 }
 
 export default function OrderDetail() {
@@ -338,6 +350,42 @@ export default function OrderDetail() {
                     <p className="font-medium">{order.engine}</p>
                   </div>
                 )}
+                {order.vehicleYear && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("year") || "Year"}</p>
+                    <p className="font-medium">{order.vehicleYear}</p>
+                  </div>
+                )}
+                {order.gearbox && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("gearbox") || "Gearbox"}</p>
+                    <p className="font-medium">{order.gearbox}</p>
+                  </div>
+                )}
+                {order.fuelType && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("fuelType") || "Fuel Type"}</p>
+                    <p className="font-medium">{order.fuelType}</p>
+                  </div>
+                )}
+                {order.engineHP && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("engineHP") || "Engine HP"}</p>
+                    <p className="font-medium">{order.engineHP} hp</p>
+                  </div>
+                )}
+                {order.engineKW && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("engineKW") || "Engine kW"}</p>
+                    <p className="font-medium">{order.engineKW} kW</p>
+                  </div>
+                )}
+                {order.licensePlate && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("licensePlate") || "License Plate"}</p>
+                    <p className="font-medium">{order.licensePlate}</p>
+                  </div>
+                )}
               </div>
               {order.vin && (
                 <>
@@ -372,7 +420,50 @@ export default function OrderDetail() {
                     <p className="font-medium">{order.toolUsed}</p>
                   </div>
                 )}
+                {order.readMethod && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("readMethod") || "Read Method"}</p>
+                    <p className="font-medium">{order.readMethod}</p>
+                  </div>
+                )}
+                {order.hardwareNumber && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("hardwareNumber") || "Hardware #"}</p>
+                    <p className="font-mono text-sm">{order.hardwareNumber}</p>
+                  </div>
+                )}
+                {order.softwareNumber && (
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("softwareNumber") || "Software #"}</p>
+                    <p className="font-mono text-sm">{order.softwareNumber}</p>
+                  </div>
+                )}
               </div>
+              {(order.serviceTimeframe || order.onDyno || order.serviceInfo) && (
+                <>
+                  <Separator />
+                  <div className="grid grid-cols-2 gap-4">
+                    {order.serviceTimeframe && (
+                      <div>
+                        <p className="text-sm text-muted-foreground">{t("serviceTimeframe") || "Service Timeframe"}</p>
+                        <p className="font-medium">{order.serviceTimeframe}</p>
+                      </div>
+                    )}
+                    {order.onDyno && (
+                      <div>
+                        <p className="text-sm text-muted-foreground">{t("onDyno") || "On Dyno"}</p>
+                        <p className="font-medium">{order.onDyno}</p>
+                      </div>
+                    )}
+                    {order.serviceInfo && (
+                      <div className="col-span-2">
+                        <p className="text-sm text-muted-foreground">{t("serviceInfo") || "Service Info"}</p>
+                        <p className="text-sm">{order.serviceInfo}</p>
+                      </div>
+                    )}
+                  </div>
+                </>
+              )}
             </CardContent>
           </Card>
 
