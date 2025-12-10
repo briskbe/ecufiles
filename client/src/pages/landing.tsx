@@ -381,13 +381,15 @@ export default function LandingPage() {
                     </Link>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 bg-gradient-to-r from-primary/20 to-orange-500/10 border border-primary/30 rounded-lg px-3 py-2 max-w-fit animate-pulse">
-                  <span className="flex h-2 w-2 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                  </span>
-                  <span className="text-xs font-semibold text-primary uppercase tracking-wide">Limited Time Offer</span>
-                  <span className="text-xs text-gray-300">— Get 20% extra credits on first purchase!</span>
+                <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 bg-gradient-to-r from-primary/20 to-orange-500/10 border border-primary/30 rounded-lg px-3 py-2 w-full sm:max-w-fit animate-pulse text-center sm:text-left">
+                  <div className="flex items-center gap-2">
+                    <span className="flex h-2 w-2 relative">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                    </span>
+                    <span className="text-xs font-semibold text-primary uppercase tracking-wide">Limited Time Offer</span>
+                  </div>
+                  <span className="text-xs text-gray-300">Get 20% extra credits on first purchase!</span>
                 </div>
               </div>
             )}
