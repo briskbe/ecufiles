@@ -334,8 +334,7 @@ function PricingCard({
   const vatAmount = isVatExempted ? 0 : discountedPrice * 0.21;
   const totalPrice = discountedPrice + vatAmount;
   
-  const packageNames = [t("starter"), t("professional"), t("enterprise"), t("ultimate")];
-  const packageName = packageNames[index] || `${pkg.credits} Credits`;
+  const packageName = `${pkg.credits} ${t("credits")}`;
 
   return (
     <Card 
