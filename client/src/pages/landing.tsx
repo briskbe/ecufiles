@@ -358,12 +358,11 @@ export default function LandingPage() {
 
             {/* CTA Buttons */}
             {(heroConfig.showCTA !== false) && (
-              <div className="flex flex-col sm:flex-row gap-4 mb-8">
+              <div className="flex flex-col sm:flex-row gap-3 mb-8">
                 <Link href="/auth" asChild>
                   <Button 
                     variant="outline" 
-                    size="lg"
-                    className="bg-white text-black hover:bg-gray-100 border-white px-8 py-6 text-base font-semibold"
+                    className="bg-white text-black hover:bg-gray-100 border-white px-6 py-2.5 text-sm font-semibold"
                     data-testid="button-signin-hero"
                   >
                     {heroConfig.ctaButtonText || t("signIn")}
@@ -371,8 +370,7 @@ export default function LandingPage() {
                 </Link>
                 <Link href="/auth?register=true" asChild>
                   <Button 
-                    size="lg"
-                    className="bg-primary hover:bg-primary/90 text-black px-8 py-6 text-base font-semibold"
+                    className="bg-primary hover:bg-primary/90 text-black px-6 py-2.5 text-sm font-semibold"
                     data-testid="button-register-hero"
                   >
                     {heroConfig.ctaButton2Text || t("registerNow")}
@@ -383,9 +381,9 @@ export default function LandingPage() {
           </div>
 
           {/* Futuristic Car Configurator */}
-          <div className="w-full mt-8 relative">
-            {/* Spinning border glow effect */}
-            <div className="absolute -inset-[2px] rounded-2xl overflow-hidden">
+          <div className="w-full mt-8 relative mx-auto max-w-full overflow-hidden">
+            {/* Spinning border glow effect - hidden on mobile for performance */}
+            <div className="hidden sm:block absolute -inset-[2px] rounded-2xl overflow-hidden">
               <div 
                 className="absolute inset-0 animate-spin"
                 style={{
@@ -395,49 +393,49 @@ export default function LandingPage() {
               />
             </div>
             
-            {/* Animated background glow */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-orange-500/10 to-primary/20 rounded-2xl blur-xl opacity-40" />
+            {/* Animated background glow - hidden on mobile */}
+            <div className="hidden sm:block absolute -inset-1 bg-gradient-to-r from-primary/20 via-orange-500/10 to-primary/20 rounded-2xl blur-xl opacity-40" />
             
             {/* Main container with glassmorphism */}
-            <div className="relative bg-gradient-to-br from-black/90 via-gray-900/90 to-black/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 sm:p-7 overflow-hidden">
+            <div className="relative bg-gradient-to-br from-black/90 via-gray-900/90 to-black/90 backdrop-blur-xl border border-white/10 rounded-xl sm:rounded-2xl p-4 sm:p-7 overflow-hidden">
               {/* Animated racing stripes */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-60" />
               <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-orange-500 to-transparent opacity-40" />
               
-              {/* Corner accents - HUD style */}
-              <div className="absolute top-0 left-0 w-16 h-16 border-l-2 border-t-2 border-primary/50 rounded-tl-2xl" />
-              <div className="absolute top-0 right-0 w-16 h-16 border-r-2 border-t-2 border-primary/50 rounded-tr-2xl" />
-              <div className="absolute bottom-0 left-0 w-12 h-12 border-l-2 border-b-2 border-orange-500/40 rounded-bl-2xl" />
-              <div className="absolute bottom-0 right-0 w-12 h-12 border-r-2 border-b-2 border-orange-500/40 rounded-br-2xl" />
+              {/* Corner accents - HUD style - smaller on mobile */}
+              <div className="absolute top-0 left-0 w-8 sm:w-16 h-8 sm:h-16 border-l-2 border-t-2 border-primary/50 rounded-tl-xl sm:rounded-tl-2xl" />
+              <div className="absolute top-0 right-0 w-8 sm:w-16 h-8 sm:h-16 border-r-2 border-t-2 border-primary/50 rounded-tr-xl sm:rounded-tr-2xl" />
+              <div className="absolute bottom-0 left-0 w-6 sm:w-12 h-6 sm:h-12 border-l-2 border-b-2 border-orange-500/40 rounded-bl-xl sm:rounded-bl-2xl" />
+              <div className="absolute bottom-0 right-0 w-6 sm:w-12 h-6 sm:h-12 border-r-2 border-b-2 border-orange-500/40 rounded-br-xl sm:rounded-br-2xl" />
               
-              {/* Animated grid pattern overlay */}
-              <div className="absolute inset-0 opacity-5" style={{
+              {/* Animated grid pattern overlay - hidden on mobile */}
+              <div className="hidden sm:block absolute inset-0 opacity-5" style={{
                 backgroundImage: 'linear-gradient(rgba(255,193,7,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(255,193,7,0.3) 1px, transparent 1px)',
                 backgroundSize: '40px 40px'
               }} />
               
               {/* Header with animated icon */}
-              <div className="relative flex items-center gap-3 mb-5">
+              <div className="relative flex items-center gap-2 sm:gap-3 mb-4 sm:mb-5">
                 <div className="relative">
                   <div className="absolute -inset-2 bg-primary/30 rounded-full blur-md animate-pulse" />
-                  <div className="relative p-2.5 bg-gradient-to-br from-primary/30 to-orange-500/20 rounded-xl border border-primary/40">
-                    <Car className="h-5 w-5 text-primary" />
+                  <div className="relative p-2 sm:p-2.5 bg-gradient-to-br from-primary/30 to-orange-500/20 rounded-lg sm:rounded-xl border border-primary/40">
+                    <Car className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
                   </div>
                 </div>
-                <div>
-                  <span className="text-sm font-bold text-white tracking-wide uppercase">{t("selectVehicle")}</span>
+                <div className="min-w-0 flex-1">
+                  <span className="text-xs sm:text-sm font-bold text-white tracking-wide uppercase">{t("selectVehicle")}</span>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
                     <span className="text-xs text-gray-400">{availableMakes.length}+ {t("brands") || "brands"}</span>
                   </div>
                 </div>
                 
-                {/* Progress indicator */}
-                <div className="ml-auto flex items-center gap-2">
+                {/* Progress indicator - smaller on mobile */}
+                <div className="flex items-center gap-1 sm:gap-2">
                   {[vehicleMake, vehicleModel, vehicleGeneration, engine].map((val, idx) => (
                     <div 
                       key={idx} 
-                      className={`h-2 w-8 rounded-full transition-all duration-500 ${val ? 'bg-gradient-to-r from-primary to-orange-500 shadow-lg shadow-primary/30' : 'bg-white/10'}`}
+                      className={`h-1.5 sm:h-2 w-4 sm:w-8 rounded-full transition-all duration-500 ${val ? 'bg-gradient-to-r from-primary to-orange-500 shadow-lg shadow-primary/30' : 'bg-white/10'}`}
                     />
                   ))}
                 </div>
