@@ -580,13 +580,24 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
           <div className="flex items-center gap-2 md:gap-4">
             {isOpen !== null && (
-              <Badge 
-                className={`hidden sm:flex items-center gap-1.5 ${isOpen ? "bg-green-500 hover:bg-green-600" : "bg-red-500 hover:bg-red-600"}`}
+              <div 
+                className={`hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-full border ${
+                  isOpen 
+                    ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400" 
+                    : "bg-red-500/10 border-red-500/30 text-red-600 dark:text-red-400"
+                }`}
                 data-testid="badge-open-status"
               >
-                <span className={`h-2 w-2 rounded-full ${isOpen ? "bg-green-200 animate-pulse" : "bg-red-200"}`} />
-                {isOpen ? t("open") : t("closed")}
-              </Badge>
+                <span className="relative flex h-2.5 w-2.5">
+                  {isOpen && (
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  )}
+                  <span className={`relative inline-flex rounded-full h-2.5 w-2.5 ${isOpen ? "bg-emerald-500" : "bg-red-500"}`} />
+                </span>
+                <span className="text-xs font-semibold tracking-wide uppercase">
+                  {isOpen ? t("open") : t("closed")}
+                </span>
+              </div>
             )}
             <LanguageSwitcher />
             
