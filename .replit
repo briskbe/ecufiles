@@ -32,7 +32,7 @@ localPort = 39973
 externalPort = 3001
 
 [[ports]]
-localPort = 40271
+localPort = 41007
 externalPort = 4200
 
 [env]

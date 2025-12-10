@@ -511,7 +511,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   </NavGroup>
 
                   <NavGroup label={t("navTools")} icon={<Wrench />}>
-                    <NavItem href="/tools/iframe" label={t("navIframe")} active={location === "/tools/iframe"} isChild testId="nav-tools-iframe" onNavigate={closeSidebar} />
+                    <NavItem href="/tools/iframe" label={t("navIframe")} icon={<Code2 className="h-4 w-4" />} active={location === "/tools/iframe"} isChild testId="nav-tools-iframe" onNavigate={closeSidebar} />
                     <NavItem href="/dtc-database" label={t("dtcDatabase")} icon={<AlertTriangle className="h-4 w-4" />} active={location === "/dtc-database"} isChild testId="nav-dtc-database" onNavigate={closeSidebar} />
                   </NavGroup>
 
