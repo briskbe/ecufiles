@@ -781,7 +781,7 @@ export default function NewFile() {
                   <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label>{t("vehicleMake")} *</Label>
+                        <Label>{t("vehicleMake")} <span className="text-red-500">*</span></Label>
                         <Popover open={makeComboOpen} onOpenChange={setMakeComboOpen}>
                           <PopoverTrigger asChild>
                             <Button
@@ -875,7 +875,7 @@ export default function NewFile() {
                         )}
                       </div>
                       <div className="space-y-2">
-                        <Label>{t("model")} *</Label>
+                        <Label>{t("model")} <span className="text-red-500">*</span></Label>
                         {vehicleMake === OTHER_VALUE ? (
                           <Input
                             placeholder={t("enterCustomValue")}
@@ -1131,7 +1131,7 @@ export default function NewFile() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label>{t("ecuType")}</Label>
+                        <Label>{t("ecuType")} <span className="text-red-500">*</span></Label>
                         {vehicleMake === OTHER_VALUE ? (
                           <Input
                             placeholder={t("enterCustomValue")}
@@ -1490,7 +1490,7 @@ export default function NewFile() {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-2">
-                  <Label className="text-base font-medium">{t("filesToModify")} *</Label>
+                  <Label className="text-base font-medium">{t("filesToModify")} <span className="text-red-500">*</span></Label>
                   <input
                     type="file"
                     ref={fileInputRef}
@@ -1698,7 +1698,7 @@ export default function NewFile() {
               </CardHeader>
               <CardContent className="space-y-6">
                 <div className="space-y-4">
-                  <Label className="text-base">{t("tuningStage")} *</Label>
+                  <Label className="text-base">{t("tuningStage")} <span className="text-red-500">*</span></Label>
                   <TooltipProvider>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                       {tuningGroups.map((group) => (
