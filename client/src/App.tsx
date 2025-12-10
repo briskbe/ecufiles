@@ -36,6 +36,7 @@ import AdminProfile from "@/pages/admin-profile";
 import AdminBilling from "@/pages/admin-billing";
 import AdminSubscriptions from "@/pages/admin-subscriptions";
 import PlaceholderPage from "@/pages/placeholder";
+import IframeLanding from "@/pages/iframe-landing";
 import Orders from "@/pages/orders";
 import OrderDetail from "@/pages/order-detail";
 import Tickets from "@/pages/tickets";
@@ -231,7 +232,7 @@ function Router() {
       
       <Route path="/tools/iframe">
         <RequireAuth>
-          <PlaceholderPage />
+          <IframeLanding />
         </RequireAuth>
       </Route>
       
