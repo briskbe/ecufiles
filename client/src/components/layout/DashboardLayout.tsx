@@ -449,7 +449,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
 
           {!isAdmin && (
-            <div className="px-4 pt-4">
+            <div className="px-4 pt-4 space-y-2">
               <Link href="/files/new" onClick={closeSidebar}>
                 <Button 
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium gap-2"
@@ -457,6 +457,16 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                 >
                   <Upload className="h-4 w-4" />
                   {t("navUploadNewFile")}
+                </Button>
+              </Link>
+              <Link href="/credits" onClick={closeSidebar}>
+                <Button 
+                  variant="secondary"
+                  className="w-full font-medium gap-2"
+                  data-testid="button-buy-credits-top"
+                >
+                  <ShoppingCart className="h-4 w-4" />
+                  {t("navBuyCredits")}
                 </Button>
               </Link>
             </div>
