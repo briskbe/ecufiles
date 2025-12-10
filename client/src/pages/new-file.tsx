@@ -937,7 +937,7 @@ export default function NewFile() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label>{t("generationYear")}</Label>
+                        <Label>{t("generationYear")} <span className="text-red-500">*</span></Label>
                         {vehicleMake === OTHER_VALUE ? (
                           <Input
                             placeholder={t("enterCustomValue")}
@@ -1023,7 +1023,7 @@ export default function NewFile() {
                         )}
                       </div>
                       <div className="space-y-2">
-                        <Label>{t("engine")}</Label>
+                        <Label>{t("engine")} <span className="text-red-500">*</span></Label>
                         {vehicleMake === OTHER_VALUE ? (
                           <Input
                             placeholder={t("enterCustomValue")}
@@ -1176,7 +1176,7 @@ export default function NewFile() {
                   onClick={() => setCurrentStep(1)} 
                   disabled={
                     !vehicleMake || 
-                    (vehicleMake === OTHER_VALUE ? (!customMake || !customModel) : !vehicleModel) ||
+                    (vehicleMake === OTHER_VALUE ? (!customMake || !customModel || !customGeneration || !customEngine) : (!vehicleModel || !vehicleGeneration || !engine)) ||
                     !ecuType ||
                     (ecuType === OTHER_VALUE && !customEcu)
                   }
