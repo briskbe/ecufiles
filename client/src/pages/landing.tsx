@@ -328,7 +328,7 @@ export default function LandingPage() {
         </div>
 
         {/* Content */}
-        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-24 pb-48 sm:pb-24">
           <div className="max-w-2xl text-left">
             {/* Rating */}
             {(heroConfig.showRating !== false) && (
