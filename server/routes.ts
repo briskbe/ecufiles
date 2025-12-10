@@ -4522,6 +4522,18 @@ Guidelines:
         monthlyPrice = monthlyPrice * (1 - pkg.annualDiscountPercent / 100);
       }
 
+      // VAT calculation based on company profile
+      // Belgian companies always pay VAT
+      // Non-Belgian with valid VAT number: reverse charge (no VAT)
+      // No VAT number: 21% VAT
+      const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+      const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+      const vatExempted = !isBelgian && hasValidVatNumber;
+      
+      const vatRate = vatExempted ? 0 : 0.21;
+      const vatAmount = monthlyPrice * vatRate;
+      const totalAmount = monthlyPrice + vatAmount;
+
       const startDate = new Date();
       const commitmentEndDate = new Date(startDate);
       commitmentEndDate.setMonth(commitmentEndDate.getMonth() + commitmentMonths);
@@ -4556,7 +4568,7 @@ Guidelines:
         const firstPayment = await mollieClient.payments.create({
           amount: {
             currency: "EUR",
-            value: monthlyPrice.toFixed(2),
+            value: totalAmount.toFixed(2),
           },
           customerId: mollieCustomerId,
           description: `${pkg.name} Subscription - First Payment`,
@@ -4567,7 +4579,10 @@ Guidelines:
             companyId: company.id.toString(),
             packageId: packageId.toString(),
             commitmentMonths: commitmentMonths.toString(),
-            monthlyPrice: monthlyPrice.toFixed(2),
+            monthlyPrice: totalAmount.toFixed(2),
+            subtotalPrice: monthlyPrice.toFixed(2),
+            vatAmount: vatAmount.toFixed(2),
+            vatExempted: vatExempted.toString(),
             creditsPerMonth: pkg.creditsPerMonth.toString(),
             startDate: startDate.toISOString(),
             nextBillingDate: nextBillingDate.toISOString(),
@@ -4781,6 +4796,15 @@ Guidelines:
       const priceDiff = newMonthlyPrice - currentMonthlyPrice;
       const proratedAmount = Math.max(0.01, (priceDiff / daysInPeriod) * daysRemaining);
 
+      // VAT calculation based on company profile
+      const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+      const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+      const vatExempted = !isBelgian && hasValidVatNumber;
+      
+      const vatRate = vatExempted ? 0 : 0.21;
+      const vatAmount = proratedAmount * vatRate;
+      const totalAmount = proratedAmount + vatAmount;
+
       const mollieApiKey = process.env.MOLLIE_API_KEY;
       if (mollieApiKey && (company as any).mollieCustomerId) {
         const mollieClient = createMollieClient({ apiKey: mollieApiKey });
@@ -4798,7 +4822,7 @@ Guidelines:
         const payment = await mollieClient.payments.create({
           amount: {
             currency: "EUR",
-            value: proratedAmount.toFixed(2),
+            value: totalAmount.toFixed(2),
           },
           customerId: (company as any).mollieCustomerId,
           description: `Upgrade to ${newPackage.name} - Prorated Amount`,
@@ -4809,6 +4833,9 @@ Guidelines:
             packageId: packageId.toString(),
             currentSubscriptionId: currentSubscription.id.toString(),
             type: "subscription_upgrade",
+            subtotalPrice: proratedAmount.toFixed(2),
+            vatAmount: vatAmount.toFixed(2),
+            vatExempted: vatExempted.toString(),
             ...(commitmentMonths ? { commitmentMonths: commitmentMonths.toString() } : {}),
           },
         });
