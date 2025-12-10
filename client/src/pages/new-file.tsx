@@ -1218,7 +1218,7 @@ export default function NewFile() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>{t("year")}</Label>
+                    <Label>{t("year")} <span className="text-red-500">*</span></Label>
                     <Popover open={yearComboOpen} onOpenChange={setYearComboOpen}>
                       <PopoverTrigger asChild>
                         <Button
@@ -1267,7 +1267,7 @@ export default function NewFile() {
                     </Popover>
                   </div>
                   <div className="space-y-2">
-                    <Label>{t("gearboxType")}</Label>
+                    <Label>{t("gearboxType")} <span className="text-red-500">*</span></Label>
                     <Select value={gearbox} onValueChange={setGearbox}>
                       <SelectTrigger data-testid="select-gearbox">
                         <SelectValue placeholder={t("selectGearbox")} />
@@ -1366,7 +1366,7 @@ export default function NewFile() {
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="space-y-2">
-                  <Label>{t("readMethodLabel")}</Label>
+                  <Label>{t("readMethodLabel")} <span className="text-red-500">*</span></Label>
                   <Popover open={readMethodComboOpen} onOpenChange={setReadMethodComboOpen}>
                     <PopoverTrigger asChild>
                       <Button
@@ -1639,7 +1639,7 @@ export default function NewFile() {
               <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>{t("timeframe")}</Label>
+                    <Label>{t("timeframe")} <span className="text-red-500">*</span></Label>
                     <Select value={serviceTimeframe} onValueChange={setServiceTimeframe}>
                       <SelectTrigger data-testid="select-timeframe">
                         <SelectValue placeholder={t("selectTimeframe")} />
@@ -1652,7 +1652,7 @@ export default function NewFile() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>{t("onDyno")}</Label>
+                    <Label>{t("onDyno")} <span className="text-red-500">*</span></Label>
                     <Select value={onDyno} onValueChange={setOnDyno}>
                       <SelectTrigger data-testid="select-on-dyno">
                         <SelectValue placeholder={t("selectOnDyno")} />
