@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -543,6 +544,14 @@ export default function AdminCompanyDetail() {
           <Button variant="ghost" size="icon" onClick={() => navigate("/admin/companies")} data-testid="button-back">
             <ArrowLeft className="h-5 w-5" />
           </Button>
+          {company.profilePicture ? (
+            <Avatar className="h-14 w-14 border-2 border-primary/20">
+              <AvatarImage src={company.profilePicture} alt={company.name || `${company.firstName} ${company.lastName}`} />
+              <AvatarFallback className="text-lg font-semibold bg-primary/10 text-primary">
+                {(company.name || `${company.firstName} ${company.lastName}`).split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)}
+              </AvatarFallback>
+            </Avatar>
+          ) : null}
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl md:text-3xl font-bold" data-testid="page-title">
