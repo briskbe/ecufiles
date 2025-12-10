@@ -448,6 +448,20 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             </Button>
           </div>
 
+          {!isAdmin && (
+            <div className="px-4 pt-4">
+              <Link href="/files/new" onClick={closeSidebar}>
+                <Button 
+                  className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium gap-2"
+                  data-testid="button-upload-new-file-top"
+                >
+                  <Upload className="h-4 w-4" />
+                  {t("navUploadNewFile")}
+                </Button>
+              </Link>
+            </div>
+          )}
+
           <ScrollArea className="flex-1 py-6 px-4">
             <nav className="space-y-1">
               {isAdmin ? (
@@ -480,7 +494,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   </NavGroup>
 
                   <NavGroup label={t("navFileservice")} icon={<FileCode />}>
-                    <NavItem href="/files/new" label={t("navUploadNewFile")} icon={<Upload className="h-4 w-4" />} active={location === "/files/new"} isChild testId="nav-upload-file" onNavigate={closeSidebar} />
                     <NavItem href="/files" label={t("navHistory")} icon={<History className="h-4 w-4" />} active={location === "/files"} isChild testId="nav-file-history" onNavigate={closeSidebar} badgeCount={completedOrdersCount} />
                     <NavItem href="/database" label={t("navOriginalFiles")} icon={<Database className="h-4 w-4" />} active={location === "/database"} isChild testId="nav-original-files" onNavigate={closeSidebar} />
                   </NavGroup>
