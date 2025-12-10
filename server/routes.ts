@@ -559,6 +559,80 @@ export async function registerRoutes(
     }
   });
 
+  // iFrame Subscription Purchase - €349/year
+  app.post("/api/iframe/purchase", isAuthenticated, async (req, res) => {
+    try {
+      const mollieApiKey = process.env.MOLLIE_API_KEY;
+      if (!mollieApiKey) {
+        return res.status(500).json({ message: "Payment system not configured" });
+      }
+
+      const company = await storage.getCompany(req.user!.id);
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+
+      // iFrame subscription price: €349/year (excl. VAT)
+      const basePrice = 349;
+      
+      // VAT calculation based on company profile
+      const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+      const hasVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+      const isVatExempted = !isBelgian && hasVatNumber;
+      
+      const vatRate = isVatExempted ? 0 : 0.21;
+      const vatAmount = basePrice * vatRate;
+      const totalAmount = basePrice + vatAmount;
+
+      // Create Mollie payment
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+      
+      let baseUrl = "http://localhost:5000";
+      const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+      
+      if (isProduction && process.env.REPLIT_DOMAINS) {
+        const domains = process.env.REPLIT_DOMAINS.split(',');
+        const primaryDomain = domains.find(d => d.includes('.replit.app')) || domains[0];
+        if (primaryDomain) {
+          baseUrl = `https://${primaryDomain}`;
+        }
+      } else if (!isProduction && process.env.REPLIT_DEV_DOMAIN) {
+        baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+      }
+
+      const payment = await mollieClient.payments.create({
+        amount: {
+          currency: "EUR",
+          value: totalAmount.toFixed(2),
+        },
+        description: "iFrame Subscription 1 year - HP Chiptuningfiles",
+        redirectUrl: `${baseUrl}/tools/iframe?purchase=success`,
+        webhookUrl: `${baseUrl}/api/payments/webhook`,
+        metadata: {
+          type: "iframe_subscription",
+          companyId: company.id.toString(),
+          basePrice: basePrice.toString(),
+          vatAmount: vatAmount.toFixed(2),
+          totalAmount: totalAmount.toFixed(2),
+        },
+      });
+
+      // Store pending payment (using credits=0 for iFrame subscription)
+      await storage.createPendingPayment({
+        molliePaymentId: payment.id,
+        companyId: company.id,
+        credits: 0,
+        amountEuros: totalAmount.toFixed(2),
+        status: "pending",
+      });
+
+      res.json({ redirectUrl: payment.getCheckoutUrl() });
+    } catch (error: any) {
+      console.error("iFrame purchase error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/files", isAuthenticated, async (req, res) => {
     try {
       const orders = await storage.getCompanyFileOrders(req.user!.id);
@@ -3040,6 +3114,52 @@ export async function registerRoutes(
               admin.id
             ).catch(err => console.error("[EMAIL ERROR] Failed to send credit_purchase_admin email:", err));
           }
+        }
+      }
+      
+      // Handle iFrame subscription payment
+      if (payment.status === "paid") {
+        const metadata = payment.metadata as Record<string, string> | null;
+        const paymentType = metadata?.type;
+        
+        if (paymentType === "iframe_subscription") {
+          const companyId = parseInt(metadata!.companyId);
+          const totalAmount = metadata!.totalAmount;
+          
+          // Update pending payment status
+          await storage.updatePendingPaymentStatus(id, "processed");
+          
+          const company = await storage.getCompany(companyId);
+          if (company) {
+            // Create notification for customer
+            await storage.createNotification({
+              companyId,
+              title: "iFrame Subscription Purchased",
+              message: "Your iFrame subscription has been purchased successfully. Our engineers will contact you within 24 hours to set up your iFrame access.",
+              type: "payment",
+              isRead: false,
+            });
+            
+            // Send notification email to admins about the iFrame purchase
+            const allAdmins = await storage.getAllCompanies();
+            for (const admin of allAdmins.filter(c => c.isAdmin)) {
+              sendTemplatedEmail(
+                "iframe_purchase_admin",
+                admin.email,
+                admin.name || admin.email,
+                {
+                  customerName: company.name || company.firstName || "Customer",
+                  customerEmail: company.email,
+                  amount: totalAmount,
+                },
+                admin.preferredLanguage || "en"
+              ).catch(err => console.error("[EMAIL ERROR] Failed to send iframe_purchase_admin email:", err));
+            }
+            
+            console.log(`iFrame subscription purchased by company ${companyId} for €${totalAmount}`);
+          }
+          
+          return res.status(200).send("OK");
         }
       }
       

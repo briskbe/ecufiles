@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
+import { useMutation } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useI18n } from "@/lib/i18n";
+import { apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
 import {
   Globe,
   Settings,
@@ -14,6 +19,7 @@ import {
   Palette,
   MessageSquare,
   Check,
+  CheckCircle,
   Car,
   Zap,
   Code,
@@ -25,6 +31,7 @@ import {
   Shield,
   Rocket,
   Star,
+  Loader2,
 } from "lucide-react";
 
 const AnimatedCounter = ({ end, duration = 2, suffix = "" }: { end: number; duration?: number; suffix?: string }) => {
@@ -143,6 +150,8 @@ const USPSection = ({
 
 export default function IframeLanding() {
   const { t } = useI18n();
+  const { toast } = useToast();
+  const [location] = useLocation();
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -151,10 +160,53 @@ export default function IframeLanding() {
   const heroOpacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
   const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.95]);
   const [isDemoLight, setIsDemoLight] = useState(false);
+  
+  // Check for success message from payment redirect
+  const showSuccess = typeof window !== 'undefined' && window.location.search.includes('purchase=success');
+
+  // Purchase mutation
+  const purchaseMutation = useMutation({
+    mutationFn: async () => {
+      const response = await apiRequest("POST", "/api/iframe/purchase");
+      return response.json();
+    },
+    onSuccess: (data) => {
+      if (data.redirectUrl) {
+        window.location.href = data.redirectUrl;
+      }
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Purchase Failed",
+        description: error.message || "Failed to initiate purchase. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const handlePurchase = () => {
+    purchaseMutation.mutate();
+  };
 
   return (
     <DashboardLayout>
       <div className="min-h-screen">
+        {/* Success Message */}
+        {showSuccess && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="max-w-4xl mx-auto px-4 pt-8"
+          >
+            <Alert className="bg-green-500/10 border-green-500/50">
+              <CheckCircle className="h-5 w-5 text-green-500" />
+              <AlertTitle className="text-green-500 font-semibold">iFrame License Purchased Successfully!</AlertTitle>
+              <AlertDescription className="text-green-400/90">
+                Thank you for your purchase! Our engineers will contact you within 24 hours to set up your iFrame access and provide you with your unique integration code.
+              </AlertDescription>
+            </Alert>
+          </motion.div>
+        )}
         {/* Hero Section */}
         <motion.section
           ref={heroRef}
@@ -506,9 +558,24 @@ export default function IframeLanding() {
                   </div>
 
                   <div className="pt-4">
-                    <Button size="lg" className="w-full text-lg gap-2 group" data-testid="button-purchase-now">
-                      Purchase Now
-                      <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                    <Button 
+                      size="lg" 
+                      className="w-full text-lg gap-2 group" 
+                      data-testid="button-purchase-now"
+                      onClick={handlePurchase}
+                      disabled={purchaseMutation.isPending}
+                    >
+                      {purchaseMutation.isPending ? (
+                        <>
+                          <Loader2 className="h-5 w-5 animate-spin" />
+                          Processing...
+                        </>
+                      ) : (
+                        <>
+                          Purchase Now
+                          <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                        </>
+                      )}
                     </Button>
                   </div>
 
