@@ -30,8 +30,21 @@ type VehicleDetails = {
   originalHp: number | null;
   stage1Hp: number | null;
   stage2Hp: number | null;
+  originalNm: number | null;
+  stage1Nm: number | null;
+  stage2Nm: number | null;
   isTurbo: boolean;
   available: boolean;
+  fuelType: string | null;
+  cylinderContent: string | null;
+  engineEcu: string | null;
+  gearboxEcu: string | null;
+  compressionRatio: string | null;
+  boreStroke: string | null;
+  turboType: string | null;
+  engineNumber: string | null;
+  readMethods: string | null;
+  additionalOptions: string | null;
 };
 
 type VehicleData = {
@@ -2104,8 +2117,13 @@ export default function NewFile() {
             </div>
           ) : vehicleDetails ? (
             <div className="space-y-6">
+              {/* Power (HP) Section */}
               {vehicleDetails.originalHp && (
                 <div className="space-y-4">
+                  <h4 className="font-semibold flex items-center gap-2 text-sm uppercase tracking-wide text-muted-foreground">
+                    <Zap className="h-4 w-4" />
+                    {t("power") || "Power"}
+                  </h4>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <Card className="border-white/20 bg-white/5">
                       <CardHeader className="pb-2">
@@ -2116,6 +2134,9 @@ export default function NewFile() {
                       </CardHeader>
                       <CardContent>
                         <div className="text-2xl font-bold">{vehicleDetails.originalHp} hp</div>
+                        {vehicleDetails.originalNm && (
+                          <div className="text-sm text-muted-foreground">{vehicleDetails.originalNm} Nm</div>
+                        )}
                       </CardContent>
                     </Card>
 
@@ -2132,6 +2153,11 @@ export default function NewFile() {
                           <div className="text-sm text-green-500 font-medium">
                             +{vehicleDetails.stage1Hp - vehicleDetails.originalHp} hp
                           </div>
+                          {vehicleDetails.stage1Nm && vehicleDetails.originalNm && (
+                            <div className="text-sm text-muted-foreground mt-1">
+                              {vehicleDetails.stage1Nm} Nm <span className="text-green-500">(+{vehicleDetails.stage1Nm - vehicleDetails.originalNm} Nm)</span>
+                            </div>
+                          )}
                         </CardContent>
                       </Card>
                     )}
@@ -2149,6 +2175,11 @@ export default function NewFile() {
                           <div className="text-sm text-green-500 font-medium">
                             +{vehicleDetails.stage2Hp - vehicleDetails.originalHp} hp
                           </div>
+                          {vehicleDetails.stage2Nm && vehicleDetails.originalNm && (
+                            <div className="text-sm text-muted-foreground mt-1">
+                              {vehicleDetails.stage2Nm} Nm <span className="text-green-500">(+{vehicleDetails.stage2Nm - vehicleDetails.originalNm} Nm)</span>
+                            </div>
+                          )}
                         </CardContent>
                       </Card>
                     )}
@@ -2156,8 +2187,9 @@ export default function NewFile() {
                 </div>
               )}
 
+              {/* Technical Details Section */}
               <div className="space-y-4">
-                <h4 className="font-semibold flex items-center gap-2">
+                <h4 className="font-semibold flex items-center gap-2 text-sm uppercase tracking-wide text-muted-foreground">
                   <Cpu className="h-4 w-4" />
                   {t("technicalDetails")}
                 </h4>
@@ -2169,15 +2201,105 @@ export default function NewFile() {
                       <span className="font-medium">{vehicleDetails.ecuTypes.join(", ")}</span>
                     </div>
                   )}
+                  {vehicleDetails.engineEcu && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Cpu className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("engineEcu") || "Engine ECU"}:</span>
+                      <span className="font-medium">{vehicleDetails.engineEcu}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.gearboxEcu && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Settings className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("gearboxEcu") || "Gearbox ECU"}:</span>
+                      <span className="font-medium">{vehicleDetails.gearboxEcu}</span>
+                    </div>
+                  )}
                   {vehicleDetails.isTurbo !== undefined && (
                     <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
                       <Settings className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">Engine Type:</span>
+                      <span className="text-muted-foreground">{t("engineType") || "Engine Type"}:</span>
                       <span className="font-medium">{vehicleDetails.isTurbo ? "Turbocharged" : "Naturally Aspirated"}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.fuelType && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Fuel className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("fuelType")}:</span>
+                      <span className="font-medium">{vehicleDetails.fuelType}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.turboType && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Zap className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("turboType") || "Turbo Type"}:</span>
+                      <span className="font-medium">{vehicleDetails.turboType}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.cylinderContent && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Settings className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("cylinderContent") || "Displacement"}:</span>
+                      <span className="font-medium">{vehicleDetails.cylinderContent}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.compressionRatio && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Gauge className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("compressionRatio") || "Compression Ratio"}:</span>
+                      <span className="font-medium">{vehicleDetails.compressionRatio}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.boreStroke && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Settings className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("boreStroke") || "Bore x Stroke"}:</span>
+                      <span className="font-medium">{vehicleDetails.boreStroke}</span>
+                    </div>
+                  )}
+                  {vehicleDetails.engineNumber && (
+                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
+                      <Cpu className="h-4 w-4 text-muted-foreground" />
+                      <span className="text-muted-foreground">{t("engineNumber") || "Engine Number"}:</span>
+                      <span className="font-medium">{vehicleDetails.engineNumber}</span>
                     </div>
                   )}
                 </div>
               </div>
+
+              {/* Read Methods / Tools Section */}
+              {vehicleDetails.readMethods && (
+                <div className="space-y-4">
+                  <h4 className="font-semibold flex items-center gap-2 text-sm uppercase tracking-wide text-muted-foreground">
+                    <Settings className="h-4 w-4" />
+                    {t("readMethods") || "Read Methods / Tools"}
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {vehicleDetails.readMethods.split(';').filter(m => m.trim()).map((method, idx) => (
+                      <span key={idx} className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium">
+                        {method.trim()}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Additional Options Section */}
+              {vehicleDetails.additionalOptions && (
+                <div className="space-y-4">
+                  <h4 className="font-semibold flex items-center gap-2 text-sm uppercase tracking-wide text-muted-foreground">
+                    <Settings className="h-4 w-4" />
+                    {t("availableOptions") || "Available Options"}
+                  </h4>
+                  <div className="flex flex-wrap gap-2">
+                    {vehicleDetails.additionalOptions.split(';').filter(o => o.trim()).map((option, idx) => (
+                      <span key={idx} className="px-3 py-1 bg-orange-500/10 text-orange-400 rounded-full text-sm font-medium">
+                        {option.trim()}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="text-center py-8 text-muted-foreground">

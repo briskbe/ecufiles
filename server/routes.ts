@@ -2139,12 +2139,47 @@ export async function registerRoutes(
       
       const ecuTypes = rawData[make as string]?.[model as string]?.[generation as string]?.[engine as string] || [];
       
+      // Get detailed data from vehicle-details.json
+      const detailsPath = path.join(process.cwd(), "server", "vehicle-details.json");
+      let detailedInfo: any = null;
+      try {
+        const detailsData = JSON.parse(fs.readFileSync(detailsPath, "utf-8"));
+        detailedInfo = detailsData[make as string]?.[model as string]?.[generation as string]?.[engine as string];
+      } catch (e) {
+        // Detailed data not available
+      }
+      
       // Parse engine string to extract power info
       const engineStr = engine as string;
       const hpMatch = engineStr.match(/(\d+)\s*hp/i);
-      const originalHp = hpMatch ? parseInt(hpMatch[1]) : null;
+      let originalHp = hpMatch ? parseInt(hpMatch[1]) : null;
       
-      // Estimate stage 1 gains (typically 15-25% for turbo, 5-10% for NA)
+      // Use detailed data if available
+      if (detailedInfo?.bhpStandard) {
+        const bhpMatch = detailedInfo.bhpStandard.match(/(\d+)/);
+        if (bhpMatch) originalHp = parseInt(bhpMatch[1]);
+      }
+      
+      // Parse stage 1 HP from detailed data
+      let stage1Hp: number | null = null;
+      if (detailedInfo?.bhpTuned) {
+        const tunedMatch = detailedInfo.bhpTuned.match(/(\d+)/);
+        if (tunedMatch) stage1Hp = parseInt(tunedMatch[1]);
+      }
+      
+      // Parse torque values
+      let originalNm: number | null = null;
+      let stage1Nm: number | null = null;
+      if (detailedInfo?.torqueStandard) {
+        const nmMatch = detailedInfo.torqueStandard.match(/(\d+)/);
+        if (nmMatch) originalNm = parseInt(nmMatch[1]);
+      }
+      if (detailedInfo?.torqueTuned) {
+        const nmMatch = detailedInfo.torqueTuned.match(/(\d+)/);
+        if (nmMatch) stage1Nm = parseInt(nmMatch[1]);
+      }
+      
+      // Estimate stage 1/2 gains if not in detailed data
       const isTurbo = engineStr.toLowerCase().includes('t ') || 
                       engineStr.toLowerCase().includes('tdi') || 
                       engineStr.toLowerCase().includes('tsi') ||
@@ -2152,8 +2187,13 @@ export async function registerRoutes(
                       engineStr.toLowerCase().includes('turbo') ||
                       engineStr.toLowerCase().includes('d ');
       
-      const stage1Gain = originalHp ? Math.round(originalHp * (isTurbo ? 0.20 : 0.08)) : null;
-      const stage2Gain = originalHp ? Math.round(originalHp * (isTurbo ? 0.35 : 0.12)) : null;
+      if (!stage1Hp && originalHp) {
+        const stage1Gain = Math.round(originalHp * (isTurbo ? 0.20 : 0.08));
+        stage1Hp = originalHp + stage1Gain;
+      }
+      
+      const stage2Hp = originalHp ? originalHp + Math.round(originalHp * (isTurbo ? 0.35 : 0.12)) : null;
+      const stage2Nm = originalNm ? originalNm + Math.round(originalNm * (isTurbo ? 0.40 : 0.15)) : null;
       
       res.json({
         make,
@@ -2162,10 +2202,24 @@ export async function registerRoutes(
         engine,
         ecuTypes,
         originalHp,
-        stage1Hp: originalHp && stage1Gain ? originalHp + stage1Gain : null,
-        stage2Hp: originalHp && stage2Gain ? originalHp + stage2Gain : null,
+        stage1Hp,
+        stage2Hp,
+        originalNm,
+        stage1Nm,
+        stage2Nm,
         isTurbo,
-        available: true
+        available: true,
+        // Additional detailed info from database
+        fuelType: detailedInfo?.fuelType || null,
+        cylinderContent: detailedInfo?.cylinderContent || null,
+        engineEcu: detailedInfo?.engineEcu || null,
+        gearboxEcu: detailedInfo?.gearboxEcu || null,
+        compressionRatio: detailedInfo?.compressionRatio || null,
+        boreStroke: detailedInfo?.boreStroke || null,
+        turboType: detailedInfo?.turboType || null,
+        engineNumber: detailedInfo?.engineNumber || null,
+        readMethods: detailedInfo?.readMethods || null,
+        additionalOptions: detailedInfo?.additionalOptions || null
       });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
