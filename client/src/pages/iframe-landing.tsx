@@ -24,6 +24,7 @@ import {
   Layers,
   Shield,
   Rocket,
+  Star,
 } from "lucide-react";
 
 const AnimatedCounter = ({ end, duration = 2, suffix = "" }: { end: number; duration?: number; suffix?: string }) => {
@@ -513,38 +514,121 @@ export default function IframeLanding() {
           </div>
         </section>
 
-        {/* CTA Section */}
-        <section className="py-20">
+        {/* Pricing Section with FOMO */}
+        <section className="py-20 bg-gradient-to-b from-background to-muted/30">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              className="text-center mb-12"
+            >
+              <Badge variant="destructive" className="mb-4 animate-pulse">
+                <Zap className="h-4 w-4 mr-2" />
+                Limited Time Offer - 73% OFF
+              </Badge>
+              <h2 className="text-3xl lg:text-5xl font-bold mb-4">
+                Get Started Today
+              </h2>
+              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
+                Join 500+ tuning professionals already using our iFrame to grow their business
+              </p>
+            </motion.div>
+
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
               whileInView={{ opacity: 1, scale: 1 }}
               viewport={{ once: true }}
-              className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-primary/20 via-primary/10 to-transparent border border-primary/30 p-8 lg:p-16"
+              className="max-w-lg mx-auto"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-transparent to-primary/10 animate-pulse" style={{ animationDuration: "3s" }} />
-              <div className="relative text-center space-y-6">
-                <h2 className="text-3xl lg:text-5xl font-bold">
-                  Ready to Supercharge Your Website?
-                </h2>
-                <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                  Join hundreds of tuning companies already using our iFrame database 
-                  to provide a premium experience to their customers.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-4 justify-center pt-4">
-                  <Button size="lg" className="text-lg px-8 gap-2" data-testid="button-get-started">
-                    Get Started Today
-                    <ArrowRight className="h-5 w-5" />
-                  </Button>
-                  <Button size="lg" variant="outline" className="text-lg px-8 gap-2" data-testid="button-schedule-demo">
-                    <Play className="h-5 w-5" />
-                    Schedule a Demo
-                  </Button>
+              <Card className="relative overflow-hidden border-2 border-primary shadow-2xl shadow-primary/20">
+                <div className="absolute top-0 right-0 bg-red-500 text-white px-4 py-1 text-sm font-bold transform rotate-0 origin-top-right">
+                  BEST VALUE
                 </div>
-                <p className="text-sm text-muted-foreground">
-                  No credit card required • Free trial available • Cancel anytime
-                </p>
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
+                <CardContent className="relative p-8 text-center space-y-6">
+                  <div>
+                    <p className="text-sm text-muted-foreground mb-2">Annual License</p>
+                    <div className="flex items-center justify-center gap-3">
+                      <span className="text-2xl text-muted-foreground line-through">€1.299</span>
+                      <span className="text-5xl lg:text-6xl font-bold text-primary">€349</span>
+                      <span className="text-muted-foreground">/year</span>
+                    </div>
+                    <p className="text-sm text-green-500 mt-2 font-medium">You save €950 per year!</p>
+                  </div>
+
+                  <div className="space-y-3 text-left">
+                    {[
+                      "Full access to 30,000+ car specifications",
+                      "8+ languages included",
+                      "Light & dark mode support",
+                      "Custom branding & logo upload",
+                      "Management portal access",
+                      "Priority email support",
+                      "Regular database updates",
+                      "No hidden fees"
+                    ].map((feature, i) => (
+                      <div key={i} className="flex items-center gap-3">
+                        <div className="h-5 w-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
+                          <Check className="h-3 w-3 text-green-500" />
+                        </div>
+                        <span className="text-sm">{feature}</span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="space-y-3 pt-4">
+                    <Button size="lg" className="w-full text-lg gap-2 group" data-testid="button-get-started">
+                      Get Started Today
+                      <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                    <Button size="lg" variant="outline" className="w-full text-lg gap-2" data-testid="button-schedule-demo">
+                      <Play className="h-5 w-5" />
+                      Schedule a Demo
+                    </Button>
+                  </div>
+
+                  <p className="text-xs text-muted-foreground">
+                    Secure payment • Instant access • Cancel anytime
+                  </p>
+                </CardContent>
+              </Card>
+            </motion.div>
+
+            {/* FOMO Elements */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.2 }}
+              className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-6 text-sm"
+            >
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400">
+                <div className="h-2 w-2 rounded-full bg-orange-500 animate-pulse" />
+                <span>Only 7 spots left at this price</span>
               </div>
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 border border-green-500/30 text-green-400">
+                <Shield className="h-4 w-4" />
+                <span>30-day money-back guarantee</span>
+              </div>
+            </motion.div>
+
+            {/* Social Proof */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ delay: 0.3 }}
+              className="mt-8 text-center"
+            >
+              <div className="flex items-center justify-center gap-2 mb-2">
+                {[1,2,3,4,5].map(i => (
+                  <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
+                ))}
+              </div>
+              <p className="text-muted-foreground text-sm">
+                Rated 4.9/5 by 200+ tuning professionals
+              </p>
             </motion.div>
           </div>
         </section>
