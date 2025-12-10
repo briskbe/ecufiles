@@ -204,21 +204,6 @@ export default function IframeLanding() {
                 into your website with just a few lines of code. Fully customizable, multi-language support.
               </motion.p>
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.6, delay: 0.3 }}
-                className="flex flex-col sm:flex-row gap-4 justify-center"
-              >
-                <Button size="lg" className="text-lg px-8 gap-2 group" data-testid="button-try-demo">
-                  <Play className="h-5 w-5 group-hover:scale-110 transition-transform" />
-                  Try Our Demo
-                </Button>
-                <Button size="lg" variant="outline" className="text-lg px-8 gap-2" data-testid="button-contact-sales">
-                  <MessageSquare className="h-5 w-5" />
-                  Contact Sales
-                </Button>
-              </motion.div>
             </div>
 
             {/* Demo Preview Card */}
@@ -577,14 +562,10 @@ export default function IframeLanding() {
                     ))}
                   </div>
 
-                  <div className="space-y-3 pt-4">
-                    <Button size="lg" className="w-full text-lg gap-2 group" data-testid="button-get-started">
-                      Get Started Today
+                  <div className="pt-4">
+                    <Button size="lg" className="w-full text-lg gap-2 group" data-testid="button-purchase-now">
+                      Purchase Now
                       <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
-                    </Button>
-                    <Button size="lg" variant="outline" className="w-full text-lg gap-2" data-testid="button-schedule-demo">
-                      <Play className="h-5 w-5" />
-                      Schedule a Demo
                     </Button>
                   </div>
 
