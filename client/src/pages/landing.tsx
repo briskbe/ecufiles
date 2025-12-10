@@ -363,17 +363,17 @@ export default function LandingPage() {
                   <Link href="/auth" asChild>
                     <Button 
                       variant="outline"
-                      className="border-white/30 text-white hover:bg-white/10 hover:border-white/50 px-6 py-2.5 text-sm font-semibold"
+                      className="w-full sm:w-auto border-white/30 text-white hover:bg-white/10 hover:border-white/50 px-6 py-2.5 text-sm font-semibold"
                       data-testid="button-signin-hero"
                     >
                       {heroConfig.ctaButtonText || t("signIn")}
                     </Button>
                   </Link>
-                  <div className="relative group">
+                  <div className="relative group w-full sm:w-auto">
                     <div className="absolute -inset-1 bg-gradient-to-r from-primary via-orange-500 to-primary rounded-lg blur opacity-60 group-hover:opacity-100 animate-pulse transition duration-300" />
                     <Link href="/auth?register=true" asChild>
                       <Button 
-                        className="relative bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black px-6 py-2.5 text-sm font-bold shadow-lg shadow-primary/30"
+                        className="relative w-full sm:w-auto bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black px-6 py-2.5 text-sm font-bold shadow-lg shadow-primary/30"
                         data-testid="button-buy-tuning-hero"
                       >
                         {heroConfig.ctaButton2Text || "Buy Tuning Files"}
