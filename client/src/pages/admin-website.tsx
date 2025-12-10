@@ -34,7 +34,8 @@ import {
   ExternalLink,
   LayoutTemplate,
   FileText,
-  MessageSquare
+  MessageSquare,
+  Check
 } from "lucide-react";
 
 interface BlockConfig {
@@ -97,15 +98,49 @@ export default function AdminWebsite() {
     { id: "auth", name: "Login/Register", icon: <Users className="h-4 w-4" /> },
   ];
 
-  const blocks: BlockConfig[] = [
-    { id: "hero", name: "Hero Section", type: "hero", enabled: true, order: 1 },
-    { id: "vehicle-selector", name: "Vehicle Selector", type: "selector", enabled: true, order: 2 },
-    { id: "features", name: "Features", type: "features", enabled: true, order: 3 },
-    { id: "testimonials", name: "Testimonials", type: "testimonials", enabled: true, order: 4 },
-    { id: "pricing", name: "Pricing", type: "pricing", enabled: true, order: 5 },
-    { id: "contact", name: "Contact", type: "contact", enabled: true, order: 6 },
-    { id: "footer", name: "Footer", type: "footer", enabled: true, order: 7 },
+  const landingBlocks: BlockConfig[] = [
+    { id: "top-bar", name: "Top Utility Bar", type: "utility", enabled: true, order: 1 },
+    { id: "navigation", name: "Main Navigation", type: "nav", enabled: true, order: 2 },
+    { id: "hero", name: "Hero Section", type: "hero", enabled: true, order: 3 },
+    { id: "vehicle-selector", name: "Vehicle Selector", type: "selector", enabled: true, order: 4 },
+    { id: "feature-badges", name: "Feature Badges", type: "features", enabled: true, order: 5 },
   ];
+
+  const vehicleBlocks: BlockConfig[] = [
+    { id: "v-top-bar", name: "Top Utility Bar", type: "utility", enabled: true, order: 1 },
+    { id: "v-navigation", name: "Main Navigation", type: "nav", enabled: true, order: 2 },
+    { id: "v-background", name: "Animated Background", type: "background", enabled: true, order: 3 },
+    { id: "v-header", name: "Vehicle Info Header", type: "header", enabled: true, order: 4 },
+    { id: "v-stages", name: "Tuning Stages Cards", type: "cards", enabled: true, order: 5 },
+    { id: "v-specs", name: "Technical Specifications", type: "specs", enabled: true, order: 6 },
+    { id: "v-methods", name: "Read Methods & Options", type: "list", enabled: true, order: 7 },
+    { id: "v-cta", name: "Call to Action", type: "cta", enabled: true, order: 8 },
+  ];
+
+  const authBlocks: BlockConfig[] = [
+    { id: "a-background", name: "Background Image", type: "background", enabled: true, order: 1 },
+    { id: "a-logo", name: "Logo & Branding", type: "branding", enabled: true, order: 2 },
+    { id: "a-login", name: "Login Form", type: "form", enabled: true, order: 3 },
+    { id: "a-register", name: "Registration Form", type: "form", enabled: true, order: 4 },
+    { id: "a-customer-type", name: "Customer Type Selection", type: "selector", enabled: true, order: 5 },
+    { id: "a-address", name: "Address Fields", type: "form", enabled: true, order: 6 },
+    { id: "a-terms", name: "Terms & Conditions", type: "text", enabled: true, order: 7 },
+  ];
+
+  const getBlocksForPage = () => {
+    switch (selectedPage) {
+      case "landing":
+        return landingBlocks;
+      case "vehicle":
+        return vehicleBlocks;
+      case "auth":
+        return authBlocks;
+      default:
+        return landingBlocks;
+    }
+  };
+
+  const blocks = getBlocksForPage();
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -406,40 +441,382 @@ export default function AdminWebsite() {
           </div>
         );
 
-      case "contact":
+      case "top-bar":
+      case "v-top-bar":
         return (
           <div className="space-y-6">
-            <div>
-              <Label htmlFor="whatsapp-number">WhatsApp Number</Label>
-              <Input
-                id="whatsapp-number"
-                value={contactConfig.whatsappNumber}
-                onChange={(e) => setContactConfig({ ...contactConfig, whatsappNumber: e.target.value })}
-                className="mt-1.5"
-                data-testid="input-whatsapp-number"
-              />
+            <div className="space-y-4">
+              <h4 className="font-medium">WhatsApp Contact</h4>
+              <div>
+                <Label htmlFor="whatsapp-number">WhatsApp Number</Label>
+                <Input
+                  id="whatsapp-number"
+                  value={contactConfig.whatsappNumber}
+                  onChange={(e) => setContactConfig({ ...contactConfig, whatsappNumber: e.target.value })}
+                  className="mt-1.5"
+                  data-testid="input-whatsapp-number"
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="show-online-status">Show Online Status</Label>
+                <Switch
+                  id="show-online-status"
+                  checked={contactConfig.showOnlineStatus}
+                  onCheckedChange={(checked) => setContactConfig({ ...contactConfig, showOnlineStatus: checked })}
+                  data-testid="switch-online-status"
+                />
+              </div>
             </div>
-
-            <div className="flex items-center justify-between">
-              <Label htmlFor="show-online-status">Show Online Status</Label>
-              <Switch
-                id="show-online-status"
-                checked={contactConfig.showOnlineStatus}
-                onCheckedChange={(checked) => setContactConfig({ ...contactConfig, showOnlineStatus: checked })}
-                data-testid="switch-online-status"
-              />
+            <Separator />
+            <div className="space-y-4">
+              <h4 className="font-medium">Language Selector</h4>
+              <div className="flex items-center justify-between">
+                <Label>Show Language Selector</Label>
+                <Switch checked={true} data-testid="switch-show-lang" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Show "Website for Tuners" Text</Label>
+                <Switch checked={true} data-testid="switch-show-tuners-text" />
+              </div>
             </div>
+          </div>
+        );
 
-            <div>
-              <Label htmlFor="email">Contact Email</Label>
-              <Input
-                id="email"
-                type="email"
-                value={contactConfig.email}
-                onChange={(e) => setContactConfig({ ...contactConfig, email: e.target.value })}
-                className="mt-1.5"
-                data-testid="input-contact-email"
-              />
+      case "navigation":
+      case "v-navigation":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Navigation Links</h4>
+              <div className="space-y-2">
+                {["Homepage", "Pricing", "Reseller", "News", "API/iFrame", "Subscriptions"].map((item, idx) => (
+                  <div key={idx} className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg">
+                    <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
+                    <Input value={item} className="h-8 flex-1" data-testid={`input-nav-${idx}`} />
+                    <Switch checked={true} />
+                  </div>
+                ))}
+              </div>
+              <Button variant="outline" size="sm" className="gap-2">
+                <Plus className="h-4 w-4" />
+                Add Link
+              </Button>
+            </div>
+            <Separator />
+            <div className="space-y-4">
+              <h4 className="font-medium">Auth Buttons</h4>
+              <div>
+                <Label>Sign In Button Text</Label>
+                <Input value="Sign In" className="mt-1.5" data-testid="input-signin-text" />
+              </div>
+              <div>
+                <Label>Register Button Text</Label>
+                <Input value="Register Now" className="mt-1.5" data-testid="input-register-text" />
+              </div>
+            </div>
+          </div>
+        );
+
+      case "feature-badges":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Feature Badges</h4>
+              <p className="text-sm text-muted-foreground">These appear below the hero section</p>
+              {["30 min delivery", "Original file included", "24/7 support", "No subscription"].map((item, idx) => (
+                <div key={idx} className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg">
+                  <Check className="h-4 w-4 text-primary" />
+                  <Input value={item} className="h-8 flex-1" data-testid={`input-badge-${idx}`} />
+                  <Switch checked={true} />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "v-background":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Animated Background</h4>
+              <div className="flex items-center justify-between">
+                <Label>Enable Floating Particles</Label>
+                <Switch checked={true} data-testid="switch-particles" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Enable Gradient Orbs</Label>
+                <Switch checked={true} data-testid="switch-orbs" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Enable Blur Effects</Label>
+                <Switch checked={true} data-testid="switch-blur" />
+              </div>
+            </div>
+            <Separator />
+            <div className="space-y-4">
+              <h4 className="font-medium">Colors</h4>
+              <div>
+                <Label>Primary Glow Color</Label>
+                <Input value="#ffc107" type="color" className="mt-1.5 h-10" data-testid="input-glow-color" />
+              </div>
+              <div>
+                <Label>Secondary Glow Color</Label>
+                <Input value="#f97316" type="color" className="mt-1.5 h-10" data-testid="input-glow-color-2" />
+              </div>
+            </div>
+          </div>
+        );
+
+      case "v-header":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Vehicle Info Display</h4>
+              <div className="flex items-center justify-between">
+                <Label>Show Car Logo</Label>
+                <Switch checked={true} data-testid="switch-car-logo" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Show Breadcrumb</Label>
+                <Switch checked={true} data-testid="switch-breadcrumb" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Show Availability Badge</Label>
+                <Switch checked={true} data-testid="switch-availability" />
+              </div>
+            </div>
+          </div>
+        );
+
+      case "v-stages":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Tuning Stage Cards</h4>
+              <div className="flex items-center justify-between">
+                <Label>Show Stage 1</Label>
+                <Switch checked={true} data-testid="switch-stage1" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Show Stage 2</Label>
+                <Switch checked={true} data-testid="switch-stage2" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Show Original File</Label>
+                <Switch checked={true} data-testid="switch-original" />
+              </div>
+            </div>
+            <Separator />
+            <div className="space-y-4">
+              <h4 className="font-medium">Display Options</h4>
+              <div className="flex items-center justify-between">
+                <Label>Show Power Gains</Label>
+                <Switch checked={true} data-testid="switch-gains" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Show Animated Gauges</Label>
+                <Switch checked={true} data-testid="switch-gauges" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Enable Glow Effects</Label>
+                <Switch checked={true} data-testid="switch-card-glow" />
+              </div>
+            </div>
+          </div>
+        );
+
+      case "v-specs":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Technical Specifications</h4>
+              <p className="text-sm text-muted-foreground">Choose which specs to display</p>
+              {["Engine ECU", "Gearbox ECU", "Fuel Type", "Turbo Type", "Displacement", "Compression Ratio"].map((item, idx) => (
+                <div key={idx} className="flex items-center justify-between">
+                  <Label>{item}</Label>
+                  <Switch checked={true} data-testid={`switch-spec-${idx}`} />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "v-methods":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Read Methods & Options</h4>
+              <div className="flex items-center justify-between">
+                <Label>Show Read Methods</Label>
+                <Switch checked={true} data-testid="switch-read-methods" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Show Additional Options</Label>
+                <Switch checked={true} data-testid="switch-options" />
+              </div>
+            </div>
+          </div>
+        );
+
+      case "v-cta":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Call to Action</h4>
+              <div>
+                <Label>Button Text</Label>
+                <Input value="Get Started Now" className="mt-1.5" data-testid="input-v-cta-text" />
+              </div>
+              <div>
+                <Label>Secondary Text</Label>
+                <Input value="Sign in to order this tuning file" className="mt-1.5" data-testid="input-v-cta-secondary" />
+              </div>
+            </div>
+          </div>
+        );
+
+      case "a-background":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Background Image</h4>
+              <div>
+                <Label>Image URL</Label>
+                <Input value="/attached_assets/dd_1765380850718.jpg" className="mt-1.5" data-testid="input-auth-bg" />
+              </div>
+              <Button variant="outline" size="sm" className="gap-2">
+                <Image className="h-4 w-4" />
+                Upload New Image
+              </Button>
+            </div>
+            <Separator />
+            <div className="space-y-4">
+              <h4 className="font-medium">Overlay</h4>
+              <div className="flex items-center justify-between">
+                <Label>Enable Dark Overlay</Label>
+                <Switch checked={true} data-testid="switch-overlay" />
+              </div>
+              <div>
+                <Label>Overlay Opacity</Label>
+                <Input type="range" min="0" max="100" value="60" className="mt-1.5" data-testid="input-overlay-opacity" />
+              </div>
+            </div>
+          </div>
+        );
+
+      case "a-logo":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Logo & Branding</h4>
+              <div>
+                <Label>Logo URL</Label>
+                <Input value="/attached_assets/logoo_1765022925784.png" className="mt-1.5" data-testid="input-logo-url" />
+              </div>
+              <Button variant="outline" size="sm" className="gap-2">
+                <Image className="h-4 w-4" />
+                Upload New Logo
+              </Button>
+            </div>
+          </div>
+        );
+
+      case "a-login":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Login Form</h4>
+              <div>
+                <Label>Title</Label>
+                <Input value="Welcome Back" className="mt-1.5" data-testid="input-login-title" />
+              </div>
+              <div>
+                <Label>Subtitle</Label>
+                <Input value="Sign in to your account" className="mt-1.5" data-testid="input-login-subtitle" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Show "Forgot Password" Link</Label>
+                <Switch checked={true} data-testid="switch-forgot-password" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Show "Remember Me" Checkbox</Label>
+                <Switch checked={true} data-testid="switch-remember-me" />
+              </div>
+            </div>
+          </div>
+        );
+
+      case "a-register":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Registration Form</h4>
+              <div>
+                <Label>Title</Label>
+                <Input value="Create Account" className="mt-1.5" data-testid="input-register-title" />
+              </div>
+              <div>
+                <Label>Subtitle</Label>
+                <Input value="Join our tuning community" className="mt-1.5" data-testid="input-register-subtitle" />
+              </div>
+            </div>
+          </div>
+        );
+
+      case "a-customer-type":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Customer Type Selection</h4>
+              <div className="flex items-center justify-between">
+                <Label>Show Private Customer Option</Label>
+                <Switch checked={true} data-testid="switch-private" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Show Business Option</Label>
+                <Switch checked={true} data-testid="switch-business" />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Default to Business</Label>
+                <Switch checked={false} data-testid="switch-default-business" />
+              </div>
+            </div>
+          </div>
+        );
+
+      case "a-address":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Address Fields</h4>
+              <p className="text-sm text-muted-foreground">Choose which fields to show</p>
+              {["Country", "First Name / Last Name", "Street / House Number", "Postal Code / City", "Phone Number"].map((item, idx) => (
+                <div key={idx} className="flex items-center justify-between">
+                  <Label>{item}</Label>
+                  <Switch checked={true} data-testid={`switch-field-${idx}`} />
+                </div>
+              ))}
+            </div>
+          </div>
+        );
+
+      case "a-terms":
+        return (
+          <div className="space-y-6">
+            <div className="space-y-4">
+              <h4 className="font-medium">Terms & Conditions</h4>
+              <div className="flex items-center justify-between">
+                <Label>Require Terms Acceptance</Label>
+                <Switch checked={true} data-testid="switch-require-terms" />
+              </div>
+              <div>
+                <Label>Terms Text</Label>
+                <Textarea 
+                  value="I agree to the Terms of Service and Privacy Policy" 
+                  className="mt-1.5"
+                  data-testid="input-terms-text"
+                />
+              </div>
             </div>
           </div>
         );
