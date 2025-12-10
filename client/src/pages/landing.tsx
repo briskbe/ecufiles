@@ -13,6 +13,7 @@ import {
   ChevronsUpDown
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
+import heroImageUrl from "@assets/heroo_1765380346240.jpg";
 import { useI18n, LANGUAGES, Language } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { getCarLogoUrl } from "@/lib/car-logos";
@@ -262,7 +263,7 @@ export default function LandingPage() {
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
-            backgroundImage: `url('/attached_assets/heroo_1765380046951.jpg')`,
+            backgroundImage: `url(${heroImageUrl})`,
           }}
         >
           {/* Gradient Overlay */}
