@@ -291,8 +291,10 @@ export default function LandingPage() {
                 </Button>
               </Link>
             </div>
+          </div>
 
-            {/* Car Configurator */}
+          {/* Car Configurator - Full Width */}
+          <div className="w-full mt-8">
             <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded-xl p-4 sm:p-6">
               <div className="flex items-center gap-2 mb-4">
                 <Car className="h-5 w-5 text-primary" />
