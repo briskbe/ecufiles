@@ -92,6 +92,99 @@ export default function AdminWebsite() {
     email: "info@hpchiptuningfiles.com",
   });
 
+  const [topBarConfig, setTopBarConfig] = useState({
+    showLanguageSelector: true,
+    showTunersText: true,
+  });
+
+  const [navigationConfig, setNavigationConfig] = useState({
+    links: ["Homepage", "Pricing", "Reseller", "News", "API/iFrame", "Subscriptions"],
+    signInText: "Sign In",
+    registerText: "Register Now",
+  });
+
+  const [featureBadgesConfig, setFeatureBadgesConfig] = useState({
+    badges: ["30 min delivery", "Original file included", "24/7 support", "No subscription"],
+  });
+
+  const [vehicleBackgroundConfig, setVehicleBackgroundConfig] = useState({
+    showParticles: true,
+    showOrbs: true,
+    showBlur: true,
+    primaryGlowColor: "#ffc107",
+    secondaryGlowColor: "#f97316",
+  });
+
+  const [vehicleHeaderConfig, setVehicleHeaderConfig] = useState({
+    showCarLogo: true,
+    showBreadcrumb: true,
+    showAvailability: true,
+  });
+
+  const [vehicleStagesConfig, setVehicleStagesConfig] = useState({
+    showStage1: true,
+    showStage2: true,
+    showOriginal: true,
+    showGains: true,
+    showGauges: true,
+    showGlow: true,
+  });
+
+  const [vehicleSpecsConfig, setVehicleSpecsConfig] = useState({
+    specs: ["Engine ECU", "Gearbox ECU", "Fuel Type", "Turbo Type", "Displacement", "Compression Ratio"],
+  });
+
+  const [vehicleMethodsConfig, setVehicleMethodsConfig] = useState({
+    showReadMethods: true,
+    showOptions: true,
+  });
+
+  const [vehicleCtaConfig, setVehicleCtaConfig] = useState({
+    buttonText: "Get Started Now",
+    secondaryText: "Sign in to order this tuning file",
+  });
+
+  const [authBackgroundConfig, setAuthBackgroundConfig] = useState({
+    imageUrl: "/attached_assets/dd_1765380850718.jpg",
+    enableOverlay: true,
+    overlayOpacity: 60,
+  });
+
+  const [authLogoConfig, setAuthLogoConfig] = useState({
+    logoUrl: "/attached_assets/logoo_1765022925784.png",
+  });
+
+  const [authLoginConfig, setAuthLoginConfig] = useState({
+    title: "Welcome Back",
+    subtitle: "Sign in to your account",
+    showForgotPassword: true,
+    showRememberMe: true,
+  });
+
+  const [authRegisterConfig, setAuthRegisterConfig] = useState({
+    title: "Create Account",
+    subtitle: "Join our tuning community",
+  });
+
+  const [authCustomerTypeConfig, setAuthCustomerTypeConfig] = useState({
+    showPrivate: true,
+    showBusiness: true,
+    defaultBusiness: false,
+  });
+
+  const [authAddressConfig, setAuthAddressConfig] = useState({
+    showCountry: true,
+    showNames: true,
+    showStreet: true,
+    showPostalCity: true,
+    showPhone: true,
+  });
+
+  const [authTermsConfig, setAuthTermsConfig] = useState({
+    requireTerms: true,
+    termsText: "I agree to the Terms of Service and Privacy Policy",
+  });
+
   const pages = [
     { id: "landing", name: "Landing Page", icon: <LayoutTemplate className="h-4 w-4" /> },
     { id: "vehicle", name: "Vehicle Details", icon: <FileText className="h-4 w-4" /> },
@@ -472,11 +565,19 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Language Selector</h4>
               <div className="flex items-center justify-between">
                 <Label>Show Language Selector</Label>
-                <Switch checked={true} data-testid="switch-show-lang" />
+                <Switch 
+                  checked={topBarConfig.showLanguageSelector} 
+                  onCheckedChange={(checked) => setTopBarConfig({ ...topBarConfig, showLanguageSelector: checked })}
+                  data-testid="switch-show-lang" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Show "Website for Tuners" Text</Label>
-                <Switch checked={true} data-testid="switch-show-tuners-text" />
+                <Switch 
+                  checked={topBarConfig.showTunersText} 
+                  onCheckedChange={(checked) => setTopBarConfig({ ...topBarConfig, showTunersText: checked })}
+                  data-testid="switch-show-tuners-text" 
+                />
               </div>
             </div>
           </div>
@@ -489,10 +590,19 @@ export default function AdminWebsite() {
             <div className="space-y-4">
               <h4 className="font-medium">Navigation Links</h4>
               <div className="space-y-2">
-                {["Homepage", "Pricing", "Reseller", "News", "API/iFrame", "Subscriptions"].map((item, idx) => (
+                {navigationConfig.links.map((item, idx) => (
                   <div key={idx} className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg">
                     <GripVertical className="h-4 w-4 text-muted-foreground cursor-grab" />
-                    <Input value={item} className="h-8 flex-1" data-testid={`input-nav-${idx}`} />
+                    <Input 
+                      value={item} 
+                      onChange={(e) => {
+                        const newLinks = [...navigationConfig.links];
+                        newLinks[idx] = e.target.value;
+                        setNavigationConfig({ ...navigationConfig, links: newLinks });
+                      }}
+                      className="h-8 flex-1" 
+                      data-testid={`input-nav-${idx}`} 
+                    />
                     <Switch checked={true} />
                   </div>
                 ))}
@@ -507,11 +617,21 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Auth Buttons</h4>
               <div>
                 <Label>Sign In Button Text</Label>
-                <Input value="Sign In" className="mt-1.5" data-testid="input-signin-text" />
+                <Input 
+                  value={navigationConfig.signInText} 
+                  onChange={(e) => setNavigationConfig({ ...navigationConfig, signInText: e.target.value })}
+                  className="mt-1.5" 
+                  data-testid="input-signin-text" 
+                />
               </div>
               <div>
                 <Label>Register Button Text</Label>
-                <Input value="Register Now" className="mt-1.5" data-testid="input-register-text" />
+                <Input 
+                  value={navigationConfig.registerText} 
+                  onChange={(e) => setNavigationConfig({ ...navigationConfig, registerText: e.target.value })}
+                  className="mt-1.5" 
+                  data-testid="input-register-text" 
+                />
               </div>
             </div>
           </div>
@@ -523,10 +643,19 @@ export default function AdminWebsite() {
             <div className="space-y-4">
               <h4 className="font-medium">Feature Badges</h4>
               <p className="text-sm text-muted-foreground">These appear below the hero section</p>
-              {["30 min delivery", "Original file included", "24/7 support", "No subscription"].map((item, idx) => (
+              {featureBadgesConfig.badges.map((item, idx) => (
                 <div key={idx} className="flex items-center gap-3 p-3 bg-muted/30 rounded-lg">
                   <Check className="h-4 w-4 text-primary" />
-                  <Input value={item} className="h-8 flex-1" data-testid={`input-badge-${idx}`} />
+                  <Input 
+                    value={item} 
+                    onChange={(e) => {
+                      const newBadges = [...featureBadgesConfig.badges];
+                      newBadges[idx] = e.target.value;
+                      setFeatureBadgesConfig({ ...featureBadgesConfig, badges: newBadges });
+                    }}
+                    className="h-8 flex-1" 
+                    data-testid={`input-badge-${idx}`} 
+                  />
                   <Switch checked={true} />
                 </div>
               ))}
@@ -541,15 +670,27 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Animated Background</h4>
               <div className="flex items-center justify-between">
                 <Label>Enable Floating Particles</Label>
-                <Switch checked={true} data-testid="switch-particles" />
+                <Switch 
+                  checked={vehicleBackgroundConfig.showParticles} 
+                  onCheckedChange={(checked) => setVehicleBackgroundConfig({ ...vehicleBackgroundConfig, showParticles: checked })}
+                  data-testid="switch-particles" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Enable Gradient Orbs</Label>
-                <Switch checked={true} data-testid="switch-orbs" />
+                <Switch 
+                  checked={vehicleBackgroundConfig.showOrbs} 
+                  onCheckedChange={(checked) => setVehicleBackgroundConfig({ ...vehicleBackgroundConfig, showOrbs: checked })}
+                  data-testid="switch-orbs" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Enable Blur Effects</Label>
-                <Switch checked={true} data-testid="switch-blur" />
+                <Switch 
+                  checked={vehicleBackgroundConfig.showBlur} 
+                  onCheckedChange={(checked) => setVehicleBackgroundConfig({ ...vehicleBackgroundConfig, showBlur: checked })}
+                  data-testid="switch-blur" 
+                />
               </div>
             </div>
             <Separator />
@@ -557,11 +698,23 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Colors</h4>
               <div>
                 <Label>Primary Glow Color</Label>
-                <Input value="#ffc107" type="color" className="mt-1.5 h-10" data-testid="input-glow-color" />
+                <Input 
+                  value={vehicleBackgroundConfig.primaryGlowColor} 
+                  onChange={(e) => setVehicleBackgroundConfig({ ...vehicleBackgroundConfig, primaryGlowColor: e.target.value })}
+                  type="color" 
+                  className="mt-1.5 h-10" 
+                  data-testid="input-glow-color" 
+                />
               </div>
               <div>
                 <Label>Secondary Glow Color</Label>
-                <Input value="#f97316" type="color" className="mt-1.5 h-10" data-testid="input-glow-color-2" />
+                <Input 
+                  value={vehicleBackgroundConfig.secondaryGlowColor} 
+                  onChange={(e) => setVehicleBackgroundConfig({ ...vehicleBackgroundConfig, secondaryGlowColor: e.target.value })}
+                  type="color" 
+                  className="mt-1.5 h-10" 
+                  data-testid="input-glow-color-2" 
+                />
               </div>
             </div>
           </div>
@@ -574,15 +727,27 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Vehicle Info Display</h4>
               <div className="flex items-center justify-between">
                 <Label>Show Car Logo</Label>
-                <Switch checked={true} data-testid="switch-car-logo" />
+                <Switch 
+                  checked={vehicleHeaderConfig.showCarLogo} 
+                  onCheckedChange={(checked) => setVehicleHeaderConfig({ ...vehicleHeaderConfig, showCarLogo: checked })}
+                  data-testid="switch-car-logo" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Show Breadcrumb</Label>
-                <Switch checked={true} data-testid="switch-breadcrumb" />
+                <Switch 
+                  checked={vehicleHeaderConfig.showBreadcrumb} 
+                  onCheckedChange={(checked) => setVehicleHeaderConfig({ ...vehicleHeaderConfig, showBreadcrumb: checked })}
+                  data-testid="switch-breadcrumb" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Show Availability Badge</Label>
-                <Switch checked={true} data-testid="switch-availability" />
+                <Switch 
+                  checked={vehicleHeaderConfig.showAvailability} 
+                  onCheckedChange={(checked) => setVehicleHeaderConfig({ ...vehicleHeaderConfig, showAvailability: checked })}
+                  data-testid="switch-availability" 
+                />
               </div>
             </div>
           </div>
@@ -595,15 +760,27 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Tuning Stage Cards</h4>
               <div className="flex items-center justify-between">
                 <Label>Show Stage 1</Label>
-                <Switch checked={true} data-testid="switch-stage1" />
+                <Switch 
+                  checked={vehicleStagesConfig.showStage1} 
+                  onCheckedChange={(checked) => setVehicleStagesConfig({ ...vehicleStagesConfig, showStage1: checked })}
+                  data-testid="switch-stage1" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Show Stage 2</Label>
-                <Switch checked={true} data-testid="switch-stage2" />
+                <Switch 
+                  checked={vehicleStagesConfig.showStage2} 
+                  onCheckedChange={(checked) => setVehicleStagesConfig({ ...vehicleStagesConfig, showStage2: checked })}
+                  data-testid="switch-stage2" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Show Original File</Label>
-                <Switch checked={true} data-testid="switch-original" />
+                <Switch 
+                  checked={vehicleStagesConfig.showOriginal} 
+                  onCheckedChange={(checked) => setVehicleStagesConfig({ ...vehicleStagesConfig, showOriginal: checked })}
+                  data-testid="switch-original" 
+                />
               </div>
             </div>
             <Separator />
@@ -611,15 +788,27 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Display Options</h4>
               <div className="flex items-center justify-between">
                 <Label>Show Power Gains</Label>
-                <Switch checked={true} data-testid="switch-gains" />
+                <Switch 
+                  checked={vehicleStagesConfig.showGains} 
+                  onCheckedChange={(checked) => setVehicleStagesConfig({ ...vehicleStagesConfig, showGains: checked })}
+                  data-testid="switch-gains" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Show Animated Gauges</Label>
-                <Switch checked={true} data-testid="switch-gauges" />
+                <Switch 
+                  checked={vehicleStagesConfig.showGauges} 
+                  onCheckedChange={(checked) => setVehicleStagesConfig({ ...vehicleStagesConfig, showGauges: checked })}
+                  data-testid="switch-gauges" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Enable Glow Effects</Label>
-                <Switch checked={true} data-testid="switch-card-glow" />
+                <Switch 
+                  checked={vehicleStagesConfig.showGlow} 
+                  onCheckedChange={(checked) => setVehicleStagesConfig({ ...vehicleStagesConfig, showGlow: checked })}
+                  data-testid="switch-card-glow" 
+                />
               </div>
             </div>
           </div>
@@ -631,7 +820,7 @@ export default function AdminWebsite() {
             <div className="space-y-4">
               <h4 className="font-medium">Technical Specifications</h4>
               <p className="text-sm text-muted-foreground">Choose which specs to display</p>
-              {["Engine ECU", "Gearbox ECU", "Fuel Type", "Turbo Type", "Displacement", "Compression Ratio"].map((item, idx) => (
+              {vehicleSpecsConfig.specs.map((item, idx) => (
                 <div key={idx} className="flex items-center justify-between">
                   <Label>{item}</Label>
                   <Switch checked={true} data-testid={`switch-spec-${idx}`} />
@@ -648,11 +837,19 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Read Methods & Options</h4>
               <div className="flex items-center justify-between">
                 <Label>Show Read Methods</Label>
-                <Switch checked={true} data-testid="switch-read-methods" />
+                <Switch 
+                  checked={vehicleMethodsConfig.showReadMethods} 
+                  onCheckedChange={(checked) => setVehicleMethodsConfig({ ...vehicleMethodsConfig, showReadMethods: checked })}
+                  data-testid="switch-read-methods" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Show Additional Options</Label>
-                <Switch checked={true} data-testid="switch-options" />
+                <Switch 
+                  checked={vehicleMethodsConfig.showOptions} 
+                  onCheckedChange={(checked) => setVehicleMethodsConfig({ ...vehicleMethodsConfig, showOptions: checked })}
+                  data-testid="switch-options" 
+                />
               </div>
             </div>
           </div>
@@ -665,11 +862,21 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Call to Action</h4>
               <div>
                 <Label>Button Text</Label>
-                <Input value="Get Started Now" className="mt-1.5" data-testid="input-v-cta-text" />
+                <Input 
+                  value={vehicleCtaConfig.buttonText} 
+                  onChange={(e) => setVehicleCtaConfig({ ...vehicleCtaConfig, buttonText: e.target.value })}
+                  className="mt-1.5" 
+                  data-testid="input-v-cta-text" 
+                />
               </div>
               <div>
                 <Label>Secondary Text</Label>
-                <Input value="Sign in to order this tuning file" className="mt-1.5" data-testid="input-v-cta-secondary" />
+                <Input 
+                  value={vehicleCtaConfig.secondaryText} 
+                  onChange={(e) => setVehicleCtaConfig({ ...vehicleCtaConfig, secondaryText: e.target.value })}
+                  className="mt-1.5" 
+                  data-testid="input-v-cta-secondary" 
+                />
               </div>
             </div>
           </div>
@@ -682,7 +889,12 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Background Image</h4>
               <div>
                 <Label>Image URL</Label>
-                <Input value="/attached_assets/dd_1765380850718.jpg" className="mt-1.5" data-testid="input-auth-bg" />
+                <Input 
+                  value={authBackgroundConfig.imageUrl} 
+                  onChange={(e) => setAuthBackgroundConfig({ ...authBackgroundConfig, imageUrl: e.target.value })}
+                  className="mt-1.5" 
+                  data-testid="input-auth-bg" 
+                />
               </div>
               <Button variant="outline" size="sm" className="gap-2">
                 <Image className="h-4 w-4" />
@@ -694,11 +906,23 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Overlay</h4>
               <div className="flex items-center justify-between">
                 <Label>Enable Dark Overlay</Label>
-                <Switch checked={true} data-testid="switch-overlay" />
+                <Switch 
+                  checked={authBackgroundConfig.enableOverlay} 
+                  onCheckedChange={(checked) => setAuthBackgroundConfig({ ...authBackgroundConfig, enableOverlay: checked })}
+                  data-testid="switch-overlay" 
+                />
               </div>
               <div>
-                <Label>Overlay Opacity</Label>
-                <Input type="range" min="0" max="100" value="60" className="mt-1.5" data-testid="input-overlay-opacity" />
+                <Label>Overlay Opacity: {authBackgroundConfig.overlayOpacity}%</Label>
+                <Input 
+                  type="range" 
+                  min="0" 
+                  max="100" 
+                  value={authBackgroundConfig.overlayOpacity} 
+                  onChange={(e) => setAuthBackgroundConfig({ ...authBackgroundConfig, overlayOpacity: parseInt(e.target.value) })}
+                  className="mt-1.5" 
+                  data-testid="input-overlay-opacity" 
+                />
               </div>
             </div>
           </div>
@@ -711,7 +935,12 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Logo & Branding</h4>
               <div>
                 <Label>Logo URL</Label>
-                <Input value="/attached_assets/logoo_1765022925784.png" className="mt-1.5" data-testid="input-logo-url" />
+                <Input 
+                  value={authLogoConfig.logoUrl} 
+                  onChange={(e) => setAuthLogoConfig({ ...authLogoConfig, logoUrl: e.target.value })}
+                  className="mt-1.5" 
+                  data-testid="input-logo-url" 
+                />
               </div>
               <Button variant="outline" size="sm" className="gap-2">
                 <Image className="h-4 w-4" />
@@ -728,19 +957,37 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Login Form</h4>
               <div>
                 <Label>Title</Label>
-                <Input value="Welcome Back" className="mt-1.5" data-testid="input-login-title" />
+                <Input 
+                  value={authLoginConfig.title} 
+                  onChange={(e) => setAuthLoginConfig({ ...authLoginConfig, title: e.target.value })}
+                  className="mt-1.5" 
+                  data-testid="input-login-title" 
+                />
               </div>
               <div>
                 <Label>Subtitle</Label>
-                <Input value="Sign in to your account" className="mt-1.5" data-testid="input-login-subtitle" />
+                <Input 
+                  value={authLoginConfig.subtitle} 
+                  onChange={(e) => setAuthLoginConfig({ ...authLoginConfig, subtitle: e.target.value })}
+                  className="mt-1.5" 
+                  data-testid="input-login-subtitle" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Show "Forgot Password" Link</Label>
-                <Switch checked={true} data-testid="switch-forgot-password" />
+                <Switch 
+                  checked={authLoginConfig.showForgotPassword} 
+                  onCheckedChange={(checked) => setAuthLoginConfig({ ...authLoginConfig, showForgotPassword: checked })}
+                  data-testid="switch-forgot-password" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Show "Remember Me" Checkbox</Label>
-                <Switch checked={true} data-testid="switch-remember-me" />
+                <Switch 
+                  checked={authLoginConfig.showRememberMe} 
+                  onCheckedChange={(checked) => setAuthLoginConfig({ ...authLoginConfig, showRememberMe: checked })}
+                  data-testid="switch-remember-me" 
+                />
               </div>
             </div>
           </div>
@@ -753,11 +1000,21 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Registration Form</h4>
               <div>
                 <Label>Title</Label>
-                <Input value="Create Account" className="mt-1.5" data-testid="input-register-title" />
+                <Input 
+                  value={authRegisterConfig.title} 
+                  onChange={(e) => setAuthRegisterConfig({ ...authRegisterConfig, title: e.target.value })}
+                  className="mt-1.5" 
+                  data-testid="input-register-title" 
+                />
               </div>
               <div>
                 <Label>Subtitle</Label>
-                <Input value="Join our tuning community" className="mt-1.5" data-testid="input-register-subtitle" />
+                <Input 
+                  value={authRegisterConfig.subtitle} 
+                  onChange={(e) => setAuthRegisterConfig({ ...authRegisterConfig, subtitle: e.target.value })}
+                  className="mt-1.5" 
+                  data-testid="input-register-subtitle" 
+                />
               </div>
             </div>
           </div>
@@ -770,15 +1027,27 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Customer Type Selection</h4>
               <div className="flex items-center justify-between">
                 <Label>Show Private Customer Option</Label>
-                <Switch checked={true} data-testid="switch-private" />
+                <Switch 
+                  checked={authCustomerTypeConfig.showPrivate} 
+                  onCheckedChange={(checked) => setAuthCustomerTypeConfig({ ...authCustomerTypeConfig, showPrivate: checked })}
+                  data-testid="switch-private" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Show Business Option</Label>
-                <Switch checked={true} data-testid="switch-business" />
+                <Switch 
+                  checked={authCustomerTypeConfig.showBusiness} 
+                  onCheckedChange={(checked) => setAuthCustomerTypeConfig({ ...authCustomerTypeConfig, showBusiness: checked })}
+                  data-testid="switch-business" 
+                />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Default to Business</Label>
-                <Switch checked={false} data-testid="switch-default-business" />
+                <Switch 
+                  checked={authCustomerTypeConfig.defaultBusiness} 
+                  onCheckedChange={(checked) => setAuthCustomerTypeConfig({ ...authCustomerTypeConfig, defaultBusiness: checked })}
+                  data-testid="switch-default-business" 
+                />
               </div>
             </div>
           </div>
@@ -790,12 +1059,46 @@ export default function AdminWebsite() {
             <div className="space-y-4">
               <h4 className="font-medium">Address Fields</h4>
               <p className="text-sm text-muted-foreground">Choose which fields to show</p>
-              {["Country", "First Name / Last Name", "Street / House Number", "Postal Code / City", "Phone Number"].map((item, idx) => (
-                <div key={idx} className="flex items-center justify-between">
-                  <Label>{item}</Label>
-                  <Switch checked={true} data-testid={`switch-field-${idx}`} />
-                </div>
-              ))}
+              <div className="flex items-center justify-between">
+                <Label>Country</Label>
+                <Switch 
+                  checked={authAddressConfig.showCountry} 
+                  onCheckedChange={(checked) => setAuthAddressConfig({ ...authAddressConfig, showCountry: checked })}
+                  data-testid="switch-field-0" 
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>First Name / Last Name</Label>
+                <Switch 
+                  checked={authAddressConfig.showNames} 
+                  onCheckedChange={(checked) => setAuthAddressConfig({ ...authAddressConfig, showNames: checked })}
+                  data-testid="switch-field-1" 
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Street / House Number</Label>
+                <Switch 
+                  checked={authAddressConfig.showStreet} 
+                  onCheckedChange={(checked) => setAuthAddressConfig({ ...authAddressConfig, showStreet: checked })}
+                  data-testid="switch-field-2" 
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Postal Code / City</Label>
+                <Switch 
+                  checked={authAddressConfig.showPostalCity} 
+                  onCheckedChange={(checked) => setAuthAddressConfig({ ...authAddressConfig, showPostalCity: checked })}
+                  data-testid="switch-field-3" 
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <Label>Phone Number</Label>
+                <Switch 
+                  checked={authAddressConfig.showPhone} 
+                  onCheckedChange={(checked) => setAuthAddressConfig({ ...authAddressConfig, showPhone: checked })}
+                  data-testid="switch-field-4" 
+                />
+              </div>
             </div>
           </div>
         );
@@ -807,12 +1110,17 @@ export default function AdminWebsite() {
               <h4 className="font-medium">Terms & Conditions</h4>
               <div className="flex items-center justify-between">
                 <Label>Require Terms Acceptance</Label>
-                <Switch checked={true} data-testid="switch-require-terms" />
+                <Switch 
+                  checked={authTermsConfig.requireTerms} 
+                  onCheckedChange={(checked) => setAuthTermsConfig({ ...authTermsConfig, requireTerms: checked })}
+                  data-testid="switch-require-terms" 
+                />
               </div>
               <div>
                 <Label>Terms Text</Label>
                 <Textarea 
-                  value="I agree to the Terms of Service and Privacy Policy" 
+                  value={authTermsConfig.termsText} 
+                  onChange={(e) => setAuthTermsConfig({ ...authTermsConfig, termsText: e.target.value })}
                   className="mt-1.5"
                   data-testid="input-terms-text"
                 />
