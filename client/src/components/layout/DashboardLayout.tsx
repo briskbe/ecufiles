@@ -485,7 +485,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
                   <NavGroup label={t("navTools")} icon={<Wrench />}>
                     <NavItem href="/tools/iframe" label={t("navIframe")} active={location === "/tools/iframe"} isChild testId="nav-tools-iframe" onNavigate={closeSidebar} />
-                    <NavItem href="/tools/api" label={t("navHpApi")} active={location === "/tools/api"} isChild testId="nav-tools-api" onNavigate={closeSidebar} />
                   </NavGroup>
 
                   <NavGroup label={t("navSupportTickets")} icon={<Ticket />}>
