@@ -47,7 +47,12 @@ type VehicleDetails = {
   chartImageUrl: string;
 };
 
-type VehicleData = Record<string, Record<string, Record<string, Record<string, string[]>>>>;
+type VehicleData = {
+  makes: string[];
+  models: Record<string, string[]>;
+  generations: Record<string, Record<string, string[]>>;
+  engines: Record<string, Record<string, Record<string, string[]>>>;
+};
 
 const localLogos: Record<string, string> = {
   "AJP": "/brand-logos/AJP.png",
@@ -372,45 +377,45 @@ export default function NewFile() {
   });
 
   const makes = useMemo(() => {
-    if (!vehicleData) return [];
-    return Object.keys(vehicleData).sort();
+    if (!vehicleData?.makes) return [];
+    return vehicleData.makes;
   }, [vehicleData]);
 
   const models = useMemo(() => {
-    if (!vehicleData || !vehicleMake || !vehicleData[vehicleMake]) return [];
-    return Object.keys(vehicleData[vehicleMake]).sort();
+    if (!vehicleData?.models || !vehicleMake) return [];
+    return vehicleData.models[vehicleMake] || [];
   }, [vehicleData, vehicleMake]);
 
   const generations = useMemo(() => {
-    if (!vehicleData || !vehicleMake || !vehicleModel) return [];
-    const makeData = vehicleData[vehicleMake];
-    if (!makeData || !makeData[vehicleModel]) return [];
-    return Object.keys(makeData[vehicleModel]).sort();
+    if (!vehicleData?.generations || !vehicleMake || !vehicleModel) return [];
+    return vehicleData.generations[vehicleMake]?.[vehicleModel] || [];
   }, [vehicleData, vehicleMake, vehicleModel]);
 
   const engines = useMemo(() => {
-    if (!vehicleData || !vehicleMake || !vehicleModel || !vehicleGeneration) return [];
-    const makeData = vehicleData[vehicleMake];
-    if (!makeData) return [];
-    const modelData = makeData[vehicleModel];
-    if (!modelData) return [];
-    const genData = modelData[vehicleGeneration];
-    if (!genData) return [];
-    return Object.keys(genData).sort();
+    if (!vehicleData?.engines || !vehicleMake || !vehicleModel || !vehicleGeneration) return [];
+    return vehicleData.engines[vehicleMake]?.[vehicleModel]?.[vehicleGeneration] || [];
   }, [vehicleData, vehicleMake, vehicleModel, vehicleGeneration]);
 
+  const { data: ecuData } = useQuery({
+    queryKey: ["/api/vehicles/ecus", vehicleMake, vehicleModel, vehicleGeneration, engine],
+    queryFn: async () => {
+      if (!vehicleMake || !vehicleModel || !vehicleGeneration || !engine) return [];
+      const params = new URLSearchParams({ 
+        make: vehicleMake, 
+        model: vehicleModel, 
+        generation: vehicleGeneration, 
+        engine 
+      });
+      const res = await fetch(`/api/vehicles/ecus?${params}`, { credentials: "include" });
+      if (!res.ok) return [];
+      return res.json();
+    },
+    enabled: !!vehicleMake && !!vehicleModel && !!vehicleGeneration && !!engine,
+  });
+
   const ecus = useMemo(() => {
-    if (!vehicleData || !vehicleMake || !vehicleModel || !vehicleGeneration || !engine) return [];
-    const makeData = vehicleData[vehicleMake];
-    if (!makeData) return [];
-    const modelData = makeData[vehicleModel];
-    if (!modelData) return [];
-    const genData = modelData[vehicleGeneration];
-    if (!genData) return [];
-    const ecuList = genData[engine];
-    if (!ecuList || ecuList.length === 0) return [];
-    return ecuList;
-  }, [vehicleData, vehicleMake, vehicleModel, vehicleGeneration, engine]);
+    return ecuData || [];
+  }, [ecuData]);
 
   useEffect(() => {
     setVehicleModel("");
@@ -1148,7 +1153,7 @@ export default function NewFile() {
                                 <SelectValue placeholder={engine ? (ecus.length > 0 ? t("selectEcu") : t("noEcuData")) : t("selectEngineFirst")} />
                               </SelectTrigger>
                               <SelectContent>
-                                {ecus.map((ecu) => (
+                                {ecus.map((ecu: string) => (
                                   <SelectItem key={ecu} value={ecu}>{ecu}</SelectItem>
                                 ))}
                                 <SelectItem key={OTHER_VALUE} value={OTHER_VALUE}>{t("otherwiseNamely")}</SelectItem>

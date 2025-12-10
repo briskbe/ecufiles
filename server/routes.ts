@@ -2105,6 +2105,25 @@ export async function registerRoutes(
     }
   });
 
+  // ECU types endpoint for vehicle
+  app.get("/api/vehicles/ecus", async (req, res) => {
+    try {
+      const { make, model, generation, engine } = req.query;
+      
+      if (!make || !model || !generation || !engine) {
+        return res.status(400).json({ message: "Missing required parameters" });
+      }
+      
+      const vehicleDataPath = path.join(process.cwd(), "server", "vehicle-data.json");
+      const rawData = JSON.parse(fs.readFileSync(vehicleDataPath, "utf-8"));
+      
+      const ecuTypes = rawData[make as string]?.[model as string]?.[generation as string]?.[engine as string] || [];
+      res.json(ecuTypes);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Vehicle details endpoint for ECU types and power gains information
   app.get("/api/vehicles/details", async (req, res) => {
     try {
