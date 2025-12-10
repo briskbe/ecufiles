@@ -2105,7 +2105,7 @@ export async function registerRoutes(
     }
   });
 
-  // Vehicle details endpoint for power gains information
+  // Vehicle details endpoint for ECU types and power gains information
   app.get("/api/vehicles/details", async (req, res) => {
     try {
       const { make, model, generation, engine } = req.query;
@@ -2114,30 +2114,40 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Missing required parameters: make, model, generation, engine" });
       }
       
-      const vehicleDetailsPath = path.join(process.cwd(), "server", "vehicle-details.json");
-      const vehicleDetails = JSON.parse(fs.readFileSync(vehicleDetailsPath, "utf-8"));
+      // Get ECU types from main vehicle data
+      const vehicleDataPath = path.join(process.cwd(), "server", "vehicle-data.json");
+      const rawData = JSON.parse(fs.readFileSync(vehicleDataPath, "utf-8"));
       
-      const makeData = vehicleDetails[make as string];
-      if (!makeData) {
-        return res.status(404).json({ message: "Vehicle make not found" });
-      }
+      const ecuTypes = rawData[make as string]?.[model as string]?.[generation as string]?.[engine as string] || [];
       
-      const modelData = makeData[model as string];
-      if (!modelData) {
-        return res.status(404).json({ message: "Vehicle model not found" });
-      }
+      // Parse engine string to extract power info
+      const engineStr = engine as string;
+      const hpMatch = engineStr.match(/(\d+)\s*hp/i);
+      const originalHp = hpMatch ? parseInt(hpMatch[1]) : null;
       
-      const genData = modelData[generation as string];
-      if (!genData) {
-        return res.status(404).json({ message: "Vehicle generation not found" });
-      }
+      // Estimate stage 1 gains (typically 15-25% for turbo, 5-10% for NA)
+      const isTurbo = engineStr.toLowerCase().includes('t ') || 
+                      engineStr.toLowerCase().includes('tdi') || 
+                      engineStr.toLowerCase().includes('tsi') ||
+                      engineStr.toLowerCase().includes('tfsi') ||
+                      engineStr.toLowerCase().includes('turbo') ||
+                      engineStr.toLowerCase().includes('d ');
       
-      const engineData = genData[engine as string];
-      if (!engineData) {
-        return res.status(404).json({ message: "Vehicle engine not found" });
-      }
+      const stage1Gain = originalHp ? Math.round(originalHp * (isTurbo ? 0.20 : 0.08)) : null;
+      const stage2Gain = originalHp ? Math.round(originalHp * (isTurbo ? 0.35 : 0.12)) : null;
       
-      res.json(engineData);
+      res.json({
+        make,
+        model,
+        generation,
+        engine,
+        ecuTypes,
+        originalHp,
+        stage1Hp: originalHp && stage1Gain ? originalHp + stage1Gain : null,
+        stage2Hp: originalHp && stage2Gain ? originalHp + stage2Gain : null,
+        isTurbo,
+        available: true
+      });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
