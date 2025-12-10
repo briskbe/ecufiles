@@ -323,11 +323,22 @@ export default function LandingPage() {
 
           {/* Futuristic Car Configurator */}
           <div className="w-full mt-8 relative">
+            {/* Spinning border glow effect */}
+            <div className="absolute -inset-[2px] rounded-2xl overflow-hidden">
+              <div 
+                className="absolute inset-0 animate-spin"
+                style={{
+                  background: 'conic-gradient(from 0deg, transparent, #f59e0b, #fbbf24, #f59e0b, transparent, transparent, transparent)',
+                  animationDuration: '3s',
+                }}
+              />
+            </div>
+            
             {/* Animated background glow */}
-            <div className="absolute -inset-1 bg-gradient-to-r from-primary/30 via-orange-500/20 to-primary/30 rounded-2xl blur-xl opacity-60 animate-pulse" />
+            <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 via-orange-500/10 to-primary/20 rounded-2xl blur-xl opacity-40" />
             
             {/* Main container with glassmorphism */}
-            <div className="relative bg-gradient-to-br from-black/80 via-gray-900/80 to-black/80 backdrop-blur-xl border border-white/20 rounded-2xl p-5 sm:p-7 overflow-hidden">
+            <div className="relative bg-gradient-to-br from-black/90 via-gray-900/90 to-black/90 backdrop-blur-xl border border-white/10 rounded-2xl p-5 sm:p-7 overflow-hidden">
               {/* Animated racing stripes */}
               <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-60" />
               <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-orange-500 to-transparent opacity-40" />
