@@ -2835,6 +2835,34 @@ export async function registerRoutes(
         const companyId = pendingPayment.companyId;
         const credits = pendingPayment.credits;
         
+        // Get payment method from Mollie and format it nicely
+        const mollieMethod = payment.method || "unknown";
+        const methodNames: Record<string, string> = {
+          bancontact: "Bancontact",
+          ideal: "iDEAL",
+          creditcard: "Credit Card",
+          paypal: "PayPal",
+          sofort: "SOFORT",
+          giropay: "Giropay",
+          eps: "EPS",
+          przelewy24: "Przelewy24",
+          kbc: "KBC/CBC",
+          belfius: "Belfius",
+          applepay: "Apple Pay",
+          googlepay: "Google Pay",
+          klarnapaylater: "Klarna Pay Later",
+          klarnasliceit: "Klarna Slice It",
+          voucher: "Voucher",
+          in3: "IN3",
+          twint: "TWINT",
+          alma: "Alma",
+          trustly: "Trustly",
+          billie: "Billie",
+          banktransfer: "Bank Transfer",
+          directdebit: "Direct Debit",
+        };
+        const paymentMethodName = `Mollie - ${methodNames[mollieMethod] || mollieMethod}`;
+        
         const company = await storage.getCompany(companyId);
         if (company) {
           const newBalance = company.creditBalance + credits;
@@ -2952,7 +2980,7 @@ export async function registerRoutes(
                 newBalance: newBalance.toString(),
                 amount: pendingPayment.amountEuros,
                 invoiceNumber: invoiceNumber || "N/A",
-                paymentMethod: "Mollie",
+                paymentMethod: paymentMethodName,
               },
               company.preferredLanguage || "en",
               "View Balance",
@@ -2978,7 +3006,7 @@ export async function registerRoutes(
                 newBalance: newBalance.toString(),
                 amount: pendingPayment.amountEuros,
                 invoiceNumber: invoiceNumber || "N/A",
-                paymentMethod: "Mollie",
+                paymentMethod: paymentMethodName,
               },
               company.preferredLanguage || "en",
               "View Balance",
@@ -3004,6 +3032,7 @@ export async function registerRoutes(
                 customerEmail: company.email,
                 credits: credits.toString(),
                 amount: pendingPayment.amountEuros,
+                paymentMethod: paymentMethodName,
               },
               admin.preferredLanguage || "en",
               "View Customer",
