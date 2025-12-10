@@ -5734,5 +5734,90 @@ Guidelines:
     }
   });
 
+  // DTC (Diagnostic Trouble Code) Database API
+  const dtcCodesPath = path.join(process.cwd(), "shared", "dtc-codes.json");
+  let dtcDatabase: Record<string, string> = {};
+  
+  try {
+    const dtcData = fs.readFileSync(dtcCodesPath, "utf-8");
+    const parsed = JSON.parse(dtcData);
+    dtcDatabase = parsed.codes || {};
+    console.log(`Loaded ${Object.keys(dtcDatabase).length} DTC codes`);
+  } catch (err) {
+    console.error("Failed to load DTC database:", err);
+  }
+
+  app.get("/api/dtc/search", isAuthenticated, async (req, res) => {
+    try {
+      const query = (req.query.q as string || "").toUpperCase().trim();
+      
+      if (!query) {
+        return res.json({ results: [], total: 0 });
+      }
+
+      const results: Array<{ code: string; description: string }> = [];
+      
+      for (const [code, description] of Object.entries(dtcDatabase)) {
+        if (code.includes(query) || description.toUpperCase().includes(query)) {
+          results.push({ code, description });
+        }
+        if (results.length >= 100) break;
+      }
+
+      results.sort((a, b) => {
+        if (a.code === query) return -1;
+        if (b.code === query) return 1;
+        if (a.code.startsWith(query) && !b.code.startsWith(query)) return -1;
+        if (b.code.startsWith(query) && !a.code.startsWith(query)) return 1;
+        return a.code.localeCompare(b.code);
+      });
+
+      res.json({ results, total: results.length });
+    } catch (error) {
+      console.error("Error searching DTC codes:", error);
+      res.status(500).json({ message: "Failed to search DTC codes" });
+    }
+  });
+
+  app.get("/api/dtc/:code", isAuthenticated, async (req, res) => {
+    try {
+      const code = req.params.code.toUpperCase();
+      const description = dtcDatabase[code];
+      
+      if (!description) {
+        return res.status(404).json({ message: "DTC code not found" });
+      }
+
+      res.json({ code, description });
+    } catch (error) {
+      console.error("Error fetching DTC code:", error);
+      res.status(500).json({ message: "Failed to fetch DTC code" });
+    }
+  });
+
+  app.get("/api/dtc/stats", isAuthenticated, async (req, res) => {
+    try {
+      const totalCodes = Object.keys(dtcDatabase).length;
+      const categories = {
+        B: 0,
+        C: 0,
+        P: 0,
+        U: 0,
+      };
+      
+      for (const code of Object.keys(dtcDatabase)) {
+        const prefix = code.charAt(0).toUpperCase();
+        if (prefix in categories) {
+          categories[prefix as keyof typeof categories]++;
+        }
+      }
+
+      res.json({ totalCodes, categories });
+    } catch (error) {
+      console.error("Error fetching DTC stats:", error);
+      res.status(500).json({ message: "Failed to fetch DTC stats" });
+    }
+  });
+
   return httpServer;
 }
