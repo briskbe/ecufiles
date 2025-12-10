@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { useToast } from "@/hooks/use-toast";
 import { useI18n } from "@/lib/i18n";
+import { apiRequest } from "@/lib/queryClient";
 import { 
   Globe, 
   Layout, 
@@ -235,13 +236,84 @@ export default function AdminWebsite() {
 
   const blocks = getBlocksForPage();
 
+  useEffect(() => {
+    const loadSavedConfig = async () => {
+      try {
+        const response = await fetch("/api/website-config");
+        if (response.ok) {
+          const configs = await response.json();
+          configs.forEach((item: { pageId: string; blockId: string; config: Record<string, unknown> }) => {
+            const { pageId, blockId, config } = item;
+            if (pageId === "landing") {
+              if (blockId === "hero") setHeroConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "vehicle-selector") setVehicleSelectorConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "features") setFeaturesConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "contact") setContactConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "top-bar") setTopBarConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "navigation") setNavigationConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "feature-badges") setFeatureBadgesConfig(prev => ({ ...prev, ...config }));
+            } else if (pageId === "vehicle") {
+              if (blockId === "background") setVehicleBackgroundConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "header") setVehicleHeaderConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "stages") setVehicleStagesConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "specs") setVehicleSpecsConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "methods") setVehicleMethodsConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "cta") setVehicleCtaConfig(prev => ({ ...prev, ...config }));
+            } else if (pageId === "auth") {
+              if (blockId === "background") setAuthBackgroundConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "logo") setAuthLogoConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "login") setAuthLoginConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "register") setAuthRegisterConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "customer-type") setAuthCustomerTypeConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "address") setAuthAddressConfig(prev => ({ ...prev, ...config }));
+              if (blockId === "terms") setAuthTermsConfig(prev => ({ ...prev, ...config }));
+            }
+          });
+        }
+      } catch (error) {
+        console.error("Failed to load website config:", error);
+      }
+    };
+    loadSavedConfig();
+  }, []);
+
   const handleSave = async () => {
     setIsSaving(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      const configs = [];
+      
+      if (selectedPage === "landing" || selectedPage === "all") {
+        configs.push({ pageId: "landing", blockId: "hero", config: heroConfig });
+        configs.push({ pageId: "landing", blockId: "vehicle-selector", config: vehicleSelectorConfig });
+        configs.push({ pageId: "landing", blockId: "features", config: featuresConfig });
+        configs.push({ pageId: "landing", blockId: "contact", config: contactConfig });
+        configs.push({ pageId: "landing", blockId: "top-bar", config: topBarConfig });
+        configs.push({ pageId: "landing", blockId: "navigation", config: navigationConfig });
+        configs.push({ pageId: "landing", blockId: "feature-badges", config: featureBadgesConfig });
+      }
+      if (selectedPage === "vehicle" || selectedPage === "all") {
+        configs.push({ pageId: "vehicle", blockId: "background", config: vehicleBackgroundConfig });
+        configs.push({ pageId: "vehicle", blockId: "header", config: vehicleHeaderConfig });
+        configs.push({ pageId: "vehicle", blockId: "stages", config: vehicleStagesConfig });
+        configs.push({ pageId: "vehicle", blockId: "specs", config: vehicleSpecsConfig });
+        configs.push({ pageId: "vehicle", blockId: "methods", config: vehicleMethodsConfig });
+        configs.push({ pageId: "vehicle", blockId: "cta", config: vehicleCtaConfig });
+      }
+      if (selectedPage === "auth" || selectedPage === "all") {
+        configs.push({ pageId: "auth", blockId: "background", config: authBackgroundConfig });
+        configs.push({ pageId: "auth", blockId: "logo", config: authLogoConfig });
+        configs.push({ pageId: "auth", blockId: "login", config: authLoginConfig });
+        configs.push({ pageId: "auth", blockId: "register", config: authRegisterConfig });
+        configs.push({ pageId: "auth", blockId: "customer-type", config: authCustomerTypeConfig });
+        configs.push({ pageId: "auth", blockId: "address", config: authAddressConfig });
+        configs.push({ pageId: "auth", blockId: "terms", config: authTermsConfig });
+      }
+
+      await apiRequest("POST", "/api/website-config/batch", { configs });
+      
       toast({
         title: "Changes saved",
-        description: "Your website configuration has been updated successfully.",
+        description: "Your website configuration has been saved to the database.",
       });
     } catch (error) {
       toast({
