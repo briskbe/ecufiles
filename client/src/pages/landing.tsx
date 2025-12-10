@@ -10,18 +10,27 @@ import {
   Menu,
   X,
   Car,
-  ChevronsUpDown
+  ChevronsUpDown,
+  Search
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import { useI18n, LANGUAGES, Language } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
+import { getCarLogoUrl } from "@/lib/car-logos";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover";
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command";
+import { cn } from "@/lib/utils";
 
 interface VehicleData {
   makes: string[];
@@ -39,6 +48,11 @@ export default function LandingPage() {
   const [vehicleModel, setVehicleModel] = useState("");
   const [vehicleGeneration, setVehicleGeneration] = useState("");
   const [engine, setEngine] = useState("");
+  
+  const [makeOpen, setMakeOpen] = useState(false);
+  const [modelOpen, setModelOpen] = useState(false);
+  const [generationOpen, setGenerationOpen] = useState(false);
+  const [engineOpen, setEngineOpen] = useState(false);
 
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
 
@@ -301,76 +315,200 @@ export default function LandingPage() {
                 <span className="text-sm font-medium text-white">{t("selectVehicle")}</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                <Select 
-                  value={vehicleMake} 
-                  onValueChange={(value) => {
-                    setVehicleMake(value);
-                    setVehicleModel("");
-                    setVehicleGeneration("");
-                    setEngine("");
-                  }}
-                >
-                  <SelectTrigger className="bg-white/10 border-white/20 text-white hover:bg-white/20" data-testid="select-make">
-                    <SelectValue placeholder={t("selectMake")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableMakes.map((make) => (
-                      <SelectItem key={make} value={make}>{make}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {/* Make Combobox */}
+                <Popover open={makeOpen} onOpenChange={setMakeOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={makeOpen}
+                      className="w-full justify-between bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white"
+                      data-testid="select-make"
+                    >
+                      {vehicleMake ? (
+                        <span className="flex items-center gap-2">
+                          <img 
+                            src={getCarLogoUrl(vehicleMake)} 
+                            alt={vehicleMake} 
+                            className="h-5 w-5 object-contain"
+                            onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                          />
+                          <span className="truncate">{vehicleMake}</span>
+                        </span>
+                      ) : (
+                        <span className="text-gray-400">{t("selectMake")}</span>
+                      )}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[280px] p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder={t("searchMake")} />
+                      <CommandList className="max-h-[300px]">
+                        <CommandEmpty>{t("noResults")}</CommandEmpty>
+                        <CommandGroup>
+                          {availableMakes.map((make) => (
+                            <CommandItem
+                              key={make}
+                              value={make}
+                              onSelect={() => {
+                                setVehicleMake(make);
+                                setVehicleModel("");
+                                setVehicleGeneration("");
+                                setEngine("");
+                                setMakeOpen(false);
+                              }}
+                            >
+                              <img 
+                                src={getCarLogoUrl(make)} 
+                                alt={make} 
+                                className="h-5 w-5 object-contain mr-2"
+                                onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                              />
+                              <span>{make}</span>
+                              <Check className={cn("ml-auto h-4 w-4", vehicleMake === make ? "opacity-100" : "opacity-0")} />
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
 
-                <Select 
-                  value={vehicleModel} 
-                  onValueChange={(value) => {
-                    setVehicleModel(value);
-                    setVehicleGeneration("");
-                    setEngine("");
-                  }}
-                  disabled={!vehicleMake}
-                >
-                  <SelectTrigger className="bg-white/10 border-white/20 text-white hover:bg-white/20 disabled:opacity-50" data-testid="select-model">
-                    <SelectValue placeholder={t("selectModel")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableModels.map((model) => (
-                      <SelectItem key={model} value={model}>{model}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {/* Model Combobox */}
+                <Popover open={modelOpen} onOpenChange={setModelOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={modelOpen}
+                      disabled={!vehicleMake}
+                      className="w-full justify-between bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white disabled:opacity-50"
+                      data-testid="select-model"
+                    >
+                      {vehicleModel ? (
+                        <span className="truncate">{vehicleModel}</span>
+                      ) : (
+                        <span className="text-gray-400">{t("selectModel")}</span>
+                      )}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[280px] p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder={t("searchModel")} />
+                      <CommandList className="max-h-[300px]">
+                        <CommandEmpty>{t("noResults")}</CommandEmpty>
+                        <CommandGroup>
+                          {availableModels.map((model) => (
+                            <CommandItem
+                              key={model}
+                              value={model}
+                              onSelect={() => {
+                                setVehicleModel(model);
+                                setVehicleGeneration("");
+                                setEngine("");
+                                setModelOpen(false);
+                              }}
+                            >
+                              <span>{model}</span>
+                              <Check className={cn("ml-auto h-4 w-4", vehicleModel === model ? "opacity-100" : "opacity-0")} />
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
 
-                <Select 
-                  value={vehicleGeneration} 
-                  onValueChange={(value) => {
-                    setVehicleGeneration(value);
-                    setEngine("");
-                  }}
-                  disabled={!vehicleModel}
-                >
-                  <SelectTrigger className="bg-white/10 border-white/20 text-white hover:bg-white/20 disabled:opacity-50" data-testid="select-generation">
-                    <SelectValue placeholder={t("selectGeneration")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableGenerations.map((gen) => (
-                      <SelectItem key={gen} value={gen}>{gen}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {/* Generation Combobox */}
+                <Popover open={generationOpen} onOpenChange={setGenerationOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={generationOpen}
+                      disabled={!vehicleModel}
+                      className="w-full justify-between bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white disabled:opacity-50"
+                      data-testid="select-generation"
+                    >
+                      {vehicleGeneration ? (
+                        <span className="truncate">{vehicleGeneration}</span>
+                      ) : (
+                        <span className="text-gray-400">{t("selectGeneration")}</span>
+                      )}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[280px] p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder={t("searchGeneration")} />
+                      <CommandList className="max-h-[300px]">
+                        <CommandEmpty>{t("noResults")}</CommandEmpty>
+                        <CommandGroup>
+                          {availableGenerations.map((gen) => (
+                            <CommandItem
+                              key={gen}
+                              value={gen}
+                              onSelect={() => {
+                                setVehicleGeneration(gen);
+                                setEngine("");
+                                setGenerationOpen(false);
+                              }}
+                            >
+                              <span>{gen}</span>
+                              <Check className={cn("ml-auto h-4 w-4", vehicleGeneration === gen ? "opacity-100" : "opacity-0")} />
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
 
-                <Select 
-                  value={engine} 
-                  onValueChange={setEngine}
-                  disabled={!vehicleGeneration}
-                >
-                  <SelectTrigger className="bg-white/10 border-white/20 text-white hover:bg-white/20 disabled:opacity-50" data-testid="select-engine">
-                    <SelectValue placeholder={t("selectEngine")} />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {availableEngines.map((eng) => (
-                      <SelectItem key={eng} value={eng}>{eng}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                {/* Engine Combobox */}
+                <Popover open={engineOpen} onOpenChange={setEngineOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={engineOpen}
+                      disabled={!vehicleGeneration}
+                      className="w-full justify-between bg-white/10 border-white/20 text-white hover:bg-white/20 hover:text-white disabled:opacity-50"
+                      data-testid="select-engine"
+                    >
+                      {engine ? (
+                        <span className="truncate">{engine}</span>
+                      ) : (
+                        <span className="text-gray-400">{t("selectEngine")}</span>
+                      )}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-[280px] p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder={t("searchEngine")} />
+                      <CommandList className="max-h-[300px]">
+                        <CommandEmpty>{t("noResults")}</CommandEmpty>
+                        <CommandGroup>
+                          {availableEngines.map((eng) => (
+                            <CommandItem
+                              key={eng}
+                              value={eng}
+                              onSelect={() => {
+                                setEngine(eng);
+                                setEngineOpen(false);
+                              }}
+                            >
+                              <span>{eng}</span>
+                              <Check className={cn("ml-auto h-4 w-4", engine === eng ? "opacity-100" : "opacity-0")} />
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
               </div>
             </div>
           </div>
