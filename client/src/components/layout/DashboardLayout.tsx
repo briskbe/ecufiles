@@ -499,7 +499,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   
                   <NavGroup label={t("navTransactions")} icon={<CreditCard />}>
                     <NavItem href="/credits" label={t("navBuyCredits")} icon={<ShoppingCart className="h-4 w-4" />} active={location === "/credits"} isChild testId="nav-buy-credits" onNavigate={closeSidebar} />
-                    <NavItem href="/subscriptions" label={t("subscriptions")} icon={<Package className="h-4 w-4" />} active={location === "/subscriptions"} isChild testId="nav-subscriptions" onNavigate={closeSidebar} />
+                    <NavItem href="/subscriptions" label={t("payPerMonth")} icon={<Package className="h-4 w-4" />} active={location === "/subscriptions"} isChild testId="nav-subscriptions" onNavigate={closeSidebar} hotBadge />
                     <NavItem href="/orders" label={t("navOrders")} icon={<ListOrdered className="h-4 w-4" />} active={location === "/orders"} isChild testId="nav-orders" onNavigate={closeSidebar} />
                   </NavGroup>
 
@@ -706,7 +706,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   );
 }
 
-function NavItem({ href, icon, label, active, isChild = false, testId, onNavigate, badgeCount }: { href: string; icon?: React.ReactNode; label: string; active: boolean; isChild?: boolean; testId?: string; onNavigate?: () => void; badgeCount?: number }) {
+function NavItem({ href, icon, label, active, isChild = false, testId, onNavigate, badgeCount, hotBadge }: { href: string; icon?: React.ReactNode; label: string; active: boolean; isChild?: boolean; testId?: string; onNavigate?: () => void; badgeCount?: number; hotBadge?: boolean }) {
   return (
     <Link href={href} onClick={onNavigate}>
       <div 
@@ -719,6 +719,11 @@ function NavItem({ href, icon, label, active, isChild = false, testId, onNavigat
       >
         {icon && <span className={active ? "text-primary" : "text-sidebar-foreground/50"}>{icon}</span>}
         <span className="flex-1">{label}</span>
+        {hotBadge && (
+          <span className="h-5 px-2 rounded-full bg-gradient-to-r from-orange-500 to-red-500 text-white text-[10px] font-bold flex items-center justify-center animate-pulse shadow-lg shadow-orange-500/30" data-testid="badge-hot">
+            HOT
+          </span>
+        )}
         {badgeCount !== undefined && badgeCount > 0 && (
           <span className="h-5 min-w-5 px-1.5 rounded-full bg-red-500 text-white text-xs flex items-center justify-center font-medium" data-testid="badge-pending-orders">
             {badgeCount > 99 ? "99+" : badgeCount}
