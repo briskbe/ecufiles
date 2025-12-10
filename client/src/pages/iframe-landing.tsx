@@ -442,63 +442,6 @@ export default function IframeLanding() {
           </div>
         </section>
 
-        {/* Integration Code Preview */}
-        <section className="py-20 bg-muted/30">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="text-center mb-12"
-            >
-              <Badge variant="outline" className="mb-4">
-                <Code className="h-4 w-4 mr-2" />
-                Simple Integration
-              </Badge>
-              <h2 className="text-3xl lg:text-4xl font-bold mb-4">
-                Add to Your Website in Seconds
-              </h2>
-              <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Just copy and paste this code snippet into your website. It's that simple.
-              </p>
-            </motion.div>
-
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: 0.2 }}
-            >
-              <Card className="bg-[#1e1e1e] border-border/50 overflow-hidden">
-                <div className="p-4 border-b border-border/50 flex items-center justify-between bg-[#2d2d2d]">
-                  <div className="flex items-center gap-2">
-                    <div className="h-3 w-3 rounded-full bg-red-500" />
-                    <div className="h-3 w-3 rounded-full bg-yellow-500" />
-                    <div className="h-3 w-3 rounded-full bg-green-500" />
-                  </div>
-                  <span className="text-sm text-gray-400 font-mono">index.html</span>
-                  <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white">
-                    Copy
-                  </Button>
-                </div>
-                <div className="p-6 font-mono text-sm overflow-x-auto">
-                  <code className="text-gray-300">
-                    <span className="text-gray-500">&lt;!-- HP Chiptuningfiles iFrame --&gt;</span><br />
-                    <span className="text-pink-400">&lt;iframe</span><br />
-                    <span className="text-gray-300">  </span><span className="text-yellow-300">src</span>=<span className="text-green-400">"https://hp-chiptuningfiles.com/embed/configurator"</span><br />
-                    <span className="text-gray-300">  </span><span className="text-yellow-300">width</span>=<span className="text-green-400">"100%"</span><br />
-                    <span className="text-gray-300">  </span><span className="text-yellow-300">height</span>=<span className="text-green-400">"600"</span><br />
-                    <span className="text-gray-300">  </span><span className="text-yellow-300">frameborder</span>=<span className="text-green-400">"0"</span><br />
-                    <span className="text-gray-300">  </span><span className="text-yellow-300">data-api-key</span>=<span className="text-green-400">"your-api-key"</span><br />
-                    <span className="text-gray-300">  </span><span className="text-yellow-300">data-theme</span>=<span className="text-green-400">"auto"</span><br />
-                    <span className="text-pink-400">&gt;&lt;/iframe&gt;</span>
-                  </code>
-                </div>
-              </Card>
-            </motion.div>
-          </div>
-        </section>
-
         {/* Pricing Section with FOMO */}
         <section className="py-20 bg-gradient-to-b from-background to-muted/30">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
