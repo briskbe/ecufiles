@@ -480,7 +480,12 @@ export default function NewFile() {
     const group = tuningGroups.find(g => g.id === groupId);
     return group?.name?.toLowerCase().includes('truck') && group?.name?.toLowerCase().includes('agri');
   });
-  const isOptionsStepRequired = isStandaloneOptionsSelected || isTruckAgriSelected;
+  const isOnlyOptionsSelected = selectedGroups.some(groupId => {
+    const group = tuningGroups.find(g => g.id === groupId);
+    const name = group?.name?.toLowerCase() || '';
+    return name.includes('only') && name.includes('option');
+  });
+  const isOptionsStepRequired = isStandaloneOptionsSelected || isTruckAgriSelected || isOnlyOptionsSelected;
   const optionsEuros = selectedOptions.reduce((sum, optId) => {
     const opt = tuningOptions.find(o => o.id === optId);
     return sum + (opt ? parseFloat(opt.credits) * basePricePerCredit : 0);
@@ -1719,10 +1724,11 @@ export default function NewFile() {
                               setTimeout(() => setAnimatingCardId(null), 500);
                               const newSelectedGroups = [...selectedGroups, group.id];
                               setSelectedGroups(newSelectedGroups);
-                              // Auto-advance to step 6 (options) if Truck & Agri or Standalone options selected
+                              // Auto-advance to step 6 (options) if Truck & Agri, Standalone options, or Only options selected
                               const groupName = group.name?.toLowerCase() || '';
                               const isOptionsGroup = groupName.includes('standalone') || 
-                                (groupName.includes('truck') && groupName.includes('agri'));
+                                (groupName.includes('truck') && groupName.includes('agri')) ||
+                                (groupName.includes('only') && groupName.includes('option'));
                               if (isOptionsGroup) {
                                 setTimeout(() => setCurrentStep(6), 600);
                               }
@@ -1741,10 +1747,11 @@ export default function NewFile() {
                               onCheckedChange={(checked) => {
                                 if (checked) {
                                   setSelectedGroups([...selectedGroups, group.id]);
-                                  // Auto-advance to step 6 (options) if Truck & Agri or Standalone options selected
+                                  // Auto-advance to step 6 (options) if Truck & Agri, Standalone options, or Only options selected
                                   const groupName = group.name?.toLowerCase() || '';
                                   const isOptionsGroup = groupName.includes('standalone') || 
-                                    (groupName.includes('truck') && groupName.includes('agri'));
+                                    (groupName.includes('truck') && groupName.includes('agri')) ||
+                                    (groupName.includes('only') && groupName.includes('option'));
                                   if (isOptionsGroup) {
                                     setTimeout(() => setCurrentStep(6), 600);
                                   }
