@@ -221,9 +221,9 @@ export default function IframeLanding() {
           >
             <Alert className="bg-green-500/10 border-green-500/50">
               <CheckCircle className="h-5 w-5 text-green-500" />
-              <AlertTitle className="text-green-500 font-semibold">iFrame License Purchased Successfully!</AlertTitle>
+              <AlertTitle className="text-green-500 font-semibold">{t("iframeLicensePurchased")}</AlertTitle>
               <AlertDescription className="text-green-400/90">
-                Thank you for your purchase! Our engineers will contact you within 24 hours to set up your iFrame access and provide you with your unique integration code.
+                {t("iframePurchaseThankYou")}
               </AlertDescription>
             </Alert>
           </motion.div>
@@ -243,17 +243,16 @@ export default function IframeLanding() {
                     <Settings className="h-7 w-7 text-primary animate-spin" style={{ animationDuration: '3s' }} />
                   </div>
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-primary mb-2">Your iFrame is Being Set Up</h3>
+                    <h3 className="text-xl font-bold text-primary mb-2">{t("iframeBeingSetUp")}</h3>
                     <p className="text-muted-foreground mb-3">
-                      Thank you for your purchase! Our engineering team is currently preparing your custom iFrame integration. 
-                      We will contact you within <span className="text-primary font-semibold">24 hours</span> with your unique integration code and setup instructions.
+                      {t("iframeSetupDescription")} {t("iframeContactWithin")} <span className="text-primary font-semibold">{t("iframeHours")}</span> {t("iframeWithCode")}
                     </p>
                     <div className="flex items-center gap-3 text-sm">
                       <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30">
                         <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-                        <span className="text-primary font-medium">Setup in progress</span>
+                        <span className="text-primary font-medium">{t("iframeSetupInProgress")}</span>
                       </div>
-                      <span className="text-muted-foreground">Questions? Contact support@hp-chiptuningfiles.com</span>
+                      <span className="text-muted-foreground">{t("iframeQuestionsContact")} info@hp-chiptuningfiles.com</span>
                     </div>
                   </div>
                 </div>
@@ -283,7 +282,7 @@ export default function IframeLanding() {
               >
                 <Badge variant="outline" className="px-4 py-2 text-sm border-primary/50 bg-primary/10">
                   <Sparkles className="h-4 w-4 mr-2 text-primary" />
-                  Car Database iFrame API
+                  {t("iframeCarDatabaseApi")}
                 </Badge>
               </motion.div>
 
@@ -293,11 +292,11 @@ export default function IframeLanding() {
                 transition={{ duration: 0.6, delay: 0.1 }}
                 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight"
               >
-                The Most Powerful{" "}
+                {t("iframeMostPowerful")}{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-primary via-yellow-400 to-primary">
-                  Car Tuning Database
+                  {t("iframeCarTuningDatabase")}
                 </span>
-                <br />for Your Website
+                <br />{t("iframeForYourWebsite")}
               </motion.h1>
 
               <motion.p
@@ -306,8 +305,7 @@ export default function IframeLanding() {
                 transition={{ duration: 0.6, delay: 0.2 }}
                 className="text-xl text-muted-foreground max-w-3xl mx-auto"
               >
-                Integrate our comprehensive car configurator and tuning specifications database 
-                into your website with just a few lines of code. Fully customizable, multi-language support.
+                {t("iframeHeroDescription")}
               </motion.p>
 
             </div>
@@ -559,13 +557,13 @@ export default function IframeLanding() {
             >
               <Badge variant="destructive" className="mb-4 animate-pulse">
                 <Zap className="h-4 w-4 mr-2" />
-                Limited Time Offer - 73% OFF
+                {t("iframeLimitedTimeOffer")}
               </Badge>
               <h2 className="text-3xl lg:text-5xl font-bold mb-4">
-                Get Started Today
+                {t("iframeGetStartedToday")}
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Join 500+ tuning professionals already using our iFrame to grow their business
+                {t("iframeJoinProfessionals")}
               </p>
             </motion.div>
 
@@ -577,46 +575,46 @@ export default function IframeLanding() {
             >
               <Card className="relative overflow-hidden border-2 border-primary shadow-2xl shadow-primary/20">
                 <div className="absolute top-0 right-0 bg-red-500 text-white px-4 py-1 text-sm font-bold transform rotate-0 origin-top-right">
-                  BEST VALUE
+                  {t("iframeBestValue")}
                 </div>
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent" />
                 <CardContent className="relative p-8 text-center space-y-6">
                   <div>
-                    <p className="text-sm text-muted-foreground mb-2">Annual License</p>
+                    <p className="text-sm text-muted-foreground mb-2">{t("iframeAnnualLicense")}</p>
                     <div className="flex items-center justify-center gap-3">
                       <span className="text-2xl text-muted-foreground line-through">€1.299</span>
                       <span className="text-5xl lg:text-6xl font-bold text-primary">€{basePrice}</span>
                       <span className="text-muted-foreground">/year</span>
                     </div>
-                    <p className="text-xs text-muted-foreground mt-1">excl. VAT</p>
-                    <p className="text-sm text-green-500 mt-2 font-medium">You save €950 per year!</p>
+                    <p className="text-xs text-muted-foreground mt-1">{t("iframeExclVat")}</p>
+                    <p className="text-sm text-green-500 mt-2 font-medium">{t("iframeSavePerYear")}</p>
                   </div>
                   
                   <div className="rounded-xl bg-muted/30 border border-border/50 p-4 text-sm space-y-2">
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">Subtotal</span>
+                      <span className="text-muted-foreground">{t("iframeSubtotal")}</span>
                       <span>€{basePrice.toFixed(2)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-muted-foreground">VAT (21%)</span>
-                      <span>{isVatExempted ? "VAT Exempt (Reverse Charge)" : `€${vatAmount.toFixed(2)}`}</span>
+                      <span className="text-muted-foreground">{t("iframeVat")}</span>
+                      <span>{isVatExempted ? t("iframeVatExempt") : `€${vatAmount.toFixed(2)}`}</span>
                     </div>
                     <div className="flex justify-between font-bold border-t border-border/50 pt-2 mt-2">
-                      <span>Total</span>
+                      <span>{t("iframeTotal")}</span>
                       <span className="text-primary">€{totalPrice.toFixed(2)}</span>
                     </div>
                   </div>
 
                   <div className="space-y-3 text-left">
                     {[
-                      "Full access to 30,000+ car specifications",
-                      "8+ languages included",
-                      "Light & dark mode support",
-                      "Custom branding & logo upload",
-                      "Management portal access",
-                      "Priority email support",
-                      "Regular database updates",
-                      "No hidden fees"
+                      t("iframeFullAccess"),
+                      t("iframeLanguagesIncluded"),
+                      t("iframeLightDarkSupport"),
+                      t("iframeCustomBrandingLogo"),
+                      t("iframeManagementPortal"),
+                      t("iframePriorityEmail"),
+                      t("iframeRegularUpdates"),
+                      t("iframeNoHiddenFees")
                     ].map((feature, i) => (
                       <div key={i} className="flex items-center gap-3">
                         <div className="h-5 w-5 rounded-full bg-green-500/20 flex items-center justify-center flex-shrink-0">
@@ -638,16 +636,16 @@ export default function IframeLanding() {
                       {purchaseMutation.isPending ? (
                         <>
                           <Loader2 className="h-5 w-5 animate-spin" />
-                          Processing...
+                          {t("iframeProcessing")}
                         </>
                       ) : hasPurchased ? (
                         <>
                           <CheckCircle className="h-5 w-5" />
-                          Already Purchased
+                          {t("iframeAlreadyPurchased")}
                         </>
                       ) : (
                         <>
-                          Purchase Now
+                          {t("iframePurchaseNow")}
                           <ArrowRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" />
                         </>
                       )}
@@ -655,7 +653,7 @@ export default function IframeLanding() {
                   </div>
 
                   <p className="text-xs text-muted-foreground">
-                    Secure payment • Instant access • Cancel anytime
+                    {t("iframeSecurePayment")}
                   </p>
                 </CardContent>
               </Card>
@@ -671,11 +669,11 @@ export default function IframeLanding() {
             >
               <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-orange-500/10 border border-orange-500/30 text-orange-400">
                 <div className="h-2 w-2 rounded-full bg-orange-500 animate-pulse" />
-                <span>Only 7 spots left at this price</span>
+                <span>{t("iframeSpotsLeft")}</span>
               </div>
               <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-green-500/10 border border-green-500/30 text-green-400">
                 <Shield className="h-4 w-4" />
-                <span>30-day money-back guarantee</span>
+                <span>{t("iframeMoneyBackGuarantee")}</span>
               </div>
             </motion.div>
 
@@ -693,7 +691,7 @@ export default function IframeLanding() {
                 ))}
               </div>
               <p className="text-muted-foreground text-sm">
-                Rated 4.9/5 by 200+ tuning professionals
+                {t("iframeRatedBy")}
               </p>
             </motion.div>
           </div>
