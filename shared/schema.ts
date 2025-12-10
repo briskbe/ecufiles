@@ -117,6 +117,18 @@ export const fileOrders = pgTable("file_orders", {
   creditsUsed: integer("credits_used").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
+  engineHP: text("engine_hp"),
+  engineKW: text("engine_kw"),
+  vehicleYear: text("vehicle_year"),
+  gearbox: text("gearbox"),
+  licensePlate: text("license_plate"),
+  fuelType: text("fuel_type"),
+  readMethod: text("read_method"),
+  hardwareNumber: text("hardware_number"),
+  softwareNumber: text("software_number"),
+  serviceTimeframe: text("service_timeframe"),
+  onDyno: text("on_dyno"),
+  serviceInfo: text("service_info"),
 });
 
 export const fileOrdersRelations = relations(fileOrders, ({ one }) => ({
