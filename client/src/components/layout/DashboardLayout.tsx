@@ -449,7 +449,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
 
           {!isAdmin && (
-            <div className="px-4 pt-4 flex flex-col gap-3">
+            <div className="px-4 pt-4 flex flex-col gap-3 xl:hidden">
               <Link href="/files/new" onClick={closeSidebar} className="block">
                 <Button 
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/25 active:scale-[0.98]"
