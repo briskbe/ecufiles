@@ -49,11 +49,13 @@ import SubscriptionSuccess from "@/pages/subscription-success";
 import Profile from "@/pages/profile";
 import Billing from "@/pages/billing";
 import DTCDatabase from "@/pages/dtc-database";
+import VehicleDetails from "@/pages/vehicle-details";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
+      <Route path="/vehicle" component={VehicleDetails} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />

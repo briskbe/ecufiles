@@ -1,5 +1,5 @@
-import { useState, useMemo } from "react";
-import { Link } from "wouter";
+import { useState, useMemo, useEffect } from "react";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { 
   Star, 
@@ -10,12 +10,7 @@ import {
   Menu,
   X,
   Car,
-  ChevronsUpDown,
-  Search,
-  Zap,
-  Cpu,
-  ArrowRight,
-  Gauge
+  ChevronsUpDown
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import { useI18n, LANGUAGES, Language } from "@/lib/i18n";
@@ -45,6 +40,7 @@ interface VehicleData {
 
 export default function LandingPage() {
   const { t, language, setLanguage } = useI18n();
+  const [, setLocation] = useLocation();
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
@@ -60,6 +56,18 @@ export default function LandingPage() {
 
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
 
+  useEffect(() => {
+    if (vehicleMake && vehicleModel && vehicleGeneration && engine) {
+      const params = new URLSearchParams({
+        make: vehicleMake,
+        model: vehicleModel,
+        generation: vehicleGeneration,
+        engine: engine,
+      });
+      setLocation(`/vehicle?${params}`);
+    }
+  }, [vehicleMake, vehicleModel, vehicleGeneration, engine, setLocation]);
+
   const { data: vehicleData } = useQuery<VehicleData>({
     queryKey: ["/api/vehicles"],
     queryFn: async () => {
@@ -67,24 +75,6 @@ export default function LandingPage() {
       if (!res.ok) throw new Error("Failed to fetch vehicles");
       return res.json();
     },
-  });
-
-  const isVehicleComplete = vehicleMake && vehicleModel && vehicleGeneration && engine;
-
-  const { data: vehicleDetails } = useQuery({
-    queryKey: ["/api/vehicles/details", vehicleMake, vehicleModel, vehicleGeneration, engine],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        make: vehicleMake,
-        model: vehicleModel,
-        generation: vehicleGeneration,
-        engine: engine,
-      });
-      const res = await fetch(`/api/vehicles/details?${params}`, { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch vehicle details");
-      return res.json();
-    },
-    enabled: !!isVehicleComplete,
   });
 
   const availableMakes = useMemo(() => vehicleData?.makes || [], [vehicleData]);
@@ -532,96 +522,6 @@ export default function LandingPage() {
                   </PopoverContent>
                 </Popover>
               </div>
-
-              {/* Vehicle Details Panel */}
-              {isVehicleComplete && vehicleDetails && (
-                <div className="mt-6 bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/30 rounded-xl p-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                  <div className="flex flex-col lg:flex-row gap-6">
-                    {/* Vehicle Info */}
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3 mb-4">
-                        <img 
-                          src={getCarLogoUrl(vehicleMake)} 
-                          alt={vehicleMake} 
-                          className="h-10 w-10 object-contain"
-                          onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                        />
-                        <div>
-                          <h3 className="text-xl font-bold text-white">{vehicleMake} {vehicleModel}</h3>
-                          <p className="text-sm text-gray-400">{vehicleGeneration} • {engine}</p>
-                        </div>
-                      </div>
-                      
-                      {/* ECU Types */}
-                      {vehicleDetails.ecuTypes && vehicleDetails.ecuTypes.length > 0 && (
-                        <div className="mt-4">
-                          <div className="flex items-center gap-2 text-sm text-gray-400 mb-2">
-                            <Cpu className="h-4 w-4" />
-                            <span>{t("ecuTypes")}</span>
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-                            {vehicleDetails.ecuTypes.map((ecu: string, idx: number) => (
-                              <span 
-                                key={idx} 
-                                className="px-3 py-1 bg-white/10 border border-white/20 rounded-full text-sm text-white"
-                              >
-                                {ecu}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Power Gains */}
-                    {vehicleDetails.originalHp && (
-                      <div className="flex-1 lg:border-l lg:border-white/10 lg:pl-6">
-                        <div className="flex items-center gap-2 text-sm text-gray-400 mb-4">
-                          <Gauge className="h-4 w-4" />
-                          <span>{t("powerGains")}</span>
-                        </div>
-                        <div className="grid grid-cols-3 gap-4">
-                          {/* Original */}
-                          <div className="text-center p-3 bg-white/5 rounded-lg">
-                            <p className="text-xs text-gray-500 mb-1">{t("original")}</p>
-                            <p className="text-2xl font-bold text-white">{vehicleDetails.originalHp}</p>
-                            <p className="text-xs text-gray-400">HP</p>
-                          </div>
-                          {/* Stage 1 */}
-                          <div className="text-center p-3 bg-primary/20 border border-primary/30 rounded-lg">
-                            <p className="text-xs text-primary mb-1">Stage 1</p>
-                            <p className="text-2xl font-bold text-primary">{vehicleDetails.stage1Hp}</p>
-                            <p className="text-xs text-gray-400">HP</p>
-                            <p className="text-xs text-green-400">+{vehicleDetails.stage1Hp - vehicleDetails.originalHp} HP</p>
-                          </div>
-                          {/* Stage 2 */}
-                          <div className="text-center p-3 bg-orange-500/20 border border-orange-500/30 rounded-lg">
-                            <p className="text-xs text-orange-400 mb-1">Stage 2</p>
-                            <p className="text-2xl font-bold text-orange-400">{vehicleDetails.stage2Hp}</p>
-                            <p className="text-xs text-gray-400">HP</p>
-                            <p className="text-xs text-green-400">+{vehicleDetails.stage2Hp - vehicleDetails.originalHp} HP</p>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* CTA Button */}
-                  <div className="mt-6 flex justify-center">
-                    <Link href="/auth?register=true">
-                      <Button 
-                        size="lg" 
-                        className="bg-primary hover:bg-primary/90 text-black font-semibold px-8"
-                        data-testid="button-order-tuning"
-                      >
-                        <Zap className="h-5 w-5 mr-2" />
-                        {t("orderTuningFile")}
-                        <ArrowRight className="h-5 w-5 ml-2" />
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-              )}
             </div>
           </div>
         </div>
