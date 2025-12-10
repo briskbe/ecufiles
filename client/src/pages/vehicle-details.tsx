@@ -1,23 +1,29 @@
-import { useEffect } from "react";
-import { Link, useLocation, useRoute } from "wouter";
+import { useEffect, useState } from "react";
+import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
-import { useI18n } from "@/lib/i18n";
+import { useI18n, LANGUAGES } from "@/lib/i18n";
 import { getCarLogoUrl } from "@/lib/car-logos";
 import { 
-  ArrowLeft, 
   Zap, 
   Cpu, 
   Gauge, 
-  Car,
   Check,
-  ArrowRight
+  ArrowRight,
+  Phone,
+  ChevronDown,
+  Menu,
+  X
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 
 export default function VehicleDetailsPage() {
-  const { t } = useI18n();
+  const { t, language, setLanguage } = useI18n();
   const [, setLocation] = useLocation();
+  const [isLangOpen, setIsLangOpen] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  
+  const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
   
   const searchParams = new URLSearchParams(window.location.search);
   const make = searchParams.get("make") || "";
@@ -65,6 +71,15 @@ export default function VehicleDetailsPage() {
     );
   }
 
+  const navItems = [
+    { label: t("landingNavHomepage"), href: "/" },
+    { label: t("landingNavPricing"), href: "/pricing" },
+    { label: t("landingNavReseller"), href: "/reseller" },
+    { label: t("landingNavNews"), href: "/news" },
+    { label: t("landingNavApiIframe"), href: "/api-iframe" },
+    { label: t("landingNavSubscriptions"), href: "/subscriptions" },
+  ];
+
   const tuningOptions = [
     {
       name: "Stage 1",
@@ -101,22 +116,150 @@ export default function VehicleDetailsPage() {
 
   return (
     <div className="min-h-screen bg-black text-white">
-      {/* Header */}
-      <header className="bg-[#1a1a1a] border-b border-white/10">
+      {/* Top Utility Bar */}
+      <div className="bg-[#1a1a1a] border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link href="/">
-              <img src={logoUrl} alt="TunedFlow" className="h-8" />
-            </Link>
-            <Link href="/">
-              <Button variant="ghost" className="text-gray-400 hover:text-white">
-                <ArrowLeft className="h-4 w-4 mr-2" />
-                {t("backToHome")}
-              </Button>
-            </Link>
+          <div className="flex items-center justify-end gap-4 sm:gap-6 h-10 text-sm">
+            <span className="hidden sm:inline text-gray-400">{t("websiteForTuners")}</span>
+            
+            {/* Language Selector */}
+            <div className="relative">
+              <button
+                onClick={() => setIsLangOpen(!isLangOpen)}
+                className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors"
+                data-testid="button-language-selector"
+              >
+                <img src={`https://flagcdn.com/24x18/${selectedLang.flag}.png`} alt={selectedLang.name} className="h-4 w-5 object-cover rounded-sm" />
+                <span className="hidden sm:inline">{selectedLang.name}</span>
+                <ChevronDown className="h-4 w-4" />
+              </button>
+              {isLangOpen && (
+                <div className="absolute right-0 top-full mt-2 bg-[#2a2a2a] border border-white/10 rounded-lg shadow-xl z-50 min-w-[150px]">
+                  {LANGUAGES.map((lang) => (
+                    <button
+                      key={lang.code}
+                      onClick={() => {
+                        setLanguage(lang.code);
+                        setIsLangOpen(false);
+                      }}
+                      className="flex items-center gap-3 w-full px-4 py-2 hover:bg-white/10 transition-colors text-left"
+                      data-testid={`button-lang-${lang.code}`}
+                    >
+                      <img src={`https://flagcdn.com/24x18/${lang.flag}.png`} alt={lang.name} className="h-4 w-5 object-cover rounded-sm" />
+                      <span>{lang.name}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* WhatsApp Contact */}
+            <a 
+              href="tel:+32486699937" 
+              className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors"
+              data-testid="link-phone"
+            >
+              <div className="flex items-center justify-center h-5 w-5 rounded-full bg-green-500">
+                <Phone className="h-3 w-3 text-white" />
+              </div>
+              <span className="hidden sm:inline">+32 486 69 99 37</span>
+              <span className="flex items-center gap-1 text-green-400">
+                <span className="h-2 w-2 rounded-full bg-green-400"></span>
+                <span className="text-xs">{t("online")}</span>
+              </span>
+            </a>
           </div>
         </div>
-      </header>
+      </div>
+
+      {/* Main Navigation */}
+      <nav className="bg-[#1a1a1a]/95 backdrop-blur-sm sticky top-0 z-40 border-b border-white/10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            {/* Logo */}
+            <Link href="/" className="flex items-center" data-testid="link-logo">
+              <img 
+                src={logoUrl} 
+                alt="HP Chiptuningfiles" 
+                className="h-[15px] sm:h-[20px]"
+              />
+            </Link>
+
+            {/* Desktop Navigation */}
+            <div className="hidden lg:flex items-center gap-6">
+              {navItems.map((item) => (
+                <Link 
+                  key={item.href} 
+                  href={item.href}
+                  className="text-gray-300 hover:text-white transition-colors text-sm font-medium"
+                  data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+
+            {/* Auth Buttons */}
+            <div className="hidden lg:flex items-center gap-3">
+              <Link href="/auth">
+                <Button 
+                  variant="ghost" 
+                  className="text-gray-300 hover:text-white hover:bg-white/10"
+                  data-testid="button-signin-nav"
+                >
+                  {t("signIn")}
+                </Button>
+              </Link>
+              <Link href="/auth?register=true">
+                <Button 
+                  className="bg-primary hover:bg-primary/90 text-black font-semibold px-6"
+                  data-testid="button-register-nav"
+                >
+                  {t("registerNow")}
+                </Button>
+              </Link>
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="lg:hidden p-2 text-gray-300 hover:text-white"
+              data-testid="button-mobile-menu"
+            >
+              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
+          </div>
+
+          {/* Mobile Menu */}
+          {isMobileMenuOpen && (
+            <div className="lg:hidden py-4 border-t border-white/10">
+              <div className="flex flex-col gap-2">
+                {navItems.map((item) => (
+                  <Link 
+                    key={item.href} 
+                    href={item.href}
+                    className="px-4 py-2 text-gray-300 hover:text-white hover:bg-white/5 rounded-lg transition-colors"
+                  >
+                    {item.label}
+                  </Link>
+                ))}
+                <div className="flex gap-2 mt-4 px-4">
+                  <Link href="/auth">
+                    <Button variant="outline" className="flex-1 border-white/20 text-white hover:bg-white/10">
+                      {t("signIn")}
+                    </Button>
+                  </Link>
+                  <Link href="/auth?register=true">
+                    <Button className="flex-1 bg-primary hover:bg-primary/90 text-black font-semibold">
+                      {t("registerNow")}
+                    </Button>
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </nav>
 
       {/* Hero Section with Vehicle Info */}
       <section className="relative py-16 bg-gradient-to-b from-[#1a1a1a] to-black">
