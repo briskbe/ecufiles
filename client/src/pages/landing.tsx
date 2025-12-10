@@ -39,31 +39,11 @@ interface VehicleData {
   engines: Record<string, Record<string, Record<string, string[]>>>;
 }
 
-interface HeroConfig {
-  title?: string;
-  highlightText?: string;
-  description1?: string;
-  description2?: string;
-  rating?: string;
-  ratingText?: string;
-  ctaButtonText?: string;
-  ctaButton2Text?: string;
-  backgroundImage?: string;
-  showRating?: boolean;
-  showCTA?: boolean;
-}
-
-interface FeatureBadgesConfig {
-  badges?: string[];
-}
-
 export default function LandingPage() {
   const { t, language, setLanguage } = useI18n();
   const [, setLocation] = useLocation();
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [heroConfig, setHeroConfig] = useState<HeroConfig>({});
-  const [featureBadgesConfig, setFeatureBadgesConfig] = useState<FeatureBadgesConfig>({});
   
   const [vehicleMake, setVehicleMake] = useState("");
   const [vehicleModel, setVehicleModel] = useState("");
@@ -98,26 +78,6 @@ export default function LandingPage() {
     },
   });
 
-  useEffect(() => {
-    const loadConfig = async () => {
-      try {
-        const res = await fetch("/api/website-config/landing");
-        if (res.ok) {
-          const configs = await res.json();
-          configs.forEach((item: { blockId: string; config: Record<string, unknown> }) => {
-            if (item.blockId === "hero") {
-              setHeroConfig(item.config as HeroConfig);
-            } else if (item.blockId === "feature-badges") {
-              setFeatureBadgesConfig(item.config as FeatureBadgesConfig);
-            }
-          });
-        }
-      } catch (error) {
-        console.error("Failed to load page config:", error);
-      }
-    };
-    loadConfig();
-  }, []);
 
   const availableMakes = useMemo(() => vehicleData?.makes || [], [vehicleData]);
   const availableModels = useMemo(() => 
@@ -143,14 +103,12 @@ export default function LandingPage() {
     { label: t("landingNavSubscriptions"), href: "/subscriptions" },
   ];
 
-  const featureBadges = featureBadgesConfig.badges && featureBadgesConfig.badges.length > 0
-    ? featureBadgesConfig.badges.map(badge => ({ icon: <Check className="h-4 w-4" />, text: badge }))
-    : [
-        { icon: <Check className="h-4 w-4" />, text: t("landingFeature1") },
-        { icon: <Check className="h-4 w-4" />, text: t("landingFeature2") },
-        { icon: <Check className="h-4 w-4" />, text: t("landingFeature3") },
-        { icon: <Check className="h-4 w-4" />, text: t("landingFeature4") },
-      ];
+  const featureBadges = [
+    { icon: <Check className="h-4 w-4" />, text: t("landingFeature1") },
+    { icon: <Check className="h-4 w-4" />, text: t("landingFeature2") },
+    { icon: <Check className="h-4 w-4" />, text: t("landingFeature3") },
+    { icon: <Check className="h-4 w-4" />, text: t("landingFeature4") },
+  ];
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -381,7 +339,7 @@ export default function LandingPage() {
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
-            backgroundImage: `url(${heroConfig.backgroundImage || heroImageUrl})`,
+            backgroundImage: `url(${heroImageUrl})`,
           }}
         >
           {/* Gradient Overlay */}
@@ -392,68 +350,64 @@ export default function LandingPage() {
         <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-24 pb-48 sm:pb-24">
           <div className="max-w-2xl text-left">
             {/* Rating */}
-            {(heroConfig.showRating !== false) && (
-              <div className="flex items-center gap-2 mb-6">
-                <div className="flex">
-                  {[1, 2, 3, 4].map((i) => (
-                    <Star key={i} className="h-5 w-5 fill-primary text-primary" />
-                  ))}
-                  <Star className="h-5 w-5 fill-primary/50 text-primary" />
-                </div>
-                <span className="text-gray-300 text-sm">{heroConfig.ratingText || t("landingHeroRating")}</span>
+            <div className="flex items-center gap-2 mb-6">
+              <div className="flex">
+                {[1, 2, 3, 4].map((i) => (
+                  <Star key={i} className="h-5 w-5 fill-primary text-primary" />
+                ))}
+                <Star className="h-5 w-5 fill-primary/50 text-primary" />
               </div>
-            )}
+              <span className="text-gray-300 text-sm">{t("landingHeroRating")}</span>
+            </div>
 
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
-              {heroConfig.title || t("landingHeroTitle")}{" "}
-              <span className="text-primary">{heroConfig.highlightText || t("landingHeroClients")}</span>
+              {t("landingHeroTitle")}{" "}
+              <span className="text-primary">{t("landingHeroClients")}</span>
             </h1>
 
             {/* Description */}
             <p className="text-lg text-gray-300 mb-8 leading-relaxed">
-              {heroConfig.description1 || t("landingHeroDesc1")}
+              {t("landingHeroDesc1")}
               <br />
-              {heroConfig.description2 || t("landingHeroDesc2")}
+              {t("landingHeroDesc2")}
             </p>
 
             {/* CTA Buttons */}
-            {(heroConfig.showCTA !== false) && (
-              <div className="flex flex-col gap-3 mb-8">
-                <div className="flex flex-col sm:flex-row gap-3">
-                  <Link href="/auth" asChild>
+            <div className="flex flex-col gap-3 mb-8">
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Link href="/auth" asChild>
+                  <Button 
+                    variant="outline"
+                    className="w-full sm:w-auto border-white/30 text-white hover:bg-white/10 hover:border-white/50 px-6 py-2.5 text-sm font-semibold"
+                    data-testid="button-signin-hero"
+                  >
+                    {t("signIn")}
+                  </Button>
+                </Link>
+                <div className="relative group w-full sm:w-auto">
+                  <div className="absolute -inset-1 bg-gradient-to-r from-primary via-orange-500 to-primary rounded-lg blur opacity-60 group-hover:opacity-100 animate-pulse transition duration-300" />
+                  <Link href="/auth?register=true" asChild>
                     <Button 
-                      variant="outline"
-                      className="w-full sm:w-auto border-white/30 text-white hover:bg-white/10 hover:border-white/50 px-6 py-2.5 text-sm font-semibold"
-                      data-testid="button-signin-hero"
+                      className="relative w-full sm:w-auto bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black px-6 py-2.5 text-sm font-bold shadow-lg shadow-primary/30"
+                      data-testid="button-buy-tuning-hero"
                     >
-                      {heroConfig.ctaButtonText || t("signIn")}
+                      {t("buyTuningFiles")}
                     </Button>
                   </Link>
-                  <div className="relative group w-full sm:w-auto">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-primary via-orange-500 to-primary rounded-lg blur opacity-60 group-hover:opacity-100 animate-pulse transition duration-300" />
-                    <Link href="/auth?register=true" asChild>
-                      <Button 
-                        className="relative w-full sm:w-auto bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black px-6 py-2.5 text-sm font-bold shadow-lg shadow-primary/30"
-                        data-testid="button-buy-tuning-hero"
-                      >
-                        {heroConfig.ctaButton2Text || t("buyTuningFiles")}
-                      </Button>
-                    </Link>
-                  </div>
-                </div>
-                <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 bg-gradient-to-r from-primary/20 to-orange-500/10 border border-primary/30 rounded-lg px-3 py-2 w-full sm:max-w-fit animate-pulse text-center sm:text-left">
-                  <div className="flex items-center gap-2">
-                    <span className="flex h-2 w-2 relative">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                    </span>
-                    <span className="text-xs font-semibold text-primary uppercase tracking-wide">{t("limitedTimeOffer")}</span>
-                  </div>
-                  <span className="text-xs text-gray-300">{t("extraCreditsPromo")}</span>
                 </div>
               </div>
-            )}
+              <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 bg-gradient-to-r from-primary/20 to-orange-500/10 border border-primary/30 rounded-lg px-3 py-2 w-full sm:max-w-fit animate-pulse text-center sm:text-left">
+                <div className="flex items-center gap-2">
+                  <span className="flex h-2 w-2 relative">
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                  </span>
+                  <span className="text-xs font-semibold text-primary uppercase tracking-wide">{t("limitedTimeOffer")}</span>
+                </div>
+                <span className="text-xs text-gray-300">{t("extraCreditsPromo")}</span>
+              </div>
+            </div>
           </div>
 
           {/* Futuristic Car Configurator */}
