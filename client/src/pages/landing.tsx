@@ -38,11 +38,31 @@ interface VehicleData {
   engines: Record<string, Record<string, Record<string, string[]>>>;
 }
 
+interface HeroConfig {
+  title?: string;
+  highlightText?: string;
+  description1?: string;
+  description2?: string;
+  rating?: string;
+  ratingText?: string;
+  ctaButtonText?: string;
+  ctaButton2Text?: string;
+  backgroundImage?: string;
+  showRating?: boolean;
+  showCTA?: boolean;
+}
+
+interface FeatureBadgesConfig {
+  badges?: string[];
+}
+
 export default function LandingPage() {
   const { t, language, setLanguage } = useI18n();
   const [, setLocation] = useLocation();
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [heroConfig, setHeroConfig] = useState<HeroConfig>({});
+  const [featureBadgesConfig, setFeatureBadgesConfig] = useState<FeatureBadgesConfig>({});
   
   const [vehicleMake, setVehicleMake] = useState("");
   const [vehicleModel, setVehicleModel] = useState("");
@@ -77,6 +97,27 @@ export default function LandingPage() {
     },
   });
 
+  useEffect(() => {
+    const loadConfig = async () => {
+      try {
+        const res = await fetch("/api/website-config/landing");
+        if (res.ok) {
+          const configs = await res.json();
+          configs.forEach((item: { blockId: string; config: Record<string, unknown> }) => {
+            if (item.blockId === "hero") {
+              setHeroConfig(item.config as HeroConfig);
+            } else if (item.blockId === "feature-badges") {
+              setFeatureBadgesConfig(item.config as FeatureBadgesConfig);
+            }
+          });
+        }
+      } catch (error) {
+        console.error("Failed to load page config:", error);
+      }
+    };
+    loadConfig();
+  }, []);
+
   const availableMakes = useMemo(() => vehicleData?.makes || [], [vehicleData]);
   const availableModels = useMemo(() => 
     vehicleMake && vehicleData?.models?.[vehicleMake] || [], 
@@ -101,12 +142,14 @@ export default function LandingPage() {
     { label: t("landingNavSubscriptions"), href: "/subscriptions" },
   ];
 
-  const featureBadges = [
-    { icon: <Check className="h-4 w-4" />, text: t("landingFeature1") },
-    { icon: <Check className="h-4 w-4" />, text: t("landingFeature2") },
-    { icon: <Check className="h-4 w-4" />, text: t("landingFeature3") },
-    { icon: <Check className="h-4 w-4" />, text: t("landingFeature4") },
-  ];
+  const featureBadges = featureBadgesConfig.badges && featureBadgesConfig.badges.length > 0
+    ? featureBadgesConfig.badges.map(badge => ({ icon: <Check className="h-4 w-4" />, text: badge }))
+    : [
+        { icon: <Check className="h-4 w-4" />, text: t("landingFeature1") },
+        { icon: <Check className="h-4 w-4" />, text: t("landingFeature2") },
+        { icon: <Check className="h-4 w-4" />, text: t("landingFeature3") },
+        { icon: <Check className="h-4 w-4" />, text: t("landingFeature4") },
+      ];
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -277,7 +320,7 @@ export default function LandingPage() {
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
-            backgroundImage: `url(${heroImageUrl})`,
+            backgroundImage: `url(${heroConfig.backgroundImage || heroImageUrl})`,
           }}
         >
           {/* Gradient Overlay */}
@@ -288,51 +331,55 @@ export default function LandingPage() {
         <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
           <div className="max-w-2xl text-left">
             {/* Rating */}
-            <div className="flex items-center gap-2 mb-6">
-              <div className="flex">
-                {[1, 2, 3, 4].map((i) => (
-                  <Star key={i} className="h-5 w-5 fill-primary text-primary" />
-                ))}
-                <Star className="h-5 w-5 fill-primary/50 text-primary" />
+            {(heroConfig.showRating !== false) && (
+              <div className="flex items-center gap-2 mb-6">
+                <div className="flex">
+                  {[1, 2, 3, 4].map((i) => (
+                    <Star key={i} className="h-5 w-5 fill-primary text-primary" />
+                  ))}
+                  <Star className="h-5 w-5 fill-primary/50 text-primary" />
+                </div>
+                <span className="text-gray-300 text-sm">{heroConfig.ratingText || t("landingHeroRating")}</span>
               </div>
-              <span className="text-gray-300 text-sm">{t("landingHeroRating")}</span>
-            </div>
+            )}
 
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
-              {t("landingHeroTitle")}{" "}
-              <span className="text-primary">{t("landingHeroClients")}</span>
+              {heroConfig.title || t("landingHeroTitle")}{" "}
+              <span className="text-primary">{heroConfig.highlightText || t("landingHeroClients")}</span>
             </h1>
 
             {/* Description */}
             <p className="text-lg text-gray-300 mb-8 leading-relaxed">
-              {t("landingHeroDesc1")}
+              {heroConfig.description1 || t("landingHeroDesc1")}
               <br />
-              {t("landingHeroDesc2")}
+              {heroConfig.description2 || t("landingHeroDesc2")}
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 mb-8">
-              <Link href="/auth" asChild>
-                <Button 
-                  variant="outline" 
-                  size="lg"
-                  className="bg-white text-black hover:bg-gray-100 border-white px-8 py-6 text-base font-semibold"
-                  data-testid="button-signin-hero"
-                >
-                  {t("signIn")}
-                </Button>
-              </Link>
-              <Link href="/auth?register=true" asChild>
-                <Button 
-                  size="lg"
-                  className="bg-primary hover:bg-primary/90 text-black px-8 py-6 text-base font-semibold"
-                  data-testid="button-register-hero"
-                >
-                  {t("registerNow")}
-                </Button>
-              </Link>
-            </div>
+            {(heroConfig.showCTA !== false) && (
+              <div className="flex flex-col sm:flex-row gap-4 mb-8">
+                <Link href="/auth" asChild>
+                  <Button 
+                    variant="outline" 
+                    size="lg"
+                    className="bg-white text-black hover:bg-gray-100 border-white px-8 py-6 text-base font-semibold"
+                    data-testid="button-signin-hero"
+                  >
+                    {heroConfig.ctaButtonText || t("signIn")}
+                  </Button>
+                </Link>
+                <Link href="/auth?register=true" asChild>
+                  <Button 
+                    size="lg"
+                    className="bg-primary hover:bg-primary/90 text-black px-8 py-6 text-base font-semibold"
+                    data-testid="button-register-hero"
+                  >
+                    {heroConfig.ctaButton2Text || t("registerNow")}
+                  </Button>
+                </Link>
+              </div>
+            )}
           </div>
 
           {/* Futuristic Car Configurator */}
