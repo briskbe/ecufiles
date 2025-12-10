@@ -134,10 +134,9 @@ export default function AdminFileServices() {
 
   const stats = useMemo(() => {
     const open = dateFilteredOrders.filter(o => o.status === 'pending').length;
-    const waiting = dateFilteredOrders.filter(o => o.status === 'processing').length;
     const completed = dateFilteredOrders.filter(o => o.status === 'completed').length;
     
-    return { open, waiting, completed, total: dateFilteredOrders.length };
+    return { open, completed, total: dateFilteredOrders.length };
   }, [dateFilteredOrders]);
 
   const filteredOrders = useMemo(() => {
@@ -193,8 +192,6 @@ export default function AdminFileServices() {
     switch (status) {
       case "pending":
         return <Badge variant="outline" className="text-blue-500 border-blue-500/30 bg-blue-500/10">{t("open")}</Badge>;
-      case "processing":
-        return <Badge variant="outline" className="text-orange-500 border-orange-500/30 bg-orange-500/10">{t("waiting")}</Badge>;
       case "completed":
         return <Badge variant="secondary" className="text-green-500 bg-green-500/10">{t("completed")}</Badge>;
       case "cancelled":
@@ -217,7 +214,7 @@ export default function AdminFileServices() {
         </Button>
       </div>
 
-      <div className="grid gap-4 grid-cols-1 sm:grid-cols-4">
+      <div className="grid gap-4 grid-cols-1 sm:grid-cols-3">
         <Card 
           className={`bg-card/50 backdrop-blur border-primary/20 cursor-pointer transition-all hover:bg-primary/10 ${statusFilter === 'all' ? 'ring-2 ring-primary' : ''}`}
           data-testid="stat-all"
@@ -245,21 +242,6 @@ export default function AdminFileServices() {
           <CardContent>
             <div className="text-3xl font-bold text-blue-500">{stats.open}</div>
             <p className="text-xs text-muted-foreground mt-1">{t("pendingOrders")}</p>
-          </CardContent>
-        </Card>
-
-        <Card 
-          className={`bg-card/50 backdrop-blur border-orange-500/20 cursor-pointer transition-all hover:bg-orange-500/10 ${statusFilter === 'processing' ? 'ring-2 ring-orange-500' : ''}`}
-          data-testid="stat-waiting"
-          onClick={() => setStatusFilter(statusFilter === 'processing' ? 'all' : 'processing')}
-        >
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">{t("waiting")}</CardTitle>
-            <Loader2 className="h-4 w-4 text-orange-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-bold text-orange-500">{stats.waiting}</div>
-            <p className="text-xs text-muted-foreground mt-1">{t("inProcessing")}</p>
           </CardContent>
         </Card>
 
@@ -306,7 +288,6 @@ export default function AdminFileServices() {
                 <SelectContent>
                   <SelectItem value="all">{t("allStatuses")}</SelectItem>
                   <SelectItem value="pending">{t("open")}</SelectItem>
-                  <SelectItem value="processing">{t("waiting")}</SelectItem>
                   <SelectItem value="completed">{t("completed")}</SelectItem>
                   <SelectItem value="cancelled">{t("cancelled")}</SelectItem>
                 </SelectContent>
