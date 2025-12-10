@@ -3124,6 +3124,8 @@ export async function registerRoutes(
         
         if (paymentType === "iframe_subscription") {
           const companyId = parseInt(metadata!.companyId);
+          const basePrice = metadata!.basePrice;
+          const vatAmount = metadata!.vatAmount;
           const totalAmount = metadata!.totalAmount;
           
           // Update pending payment status
@@ -3140,6 +3142,74 @@ export async function registerRoutes(
               isRead: false,
             });
             
+            // Create invoice for iFrame subscription
+            let invoiceNumber: string | null = null;
+            try {
+              invoiceNumber = await storage.getNextInvoiceNumber();
+              const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+              const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+              const vatExempted = !isBelgian && hasValidVatNumber;
+              
+              const customerAddress = [
+                company.street,
+                company.houseNumber,
+                company.postalCode,
+                company.city,
+                company.country,
+              ].filter(Boolean).join("\n");
+              
+              const invoice = await storage.createInvoice({
+                invoiceNumber,
+                companyId: company.id,
+                molliePaymentId: id,
+                credits: 0,
+                subtotalAmount: basePrice,
+                vatPercentage: vatExempted ? "0" : "21",
+                vatAmount: vatAmount,
+                totalAmount: totalAmount,
+                vatExempted,
+                customerName: company.name || `${company.firstName} ${company.lastName}`,
+                customerEmail: company.email,
+                customerAddress,
+                customerVatNumber: company.vatNumber,
+                customerCountry: company.country,
+                status: "paid",
+                description: "iFrame Subscription - 1 Year License",
+              });
+              
+              const pdfUrl = await generateInvoicePdf(invoice);
+              await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+              
+              // Generate invoice PDF buffer for email attachment
+              const pdfBuffer = await generateInvoicePdfBuffer(invoice);
+              const invoiceAttachment: EmailAttachment = {
+                filename: `invoice-${invoiceNumber}.pdf`,
+                content: pdfBuffer,
+                contentType: "application/pdf",
+              };
+              
+              // Send customer email with invoice attached
+              sendTemplatedEmail(
+                "iframe_purchase_customer",
+                company.email,
+                company.name || company.email,
+                {
+                  customerName: company.name || company.firstName || "Customer",
+                  amount: totalAmount,
+                  invoiceNumber: invoiceNumber,
+                },
+                company.preferredLanguage || "en",
+                "View iFrame",
+                undefined,
+                company.id,
+                [invoiceAttachment]
+              ).catch(err => console.error("[EMAIL ERROR] Failed to send iframe_purchase_customer email:", err));
+              
+              console.log(`Invoice ${invoiceNumber} created for iFrame subscription`);
+            } catch (invoiceError) {
+              console.error("Failed to create iFrame subscription invoice:", invoiceError);
+            }
+            
             // Send notification email to admins about the iFrame purchase
             const allAdmins = await storage.getAllCompanies();
             for (const admin of allAdmins.filter(c => c.isAdmin)) {
@@ -3151,6 +3221,7 @@ export async function registerRoutes(
                   customerName: company.name || company.firstName || "Customer",
                   customerEmail: company.email,
                   amount: totalAmount,
+                  invoiceNumber: invoiceNumber || "N/A",
                 },
                 admin.preferredLanguage || "en"
               ).catch(err => console.error("[EMAIL ERROR] Failed to send iframe_purchase_admin email:", err));
@@ -5347,6 +5418,8 @@ Guidelines:
         { emailType: "subscription_upgraded_admin", name: "Subscription Upgraded - Admin", description: "Email sent to admin when customer upgrades subscription", variables: [] },
         { emailType: "subscription_downgraded_customer", name: "Subscription Downgraded - Customer", description: "Email sent to customer when subscription downgrade is scheduled", variables: [] },
         { emailType: "subscription_downgraded_admin", name: "Subscription Downgraded - Admin", description: "Email sent to admin when customer schedules subscription downgrade", variables: [] },
+        { emailType: "iframe_purchase_customer", name: "iFrame Purchase - Customer", description: "Confirmation sent to customer after purchasing iFrame subscription with invoice attached", variables: ["customerName", "amount", "invoiceNumber"] },
+        { emailType: "iframe_purchase_admin", name: "iFrame Purchase - Admin", description: "Notification to admin when customer purchases iFrame subscription", variables: ["customerName", "customerEmail", "amount", "invoiceNumber"] },
       ];
 
       const results = { created: 0, skipped: 0, errors: [] as string[] };
