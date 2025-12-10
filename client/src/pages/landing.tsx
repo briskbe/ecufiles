@@ -362,7 +362,8 @@ export default function LandingPage() {
                 <div className="flex flex-col sm:flex-row gap-3">
                   <Link href="/auth" asChild>
                     <Button 
-                      className="bg-primary hover:bg-primary/90 text-black px-6 py-2.5 text-sm font-semibold"
+                      variant="outline"
+                      className="border-white/30 text-white hover:bg-white/10 hover:border-white/50 px-6 py-2.5 text-sm font-semibold"
                       data-testid="button-signin-hero"
                     >
                       {heroConfig.ctaButtonText || t("signIn")}
