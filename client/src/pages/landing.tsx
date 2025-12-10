@@ -697,10 +697,10 @@ export default function LandingPage() {
               {featureBadges.map((badge, index) => (
                 <div 
                   key={index} 
-                  className="flex items-center gap-2 text-xs sm:text-sm text-gray-300"
+                  className="flex items-center gap-2 text-[18px] sm:text-sm text-gray-300"
                   data-testid={`badge-feature-${index}`}
                 >
-                  <span className="flex items-center justify-center h-4 w-4 sm:h-5 sm:w-5 rounded-full bg-green-500/20 text-green-400">
+                  <span className="flex items-center justify-center h-5 w-5 sm:h-5 sm:w-5 rounded-full bg-green-500/20 text-green-400">
                     {badge.icon}
                   </span>
                   <span>{badge.text}</span>
