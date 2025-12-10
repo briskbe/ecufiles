@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { useI18n } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -151,6 +152,7 @@ const USPSection = ({
 export default function IframeLanding() {
   const { t } = useI18n();
   const { toast } = useToast();
+  const { user } = useAuth();
   const [location] = useLocation();
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({
@@ -160,6 +162,14 @@ export default function IframeLanding() {
   const heroOpacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
   const heroScale = useTransform(scrollYProgress, [0, 1], [1, 0.95]);
   const [isDemoLight, setIsDemoLight] = useState(false);
+  
+  // VAT calculation based on user profile
+  const basePrice = 349;
+  const isBelgian = user?.country?.toLowerCase() === "belgium" || user?.country?.toLowerCase() === "be";
+  const hasVatNumber = !!user?.vatNumber && user.vatNumber.length > 0;
+  const isVatExempted = !isBelgian && hasVatNumber;
+  const vatAmount = isVatExempted ? 0 : basePrice * 0.21;
+  const totalPrice = basePrice + vatAmount;
   
   // Check for success message from payment redirect
   const showSuccess = typeof window !== 'undefined' && window.location.search.includes('purchase=success');
@@ -542,10 +552,26 @@ export default function IframeLanding() {
                     <p className="text-sm text-muted-foreground mb-2">Annual License</p>
                     <div className="flex items-center justify-center gap-3">
                       <span className="text-2xl text-muted-foreground line-through">€1.299</span>
-                      <span className="text-5xl lg:text-6xl font-bold text-primary">€349</span>
+                      <span className="text-5xl lg:text-6xl font-bold text-primary">€{basePrice}</span>
                       <span className="text-muted-foreground">/year</span>
                     </div>
+                    <p className="text-xs text-muted-foreground mt-1">excl. VAT</p>
                     <p className="text-sm text-green-500 mt-2 font-medium">You save €950 per year!</p>
+                  </div>
+                  
+                  <div className="rounded-xl bg-muted/30 border border-border/50 p-4 text-sm space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Subtotal</span>
+                      <span>€{basePrice.toFixed(2)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">VAT (21%)</span>
+                      <span>{isVatExempted ? "VAT Exempt (Reverse Charge)" : `€${vatAmount.toFixed(2)}`}</span>
+                    </div>
+                    <div className="flex justify-between font-bold border-t border-border/50 pt-2 mt-2">
+                      <span>Total</span>
+                      <span className="text-primary">€{totalPrice.toFixed(2)}</span>
+                    </div>
                   </div>
 
                   <div className="space-y-3 text-left">
