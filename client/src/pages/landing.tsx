@@ -13,11 +13,13 @@ import {
 import logoUrl from "@assets/Group_16_1765310783985.png";
 
 const languages = [
-  { code: "en", name: "English", flag: "🇬🇧" },
-  { code: "de", name: "Deutsch", flag: "🇩🇪" },
-  { code: "nl", name: "Nederlands", flag: "🇳🇱" },
-  { code: "fr", name: "Français", flag: "🇫🇷" },
-  { code: "tr", name: "Türkçe", flag: "🇹🇷" },
+  { code: "en", name: "English", flag: "gb" },
+  { code: "de", name: "Deutsch", flag: "de" },
+  { code: "nl", name: "Nederlands", flag: "nl" },
+  { code: "fr", name: "Français", flag: "fr" },
+  { code: "tr", name: "Türkçe", flag: "tr" },
+  { code: "bs", name: "Bosanski", flag: "ba" },
+  { code: "sr", name: "Srpski", flag: "rs" },
 ];
 
 const navItems = [
@@ -56,7 +58,7 @@ export default function LandingPage() {
                 className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors"
                 data-testid="button-language-selector"
               >
-                <span>{selectedLang.flag}</span>
+                <img src={`https://flagcdn.com/24x18/${selectedLang.flag}.png`} alt={selectedLang.name} className="h-4 w-5 object-cover rounded-sm" />
                 <span className="hidden sm:inline">{selectedLang.name}</span>
                 <ChevronDown className="h-4 w-4" />
               </button>
@@ -72,7 +74,7 @@ export default function LandingPage() {
                       className="flex items-center gap-3 w-full px-4 py-2 hover:bg-white/10 transition-colors text-left"
                       data-testid={`button-lang-${lang.code}`}
                     >
-                      <span>{lang.flag}</span>
+                      <img src={`https://flagcdn.com/24x18/${lang.flag}.png`} alt={lang.name} className="h-4 w-5 object-cover rounded-sm" />
                       <span>{lang.name}</span>
                     </button>
                   ))}
