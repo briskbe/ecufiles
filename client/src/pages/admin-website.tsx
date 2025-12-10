@@ -54,12 +54,12 @@ export default function AdminWebsite() {
   const [isSaving, setIsSaving] = useState(false);
 
   const [heroConfig, setHeroConfig] = useState({
-    title: "Maximize Your Vehicle's Performance with",
-    highlightText: "1000+ Tuners",
-    description1: "Professional chiptuning file service for automotive businesses.",
-    description2: "Fast delivery, competitive pricing, and expert support.",
-    rating: "4.8",
-    ratingText: "Rated by 500+ tuning companies",
+    title: "Custom tuning files provider for more than",
+    highlightText: "25.000 clients",
+    description1: "We provide tuning files for more than 25.000 customers worldwide.",
+    description2: "We provide 24/7 WhatsApp support and the highest quality custom fileservice.",
+    rating: "4.9",
+    ratingText: "4.9/5 (1903+ reviews)",
     ctaButtonText: "Sign In",
     ctaButton2Text: "Register Now",
     backgroundImage: "/attached_assets/heroo_1765380346240.jpg",
@@ -79,10 +79,10 @@ export default function AdminWebsite() {
     enabled: true,
     title: "Why Choose Us",
     items: [
-      { icon: "Zap", title: "Fast Delivery", description: "Get your tuned files within 30 minutes" },
-      { icon: "Shield", title: "Quality Guaranteed", description: "100% tested and verified files" },
-      { icon: "Clock", title: "24/7 Support", description: "Round the clock technical assistance" },
-      { icon: "Users", title: "Expert Team", description: "Experienced tuning professionals" },
+      { icon: "Check", title: "25 years of experience", description: "Industry expertise since 1999" },
+      { icon: "Check", title: "25.000+ clients worldwide", description: "Trusted by tuners globally" },
+      { icon: "Check", title: "Receive in 30 mins", description: "Fast turnaround on all files" },
+      { icon: "Check", title: "24/7 WhatsApp support", description: "Always here to help" },
     ],
   });
 
@@ -104,7 +104,7 @@ export default function AdminWebsite() {
   });
 
   const [featureBadgesConfig, setFeatureBadgesConfig] = useState({
-    badges: ["30 min delivery", "Original file included", "24/7 support", "No subscription"],
+    badges: ["25 years of experience", "25.000+ clients worldwide", "Receive in 30 mins", "24/7 WhatsApp support"],
   });
 
   const [vehicleBackgroundConfig, setVehicleBackgroundConfig] = useState({
