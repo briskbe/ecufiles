@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView, useScroll, useTransform } from "framer-motion";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -163,6 +163,17 @@ export default function IframeLanding() {
   
   // Check for success message from payment redirect
   const showSuccess = typeof window !== 'undefined' && window.location.search.includes('purchase=success');
+
+  // Check if user already has iFrame subscription
+  const { data: iframeStatus } = useQuery({
+    queryKey: ["/api/iframe/status"],
+    queryFn: async () => {
+      const response = await apiRequest("GET", "/api/iframe/status");
+      return response.json();
+    },
+  });
+  
+  const hasPurchased = iframeStatus?.hasPurchased || showSuccess;
 
   // Purchase mutation
   const purchaseMutation = useMutation({
@@ -560,15 +571,20 @@ export default function IframeLanding() {
                   <div className="pt-4">
                     <Button 
                       size="lg" 
-                      className="w-full text-lg gap-2 group" 
+                      className={`w-full text-lg gap-2 group ${hasPurchased ? 'bg-green-600 hover:bg-green-700' : ''}`}
                       data-testid="button-purchase-now"
-                      onClick={handlePurchase}
-                      disabled={purchaseMutation.isPending}
+                      onClick={hasPurchased ? undefined : handlePurchase}
+                      disabled={purchaseMutation.isPending || hasPurchased}
                     >
                       {purchaseMutation.isPending ? (
                         <>
                           <Loader2 className="h-5 w-5 animate-spin" />
                           Processing...
+                        </>
+                      ) : hasPurchased ? (
+                        <>
+                          <CheckCircle className="h-5 w-5" />
+                          Already Purchased
                         </>
                       ) : (
                         <>

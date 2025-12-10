@@ -559,6 +559,21 @@ export async function registerRoutes(
     }
   });
 
+  // Check iFrame subscription status
+  app.get("/api/iframe/status", isAuthenticated, async (req, res) => {
+    try {
+      const companyId = req.user!.id;
+      // Check for any iFrame subscription invoice
+      const invoices = await storage.getCompanyInvoices(companyId);
+      const hasIframeSubscription = invoices.some(inv => 
+        inv.description?.toLowerCase().includes("iframe")
+      );
+      res.json({ hasPurchased: hasIframeSubscription });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // iFrame Subscription Purchase - €349/year
   app.post("/api/iframe/purchase", isAuthenticated, async (req, res) => {
     try {
