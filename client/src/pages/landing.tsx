@@ -11,37 +11,30 @@ import {
   X
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
-
-const languages = [
-  { code: "en", name: "English", flag: "gb" },
-  { code: "de", name: "Deutsch", flag: "de" },
-  { code: "nl", name: "Nederlands", flag: "nl" },
-  { code: "fr", name: "Français", flag: "fr" },
-  { code: "tr", name: "Türkçe", flag: "tr" },
-  { code: "bs", name: "Bosanski", flag: "ba" },
-  { code: "sr", name: "Srpski", flag: "rs" },
-];
-
-const navItems = [
-  { label: "Homepage", href: "/" },
-  { label: "Pricing", href: "/pricing" },
-  { label: "Reseller", href: "/reseller" },
-  { label: "News", href: "/news" },
-  { label: "API iFrame Database", href: "/api-iframe" },
-  { label: "Subscriptions", href: "/subscriptions" },
-];
-
-const featureBadges = [
-  { icon: <Check className="h-4 w-4" />, text: "25 years of experience" },
-  { icon: <Check className="h-4 w-4" />, text: "25.000+ clients worldwide" },
-  { icon: <Check className="h-4 w-4" />, text: "Receive in 30 mins" },
-  { icon: <Check className="h-4 w-4" />, text: "24/7 WhatsApp support" },
-];
+import { useI18n, LANGUAGES, Language } from "@/lib/i18n";
 
 export default function LandingPage() {
+  const { t, language, setLanguage } = useI18n();
   const [isLangOpen, setIsLangOpen] = useState(false);
-  const [selectedLang, setSelectedLang] = useState(languages[0]);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
+
+  const navItems = [
+    { label: t("landingNavHomepage"), href: "/" },
+    { label: t("landingNavPricing"), href: "/pricing" },
+    { label: t("landingNavReseller"), href: "/reseller" },
+    { label: t("landingNavNews"), href: "/news" },
+    { label: t("landingNavApiIframe"), href: "/api-iframe" },
+    { label: t("landingNavSubscriptions"), href: "/subscriptions" },
+  ];
+
+  const featureBadges = [
+    { icon: <Check className="h-4 w-4" />, text: t("landingFeature1") },
+    { icon: <Check className="h-4 w-4" />, text: t("landingFeature2") },
+    { icon: <Check className="h-4 w-4" />, text: t("landingFeature3") },
+    { icon: <Check className="h-4 w-4" />, text: t("landingFeature4") },
+  ];
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -49,7 +42,7 @@ export default function LandingPage() {
       <div className="bg-[#1a1a1a] border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-end gap-4 sm:gap-6 h-10 text-sm">
-            <span className="hidden sm:inline text-gray-400">Website for tuners</span>
+            <span className="hidden sm:inline text-gray-400">{t("websiteForTuners")}</span>
             
             {/* Language Selector */}
             <div className="relative">
@@ -64,11 +57,11 @@ export default function LandingPage() {
               </button>
               {isLangOpen && (
                 <div className="absolute right-0 top-full mt-2 bg-[#2a2a2a] border border-white/10 rounded-lg shadow-xl z-50 min-w-[150px]">
-                  {languages.map((lang) => (
+                  {LANGUAGES.map((lang) => (
                     <button
                       key={lang.code}
                       onClick={() => {
-                        setSelectedLang(lang);
+                        setLanguage(lang.code);
                         setIsLangOpen(false);
                       }}
                       className="flex items-center gap-3 w-full px-4 py-2 hover:bg-white/10 transition-colors text-left"
@@ -94,7 +87,7 @@ export default function LandingPage() {
               <span className="hidden sm:inline">+32 486 69 99 37</span>
               <span className="flex items-center gap-1 text-green-400">
                 <span className="h-2 w-2 rounded-full bg-green-400"></span>
-                <span className="text-xs">Online</span>
+                <span className="text-xs">{t("online")}</span>
               </span>
             </a>
           </div>
@@ -136,7 +129,7 @@ export default function LandingPage() {
                   className="text-gray-300 hover:text-white hover:bg-white/10"
                   data-testid="button-signin-nav"
                 >
-                  Sign in
+                  {t("signIn")}
                 </Button>
               </Link>
               <Link href="/auth?register=true" asChild>
@@ -144,7 +137,7 @@ export default function LandingPage() {
                   className="bg-primary hover:bg-primary/90 text-black font-semibold px-6"
                   data-testid="button-register-nav"
                 >
-                  Register now
+                  {t("registerNow")}
                 </Button>
               </Link>
             </div>
@@ -175,12 +168,12 @@ export default function LandingPage() {
                 <div className="flex gap-2 mt-4 px-4">
                   <Link href="/auth" asChild>
                     <Button variant="outline" className="flex-1 border-white/20 text-white hover:bg-white/10">
-                      Sign in
+                      {t("signIn")}
                     </Button>
                   </Link>
                   <Link href="/auth?register=true" asChild>
                     <Button className="flex-1 bg-primary hover:bg-primary/90 text-black font-semibold">
-                      Register now
+                      {t("registerNow")}
                     </Button>
                   </Link>
                 </div>
@@ -214,20 +207,20 @@ export default function LandingPage() {
                 ))}
                 <Star className="h-5 w-5 fill-primary/50 text-primary" />
               </div>
-              <span className="text-gray-300 text-sm">4.9/5 (1903+ reviews)</span>
+              <span className="text-gray-300 text-sm">{t("landingHeroRating")}</span>
             </div>
 
             {/* Headline */}
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
-              Custom tuning files provider for more then{" "}
-              <span className="text-primary">25.000 clients</span>
+              {t("landingHeroTitle")}{" "}
+              <span className="text-primary">{t("landingHeroClients")}</span>
             </h1>
 
             {/* Description */}
             <p className="text-lg text-gray-300 mb-8 leading-relaxed">
-              We provide tuning files for more then 25.000 customers worldwide.
+              {t("landingHeroDesc1")}
               <br />
-              We provide 24/7 WhatsApp support and the highest quality custom fileservice.
+              {t("landingHeroDesc2")}
             </p>
 
             {/* CTA Buttons */}
@@ -239,7 +232,7 @@ export default function LandingPage() {
                   className="bg-white text-black hover:bg-gray-100 border-white px-8 py-6 text-base font-semibold"
                   data-testid="button-signin-hero"
                 >
-                  Sign in
+                  {t("signIn")}
                 </Button>
               </Link>
               <Link href="/auth?register=true" asChild>
@@ -248,7 +241,7 @@ export default function LandingPage() {
                   className="bg-primary hover:bg-primary/90 text-black px-8 py-6 text-base font-semibold"
                   data-testid="button-register-hero"
                 >
-                  Register now
+                  {t("registerNow")}
                 </Button>
               </Link>
             </div>
