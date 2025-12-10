@@ -22,29 +22,16 @@ import confetti from "canvas-confetti";
 import type { TuningGroup, TuningOption } from "@shared/schema";
 
 type VehicleDetails = {
-  name: string;
   make: string;
   model: string;
   generation: string;
   engine: string;
-  bhpStandard: string;
-  bhpTuned: string;
-  bhpDifference: string;
-  torqueStandard: string;
-  torqueTuned: string;
-  torqueDifference: string;
-  fuelType: string;
-  tuningType: string;
-  cylinderContent: string;
-  engineEcu: string;
-  gearboxEcu: string;
-  compressionRatio: string;
-  boreStroke: string;
-  turboType: string;
-  engineNumber: string;
-  readMethods: string;
-  additionalOptions: string;
-  chartImageUrl: string;
+  ecuTypes: string[];
+  originalHp: number | null;
+  stage1Hp: number | null;
+  stage2Hp: number | null;
+  isTurbo: boolean;
+  available: boolean;
 };
 
 type VehicleData = {
@@ -2078,7 +2065,7 @@ export default function NewFile() {
               {t("powerGainsTitle")}
             </DialogTitle>
             <DialogDescription>
-              {vehicleDetails?.name || `${vehicleMake} ${vehicleModel} ${engine}`}
+              {`${vehicleMake} ${vehicleModel} ${engine}`}
             </DialogDescription>
           </DialogHeader>
           
@@ -2089,61 +2076,55 @@ export default function NewFile() {
             </div>
           ) : vehicleDetails ? (
             <div className="space-y-6">
-              {(vehicleDetails.bhpStandard || vehicleDetails.bhpTuned) && (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <Card className="border-primary/20 bg-primary/5">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm flex items-center gap-2">
-                        <Gauge className="h-4 w-4" />
-                        {t("horsepower")}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center">
-                          <span className="text-muted-foreground text-sm">{t("stock")}</span>
-                          <span className="font-semibold">{vehicleDetails.bhpStandard || "N/A"}</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-muted-foreground text-sm">{t("tuned")}</span>
-                          <span className="font-bold text-primary">{vehicleDetails.bhpTuned || "N/A"}</span>
-                        </div>
-                        {vehicleDetails.bhpDifference && (
-                          <div className="flex justify-between items-center pt-2 border-t">
-                            <span className="text-muted-foreground text-sm">{t("gain")}</span>
-                            <span className="font-bold text-green-500">+{vehicleDetails.bhpDifference}</span>
-                          </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
+              {vehicleDetails.originalHp && (
+                <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <Card className="border-white/20 bg-white/5">
+                      <CardHeader className="pb-2">
+                        <CardTitle className="text-sm flex items-center gap-2">
+                          <Gauge className="h-4 w-4" />
+                          {t("original") || "Original"}
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent>
+                        <div className="text-2xl font-bold">{vehicleDetails.originalHp} hp</div>
+                      </CardContent>
+                    </Card>
 
-                  <Card className="border-primary/20 bg-primary/5">
-                    <CardHeader className="pb-2">
-                      <CardTitle className="text-sm flex items-center gap-2">
-                        <Zap className="h-4 w-4" />
-                        {t("torque")}
-                      </CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                      <div className="space-y-2">
-                        <div className="flex justify-between items-center">
-                          <span className="text-muted-foreground text-sm">{t("stock")}</span>
-                          <span className="font-semibold">{vehicleDetails.torqueStandard || "N/A"}</span>
-                        </div>
-                        <div className="flex justify-between items-center">
-                          <span className="text-muted-foreground text-sm">{t("tuned")}</span>
-                          <span className="font-bold text-primary">{vehicleDetails.torqueTuned || "N/A"}</span>
-                        </div>
-                        {vehicleDetails.torqueDifference && (
-                          <div className="flex justify-between items-center pt-2 border-t">
-                            <span className="text-muted-foreground text-sm">{t("gain")}</span>
-                            <span className="font-bold text-green-500">+{vehicleDetails.torqueDifference}</span>
+                    {vehicleDetails.stage1Hp && (
+                      <Card className="border-primary/30 bg-primary/10">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-sm flex items-center gap-2 text-primary">
+                            <Zap className="h-4 w-4" />
+                            Stage 1
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="text-2xl font-bold text-primary">{vehicleDetails.stage1Hp} hp</div>
+                          <div className="text-sm text-green-500 font-medium">
+                            +{vehicleDetails.stage1Hp - vehicleDetails.originalHp} hp
                           </div>
-                        )}
-                      </div>
-                    </CardContent>
-                  </Card>
+                        </CardContent>
+                      </Card>
+                    )}
+
+                    {vehicleDetails.stage2Hp && (
+                      <Card className="border-orange-500/30 bg-orange-500/10">
+                        <CardHeader className="pb-2">
+                          <CardTitle className="text-sm flex items-center gap-2 text-orange-400">
+                            <Zap className="h-4 w-4" />
+                            Stage 2
+                          </CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                          <div className="text-2xl font-bold text-orange-400">{vehicleDetails.stage2Hp} hp</div>
+                          <div className="text-sm text-green-500 font-medium">
+                            +{vehicleDetails.stage2Hp - vehicleDetails.originalHp} hp
+                          </div>
+                        </CardContent>
+                      </Card>
+                    )}
+                  </div>
                 </div>
               )}
 
@@ -2153,76 +2134,22 @@ export default function NewFile() {
                   {t("technicalDetails")}
                 </h4>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
-                  {vehicleDetails.fuelType && (
-                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
-                      <Fuel className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">{t("fuelType")}:</span>
-                      <span className="font-medium">{vehicleDetails.fuelType}</span>
-                    </div>
-                  )}
-                  {vehicleDetails.tuningType && (
-                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
-                      <Settings className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">{t("tuningType")}:</span>
-                      <span className="font-medium">{vehicleDetails.tuningType}</span>
-                    </div>
-                  )}
-                  {vehicleDetails.engineEcu && (
+                  {vehicleDetails.ecuTypes && vehicleDetails.ecuTypes.length > 0 && (
                     <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
                       <Cpu className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">{t("engineEcu")}:</span>
-                      <span className="font-medium">{vehicleDetails.engineEcu}</span>
+                      <span className="text-muted-foreground">{t("ecuType")}:</span>
+                      <span className="font-medium">{vehicleDetails.ecuTypes.join(", ")}</span>
                     </div>
                   )}
-                  {vehicleDetails.gearboxEcu && (
-                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
-                      <Cpu className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">{t("gearboxEcu")}:</span>
-                      <span className="font-medium">{vehicleDetails.gearboxEcu}</span>
-                    </div>
-                  )}
-                  {vehicleDetails.cylinderContent && (
+                  {vehicleDetails.isTurbo !== undefined && (
                     <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
                       <Settings className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">{t("displacement")}:</span>
-                      <span className="font-medium">{vehicleDetails.cylinderContent}</span>
-                    </div>
-                  )}
-                  {vehicleDetails.turboType && (
-                    <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
-                      <Zap className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">{t("turboType")}:</span>
-                      <span className="font-medium">{vehicleDetails.turboType}</span>
+                      <span className="text-muted-foreground">Engine Type:</span>
+                      <span className="font-medium">{vehicleDetails.isTurbo ? "Turbocharged" : "Naturally Aspirated"}</span>
                     </div>
                   )}
                 </div>
               </div>
-
-              {vehicleDetails.readMethods && (
-                <div className="space-y-2">
-                  <h4 className="font-semibold">{t("readMethods")}</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {vehicleDetails.readMethods.split(';').filter(Boolean).map((method, idx) => (
-                      <span key={idx} className="px-2 py-1 bg-muted text-sm rounded-md">
-                        {method.trim()}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {vehicleDetails.additionalOptions && (
-                <div className="space-y-2">
-                  <h4 className="font-semibold">{t("availableOptions")}</h4>
-                  <div className="flex flex-wrap gap-2">
-                    {vehicleDetails.additionalOptions.split(';').filter(Boolean).map((option, idx) => (
-                      <span key={idx} className="px-2 py-1 bg-muted text-sm rounded-md">
-                        {option.trim()}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
             </div>
           ) : (
             <div className="text-center py-8 text-muted-foreground">
