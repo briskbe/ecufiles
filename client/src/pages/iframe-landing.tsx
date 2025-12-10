@@ -212,7 +212,7 @@ export default function IframeLanding() {
   return (
     <DashboardLayout>
       <div className="min-h-screen">
-        {/* Success Message */}
+        {/* Success Message - Just Purchased */}
         {showSuccess && (
           <motion.div
             initial={{ opacity: 0, y: -20 }}
@@ -226,6 +226,39 @@ export default function IframeLanding() {
                 Thank you for your purchase! Our engineers will contact you within 24 hours to set up your iFrame access and provide you with your unique integration code.
               </AlertDescription>
             </Alert>
+          </motion.div>
+        )}
+        
+        {/* Already Purchased - Setup in Progress */}
+        {hasPurchased && !showSuccess && (
+          <motion.div
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="max-w-4xl mx-auto px-4 pt-8"
+          >
+            <Card className="border-2 border-primary/50 bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 overflow-hidden">
+              <CardContent className="p-6">
+                <div className="flex items-start gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center flex-shrink-0">
+                    <Settings className="h-7 w-7 text-primary animate-spin" style={{ animationDuration: '3s' }} />
+                  </div>
+                  <div className="flex-1">
+                    <h3 className="text-xl font-bold text-primary mb-2">Your iFrame is Being Set Up</h3>
+                    <p className="text-muted-foreground mb-3">
+                      Thank you for your purchase! Our engineering team is currently preparing your custom iFrame integration. 
+                      We will contact you within <span className="text-primary font-semibold">24 hours</span> with your unique integration code and setup instructions.
+                    </p>
+                    <div className="flex items-center gap-3 text-sm">
+                      <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/30">
+                        <div className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                        <span className="text-primary font-medium">Setup in progress</span>
+                      </div>
+                      <span className="text-muted-foreground">Questions? Contact support@hp-chiptuningfiles.com</span>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </motion.div>
         )}
         {/* Hero Section */}
