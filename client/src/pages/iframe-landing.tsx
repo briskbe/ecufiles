@@ -88,7 +88,8 @@ const USPSection = ({
   description, 
   features,
   reversed = false,
-  gradient = "from-primary/20"
+  gradient = "from-primary/20",
+  highlightLabel = "Feature Highlight"
 }: { 
   icon: any; 
   title: string; 
@@ -96,6 +97,7 @@ const USPSection = ({
   features: string[];
   reversed?: boolean;
   gradient?: string;
+  highlightLabel?: string;
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-100px" });
@@ -111,7 +113,7 @@ const USPSection = ({
       <div className="flex-1 space-y-6">
         <div className={`inline-flex items-center gap-3 px-4 py-2 rounded-full bg-gradient-to-r ${gradient} to-transparent`}>
           <Icon className="h-5 w-5 text-primary" />
-          <span className="text-sm font-medium text-primary">Feature Highlight</span>
+          <span className="text-sm font-medium text-primary">{highlightLabel}</span>
         </div>
         <h3 className="text-3xl lg:text-4xl font-bold">{title}</h3>
         <p className="text-lg text-muted-foreground leading-relaxed">{description}</p>
@@ -335,14 +337,14 @@ export default function IframeLanding() {
                     data-testid="button-toggle-theme"
                   >
                     {isDemoLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-                    {isDemoLight ? "Dark" : "Light"}
+                    {isDemoLight ? t("iframeDemoDark") : t("iframeDemoLight")}
                   </Button>
                 </div>
                 <CardContent className="p-6 lg:p-8">
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div className={`p-4 rounded-xl ${isDemoLight ? 'bg-gray-50 border border-gray-200' : 'bg-muted/30 border border-border/50'}`}>
                       <label className={`text-sm font-medium mb-2 block ${isDemoLight ? 'text-gray-700' : 'text-foreground'}`}>
-                        Brand
+                        {t("iframeDemoBrand")}
                       </label>
                       <div className={`p-3 rounded-lg flex items-center gap-2 ${isDemoLight ? 'bg-white border border-gray-300' : 'bg-background border border-border'}`}>
                         <Car className={`h-5 w-5 ${isDemoLight ? 'text-gray-400' : 'text-muted-foreground'}`} />
@@ -351,7 +353,7 @@ export default function IframeLanding() {
                     </div>
                     <div className={`p-4 rounded-xl ${isDemoLight ? 'bg-gray-50 border border-gray-200' : 'bg-muted/30 border border-border/50'}`}>
                       <label className={`text-sm font-medium mb-2 block ${isDemoLight ? 'text-gray-700' : 'text-foreground'}`}>
-                        Model
+                        {t("iframeDemoModel")}
                       </label>
                       <div className={`p-3 rounded-lg flex items-center gap-2 ${isDemoLight ? 'bg-white border border-gray-300' : 'bg-background border border-border'}`}>
                         <Layers className={`h-5 w-5 ${isDemoLight ? 'text-gray-400' : 'text-muted-foreground'}`} />
@@ -360,7 +362,7 @@ export default function IframeLanding() {
                     </div>
                     <div className={`p-4 rounded-xl ${isDemoLight ? 'bg-gray-50 border border-gray-200' : 'bg-muted/30 border border-border/50'}`}>
                       <label className={`text-sm font-medium mb-2 block ${isDemoLight ? 'text-gray-700' : 'text-foreground'}`}>
-                        Engine
+                        {t("iframeDemoEngine")}
                       </label>
                       <div className={`p-3 rounded-lg flex items-center gap-2 ${isDemoLight ? 'bg-white border border-gray-300' : 'bg-background border border-border'}`}>
                         <Zap className={`h-5 w-5 ${isDemoLight ? 'text-gray-400' : 'text-muted-foreground'}`} />
@@ -371,11 +373,11 @@ export default function IframeLanding() {
                   <div className={`mt-6 p-6 rounded-xl ${isDemoLight ? 'bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200' : 'bg-gradient-to-r from-primary/10 to-primary/5 border border-primary/20'}`}>
                     <div className="flex items-center justify-between">
                       <div>
-                        <p className={`text-sm ${isDemoLight ? 'text-gray-600' : 'text-muted-foreground'}`}>Stage 1 Tuning Potential</p>
+                        <p className={`text-sm ${isDemoLight ? 'text-gray-600' : 'text-muted-foreground'}`}>{t("iframeDemoStage1Potential")}</p>
                         <p className={`text-3xl font-bold ${isDemoLight ? 'text-gray-900' : 'text-foreground'}`}>+70 HP</p>
                       </div>
                       <div className="text-right">
-                        <p className={`text-sm ${isDemoLight ? 'text-gray-600' : 'text-muted-foreground'}`}>New Power Output</p>
+                        <p className={`text-sm ${isDemoLight ? 'text-gray-600' : 'text-muted-foreground'}`}>{t("iframeDemoNewPower")}</p>
                         <p className={`text-3xl font-bold text-primary`}>580 HP</p>
                       </div>
                     </div>
@@ -391,10 +393,10 @@ export default function IframeLanding() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
               {[
-                { value: 30000, suffix: "+", label: "Car Specifications" },
-                { value: 8, suffix: "+", label: "Languages" },
-                { value: 500, suffix: "+", label: "Active Integrations" },
-                { value: 99.9, suffix: "%", label: "Uptime" },
+                { value: 30000, suffix: "+", label: t("iframeStatsCarSpecs") },
+                { value: 8, suffix: "+", label: t("iframeStatsLanguages") },
+                { value: 500, suffix: "+", label: t("iframeStatsIntegrations") },
+                { value: 99.9, suffix: "%", label: t("iframeStatsUptime") },
               ].map((stat, i) => (
                 <motion.div
                   key={i}
@@ -423,51 +425,50 @@ export default function IframeLanding() {
               viewport={{ once: true }}
               className="text-center mb-16"
             >
-              <Badge variant="outline" className="mb-4">Why Choose Us</Badge>
+              <Badge variant="outline" className="mb-4">{t("iframeFeaturesWhyChooseUs")}</Badge>
               <h2 className="text-3xl lg:text-4xl font-bold mb-4">
-                Everything You Need to Enhance Your Website
+                {t("iframeFeaturesEverythingNeed")}
               </h2>
               <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-                Our iFrame solution provides a complete, ready-to-use car tuning database 
-                that seamlessly integrates with any website.
+                {t("iframeFeaturesDescription2")}
               </p>
             </motion.div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <FeatureCard
                 icon={Languages}
-                title="8+ Languages"
-                description="Reach customers worldwide with built-in support for English, German, Dutch, French, Turkish, Polish, Spanish, and more."
+                title={t("iframeFeature8Languages")}
+                description={t("iframeFeature8LanguagesDesc")}
                 delay={0}
               />
               <FeatureCard
                 icon={Settings}
-                title="Flexible Configurator"
-                description="The most customizable car configurator on the market. Adapt every aspect to match your business needs."
+                title={t("iframeFeatureFlexible")}
+                description={t("iframeFeatureFlexibleDesc")}
                 delay={0.1}
               />
               <FeatureCard
                 icon={Palette}
-                title="Light & Dark Modes"
-                description="Seamlessly match your website's theme with automatic light and dark mode support."
+                title={t("iframeFeatureLightDark")}
+                description={t("iframeFeatureLightDarkDesc")}
                 delay={0.2}
               />
               <FeatureCard
                 icon={Database}
-                title="30,000+ Specifications"
-                description="Access our comprehensive database with detailed tuning specifications for virtually every vehicle."
+                title={t("iframeFeature30k")}
+                description={t("iframeFeature30kDesc")}
                 delay={0.3}
               />
               <FeatureCard
                 icon={Rocket}
-                title="Custom Portal"
-                description="Manage styling, upload your logo, and create upsell messages through your personal management portal."
+                title={t("iframeFeaturePortal")}
+                description={t("iframeFeaturePortalDesc")}
                 delay={0.4}
               />
               <FeatureCard
                 icon={Code}
-                title="Easy Integration"
-                description="Copy and paste a simple code snippet. No complex setup required - works with any website platform."
+                title={t("iframeFeatureEasyInt")}
+                description={t("iframeFeatureEasyIntDesc")}
                 delay={0.5}
               />
             </div>
@@ -479,69 +480,74 @@ export default function IframeLanding() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-32">
             <USPSection
               icon={Globe}
-              title="Speak Your Customer's Language"
-              description="Break language barriers and expand your reach globally. Our iFrame comes with 8+ languages pre-installed, automatically detecting and adapting to your visitor's preferred language."
+              title={t("iframeUspLanguageTitle")}
+              description={t("iframeUspLanguageDesc")}
               features={[
-                "English, German, Dutch, French, Turkish, Polish, Spanish",
-                "Automatic language detection based on browser settings",
-                "Easy to add custom translations",
-                "Right-to-left (RTL) language support coming soon"
+                t("iframeUspLanguageF1"),
+                t("iframeUspLanguageF2"),
+                t("iframeUspLanguageF3"),
+                t("iframeUspLanguageF4")
               ]}
               gradient="from-blue-500/20"
+              highlightLabel={t("iframeFeatureHighlight")}
             />
 
             <USPSection
               icon={Settings}
-              title="The Most Flexible Configurator"
-              description="Unlike rigid alternatives, our configurator adapts to YOUR business. Enable or disable features, customize the flow, and create the perfect user experience."
+              title={t("iframeUspConfigTitle")}
+              description={t("iframeUspConfigDesc")}
               features={[
-                "Show/hide specific vehicle categories",
-                "Customize which data points to display",
-                "Configure tuning stages and options",
-                "Set your own pricing and credits system"
+                t("iframeUspConfigF1"),
+                t("iframeUspConfigF2"),
+                t("iframeUspConfigF3"),
+                t("iframeUspConfigF4")
               ]}
               reversed
               gradient="from-purple-500/20"
+              highlightLabel={t("iframeFeatureHighlight")}
             />
 
             <USPSection
               icon={Sun}
-              title="Perfect Theme Matching"
-              description="Your iFrame should feel like a natural part of your website. With automatic light and dark mode support, it seamlessly blends with any design."
+              title={t("iframeUspThemeTitle")}
+              description={t("iframeUspThemeDesc")}
               features={[
-                "Automatic theme detection from host website",
-                "Manual override options available",
-                "Custom color scheme support",
-                "CSS variable integration for advanced styling"
+                t("iframeUspThemeF1"),
+                t("iframeUspThemeF2"),
+                t("iframeUspThemeF3"),
+                t("iframeUspThemeF4")
               ]}
               gradient="from-orange-500/20"
+              highlightLabel={t("iframeFeatureHighlight")}
             />
 
             <USPSection
               icon={Database}
-              title="30,000+ Car Specifications"
-              description="Access the most comprehensive car tuning database in the industry. Every make, model, generation, and engine variant with detailed power specifications."
+              title={t("iframeUspDatabaseTitle")}
+              description={t("iframeUspDatabaseDesc")}
               features={[
-                "All major car brands covered",
-                "Regular database updates",
-                "ECU and TCU specifications included",
-                "Stage 1, Stage 2, and ECO tuning data"
+                t("iframeUspDatabaseF1"),
+                t("iframeUspDatabaseF2"),
+                t("iframeUspDatabaseF3"),
+                t("iframeUspDatabaseF4")
               ]}
               reversed
               gradient="from-green-500/20"
+              highlightLabel={t("iframeFeatureHighlight")}
             />
 
             <USPSection
               icon={Palette}
-              title="Your Own Management Portal"
-              description="Take full control with your personal portal. Upload your logo, customize styling, and create compelling upsell messages to boost conversions."
+              title={t("iframeUspPortalTitle")}
+              description={t("iframeUspPortalDesc")}
               features={[
-                "Upload and manage your company logo",
-                "Customize colors to match your brand",
-                "Create promotional banners and messages",
-                "Track usage and engagement analytics"
+                t("iframeUspPortalF1"),
+                t("iframeUspPortalF2"),
+                t("iframeUspPortalF3"),
+                t("iframeUspPortalF4")
               ]}
               gradient="from-pink-500/20"
+              highlightLabel={t("iframeFeatureHighlight")}
             />
           </div>
         </section>
