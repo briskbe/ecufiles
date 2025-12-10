@@ -5362,6 +5362,7 @@ Guidelines:
             startDate: sub.startDate,
             nextBillingDate: sub.nextBillingDate,
             commitmentEndDate: sub.commitmentEndDate,
+            cancelledAt: sub.cancelledAt || null,
             pendingDowngrade: sub.pendingDowngradePackageId ? {
               packageName: pendingPkg?.name || 'Unknown',
               newPrice: sub.pendingDowngradeMonthlyPrice,

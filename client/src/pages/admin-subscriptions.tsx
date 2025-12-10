@@ -71,6 +71,7 @@ interface ActiveSubscriber {
   startDate: string;
   nextBillingDate: string;
   commitmentEndDate: string;
+  cancelledAt: string | null;
   pendingDowngrade: {
     packageName: string;
     newPrice: string;
@@ -853,9 +854,20 @@ export default function AdminSubscriptions() {
                             </TableCell>
                             <TableCell>
                               <div className="flex flex-col gap-1">
-                                <Badge variant={sub.status === 'active' ? 'default' : 'secondary'}>
-                                  {sub.status}
-                                </Badge>
+                                {sub.cancelledAt ? (
+                                  <>
+                                    <Badge variant="outline" className="text-red-500 border-red-500/50 bg-red-500/10">
+                                      Cancelled
+                                    </Badge>
+                                    <span className="text-xs text-muted-foreground">
+                                      Active till {new Date(sub.commitmentEndDate).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}
+                                    </span>
+                                  </>
+                                ) : (
+                                  <Badge variant={sub.status === 'active' ? 'default' : 'secondary'}>
+                                    {sub.status}
+                                  </Badge>
+                                )}
                                 {sub.pendingDowngrade && (
                                   <Badge variant="outline" className="text-orange-500 border-orange-500">
                                     <ArrowDownRight className="h-3 w-3 mr-1" />

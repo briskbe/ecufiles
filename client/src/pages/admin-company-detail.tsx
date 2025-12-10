@@ -237,6 +237,7 @@ interface Company {
   status: string;
   creditBalance: number;
   createdAt: string;
+  profilePicture: string | null;
 }
 
 interface CreditTransaction {
