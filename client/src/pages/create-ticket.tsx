@@ -272,7 +272,7 @@ export default function CreateTicket() {
                   <div className="text-center py-8">
                     <Car className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
                     <p className="text-muted-foreground">{t("noFileOrdersYet")}</p>
-                    <Link href="/new-file">
+                    <Link href="/files/new">
                       <Button variant="outline" className="mt-4" data-testid="button-create-file-order">
                         {t("createFileOrder")}
                       </Button>
