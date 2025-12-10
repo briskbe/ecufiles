@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { 
@@ -8,17 +8,63 @@ import {
   ChevronDown, 
   Check,
   Menu,
-  X
+  X,
+  Car,
+  ChevronsUpDown
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import { useI18n, LANGUAGES, Language } from "@/lib/i18n";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+
+interface VehicleData {
+  makes: string[];
+  models: Record<string, string[]>;
+  generations: Record<string, Record<string, string[]>>;
+  engines: Record<string, Record<string, Record<string, string[]>>>;
+}
 
 export default function LandingPage() {
   const { t, language, setLanguage } = useI18n();
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  
+  const [vehicleMake, setVehicleMake] = useState("");
+  const [vehicleModel, setVehicleModel] = useState("");
+  const [vehicleGeneration, setVehicleGeneration] = useState("");
+  const [engine, setEngine] = useState("");
 
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
+
+  const { data: vehicleData } = useQuery<VehicleData>({
+    queryKey: ["/api/vehicles"],
+    queryFn: async () => {
+      const res = await fetch("/api/vehicles", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch vehicles");
+      return res.json();
+    },
+  });
+
+  const availableMakes = useMemo(() => vehicleData?.makes || [], [vehicleData]);
+  const availableModels = useMemo(() => 
+    vehicleMake && vehicleData?.models?.[vehicleMake] || [], 
+    [vehicleMake, vehicleData]
+  );
+  const availableGenerations = useMemo(() => 
+    vehicleMake && vehicleModel && vehicleData?.generations?.[vehicleMake]?.[vehicleModel] || [], 
+    [vehicleMake, vehicleModel, vehicleData]
+  );
+  const availableEngines = useMemo(() => 
+    vehicleMake && vehicleModel && vehicleGeneration && 
+    vehicleData?.engines?.[vehicleMake]?.[vehicleModel]?.[vehicleGeneration] || [], 
+    [vehicleMake, vehicleModel, vehicleGeneration, vehicleData]
+  );
 
   const navItems = [
     { label: t("landingNavHomepage"), href: "/" },
@@ -224,7 +270,7 @@ export default function LandingPage() {
             </p>
 
             {/* CTA Buttons */}
-            <div className="flex flex-col sm:flex-row gap-4 mb-12">
+            <div className="flex flex-col sm:flex-row gap-4 mb-8">
               <Link href="/auth" asChild>
                 <Button 
                   variant="outline" 
@@ -244,6 +290,86 @@ export default function LandingPage() {
                   {t("registerNow")}
                 </Button>
               </Link>
+            </div>
+
+            {/* Car Configurator */}
+            <div className="bg-black/40 backdrop-blur-sm border border-white/10 rounded-xl p-4 sm:p-6">
+              <div className="flex items-center gap-2 mb-4">
+                <Car className="h-5 w-5 text-primary" />
+                <span className="text-sm font-medium text-white">{t("selectVehicle")}</span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                <Select 
+                  value={vehicleMake} 
+                  onValueChange={(value) => {
+                    setVehicleMake(value);
+                    setVehicleModel("");
+                    setVehicleGeneration("");
+                    setEngine("");
+                  }}
+                >
+                  <SelectTrigger className="bg-white/10 border-white/20 text-white hover:bg-white/20" data-testid="select-make">
+                    <SelectValue placeholder={t("selectMake")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableMakes.map((make) => (
+                      <SelectItem key={make} value={make}>{make}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                <Select 
+                  value={vehicleModel} 
+                  onValueChange={(value) => {
+                    setVehicleModel(value);
+                    setVehicleGeneration("");
+                    setEngine("");
+                  }}
+                  disabled={!vehicleMake}
+                >
+                  <SelectTrigger className="bg-white/10 border-white/20 text-white hover:bg-white/20 disabled:opacity-50" data-testid="select-model">
+                    <SelectValue placeholder={t("selectModel")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableModels.map((model) => (
+                      <SelectItem key={model} value={model}>{model}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                <Select 
+                  value={vehicleGeneration} 
+                  onValueChange={(value) => {
+                    setVehicleGeneration(value);
+                    setEngine("");
+                  }}
+                  disabled={!vehicleModel}
+                >
+                  <SelectTrigger className="bg-white/10 border-white/20 text-white hover:bg-white/20 disabled:opacity-50" data-testid="select-generation">
+                    <SelectValue placeholder={t("selectGeneration")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableGenerations.map((gen) => (
+                      <SelectItem key={gen} value={gen}>{gen}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+
+                <Select 
+                  value={engine} 
+                  onValueChange={setEngine}
+                  disabled={!vehicleGeneration}
+                >
+                  <SelectTrigger className="bg-white/10 border-white/20 text-white hover:bg-white/20 disabled:opacity-50" data-testid="select-engine">
+                    <SelectValue placeholder={t("selectEngine")} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {availableEngines.map((eng) => (
+                      <SelectItem key={eng} value={eng}>{eng}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </div>
         </div>
