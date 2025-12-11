@@ -691,10 +691,10 @@ export default function AdminDashboard() {
                     <div className="space-y-4">
                       {newCustomers.slice(0, 5).map(company => (
                         <Link key={company.id} href={`/admin/companies/${company.id}`}>
-                          <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-card hover:bg-card/80 transition-all duration-150 cursor-pointer">
-                            <div>
-                              <p className="font-medium">{company.name}</p>
-                              <p className="text-sm text-muted-foreground">{company.email}</p>
+                          <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card hover:bg-card/80 transition-all duration-150 cursor-pointer">
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium truncate">{company.name}</p>
+                              <p className="text-xs text-muted-foreground">{company.email} · #{company.id}</p>
                             </div>
                             <Badge 
                               variant="outline"
