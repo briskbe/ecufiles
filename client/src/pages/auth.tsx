@@ -275,8 +275,8 @@ export default function AuthPage() {
       setVatCompanyName(data.name || null);
       setVatError(data.valid ? null : (data.error || t("vatInvalid")));
       
-      // Auto-fill company name if valid and empty
-      if (data.valid && data.name && !companyName) {
+      // Auto-fill company name from VIES data
+      if (data.valid && data.name) {
         setCompanyName(data.name);
       }
     } catch (error) {
