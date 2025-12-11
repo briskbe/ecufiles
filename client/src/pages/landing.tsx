@@ -727,7 +727,7 @@ export default function LandingPage() {
       </section>
 
       {/* Nr1 Tuning Fileservice Section */}
-      <section className="relative py-16 sm:py-24 bg-gradient-to-b from-gray-900 via-black to-gray-900">
+      <section className="relative py-16 sm:py-24" style={{ backgroundColor: '#010202' }}>
         {/* Decorative elements */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
