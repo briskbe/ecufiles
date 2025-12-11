@@ -101,6 +101,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const audioContextRef = useRef<AudioContext | null>(null);
   
   const isAdmin = user?.isAdmin || false;
+  const isAdminRoute = location.startsWith("/admin");
 
   const { toast } = useToast();
 
@@ -715,7 +716,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </header>
 
         <ScrollArea className="flex-1 bg-background">
-          <div className={`p-4 md:p-6 lg:p-8 space-y-6 md:space-y-8 pb-20 ${isAdmin ? "" : "max-w-7xl mx-auto"}`}>
+          <div className={`p-4 md:p-6 lg:p-8 space-y-6 md:space-y-8 pb-20 ${isAdminRoute ? "" : "max-w-7xl mx-auto"}`}>
             {children}
           </div>
         </ScrollArea>
