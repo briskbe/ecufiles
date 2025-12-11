@@ -45,6 +45,7 @@ interface FileOrder {
   creditsUsed: number;
   status: string;
   createdAt: string;
+  updatedAt: string | null;
   modifiedFileUrl: string | null;
 }
 
@@ -368,24 +369,53 @@ export default function Dashboard() {
               </div>
             ) : (
               <div className="space-y-3">
-                {recentFiles.map((file) => (
+                {recentFiles.map((file) => {
+                  const isCompleted = file.status === "completed";
+                  const isRecentlyCompleted = isCompleted && file.updatedAt && 
+                    (new Date().getTime() - new Date(file.updatedAt).getTime()) < 24 * 60 * 60 * 1000;
+                  
+                  return (
                   <Link key={file.id} href={`/files/${file.id}`} className="block">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 md:p-4 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors duration-100 border border-transparent hover:border-border gap-3 cursor-pointer" data-testid={`file-row-${file.id}`}>
+                    <div 
+                      className={`flex flex-col sm:flex-row sm:items-center justify-between p-3 md:p-4 rounded-lg transition-all duration-300 gap-3 cursor-pointer ${
+                        isCompleted 
+                          ? 'bg-green-500/10 border-2 border-green-500/40 hover:border-green-500/60 hover:bg-green-500/15 shadow-[0_0_15px_rgba(34,197,94,0.2)]' 
+                          : 'bg-muted/40 hover:bg-muted/60 border border-transparent hover:border-border'
+                      } ${isRecentlyCompleted ? 'animate-pulse-subtle' : ''}`} 
+                      data-testid={`file-row-${file.id}`}
+                    >
                       <div className="flex items-center gap-3 md:gap-4 min-w-0">
-                        <div className="h-10 w-10 rounded-lg bg-background flex items-center justify-center border border-border shrink-0 overflow-hidden">
-                          <img 
-                            src={getCarLogoUrl(file.vehicleMake)} 
-                            alt={file.vehicleMake}
-                            className="w-7 h-7 object-contain"
-                            onError={(e) => {
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                              target.parentElement!.innerHTML = `<span class="font-bold text-xs text-muted-foreground">${file.vehicleMake.slice(0, 3).toUpperCase()}</span>`;
-                            }}
-                          />
+                        <div className={`h-10 w-10 rounded-lg flex items-center justify-center shrink-0 overflow-hidden ${
+                          isCompleted 
+                            ? 'bg-green-500/20 border-2 border-green-500/50' 
+                            : 'bg-background border border-border'
+                        }`}>
+                          {isCompleted ? (
+                            <CheckCircle2 className="w-6 h-6 text-green-500" />
+                          ) : (
+                            <img 
+                              src={getCarLogoUrl(file.vehicleMake)} 
+                              alt={file.vehicleMake}
+                              className="w-7 h-7 object-contain"
+                              onError={(e) => {
+                                const target = e.target as HTMLImageElement;
+                                target.style.display = 'none';
+                                target.parentElement!.innerHTML = `<span class="font-bold text-xs text-muted-foreground">${file.vehicleMake.slice(0, 3).toUpperCase()}</span>`;
+                              }}
+                            />
+                          )}
                         </div>
                         <div className="min-w-0">
-                          <p className="font-medium text-sm truncate">{file.vehicleMake} {file.vehicleModel} {resolveStage(file.tuningStage)}</p>
+                          <div className="flex items-center gap-2">
+                            <p className={`font-medium text-sm truncate ${isCompleted ? 'text-green-400' : ''}`}>
+                              {file.vehicleMake} {file.vehicleModel} {resolveStage(file.tuningStage)}
+                            </p>
+                            {isRecentlyCompleted && (
+                              <Badge className="bg-green-500 text-white text-[10px] px-1.5 py-0 h-4 animate-bounce">
+                                {t("readyToDownload") || "READY!"}
+                              </Badge>
+                            )}
+                          </div>
                           <p className="text-xs text-muted-foreground">{t("orderNumber")} #{file.id} • {formatTimeAgo(file.createdAt)}</p>
                         </div>
                       </div>
@@ -395,9 +425,9 @@ export default function Dashboard() {
                           <Button size="icon" variant="ghost" className="h-8 w-8" data-testid={`button-view-${file.id}`}>
                             <Eye className="h-4 w-4" />
                           </Button>
-                          {file.status === "completed" && file.modifiedFileUrl && (
+                          {isCompleted && file.modifiedFileUrl && (
                             <a href={`/api/files/${file.id}/download`} onClick={(e) => e.stopPropagation()}>
-                              <Button size="icon" variant="ghost" className="h-8 w-8" data-testid={`button-download-${file.id}`}>
+                              <Button size="icon" variant="default" className="h-8 w-8 bg-green-500 hover:bg-green-600" data-testid={`button-download-${file.id}`}>
                                 <Download className="h-4 w-4" />
                               </Button>
                             </a>
@@ -406,7 +436,8 @@ export default function Dashboard() {
                       </div>
                     </div>
                   </Link>
-                ))}
+                  );
+                })}
               </div>
             )}
           </CardContent>
