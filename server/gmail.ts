@@ -1,4 +1,4 @@
-// Gmail Integration - Using Replit Gmail Connector
+// Gmail Integration
 import { google } from 'googleapis';
 
 let connectionSettings: any = null;

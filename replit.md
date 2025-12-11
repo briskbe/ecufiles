@@ -116,7 +116,7 @@ Preferred communication style: Simple, everyday language.
 **Development Mode**
 - Vite dev server on port 5000 for frontend
 - Express server with hot reload via tsx
-- Development-only Replit plugins (cartographer, dev-banner, runtime-error-overlay)
+- Development plugins for enhanced debugging
 
 **Production Build**
 - Client: Vite builds to `dist/public`
@@ -127,7 +127,7 @@ Preferred communication style: Simple, everyday language.
 **Environment Configuration**
 - `DATABASE_URL` required for PostgreSQL connection
 - `NODE_ENV` for development/production distinction
-- Replit-specific environment variables for deployment domain
+- Platform-specific environment variables for deployment domain
 
 ## External Dependencies
 
@@ -154,9 +154,8 @@ Preferred communication style: Simple, everyday language.
 - **TypeScript** for type safety across the stack
 - **Vite** for fast development and optimized builds
 - **esbuild** for server bundling
-- **Replit plugins** for development experience (cartographer, dev-banner, runtime-error-modal, meta-images)
+- Development plugins for enhanced debugging experience
 
-### Deployment Platform
-- **Replit** - Evidenced by Replit-specific plugins and environment variable checks
+### Deployment
 - Custom meta image plugin for OpenGraph/Twitter cards
 - Deployment URL detection for production domains
