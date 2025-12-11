@@ -900,9 +900,9 @@ export default function LandingPage() {
 
               {/* Title */}
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
-                <span className="text-white">{t("qualityTuningTitle").split("QUALITY")[0]}</span>
-                <span className="text-primary">QUALITY </span>
-                <span className="text-white">{t("qualityTuningTitle").split("QUALITY")[1]}</span>
+                <span className="text-white">{t("qualityTuningTitle").split("ENGINEERS")[0]}</span>
+                <span className="text-primary">ENGINEERS </span>
+                <span className="text-white">{t("qualityTuningTitle").split("ENGINEERS")[1]}</span>
               </h2>
 
               {/* Description */}
