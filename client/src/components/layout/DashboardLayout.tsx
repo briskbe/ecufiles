@@ -38,7 +38,14 @@ import {
   Code2,
   AlertTriangle,
   Globe,
-  Users
+  Users,
+  Download,
+  CheckCircle2,
+  MessageSquare,
+  Zap,
+  Sparkles,
+  FileCheck,
+  BellRing
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -630,50 +637,107 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             {!isAdmin && (
               <DropdownMenu open={notificationOpen} onOpenChange={setNotificationOpen}>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="ghost" size="icon" className="relative" data-testid="button-notifications">
-                    <Bell className="h-5 w-5" />
+                  <Button variant="ghost" size="icon" className="relative group" data-testid="button-notifications">
+                    <Bell className="h-5 w-5 group-hover:hidden transition-all" />
+                    <BellRing className="h-5 w-5 hidden group-hover:block animate-pulse text-primary transition-all" />
                     {unreadCount > 0 && (
-                      <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-primary text-primary-foreground text-xs flex items-center justify-center font-medium">
+                      <span className="absolute -top-1 -right-1 h-5 w-5 rounded-full bg-gradient-to-br from-primary to-primary/70 text-primary-foreground text-xs flex items-center justify-center font-bold shadow-lg shadow-primary/30 animate-pulse">
                         {unreadCount > 9 ? "9+" : unreadCount}
                       </span>
                     )}
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-80">
-                  <DropdownMenuLabel className="flex items-center justify-between">
-                    <span>{t("notifications")}</span>
-                    {unreadCount > 0 && (
-                      <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={markAllAsRead} data-testid="button-mark-all-read">
-                        {t("markAllAsRead")}
-                      </Button>
-                    )}
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <ScrollArea className="max-h-80">
+                <DropdownMenuContent align="end" className="w-96 p-0 overflow-hidden border-primary/20 shadow-2xl shadow-primary/10">
+                  <div className="bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-4 border-b border-border/50">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2">
+                        <div className="h-8 w-8 rounded-lg bg-primary/20 flex items-center justify-center">
+                          <Sparkles className="h-4 w-4 text-primary" />
+                        </div>
+                        <div>
+                          <h3 className="font-semibold">{t("notifications")}</h3>
+                          {unreadCount > 0 && (
+                            <p className="text-xs text-muted-foreground">{unreadCount} new</p>
+                          )}
+                        </div>
+                      </div>
+                      {unreadCount > 0 && (
+                        <Button 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-7 text-xs text-primary hover:text-primary hover:bg-primary/10" 
+                          onClick={markAllAsRead} 
+                          data-testid="button-mark-all-read"
+                        >
+                          <CheckCircle2 className="h-3 w-3 mr-1" />
+                          {t("markAllAsRead")}
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                  <ScrollArea className="max-h-96">
                     {notifications.length === 0 ? (
-                      <div className="p-4 text-center text-muted-foreground text-sm">
-                        {t("noNotifications")}
+                      <div className="p-8 text-center">
+                        <div className="h-16 w-16 rounded-full bg-muted/50 flex items-center justify-center mx-auto mb-3">
+                          <Bell className="h-8 w-8 text-muted-foreground/50" />
+                        </div>
+                        <p className="text-muted-foreground text-sm">{t("noNotifications")}</p>
                       </div>
                     ) : (
-                      notifications.map((notification) => (
-                        <DropdownMenuItem
-                          key={notification.id}
-                          className={`flex flex-col items-start gap-1 p-3 cursor-pointer ${!notification.isRead ? "bg-primary/5" : ""}`}
-                          onClick={() => {
-                            if (!notification.isRead) markAsRead(notification.id);
-                          }}
-                          data-testid={`notification-item-${notification.id}`}
-                        >
-                          <div className="flex items-center gap-2 w-full">
-                            {!notification.isRead && (
-                              <span className="h-2 w-2 rounded-full bg-primary flex-shrink-0" />
-                            )}
-                            <span className="font-medium text-sm flex-1">{notification.title}</span>
-                            <span className="text-xs text-muted-foreground">{formatNotificationTime(notification.createdAt)}</span>
-                          </div>
-                          <p className="text-xs text-muted-foreground line-clamp-2 pl-4">{notification.message}</p>
-                        </DropdownMenuItem>
-                      ))
+                      <div className="p-2 space-y-1">
+                        {notifications.map((notification) => {
+                          const getNotificationIcon = () => {
+                            if (notification.type === "file_ready" || notification.title.toLowerCase().includes("download") || notification.title.toLowerCase().includes("ready")) {
+                              return { icon: Download, color: "text-emerald-500", bg: "bg-emerald-500/10", ring: "ring-emerald-500/20" };
+                            }
+                            if (notification.type === "ticket_update" || notification.title.toLowerCase().includes("ticket")) {
+                              return { icon: MessageSquare, color: "text-blue-500", bg: "bg-blue-500/10", ring: "ring-blue-500/20" };
+                            }
+                            if (notification.type === "subscription" || notification.title.toLowerCase().includes("subscription") || notification.title.toLowerCase().includes("iframe")) {
+                              return { icon: Zap, color: "text-purple-500", bg: "bg-purple-500/10", ring: "ring-purple-500/20" };
+                            }
+                            if (notification.type === "credit" || notification.title.toLowerCase().includes("credit")) {
+                              return { icon: Coins, color: "text-amber-500", bg: "bg-amber-500/10", ring: "ring-amber-500/20" };
+                            }
+                            if (notification.type === "order" || notification.title.toLowerCase().includes("order")) {
+                              return { icon: FileCheck, color: "text-cyan-500", bg: "bg-cyan-500/10", ring: "ring-cyan-500/20" };
+                            }
+                            return { icon: Bell, color: "text-primary", bg: "bg-primary/10", ring: "ring-primary/20" };
+                          };
+                          const { icon: NotifIcon, color, bg, ring } = getNotificationIcon();
+                          
+                          return (
+                            <div
+                              key={notification.id}
+                              className={`group flex items-start gap-3 p-3 rounded-xl cursor-pointer transition-all duration-200 hover:bg-muted/80 ${!notification.isRead ? "bg-gradient-to-r from-primary/5 to-transparent" : ""}`}
+                              onClick={() => {
+                                if (!notification.isRead) markAsRead(notification.id);
+                              }}
+                              data-testid={`notification-item-${notification.id}`}
+                            >
+                              <div className={`relative h-10 w-10 rounded-xl ${bg} ring-1 ${ring} flex items-center justify-center flex-shrink-0 transition-transform group-hover:scale-110`}>
+                                <NotifIcon className={`h-5 w-5 ${color}`} />
+                                {!notification.isRead && (
+                                  <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-primary ring-2 ring-background animate-pulse" />
+                                )}
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-start justify-between gap-2">
+                                  <p className={`text-sm font-medium leading-tight ${!notification.isRead ? "text-foreground" : "text-muted-foreground"}`}>
+                                    {notification.title}
+                                  </p>
+                                  <span className="text-[10px] text-muted-foreground whitespace-nowrap flex-shrink-0 mt-0.5">
+                                    {formatNotificationTime(notification.createdAt)}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
+                                  {notification.message}
+                                </p>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
                     )}
                   </ScrollArea>
                 </DropdownMenuContent>
