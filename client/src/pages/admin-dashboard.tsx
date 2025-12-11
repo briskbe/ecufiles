@@ -644,7 +644,7 @@ export default function AdminDashboard() {
                   ) : (
                     unifiedLatestOrders.map(order => (
                       <Link key={`${order.type}-${order.id}`} href={order.link}>
-                        <div className="flex-shrink-0 w-[280px] p-4 rounded-lg border bg-card hover:bg-muted/50 hover:border-primary/20 transition-colors cursor-pointer" data-testid={`latest-order-${order.type}-${order.id}`}>
+                        <div className="flex-shrink-0 w-[280px] p-4 rounded-lg border border-border bg-card hover:bg-card/80 transition-all duration-150 cursor-pointer" data-testid={`latest-order-${order.type}-${order.id}`}>
                           <div className="flex items-start justify-between mb-2">
                             <span className="text-xs text-muted-foreground">
                               {order.type === 'file_order' ? `Order nr. #${order.id}` : `#${order.id}`}
@@ -691,7 +691,7 @@ export default function AdminDashboard() {
                     <div className="space-y-3">
                       {newCustomers.slice(0, 5).map(company => (
                         <Link key={company.id} href={`/admin/companies/${company.id}`}>
-                          <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-muted hover:border-primary/20 transition-colors cursor-pointer">
+                          <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover:bg-muted/60 transition-all duration-150 cursor-pointer">
                             <div>
                               <p className="font-medium">{company.name}</p>
                               <p className="text-sm text-muted-foreground">{company.email}</p>
@@ -737,7 +737,7 @@ export default function AdminDashboard() {
                       const statusKey = `ticketStatus${ticket.status.charAt(0).toUpperCase() + ticket.status.slice(1)}` as any;
                       return (
                         <Link key={ticket.id} href={`/admin/tickets/${ticket.id}`}>
-                          <div className="flex items-center gap-3 p-3 rounded-lg border bg-card hover:bg-muted/50 hover:border-primary/20 transition-colors cursor-pointer">
+                          <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card hover:bg-card/80 transition-all duration-150 cursor-pointer">
                             <div className="flex-1 min-w-0">
                               <p className="font-medium truncate">{ticket.subject}</p>
                               <p className="text-xs text-muted-foreground">{ticketCompany?.name || 'Unknown'} · #{ticket.id}</p>
