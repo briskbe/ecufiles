@@ -1710,20 +1710,20 @@ export default function LandingPage() {
           </div>
 
           {/* CTA Buttons */}
-          <div className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-3">
             <a
               href="/credits"
-              className="group relative inline-flex items-center justify-center gap-3 px-10 py-5 rounded-2xl bg-gradient-to-r from-orange-500 to-yellow-500 text-black font-bold text-lg overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-orange-500/40 min-w-[220px]"
+              className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-yellow-500 text-black font-semibold text-base overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-orange-500/40"
             >
               <span className="relative z-10">Buy Tuning Credits</span>
               {/* Shine effect */}
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
               {/* Glow effect */}
-              <div className="absolute -inset-1 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-2xl blur-lg opacity-50 group-hover:opacity-75 transition-opacity duration-500 -z-10" />
+              <div className="absolute -inset-1 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-xl blur-lg opacity-50 group-hover:opacity-75 transition-opacity duration-500 -z-10" />
             </a>
             <a
               href="/auth"
-              className="group relative inline-flex items-center justify-center gap-3 px-10 py-5 rounded-2xl bg-black/60 backdrop-blur-xl border-2 border-white/30 text-white font-bold text-lg overflow-hidden transition-all duration-500 hover:scale-105 hover:border-white/60 hover:shadow-2xl hover:shadow-white/10 min-w-[220px]"
+              className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-black/60 backdrop-blur-xl border-2 border-white/30 text-white font-semibold text-base overflow-hidden transition-all duration-500 hover:scale-105 hover:border-white/60 hover:shadow-xl hover:shadow-white/10"
             >
               <span className="relative z-10">Register</span>
               {/* Shine effect */}
