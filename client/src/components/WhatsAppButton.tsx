@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { useAuth } from "@/lib/auth";
+import { useI18n } from "@/lib/i18n";
 
 export default function WhatsAppButton() {
   const { user } = useAuth();
+  const { t } = useI18n();
   const [isHovered, setIsHovered] = useState(false);
 
   if (!user) return null;
@@ -43,8 +45,8 @@ export default function WhatsAppButton() {
           isHovered ? 'opacity-100 translate-x-0' : 'opacity-0 translate-x-2 pointer-events-none'
         }`}
       >
-        <div className="text-sm font-medium">24/7 WhatsApp Support</div>
-        <div className="text-xs text-muted-foreground">Click to chat with us</div>
+        <div className="text-sm font-medium">{t("whatsappSupport")}</div>
+        <div className="text-xs text-muted-foreground">{t("clickToChat")}</div>
         <div className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-full">
           <div className="border-8 border-transparent border-l-white dark:border-l-zinc-800" />
         </div>
