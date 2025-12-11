@@ -691,7 +691,7 @@ export default function AdminDashboard() {
                     <div className="space-y-3">
                       {newCustomers.slice(0, 5).map(company => (
                         <Link key={company.id} href={`/admin/companies/${company.id}`}>
-                          <div className="flex items-center justify-between p-3 rounded-lg bg-muted/30 hover:bg-muted/60 transition-all duration-150 cursor-pointer">
+                          <div className="flex items-center justify-between p-3 rounded-lg border border-border bg-card hover:bg-card/80 transition-all duration-150 cursor-pointer">
                             <div>
                               <p className="font-medium">{company.name}</p>
                               <p className="text-sm text-muted-foreground">{company.email}</p>
@@ -731,7 +731,7 @@ export default function AdminDashboard() {
                 ) : tickets.length === 0 ? (
                   <p className="text-muted-foreground text-center py-4">{t("noTicketsYet") || "No support tickets yet"}</p>
                 ) : (
-                  <div className="space-y-2">
+                  <div className="space-y-3">
                     {tickets.slice(0, 5).map(ticket => {
                       const ticketCompany = companies.find(c => c.id === ticket.companyId);
                       const statusKey = `ticketStatus${ticket.status.charAt(0).toUpperCase() + ticket.status.slice(1)}` as any;
