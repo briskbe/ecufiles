@@ -31,6 +31,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import type { SubscriptionPackage, CompanySubscription } from "@shared/schema";
+import { gtmSubscriptionCheckout } from "@/lib/gtm";
 
 export default function Subscriptions() {
   const { t, language } = useI18n();
@@ -245,6 +246,14 @@ export default function Subscriptions() {
 
   const handleSubscribe = () => {
     if (!selectedPackage) return;
+    
+    const price = calculatePrice(selectedPackage, selectedCommitment);
+    gtmSubscriptionCheckout(
+      `sub-pkg-${selectedPackage.id}`,
+      selectedPackage.name,
+      price
+    );
+    
     subscribeMutation.mutate({
       packageId: selectedPackage.id,
       commitmentMonths: selectedCommitment,
@@ -253,6 +262,14 @@ export default function Subscriptions() {
 
   const handleUpgrade = () => {
     if (!upgradePackage) return;
+    
+    const price = calculatePrice(upgradePackage, selectedUpgradeCommitment);
+    gtmSubscriptionCheckout(
+      `sub-pkg-${upgradePackage.id}`,
+      upgradePackage.name,
+      price
+    );
+    
     upgradeMutation.mutate({ 
       packageId: upgradePackage.id,
       commitmentMonths: selectedUpgradeCommitment,

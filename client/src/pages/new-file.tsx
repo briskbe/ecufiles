@@ -20,6 +20,7 @@ import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
 import type { TuningGroup, TuningOption } from "@shared/schema";
+import { gtmFileUpload } from "@/lib/gtm";
 
 type VehicleDetails = {
   make: string;
@@ -655,6 +656,11 @@ export default function NewFile() {
       }
 
       await refreshUser();
+      
+      const finalMakeForGtm = vehicleMake === OTHER_VALUE ? customMake : vehicleMake;
+      const finalModelForGtm = vehicleModel === OTHER_VALUE ? customModel : vehicleModel;
+      const tuningStageForGtm = selectedGroups.join(", ");
+      gtmFileUpload(finalMakeForGtm, finalModelForGtm, tuningStageForGtm, 0);
       
       // Show success dialog with confetti
       setShowSuccessDialog(true);

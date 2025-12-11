@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, ReactNode } from "react";
 import { useLocation } from "wouter";
+import { gtmLogin, gtmSignUp, gtmGenerateLead } from "@/lib/gtm";
 
 interface User {
   id: number;
@@ -90,6 +91,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const data = await res.json();
     setUser(data);
     
+    gtmLogin("email");
+    
     if (data.isAdmin) {
       setLocation("/admin");
     } else {
@@ -112,6 +115,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
     const userData = await res.json();
     setUser(userData);
+    
+    gtmSignUp("email");
+    gtmGenerateLead("registration");
+    
     setLocation("/dashboard");
   };
 

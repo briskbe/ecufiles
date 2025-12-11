@@ -29,6 +29,7 @@ import {
   ArrowRight
 } from "lucide-react";
 import { Link } from "wouter";
+import { gtmFileDownloaded } from "@/lib/gtm";
 
 interface FileOrder {
   id: number;
@@ -438,7 +439,10 @@ export default function Dashboard() {
                             <Eye className="h-4 w-4" />
                           </Button>
                           {isCompleted && file.modifiedFileUrl && (
-                            <a href={`/api/files/${file.id}/download`} onClick={(e) => e.stopPropagation()}>
+                            <a href={`/api/files/${file.id}/download`} onClick={(e) => {
+                              e.stopPropagation();
+                              gtmFileDownloaded(file.id.toString(), file.vehicleMake, file.vehicleModel);
+                            }}>
                               <Button size="icon" variant="ghost" className="h-8 w-8" data-testid={`button-download-${file.id}`}>
                                 <Download className="h-4 w-4" />
                               </Button>

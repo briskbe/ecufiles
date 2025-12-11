@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
 import type { CreditPackage, CompanySubscription } from "@shared/schema";
+import { gtmBeginCheckout, gtmAddToCart } from "@/lib/gtm";
 
 export default function BuyCredits() {
   const { user, refreshUser } = useAuth();
@@ -62,6 +63,9 @@ export default function BuyCredits() {
     setIsLoading(pkg.id);
     setError("");
     setSuccess(null);
+
+    gtmAddToCart(`credit-pkg-${pkg.id}`, `${pkg.credits} Credits`, pkg.price);
+    gtmBeginCheckout(`credit-pkg-${pkg.id}`, `${pkg.credits} Credits`, pkg.credits, pkg.price);
 
     try {
       const res = await fetch("/api/credits/purchase", {

@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { CheckCircle, XCircle, Clock, RefreshCw, ArrowLeft, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { gtmCreditPurchaseComplete } from "@/lib/gtm";
 
 interface PendingPayment {
   id: number;
@@ -40,6 +41,17 @@ export default function PaymentStatus() {
     
     if (paymentState === "success") {
       hasTriggeredEffect.current = true;
+      
+      if (pendingPayment) {
+        gtmCreditPurchaseComplete(
+          `payment-${pendingPayment.molliePaymentId}`,
+          `credit-pkg-${pendingPayment.id}`,
+          `${pendingPayment.credits} Credits`,
+          pendingPayment.credits,
+          parseFloat(pendingPayment.amountEuros)
+        );
+      }
+      
       const duration = 3000;
       const end = Date.now() + duration;
       

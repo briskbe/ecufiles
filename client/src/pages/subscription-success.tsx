@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { format } from "date-fns";
 import confetti from "canvas-confetti";
 import type { CompanySubscription } from "@shared/schema";
+import { gtmSubscriptionComplete } from "@/lib/gtm";
 
 type PaymentStatus = "checking" | "success" | "failed" | "cancelled";
 
@@ -83,6 +84,15 @@ export default function SubscriptionSuccess() {
 
   useEffect(() => {
     if (paymentStatus === "success" && subscription) {
+      const price = typeof subscription.monthlyPrice === 'string' 
+        ? parseFloat(subscription.monthlyPrice) 
+        : (subscription.monthlyPrice || 0);
+      gtmSubscriptionComplete(
+        `sub-${subscription.id}`,
+        `subscription-pkg-${subscription.packageId}`,
+        `Subscription Package ${subscription.packageId}`,
+        price
+      );
       confetti({
         particleCount: 100,
         spread: 70,

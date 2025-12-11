@@ -18,6 +18,7 @@ import Placeholder from "@tiptap/extension-placeholder";
 import type { FileOrder } from "@shared/schema";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
+import { gtmSupportTicketCreated } from "@/lib/gtm";
 
 const TICKET_CATEGORIES = [
   { value: "general", label: "ticketCategoryGeneral" },
@@ -191,6 +192,8 @@ export default function CreateTicket() {
         throw new Error(error.message || "Failed to create ticket");
       }
 
+      gtmSupportTicketCreated(subject.trim());
+      
       toast({
         title: t("success"),
         description: t("ticketCreatedSuccess"),
