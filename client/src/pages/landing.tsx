@@ -896,6 +896,163 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Second Feature Section - Image Right, Text Left */}
+      <section className="relative py-16 sm:py-24" style={{ backgroundColor: '#010202' }}>
+        {/* Decorative elements */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-stretch">
+            {/* Content Side - Left */}
+            <div className="order-1 space-y-6">
+              {/* Badge */}
+              <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm">
+                <span className="text-sm font-medium text-gray-300">{t("professionalService")}</span>
+              </div>
+
+              {/* Title */}
+              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+                <span className="text-white">{t("qualityTuningTitle").split("QUALITY")[0]}</span>
+                <span className="text-primary">QUALITY </span>
+                <span className="text-white">{t("qualityTuningTitle").split("QUALITY")[1]}</span>
+              </h2>
+
+              {/* Description */}
+              <p className="text-gray-400 text-lg leading-relaxed">
+                {t("qualityTuningDesc")}
+              </p>
+
+              {/* Features List */}
+              <div className="space-y-3 pt-4">
+                {[
+                  t("expertEngineers"),
+                  t("customSolutions"),
+                  t("testedFiles"),
+                  t("moneyBackGuarantee"),
+                ].map((feature, index) => (
+                  <div key={index} className="flex items-center gap-3">
+                    <div className="flex items-center justify-center h-6 w-6 rounded-full bg-green-500/20">
+                      <Check className="h-4 w-4 text-green-400" />
+                    </div>
+                    <span className="text-gray-300">{feature}</span>
+                  </div>
+                ))}
+              </div>
+
+              {/* CTA Buttons */}
+              <div className="flex flex-col sm:flex-row gap-3 pt-6">
+                <div className="relative group w-full sm:w-auto">
+                  <div className="absolute -inset-1 bg-gradient-to-r from-primary via-orange-500 to-primary rounded-lg blur opacity-60 group-hover:opacity-100 animate-pulse transition duration-300" />
+                  <Link href="/credits" asChild>
+                    <Button 
+                      className="relative w-full sm:w-auto bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black px-6 py-2.5 text-sm font-bold shadow-lg shadow-primary/30"
+                      data-testid="button-buy-credits-cta-2"
+                    >
+                      {t("buyTuningCredits")}
+                    </Button>
+                  </Link>
+                </div>
+                <Link href="/auth?register=true" asChild>
+                  <Button 
+                    variant="outline"
+                    className="w-full sm:w-auto border-white/30 text-white hover:bg-white/10 hover:border-white/50 px-6 py-2.5 text-sm font-semibold"
+                    data-testid="button-register-cta-2"
+                  >
+                    {t("register")}
+                  </Button>
+                </Link>
+              </div>
+            </div>
+
+            {/* Image Side - Right */}
+            <div className="relative order-2 flex">
+              {/* Yellow L-shaped accent behind image - mirrored */}
+              <div className="absolute -left-3 -bottom-3 w-[calc(100%-40px)] h-[calc(100%-40px)] rounded-xl bg-gradient-to-bl from-primary via-yellow-500 to-primary" />
+              
+              <div className="relative rounded-2xl overflow-hidden flex-1 flex flex-col">
+                {/* Glow effect */}
+                <div className="absolute -inset-2 bg-gradient-to-r from-orange-500/20 to-primary/20 rounded-2xl blur-xl opacity-50" />
+                
+                {/* Image container */}
+                <div className="relative flex-1 min-h-[300px] rounded-xl overflow-hidden border border-white/10">
+                  <img 
+                    src={heroImageUrl}
+                    alt="Professional ECU tuning service"
+                    className="absolute inset-0 w-full h-full object-cover"
+                  />
+                  
+                  {/* Grid pattern overlay */}
+                  <div 
+                    className="absolute inset-0 opacity-20"
+                    style={{
+                      backgroundImage: 'linear-gradient(rgba(245,158,11,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,0.3) 1px, transparent 1px)',
+                      backgroundSize: '30px 30px'
+                    }}
+                  />
+                  
+                  {/* Animated scan line */}
+                  <div className="absolute inset-0 overflow-hidden">
+                    <div 
+                      className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-60"
+                      style={{
+                        animation: 'scanline 4s ease-in-out infinite',
+                        animationDelay: '1.5s',
+                      }}
+                    />
+                  </div>
+                  
+                  {/* Floating particles */}
+                  <div className="absolute inset-0 overflow-hidden">
+                    {[...Array(8)].map((_, i) => (
+                      <div
+                        key={i}
+                        className="absolute rounded-full bg-primary/60"
+                        style={{
+                          width: `${3 + (i % 3) * 2}px`,
+                          height: `${3 + (i % 3) * 2}px`,
+                          right: `${10 + i * 12}%`,
+                          top: `${20 + (i % 4) * 20}%`,
+                          animation: `float ${3 + i * 0.5}s ease-in-out infinite`,
+                          animationDelay: `${i * 0.4}s`,
+                        }}
+                      />
+                    ))}
+                  </div>
+                  
+                  {/* Corner tech accents */}
+                  <div className="absolute top-3 left-3 w-8 h-8 border-l-2 border-t-2 border-primary/50 rounded-tl-lg" />
+                  <div className="absolute top-3 right-3 w-8 h-8 border-r-2 border-t-2 border-primary/50 rounded-tr-lg" />
+                  <div className="absolute bottom-3 left-3 w-8 h-8 border-l-2 border-b-2 border-orange-500/40 rounded-bl-lg" />
+                  <div className="absolute bottom-3 right-3 w-8 h-8 border-r-2 border-b-2 border-orange-500/40 rounded-br-lg" />
+                  
+                  {/* Data points */}
+                  <div className="absolute top-4 left-4 flex flex-col gap-1 items-start">
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                      <span className="text-[10px] text-primary/70 font-mono">TUNING.ACTIVE</span>
+                    </div>
+                  </div>
+                  
+                  {/* Gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
+                  
+                  {/* Logo overlay */}
+                  <div className="absolute bottom-4 right-4 flex items-center gap-2">
+                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" />
+                  </div>
+                </div>
+                
+                {/* Accent line */}
+                <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-primary to-transparent rounded-full" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
