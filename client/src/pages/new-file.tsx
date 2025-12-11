@@ -609,7 +609,7 @@ export default function NewFile() {
     setError("");
 
     const finalMake = vehicleMake === OTHER_VALUE ? customMake : vehicleMake;
-    const finalModel = vehicleMake === OTHER_VALUE ? customModel : vehicleModel;
+    const finalModel = vehicleMake === OTHER_VALUE ? customModel : (vehicleModel === OTHER_VALUE ? customModel : vehicleModel);
     const finalGeneration = vehicleGeneration === OTHER_VALUE ? customGeneration : (vehicleMake === OTHER_VALUE ? customGeneration : vehicleGeneration);
     const finalEngine = engine === OTHER_VALUE ? customEngine : (vehicleMake === OTHER_VALUE ? customEngine : engine);
     const finalEcu = ecuType === OTHER_VALUE ? customEcu : ecuType;
@@ -902,53 +902,81 @@ export default function NewFile() {
                             data-testid="input-custom-model"
                           />
                         ) : (
-                          <Popover open={modelComboOpen} onOpenChange={setModelComboOpen}>
-                            <PopoverTrigger asChild>
-                              <Button
-                                variant="outline"
-                                role="combobox"
-                                aria-expanded={modelComboOpen}
-                                className="w-full justify-between font-normal"
-                                disabled={!vehicleMake}
-                                data-testid="select-model"
-                              >
-                                {vehicleModel ? (
-                                  <span>{vehicleModel}</span>
-                                ) : (
-                                  <span className="text-muted-foreground">{vehicleMake ? t("selectModel") : t("selectMakeFirst")}</span>
-                                )}
-                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                              </Button>
-                            </PopoverTrigger>
-                            <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
-                              <Command>
-                                <CommandInput placeholder={t("search")} />
-                                <CommandList>
-                                  <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
-                                  <CommandGroup>
-                                    {models.map((model) => (
+                          <>
+                            <Popover open={modelComboOpen} onOpenChange={setModelComboOpen}>
+                              <PopoverTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  role="combobox"
+                                  aria-expanded={modelComboOpen}
+                                  className="w-full justify-between font-normal"
+                                  disabled={!vehicleMake}
+                                  data-testid="select-model"
+                                >
+                                  {vehicleModel ? (
+                                    <span>{vehicleModel === OTHER_VALUE ? t("otherwiseNamely") : vehicleModel}</span>
+                                  ) : (
+                                    <span className="text-muted-foreground">{vehicleMake ? t("selectModel") : t("selectMakeFirst")}</span>
+                                  )}
+                                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-[--radix-popover-trigger-width] p-0" align="start">
+                                <Command>
+                                  <CommandInput placeholder={t("search")} />
+                                  <CommandList>
+                                    <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
+                                    <CommandGroup>
+                                      {models.map((model) => (
+                                        <CommandItem
+                                          key={model}
+                                          value={model}
+                                          onSelect={() => {
+                                            setVehicleModel(model);
+                                            setCustomModel("");
+                                            setModelComboOpen(false);
+                                          }}
+                                        >
+                                          <span>{model}</span>
+                                          <Check
+                                            className={cn(
+                                              "ml-auto h-4 w-4",
+                                              vehicleModel === model ? "opacity-100" : "opacity-0"
+                                            )}
+                                          />
+                                        </CommandItem>
+                                      ))}
                                       <CommandItem
-                                        key={model}
-                                        value={model}
+                                        key={OTHER_VALUE}
+                                        value={OTHER_VALUE}
                                         onSelect={() => {
-                                          setVehicleModel(model);
+                                          setVehicleModel(OTHER_VALUE);
                                           setModelComboOpen(false);
                                         }}
                                       >
-                                        <span>{model}</span>
+                                        <span>{t("otherwiseNamely")}</span>
                                         <Check
                                           className={cn(
                                             "ml-auto h-4 w-4",
-                                            vehicleModel === model ? "opacity-100" : "opacity-0"
+                                            vehicleModel === OTHER_VALUE ? "opacity-100" : "opacity-0"
                                           )}
                                         />
                                       </CommandItem>
-                                    ))}
-                                  </CommandGroup>
-                                </CommandList>
-                              </Command>
-                            </PopoverContent>
-                          </Popover>
+                                    </CommandGroup>
+                                  </CommandList>
+                                </Command>
+                              </PopoverContent>
+                            </Popover>
+                            {vehicleModel === OTHER_VALUE && (
+                              <Input
+                                placeholder={t("enterCustomValue")}
+                                value={customModel}
+                                onChange={(e) => setCustomModel(e.target.value)}
+                                className="mt-2"
+                                data-testid="input-custom-model-other"
+                              />
+                            )}
+                          </>
                         )}
                       </div>
                     </div>
@@ -1195,6 +1223,7 @@ export default function NewFile() {
                   disabled={
                     !vehicleMake || 
                     (vehicleMake === OTHER_VALUE ? (!customMake || !customModel || !customGeneration || !customEngine) : (!vehicleModel || !vehicleGeneration || !engine)) ||
+                    (vehicleModel === OTHER_VALUE && !customModel) ||
                     !ecuType ||
                     (ecuType === OTHER_VALUE && !customEcu)
                   }
