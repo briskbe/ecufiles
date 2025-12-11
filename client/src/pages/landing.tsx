@@ -964,8 +964,8 @@ export default function LandingPage() {
                 {/* Image container */}
                 <div className="relative flex-1 min-h-[300px] rounded-xl overflow-hidden border border-white/10">
                   <img 
-                    src={heroImageUrl}
-                    alt="Professional ECU tuning service"
+                    src="/attached_assets/Gemini_Generated_Image_dk27szdk27szdk27_1765452416024.png"
+                    alt="In-house engineers working on tuning files"
                     className="absolute inset-0 w-full h-full object-cover"
                   />
                   
