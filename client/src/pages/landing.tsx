@@ -799,22 +799,22 @@ export default function LandingPage() {
               </div>
 
               {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4 pt-6">
-                <Link href="/auth?register=true">
-                  <div className="relative group">
-                    <div className="absolute -inset-0.5 bg-gradient-to-r from-primary to-orange-500 rounded-lg blur opacity-40 group-hover:opacity-60 transition duration-300" />
+              <div className="flex flex-col sm:flex-row gap-3 pt-6">
+                <div className="relative group w-full sm:w-auto">
+                  <div className="absolute -inset-1 bg-gradient-to-r from-primary via-orange-500 to-primary rounded-lg blur opacity-60 group-hover:opacity-100 animate-pulse transition duration-300" />
+                  <Link href="/auth?register=true" asChild>
                     <Button 
-                      className="relative bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black font-bold px-8 py-6 text-base rounded-lg shadow-lg shadow-primary/20"
+                      className="relative w-full sm:w-auto bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black px-6 py-2.5 text-sm font-bold shadow-lg shadow-primary/30"
                       data-testid="button-try-us"
                     >
                       {t("tryUsOffer")}
                     </Button>
-                  </div>
-                </Link>
-                <Link href="/subscriptions">
+                  </Link>
+                </div>
+                <Link href="/subscriptions" asChild>
                   <Button 
                     variant="outline"
-                    className="border-white/20 text-white hover:bg-white/10 hover:border-white/40 font-semibold px-8 py-6 text-base rounded-lg"
+                    className="w-full sm:w-auto border-white/30 text-white hover:bg-white/10 hover:border-white/50 px-6 py-2.5 text-sm font-semibold"
                     data-testid="button-subscriptions-cta"
                   >
                     {t("subscriptions")}
