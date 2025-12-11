@@ -1306,6 +1306,154 @@ export async function registerRoutes(
     }
   });
 
+  // Admin Accounts Management
+  app.get("/api/admin/admin-accounts", isAdmin, async (req, res) => {
+    try {
+      const companies = await storage.getAllCompanies();
+      const admins = companies
+        .filter(c => c.isAdmin)
+        .map(({ password, ...admin }) => admin);
+      res.json(admins);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/admin-accounts", isAdmin, async (req, res) => {
+    try {
+      const { email, password, firstName, lastName, name, preferredLanguage } = req.body;
+      
+      if (!email || !password || !firstName || !lastName) {
+        return res.status(400).json({ message: "Missing required fields" });
+      }
+      
+      const existing = await storage.getCompanyByEmail(email);
+      if (existing) {
+        return res.status(400).json({ message: "Email already registered" });
+      }
+      
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const admin = await storage.createCompany({
+        email,
+        password: hashedPassword,
+        firstName,
+        lastName,
+        name: name || "",
+        preferredLanguage: preferredLanguage || "en",
+        isAdmin: true,
+        customerType: "private",
+        country: "",
+        street: "",
+        houseNumber: "",
+        postalCode: "",
+        city: "",
+      });
+      
+      const { password: _, ...safeAdmin } = admin;
+      
+      // Send welcome email to new admin
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+        : 'https://hp-chiptuningfiles.com';
+      
+      sendTemplatedEmail(
+        "admin_account_created",
+        admin.email,
+        admin.firstName || admin.email,
+        {
+          adminName: `${admin.firstName} ${admin.lastName}`,
+          adminEmail: admin.email,
+          loginLink: `${baseUrl}/auth`,
+        },
+        admin.preferredLanguage || "en",
+        "Login to Admin Panel",
+        `${baseUrl}/auth`,
+        admin.id
+      ).catch(err => console.error("[EMAIL ERROR] Failed to send admin_account_created email:", err));
+      
+      res.status(201).json(safeAdmin);
+    } catch (error: any) {
+      console.error("Create admin error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/admin/admin-accounts/:id", isAdmin, async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.id);
+      const { firstName, lastName, name, preferredLanguage, password } = req.body;
+      
+      const existingAdmin = await storage.getCompany(adminId);
+      if (!existingAdmin || !existingAdmin.isAdmin) {
+        return res.status(404).json({ message: "Admin account not found" });
+      }
+      
+      const updateData: any = {};
+      if (firstName !== undefined) updateData.firstName = firstName;
+      if (lastName !== undefined) updateData.lastName = lastName;
+      if (name !== undefined) updateData.name = name;
+      if (preferredLanguage !== undefined) updateData.preferredLanguage = preferredLanguage;
+      if (password) {
+        updateData.password = await bcrypt.hash(password, 10);
+      }
+      
+      const updated = await storage.updateCompanyProfile(adminId, updateData);
+      if (!updated) {
+        return res.status(404).json({ message: "Admin account not found" });
+      }
+      
+      const { password: _, ...safeAdmin } = updated;
+      res.json(safeAdmin);
+    } catch (error: any) {
+      console.error("Update admin error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/admin-accounts/:id", isAdmin, async (req, res) => {
+    try {
+      const adminId = parseInt(req.params.id);
+      const currentUser = req.user as Company;
+      
+      if (currentUser.id === adminId) {
+        return res.status(400).json({ message: "Cannot delete your own account" });
+      }
+      
+      const adminToDelete = await storage.getCompany(adminId);
+      if (!adminToDelete || !adminToDelete.isAdmin) {
+        return res.status(404).json({ message: "Admin account not found" });
+      }
+      
+      // Store admin details before deletion for email
+      const adminEmail = adminToDelete.email;
+      const adminName = `${adminToDelete.firstName} ${adminToDelete.lastName}`;
+      const adminPreferredLanguage = adminToDelete.preferredLanguage || "en";
+      
+      // Delete the admin account
+      await storage.deleteCompany(adminId);
+      
+      // Send notification email about account deletion
+      sendTemplatedEmail(
+        "admin_account_deleted",
+        adminEmail,
+        adminName,
+        {
+          adminName,
+          adminEmail,
+        },
+        adminPreferredLanguage,
+        undefined,
+        undefined,
+        undefined
+      ).catch(err => console.error("[EMAIL ERROR] Failed to send admin_account_deleted email:", err));
+      
+      res.json({ message: "Admin account deleted successfully" });
+    } catch (error: any) {
+      console.error("Delete admin error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/invoices/:id/download", isAuthenticated, async (req, res) => {
     try {
       const invoice = await storage.getInvoice(parseInt(req.params.id));

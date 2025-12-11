@@ -51,6 +51,7 @@ import Billing from "@/pages/billing";
 import DTCDatabase from "@/pages/dtc-database";
 import VehicleDetails from "@/pages/vehicle-details";
 import TuningSpecsBrand from "@/pages/tuning-specs-brand";
+import AdminAccounts from "@/pages/admin-accounts";
 
 function Router() {
   return (
@@ -281,6 +282,12 @@ function Router() {
       <Route path="/admin/dtc-database">
         <RequireAuth adminOnly>
           <DTCDatabase />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/admin-accounts">
+        <RequireAuth adminOnly>
+          <AdminAccounts />
         </RequireAuth>
       </Route>
 
