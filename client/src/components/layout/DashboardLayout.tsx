@@ -715,7 +715,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </header>
 
         <ScrollArea className="flex-1 bg-background">
-          <div className="p-4 md:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 md:space-y-8 pb-20">
+          <div className={`p-4 md:p-6 lg:p-8 max-w-7xl mx-auto space-y-6 md:space-y-8 pb-20 ${isAdmin ? "origin-top-left scale-[0.9]" : ""}`}>
             {children}
           </div>
         </ScrollArea>
