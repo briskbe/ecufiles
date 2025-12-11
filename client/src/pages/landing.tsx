@@ -15,6 +15,7 @@ import {
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import heroImageUrl from "@assets/heroo_1765380346240.jpg";
 import engineersImageUrl from "@assets/her_1765452884879.png";
+import urusImageUrl from "@assets/car1_1765454808673.jpg";
 import { useI18n, LANGUAGES, Language } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { getCarLogoUrl } from "@/lib/car-logos";
@@ -1102,7 +1103,7 @@ export default function LandingPage() {
                   <div className="group relative rounded-2xl overflow-hidden border border-white/10 mx-2">
                     <div className="absolute inset-0">
                       <img 
-                        src={heroImageUrl}
+                        src={urusImageUrl}
                         alt="Lamborghini Urus Tuning"
                         className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
                       />
