@@ -55,8 +55,17 @@ export default function LandingPage() {
   const [modelOpen, setModelOpen] = useState(false);
   const [generationOpen, setGenerationOpen] = useState(false);
   const [engineOpen, setEngineOpen] = useState(false);
+  const [carouselIndex, setCarouselIndex] = useState(0);
 
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
+
+  // Auto-advance carousel
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCarouselIndex(prev => prev === 3 ? 0 : prev + 1);
+    }, 6000);
+    return () => clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     if (vehicleMake && vehicleModel && vehicleGeneration && engine) {
@@ -1057,13 +1066,12 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Tuned Cars Showcase - Bento Grid Section */}
+      {/* Tuned Cars Showcase - Carousel Section */}
       <section className="relative py-20 sm:py-28 overflow-hidden" style={{ backgroundColor: '#010202' }}>
         {/* Background effects */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-500/40 to-transparent" />
-          {/* Radial glow */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-3xl" />
         </div>
 
@@ -1081,177 +1089,262 @@ export default function LandingPage() {
             <p className="text-gray-400 text-lg max-w-2xl mx-auto">{t("showcaseSubtitle")}</p>
           </div>
 
-          {/* Bento Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            
-            {/* Large Hero Card - Spans 2 columns */}
-            <div className="md:col-span-2 lg:row-span-2 group relative rounded-2xl overflow-hidden border border-white/10 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20">
-              <div className="absolute inset-0">
-                <img 
-                  src={heroImageUrl}
-                  alt="Lamborghini Urus Tuning"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
-              </div>
-              
-              {/* Animated scan line */}
-              <div className="absolute inset-0 overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                <div 
-                  className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent"
-                  style={{ animation: 'scanline 3s ease-in-out infinite' }}
-                />
-              </div>
-              
-              {/* Corner accents */}
-              <div className="absolute top-4 left-4 w-10 h-10 border-l-2 border-t-2 border-primary/60 rounded-tl-lg" />
-              <div className="absolute top-4 right-4 w-10 h-10 border-r-2 border-t-2 border-primary/60 rounded-tr-lg" />
-              
-              {/* Content */}
-              <div className="relative h-full min-h-[400px] lg:min-h-[500px] flex flex-col justify-end p-6">
-                <div className="space-y-3">
-                  <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/20 backdrop-blur-sm rounded-full border border-primary/30">
-                    <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
-                    <span className="text-xs font-bold text-primary uppercase tracking-wider">Featured Tuning</span>
-                  </div>
-                  <h3 className="text-2xl sm:text-3xl font-bold text-white">Lamborghini Urus</h3>
-                  <p className="text-gray-400">Stage 2 Performance Package</p>
-                  
-                  {/* Stats */}
-                  <div className="flex flex-wrap gap-4 pt-2">
-                    <div className="flex items-center gap-2 px-3 py-2 bg-black/50 backdrop-blur-sm rounded-lg border border-white/10">
-                      <span className="text-2xl font-bold text-primary">+180</span>
-                      <span className="text-xs text-gray-400">HP</span>
+          {/* Carousel */}
+          <div className="relative">
+            {/* Carousel Container */}
+            <div className="overflow-hidden rounded-2xl">
+              <div 
+                className="flex transition-transform duration-700 ease-out"
+                style={{ transform: `translateX(-${carouselIndex * 100}%)` }}
+              >
+                {/* Slide 1 - Lamborghini Urus */}
+                <div className="w-full flex-shrink-0">
+                  <div className="group relative rounded-2xl overflow-hidden border border-white/10 mx-2">
+                    <div className="absolute inset-0">
+                      <img 
+                        src={heroImageUrl}
+                        alt="Lamborghini Urus Tuning"
+                        className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20" />
                     </div>
-                    <div className="flex items-center gap-2 px-3 py-2 bg-black/50 backdrop-blur-sm rounded-lg border border-white/10">
-                      <span className="text-2xl font-bold text-orange-400">+250</span>
-                      <span className="text-xs text-gray-400">Nm</span>
+                    
+                    {/* Animated scan line */}
+                    <div className="absolute inset-0 overflow-hidden">
+                      <div 
+                        className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-60"
+                        style={{ animation: 'scanline 4s ease-in-out infinite' }}
+                      />
+                    </div>
+                    
+                    {/* Corner accents */}
+                    <div className="absolute top-4 left-4 w-12 h-12 border-l-2 border-t-2 border-primary/60 rounded-tl-lg" />
+                    <div className="absolute top-4 right-4 w-12 h-12 border-r-2 border-t-2 border-primary/60 rounded-tr-lg" />
+                    <div className="absolute bottom-4 left-4 w-12 h-12 border-l-2 border-b-2 border-orange-500/40 rounded-bl-lg" />
+                    <div className="absolute bottom-4 right-4 w-12 h-12 border-r-2 border-b-2 border-orange-500/40 rounded-br-lg" />
+                    
+                    {/* Grid overlay */}
+                    <div 
+                      className="absolute inset-0 opacity-10"
+                      style={{
+                        backgroundImage: 'linear-gradient(rgba(245,158,11,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,0.3) 1px, transparent 1px)',
+                        backgroundSize: '40px 40px'
+                      }}
+                    />
+                    
+                    {/* Content */}
+                    <div className="relative min-h-[500px] sm:min-h-[600px] flex flex-col justify-end p-8 sm:p-12">
+                      <div className="space-y-4 max-w-xl">
+                        <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/20 backdrop-blur-md rounded-full border border-primary/40">
+                          <span className="h-2.5 w-2.5 rounded-full bg-primary animate-pulse" />
+                          <span className="text-sm font-bold text-primary uppercase tracking-wider">Featured Tuning</span>
+                        </div>
+                        <h3 className="text-4xl sm:text-5xl font-bold text-white">Lamborghini Urus</h3>
+                        <p className="text-xl text-gray-300">Stage 2 Performance Package</p>
+                        
+                        {/* Stats */}
+                        <div className="flex flex-wrap gap-4 pt-4">
+                          <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-primary/50 transition-colors">
+                            <span className="text-3xl sm:text-4xl font-bold text-primary">+180</span>
+                            <span className="text-sm text-gray-400">HP</span>
+                          </div>
+                          <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-orange-500/50 transition-colors">
+                            <span className="text-3xl sm:text-4xl font-bold text-orange-400">+250</span>
+                            <span className="text-sm text-gray-400">Nm</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Slide 2 - Audi RS6 */}
+                <div className="w-full flex-shrink-0">
+                  <div className="group relative rounded-2xl overflow-hidden border border-white/10 mx-2">
+                    <div className="absolute inset-0">
+                      <div className="w-full h-full bg-gradient-to-br from-gray-900 via-gray-800 to-black" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20" />
+                    </div>
+                    
+                    <div className="absolute inset-0 overflow-hidden">
+                      <div 
+                        className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-blue-500 to-transparent opacity-60"
+                        style={{ animation: 'scanline 4s ease-in-out infinite' }}
+                      />
+                    </div>
+                    
+                    <div className="absolute top-4 left-4 w-12 h-12 border-l-2 border-t-2 border-blue-500/60 rounded-tl-lg" />
+                    <div className="absolute top-4 right-4 w-12 h-12 border-r-2 border-t-2 border-blue-500/60 rounded-tr-lg" />
+                    
+                    <div 
+                      className="absolute inset-0 opacity-10"
+                      style={{
+                        backgroundImage: 'linear-gradient(rgba(59,130,246,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.3) 1px, transparent 1px)',
+                        backgroundSize: '40px 40px'
+                      }}
+                    />
+                    
+                    <div className="relative min-h-[500px] sm:min-h-[600px] flex flex-col justify-end p-8 sm:p-12">
+                      <div className="space-y-4 max-w-xl">
+                        <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/20 backdrop-blur-md rounded-full border border-blue-500/40">
+                          <span className="h-2.5 w-2.5 rounded-full bg-blue-500 animate-pulse" />
+                          <span className="text-sm font-bold text-blue-400 uppercase tracking-wider">Featured Tuning</span>
+                        </div>
+                        <h3 className="text-4xl sm:text-5xl font-bold text-white">Audi RS6 Avant</h3>
+                        <p className="text-xl text-gray-300">Stage 1 ECU Remap</p>
+                        
+                        <div className="flex flex-wrap gap-4 pt-4">
+                          <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-blue-500/50 transition-colors">
+                            <span className="text-3xl sm:text-4xl font-bold text-blue-400">+120</span>
+                            <span className="text-sm text-gray-400">HP</span>
+                          </div>
+                          <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-cyan-500/50 transition-colors">
+                            <span className="text-3xl sm:text-4xl font-bold text-cyan-400">+180</span>
+                            <span className="text-sm text-gray-400">Nm</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Slide 3 - BMW M4 */}
+                <div className="w-full flex-shrink-0">
+                  <div className="group relative rounded-2xl overflow-hidden border border-white/10 mx-2">
+                    <div className="absolute inset-0">
+                      <div className="w-full h-full bg-gradient-to-br from-gray-900 via-gray-800 to-black" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20" />
+                    </div>
+                    
+                    <div className="absolute inset-0 overflow-hidden">
+                      <div 
+                        className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-red-500 to-transparent opacity-60"
+                        style={{ animation: 'scanline 4s ease-in-out infinite' }}
+                      />
+                    </div>
+                    
+                    <div className="absolute top-4 left-4 w-12 h-12 border-l-2 border-t-2 border-red-500/60 rounded-tl-lg" />
+                    <div className="absolute top-4 right-4 w-12 h-12 border-r-2 border-t-2 border-red-500/60 rounded-tr-lg" />
+                    
+                    <div 
+                      className="absolute inset-0 opacity-10"
+                      style={{
+                        backgroundImage: 'linear-gradient(rgba(239,68,68,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(239,68,68,0.3) 1px, transparent 1px)',
+                        backgroundSize: '40px 40px'
+                      }}
+                    />
+                    
+                    <div className="relative min-h-[500px] sm:min-h-[600px] flex flex-col justify-end p-8 sm:p-12">
+                      <div className="space-y-4 max-w-xl">
+                        <div className="inline-flex items-center gap-2 px-4 py-2 bg-red-500/20 backdrop-blur-md rounded-full border border-red-500/40">
+                          <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />
+                          <span className="text-sm font-bold text-red-400 uppercase tracking-wider">Featured Tuning</span>
+                        </div>
+                        <h3 className="text-4xl sm:text-5xl font-bold text-white">BMW M4 Competition</h3>
+                        <p className="text-xl text-gray-300">Stage 2 + Downpipe</p>
+                        
+                        <div className="flex flex-wrap gap-4 pt-4">
+                          <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-red-500/50 transition-colors">
+                            <span className="text-3xl sm:text-4xl font-bold text-red-400">+150</span>
+                            <span className="text-sm text-gray-400">HP</span>
+                          </div>
+                          <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-orange-500/50 transition-colors">
+                            <span className="text-3xl sm:text-4xl font-bold text-orange-400">+200</span>
+                            <span className="text-sm text-gray-400">Nm</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Slide 4 - Mercedes AMG */}
+                <div className="w-full flex-shrink-0">
+                  <div className="group relative rounded-2xl overflow-hidden border border-white/10 mx-2">
+                    <div className="absolute inset-0">
+                      <div className="w-full h-full bg-gradient-to-br from-gray-900 via-gray-800 to-black" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20" />
+                    </div>
+                    
+                    <div className="absolute inset-0 overflow-hidden">
+                      <div 
+                        className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-emerald-500 to-transparent opacity-60"
+                        style={{ animation: 'scanline 4s ease-in-out infinite' }}
+                      />
+                    </div>
+                    
+                    <div className="absolute top-4 left-4 w-12 h-12 border-l-2 border-t-2 border-emerald-500/60 rounded-tl-lg" />
+                    <div className="absolute top-4 right-4 w-12 h-12 border-r-2 border-t-2 border-emerald-500/60 rounded-tr-lg" />
+                    
+                    <div 
+                      className="absolute inset-0 opacity-10"
+                      style={{
+                        backgroundImage: 'linear-gradient(rgba(16,185,129,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(16,185,129,0.3) 1px, transparent 1px)',
+                        backgroundSize: '40px 40px'
+                      }}
+                    />
+                    
+                    <div className="relative min-h-[500px] sm:min-h-[600px] flex flex-col justify-end p-8 sm:p-12">
+                      <div className="space-y-4 max-w-xl">
+                        <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/20 backdrop-blur-md rounded-full border border-emerald-500/40">
+                          <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="text-sm font-bold text-emerald-400 uppercase tracking-wider">Featured Tuning</span>
+                        </div>
+                        <h3 className="text-4xl sm:text-5xl font-bold text-white">Mercedes AMG C63</h3>
+                        <p className="text-xl text-gray-300">Stage 1 Performance Tune</p>
+                        
+                        <div className="flex flex-wrap gap-4 pt-4">
+                          <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-emerald-500/50 transition-colors">
+                            <span className="text-3xl sm:text-4xl font-bold text-emerald-400">+95</span>
+                            <span className="text-sm text-gray-400">HP</span>
+                          </div>
+                          <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-teal-500/50 transition-colors">
+                            <span className="text-3xl sm:text-4xl font-bold text-teal-400">+140</span>
+                            <span className="text-sm text-gray-400">Nm</span>
+                          </div>
+                        </div>
+                      </div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Stat Card 1 - Power Gain */}
-            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-green-500/50 bg-gradient-to-br from-green-500/10 via-black to-black p-6 transition-all duration-500 hover:shadow-xl hover:shadow-green-500/10">
-              <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="absolute top-3 right-3 w-6 h-6 border-r-2 border-t-2 border-green-500/40 rounded-tr-lg" />
-              
-              <div className="relative space-y-4">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/30 to-green-600/20 flex items-center justify-center border border-green-500/30">
-                  <svg className="w-7 h-7 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="text-4xl font-bold text-white group-hover:text-green-400 transition-colors duration-300">+35%</div>
-                  <div className="text-sm text-gray-400 mt-1">{t("showcasePowerGain")}</div>
-                </div>
-                <div className="text-xs text-gray-500">Average across all vehicles</div>
-              </div>
-            </div>
+            {/* Navigation Arrows */}
+            <button 
+              onClick={() => setCarouselIndex(prev => prev === 0 ? 3 : prev - 1)}
+              className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-black/60 backdrop-blur-md border border-white/20 hover:border-primary/50 flex items-center justify-center transition-all duration-300 hover:scale-110 hover:bg-black/80 group"
+              data-testid="carousel-prev"
+            >
+              <svg className="w-6 h-6 text-white group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+              </svg>
+            </button>
+            <button 
+              onClick={() => setCarouselIndex(prev => prev === 3 ? 0 : prev + 1)}
+              className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-black/60 backdrop-blur-md border border-white/20 hover:border-primary/50 flex items-center justify-center transition-all duration-300 hover:scale-110 hover:bg-black/80 group"
+              data-testid="carousel-next"
+            >
+              <svg className="w-6 h-6 text-white group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
 
-            {/* Stat Card 2 - Torque Gain */}
-            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-orange-500/50 bg-gradient-to-br from-orange-500/10 via-black to-black p-6 transition-all duration-500 hover:shadow-xl hover:shadow-orange-500/10">
-              <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="absolute top-3 right-3 w-6 h-6 border-r-2 border-t-2 border-orange-500/40 rounded-tr-lg" />
-              
-              <div className="relative space-y-4">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500/30 to-orange-600/20 flex items-center justify-center border border-orange-500/30">
-                  <svg className="w-7 h-7 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="text-4xl font-bold text-white group-hover:text-orange-400 transition-colors duration-300">+40%</div>
-                  <div className="text-sm text-gray-400 mt-1">{t("showcaseTorqueGain")}</div>
-                </div>
-                <div className="text-xs text-gray-500">Average torque increase</div>
-              </div>
+            {/* Dots Indicator */}
+            <div className="flex justify-center gap-3 mt-8">
+              {[0, 1, 2, 3].map((idx) => (
+                <button
+                  key={idx}
+                  onClick={() => setCarouselIndex(idx)}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    carouselIndex === idx 
+                      ? 'w-8 bg-gradient-to-r from-primary to-orange-500' 
+                      : 'w-2 bg-white/30 hover:bg-white/50'
+                  }`}
+                  data-testid={`carousel-dot-${idx}`}
+                />
+              ))}
             </div>
-
-            {/* Medium Card - Audi RS6 */}
-            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-primary/50 transition-all duration-500 hover:shadow-xl hover:shadow-primary/10">
-              <div className="absolute inset-0">
-                <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
-              </div>
-              
-              <div className="relative h-full min-h-[200px] flex flex-col justify-end p-5">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <img src="https://www.carlogos.org/car-logos/audi-logo.png" alt="Audi" className="h-5 w-auto" />
-                    <span className="text-xs text-gray-400">Audi</span>
-                  </div>
-                  <h4 className="text-lg font-bold text-white">RS6 Avant</h4>
-                  <div className="flex items-center gap-3">
-                    <span className="text-primary font-bold">+120 HP</span>
-                    <span className="text-orange-400 font-bold">+180 Nm</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Stat Card 3 - Delivery Time */}
-            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-blue-500/50 bg-gradient-to-br from-blue-500/10 via-black to-black p-6 transition-all duration-500 hover:shadow-xl hover:shadow-blue-500/10">
-              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="absolute top-3 right-3 w-6 h-6 border-r-2 border-t-2 border-blue-500/40 rounded-tr-lg" />
-              
-              <div className="relative space-y-4">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500/30 to-blue-600/20 flex items-center justify-center border border-blue-500/30">
-                  <svg className="w-7 h-7 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="text-4xl font-bold text-white group-hover:text-blue-400 transition-colors duration-300">30min</div>
-                  <div className="text-sm text-gray-400 mt-1">{t("showcaseDeliveryTime")}</div>
-                </div>
-                <div className="text-xs text-gray-500">Average turnaround</div>
-              </div>
-            </div>
-
-            {/* Medium Card - BMW M4 */}
-            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-primary/50 transition-all duration-500 hover:shadow-xl hover:shadow-primary/10">
-              <div className="absolute inset-0">
-                <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
-              </div>
-              
-              <div className="relative h-full min-h-[200px] flex flex-col justify-end p-5">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <img src="https://www.carlogos.org/car-logos/bmw-logo.png" alt="BMW" className="h-5 w-auto" />
-                    <span className="text-xs text-gray-400">BMW</span>
-                  </div>
-                  <h4 className="text-lg font-bold text-white">M4 Competition</h4>
-                  <div className="flex items-center gap-3">
-                    <span className="text-primary font-bold">+85 HP</span>
-                    <span className="text-orange-400 font-bold">+120 Nm</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Stat Card 4 - Happy Customers */}
-            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-purple-500/50 bg-gradient-to-br from-purple-500/10 via-black to-black p-6 transition-all duration-500 hover:shadow-xl hover:shadow-purple-500/10">
-              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-              <div className="absolute top-3 right-3 w-6 h-6 border-r-2 border-t-2 border-purple-500/40 rounded-tr-lg" />
-              
-              <div className="relative space-y-4">
-                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/30 to-purple-600/20 flex items-center justify-center border border-purple-500/30">
-                  <svg className="w-7 h-7 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-                <div>
-                  <div className="text-4xl font-bold text-white group-hover:text-purple-400 transition-colors duration-300">25K+</div>
-                  <div className="text-sm text-gray-400 mt-1">{t("showcaseHappyCustomers")}</div>
-                </div>
-                <div className="text-xs text-gray-500">Worldwide satisfied clients</div>
-              </div>
-            </div>
-
           </div>
 
           {/* Bottom CTA */}
