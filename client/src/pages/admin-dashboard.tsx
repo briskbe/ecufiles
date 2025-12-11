@@ -690,15 +690,22 @@ export default function AdminDashboard() {
                   ) : (
                     <div className="space-y-3">
                       {newCustomers.slice(0, 5).map(company => (
-                        <div key={company.id} className="flex items-center justify-between p-3 rounded-lg bg-muted/50">
-                          <div>
-                            <p className="font-medium">{company.name}</p>
-                            <p className="text-sm text-muted-foreground">{company.email}</p>
+                        <Link key={company.id} href={`/admin/companies/${company.id}`}>
+                          <div className="flex items-center justify-between p-3 rounded-lg bg-muted/50 hover:bg-accent/50 transition-colors cursor-pointer">
+                            <div>
+                              <p className="font-medium">{company.name}</p>
+                              <p className="text-sm text-muted-foreground">{company.email}</p>
+                            </div>
+                            <Badge 
+                              variant="outline"
+                              className={company.status === 'active' 
+                                ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' 
+                                : 'bg-gray-500/20 text-gray-400 border-gray-500/30'}
+                            >
+                              {company.status}
+                            </Badge>
                           </div>
-                          <Badge variant={company.status === 'active' ? 'default' : 'secondary'}>
-                            {company.status}
-                          </Badge>
-                        </div>
+                        </Link>
                       ))}
                     </div>
                   );
@@ -736,8 +743,14 @@ export default function AdminDashboard() {
                               <p className="text-xs text-muted-foreground">{ticketCompany?.name || 'Unknown'} · #{ticket.id}</p>
                             </div>
                             <Badge 
-                              variant={ticket.status === 'resolved' || ticket.status === 'closed' ? 'default' : ticket.status === 'open' ? 'destructive' : 'secondary'}
-                              className={ticket.status === 'resolved' ? 'bg-green-600 hover:bg-green-700' : ''}
+                              variant="outline"
+                              className={
+                                ticket.status === 'resolved' || ticket.status === 'closed' 
+                                  ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' 
+                                  : ticket.status === 'open' 
+                                    ? 'bg-red-500/20 text-red-400 border-red-500/30' 
+                                    : 'bg-amber-500/20 text-amber-400 border-amber-500/30'
+                              }
                             >
                               {t(statusKey) || ticket.status}
                             </Badge>
