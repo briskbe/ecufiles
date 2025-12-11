@@ -226,7 +226,7 @@ export default function TicketDetail() {
                 </div>
                 <div>
                   <span className="text-muted-foreground">{t("status")}:</span>
-                  <Badge variant="outline" className="font-medium">{ticket.fileOrder.status}</Badge>
+                  <Badge variant="outline" className="font-medium">{t(ticket.fileOrder.status as any)}</Badge>
                 </div>
               </div>
               <div className="mt-4 flex gap-2">

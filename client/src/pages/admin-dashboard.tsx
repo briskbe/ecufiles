@@ -708,7 +708,7 @@ export default function AdminDashboard() {
                                 ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' 
                                 : 'bg-gray-500/20 text-gray-400 border-gray-500/30'}
                             >
-                              {company.status}
+                              {t(company.status as any)}
                             </Badge>
                           </div>
                         </Link>

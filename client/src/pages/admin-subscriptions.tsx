@@ -865,7 +865,7 @@ export default function AdminSubscriptions() {
                                   </>
                                 ) : (
                                   <Badge variant={sub.status === 'active' ? 'default' : 'secondary'}>
-                                    {sub.status}
+                                    {t(sub.status as any)}
                                   </Badge>
                                 )}
                                 {sub.pendingDowngrade && (

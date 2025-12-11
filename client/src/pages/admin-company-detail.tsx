@@ -559,7 +559,7 @@ export default function AdminCompanyDetail() {
                 {company.name || `${company.firstName} ${company.lastName}`}
               </h1>
               <Badge variant={company.status === 'active' ? 'default' : 'destructive'}>
-                {company.status}
+                {t(company.status as any)}
               </Badge>
             </div>
             <p className="text-muted-foreground mt-1 text-sm">{company.email}</p>
@@ -1147,7 +1147,7 @@ export default function AdminCompanyDetail() {
                           <TableCell className="font-mono">{order.creditsUsed}</TableCell>
                           <TableCell>
                             <Badge variant={order.status === 'completed' ? 'default' : order.status === 'pending' ? 'secondary' : 'outline'}>
-                              {order.status}
+                              {t(order.status as any)}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-muted-foreground">{formatDate(order.createdAt)}</TableCell>
@@ -1203,7 +1203,7 @@ export default function AdminCompanyDetail() {
                           <TableCell className="font-mono font-bold">€{invoice.totalAmount}</TableCell>
                           <TableCell>
                             <Badge variant={invoice.status === 'paid' ? 'default' : 'secondary'}>
-                              {invoice.status}
+                              {t(invoice.status as any)}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-muted-foreground">{formatDate(invoice.createdAt)}</TableCell>

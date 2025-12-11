@@ -290,7 +290,7 @@ export default function CreateTicket() {
                             <div className="flex items-center gap-2">
                               <Car className="h-4 w-4" />
                               <span>#{order.id} - {order.vehicleMake} {order.vehicleModel}</span>
-                              <span className="text-muted-foreground">({order.status})</span>
+                              <span className="text-muted-foreground">({t(order.status as any)})</span>
                             </div>
                           </SelectItem>
                         ))}
