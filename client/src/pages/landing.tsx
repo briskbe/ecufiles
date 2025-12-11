@@ -735,19 +735,19 @@ export default function LandingPage() {
         </div>
 
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-stretch">
             {/* Image Side */}
-            <div className="relative order-2 lg:order-1">
-              <div className="relative rounded-2xl overflow-hidden">
+            <div className="relative order-2 lg:order-1 flex">
+              <div className="relative rounded-2xl overflow-hidden flex-1 flex flex-col">
                 {/* Glow effect */}
                 <div className="absolute -inset-2 bg-gradient-to-r from-primary/20 to-orange-500/20 rounded-2xl blur-xl opacity-50" />
                 
                 {/* Image container */}
-                <div className="relative aspect-[4/3] rounded-xl overflow-hidden border border-white/10">
+                <div className="relative flex-1 min-h-[300px] rounded-xl overflow-hidden border border-white/10">
                   <img 
                     src={heroImageUrl}
                     alt="Professional ECU tuning"
-                    className="w-full h-full object-cover"
+                    className="absolute inset-0 w-full h-full object-cover"
                   />
                   {/* Gradient overlay */}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
