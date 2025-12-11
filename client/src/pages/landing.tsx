@@ -136,8 +136,90 @@ export default function LandingPage() {
     { icon: <Check className="h-5 w-5" />, text: t("landingFeature4") },
   ];
 
+  // JSON-LD structured data for Google Rich Snippets
+  const organizationSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "HP Chiptuning Files",
+    "url": "https://hp-chiptuningfiles.com",
+    "logo": "https://hp-chiptuningfiles.com/logo.png",
+    "description": "Professional ECU chiptuning file service provider with 25+ years of experience. Custom tuning files for automotive professionals worldwide.",
+    "foundingDate": "1999",
+    "sameAs": [
+      "https://wa.me/32486699937"
+    ],
+    "address": {
+      "@type": "PostalAddress",
+      "addressCountry": "BE"
+    },
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": "4.9",
+      "bestRating": "5",
+      "worstRating": "1",
+      "ratingCount": "1903",
+      "reviewCount": "1903"
+    },
+    "review": [
+      {
+        "@type": "Review",
+        "reviewRating": {
+          "@type": "Rating",
+          "ratingValue": "5",
+          "bestRating": "5"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Verified Customer"
+        },
+        "reviewBody": "Excellent tuning files, fast delivery and great support. Highly recommended for professional tuners."
+      },
+      {
+        "@type": "Review",
+        "reviewRating": {
+          "@type": "Rating",
+          "ratingValue": "5",
+          "bestRating": "5"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Automotive Professional"
+        },
+        "reviewBody": "Best chiptuning file service I've used. Quick turnaround and reliable results every time."
+      }
+    ],
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Chiptuning File Services",
+      "itemListElement": [
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Stage 1 Tuning",
+            "description": "ECU remapping for improved performance and efficiency"
+          }
+        },
+        {
+          "@type": "Offer",
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Stage 2 Tuning",
+            "description": "Advanced ECU tuning with hardware modifications support"
+          }
+        }
+      ]
+    }
+  };
+
   return (
     <div className="min-h-screen bg-black text-white">
+      {/* Google Rich Snippets JSON-LD */}
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
+      />
+      
       {/* Top Utility Bar */}
       <div className="bg-[#1a1a1a] border-b border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
