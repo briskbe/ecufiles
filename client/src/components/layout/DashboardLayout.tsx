@@ -719,6 +719,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                               "Subscription Activated": t("notifSubActivated") as string,
                               "Subscription Cancelled": t("notifSubCancelled") as string,
                               "Credits Purchased": t("notifCreditsPurchased") as string,
+                              "New Reply on Your Ticket": t("notifTicketReply") as string,
+                              "Credits toegevoegd": t("notifCreditsAdded") as string,
                             };
                             return titleMap[title] || title;
                           };
@@ -737,6 +739,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                               (_, credits) => `${t("notifSubUpgradedMsg") as string || "Your subscription has been upgraded."} ${credits} ${t("notifAdditionalCredits") as string || "additional credits have been added."}`);
                             translated = translated.replace(/Your subscription is now active\. (.+) credits have been added to your account\./g,
                               (_, credits) => `${t("notifSubActivatedMsg") as string || "Your subscription is now active."} ${credits} ${t("notifCreditsAddedAccount") as string || "credits have been added to your account."}`);
+                            translated = translated.replace(/Admin replied to your ticket: (.+)/g,
+                              (_, subject) => `${t("notifAdminReplied") as string || "Admin replied to your ticket:"} ${subject}`);
+                            translated = translated.replace(/(\d+) credits have been added to your account\./g,
+                              (_, credits) => `${credits} ${t("notifCreditsAddedAccount") as string || "credits have been added to your account."}`);
                             return translated;
                           };
                           
