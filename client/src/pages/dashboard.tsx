@@ -574,7 +574,7 @@ export default function Dashboard() {
 
 function StatsCard({ title, value, change, icon, testId, href }: { title: string, value: string, change: string, icon: React.ReactNode, testId?: string, href?: string }) {
   const content = (
-    <Card className="bg-card/50 backdrop-blur hover:bg-card/80 transition-colors cursor-pointer" data-testid={testId}>
+    <Card className="bg-card/50 backdrop-blur hover:bg-muted/50 transition-colors duration-100 cursor-pointer" data-testid={testId}>
       <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
         {icon}

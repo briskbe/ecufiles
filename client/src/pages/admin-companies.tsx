@@ -463,10 +463,10 @@ export default function AdminCompanies() {
                 <button
                   key={index}
                   onClick={() => handleStatClick(item.name.toLowerCase() as StatFilter)}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-all ${
+                  className={`flex items-center gap-2 px-3 py-1.5 rounded-full transition-colors duration-100 ${
                     activeStatFilter === item.name.toLowerCase() 
-                      ? 'bg-accent ring-2 ring-primary' 
-                      : 'hover:bg-accent/50'
+                      ? 'bg-muted ring-2 ring-primary' 
+                      : 'hover:bg-muted/50'
                   }`}
                   data-testid={`legend-${item.name.toLowerCase()}`}
                 >
