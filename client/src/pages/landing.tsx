@@ -1149,11 +1149,11 @@ export default function LandingPage() {
                         {/* Stats */}
                         <div className="flex flex-wrap gap-4 pt-4">
                           <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-primary/50 transition-colors">
-                            <span className="text-3xl sm:text-4xl font-bold text-primary">+180</span>
+                            <span className="text-3xl sm:text-4xl font-bold text-primary">+94</span>
                             <span className="text-sm text-gray-400">HP</span>
                           </div>
                           <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-orange-500/50 transition-colors">
-                            <span className="text-3xl sm:text-4xl font-bold text-orange-400">+250</span>
+                            <span className="text-3xl sm:text-4xl font-bold text-orange-400">+177</span>
                             <span className="text-sm text-gray-400">Nm</span>
                           </div>
                         </div>
@@ -1203,11 +1203,11 @@ export default function LandingPage() {
                         
                         <div className="flex flex-wrap gap-4 pt-4">
                           <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-blue-500/50 transition-colors">
-                            <span className="text-3xl sm:text-4xl font-bold text-blue-400">+120</span>
+                            <span className="text-3xl sm:text-4xl font-bold text-blue-400">+98</span>
                             <span className="text-sm text-gray-400">HP</span>
                           </div>
                           <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-cyan-500/50 transition-colors">
-                            <span className="text-3xl sm:text-4xl font-bold text-cyan-400">+180</span>
+                            <span className="text-3xl sm:text-4xl font-bold text-cyan-400">+171</span>
                             <span className="text-sm text-gray-400">Nm</span>
                           </div>
                         </div>
@@ -1252,16 +1252,16 @@ export default function LandingPage() {
                           <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />
                           <span className="text-sm font-bold text-red-400 uppercase tracking-wider">Featured Tuning</span>
                         </div>
-                        <h3 className="text-4xl sm:text-5xl font-bold text-white">BMW M4 Competition</h3>
+                        <h3 className="text-4xl sm:text-5xl font-bold text-white">BMW M4 Competition CSL</h3>
                         <p className="text-xl text-gray-300">Stage 2 + Downpipe</p>
                         
                         <div className="flex flex-wrap gap-4 pt-4">
                           <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-red-500/50 transition-colors">
-                            <span className="text-3xl sm:text-4xl font-bold text-red-400">+150</span>
+                            <span className="text-3xl sm:text-4xl font-bold text-red-400">+155</span>
                             <span className="text-sm text-gray-400">HP</span>
                           </div>
                           <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-orange-500/50 transition-colors">
-                            <span className="text-3xl sm:text-4xl font-bold text-orange-400">+200</span>
+                            <span className="text-3xl sm:text-4xl font-bold text-orange-400">+261</span>
                             <span className="text-sm text-gray-400">Nm</span>
                           </div>
                         </div>
@@ -1311,11 +1311,11 @@ export default function LandingPage() {
                         
                         <div className="flex flex-wrap gap-4 pt-4">
                           <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-emerald-500/50 transition-colors">
-                            <span className="text-3xl sm:text-4xl font-bold text-emerald-400">+95</span>
+                            <span className="text-3xl sm:text-4xl font-bold text-emerald-400">+98</span>
                             <span className="text-sm text-gray-400">HP</span>
                           </div>
                           <div className="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-teal-500/50 transition-colors">
-                            <span className="text-3xl sm:text-4xl font-bold text-teal-400">+140</span>
+                            <span className="text-3xl sm:text-4xl font-bold text-teal-400">+133</span>
                             <span className="text-sm text-gray-400">Nm</span>
                           </div>
                         </div>
