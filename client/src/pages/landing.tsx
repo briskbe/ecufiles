@@ -964,7 +964,7 @@ export default function LandingPage() {
                 {/* Image container */}
                 <div className="relative flex-1 min-h-[300px] rounded-xl overflow-hidden border border-white/10">
                   <img 
-                    src="/attached_assets/Gemini_Generated_Image_dk27szdk27szdk27_1765452416024.png"
+                    src="/attached_assets/her_1765452884879.png"
                     alt="In-house engineers working on tuning files"
                     className="absolute inset-0 w-full h-full object-cover"
                   />
