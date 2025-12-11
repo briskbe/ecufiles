@@ -541,6 +541,9 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <Button size="sm" variant="secondary" className="w-full mt-3 h-7 text-xs" data-testid="button-topup">{t("topUp")}</Button>
                 </Link>
               </div>
+              <p className="text-[10px] text-sidebar-foreground/40 text-center leading-tight" data-testid="text-platform-built">
+                {t("platformBuiltInHouse")}
+              </p>
             </div>
           )}
         </div>
