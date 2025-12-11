@@ -1,8 +1,8 @@
-# TunedFlow - Chiptuning File Service Platform
+# HP Chiptuningfiles - Chiptuning File Service Platform
 
 ## Overview
 
-TunedFlow is a premium chiptuning file service platform designed for automotive professionals. It's a full-stack web application that allows companies to upload original ECU files, request tuning modifications (Stage 1, Stage 2, original files), and manage credits for services. The platform includes both customer-facing features and an administrative dashboard for managing orders and companies.
+HP Chiptuningfiles is a premium chiptuning file service platform designed for automotive professionals. It's a full-stack web application that allows companies to upload original ECU files, request tuning modifications (Stage 1, Stage 2, original files), and manage credits for services. The platform includes both customer-facing features and an administrative dashboard for managing orders and companies.
 
 The application is built as a monorepo with a React/TypeScript frontend, Express backend, and PostgreSQL database. It uses a session-based authentication system with role-based access control (standard users and administrators).
 

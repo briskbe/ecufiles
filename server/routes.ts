@@ -2107,7 +2107,7 @@ export async function registerRoutes(
 
       doc.pipe(res);
 
-      doc.fontSize(24).font("Helvetica-Bold").text("TunedFlow", { align: "center" });
+      doc.fontSize(24).font("Helvetica-Bold").text("HP Chiptuningfiles", { align: "center" });
       doc.fontSize(10).font("Helvetica").text("Chiptuning File Service", { align: "center" });
       doc.moveDown(2);
 
@@ -2208,7 +2208,7 @@ export async function registerRoutes(
       doc.moveDown(2);
 
       doc.fontSize(8).font("Helvetica").fillColor("#666666");
-      doc.text("Thank you for choosing TunedFlow for your chiptuning needs.", { align: "center" });
+      doc.text("Thank you for choosing HP Chiptuningfiles for your chiptuning needs.", { align: "center" });
       doc.text("This invoice was generated automatically.", { align: "center" });
 
       doc.end();

@@ -72,7 +72,7 @@ export default function TuningSpecsBrand() {
     acc + Object.values(modelEngines).reduce((a, genEngines) => a + genEngines.length, 0), 0);
 
   useEffect(() => {
-    document.title = `${decodedMake} Chiptuning | Stage 1 & Stage 2 ECU Remapping | TunedFlow`;
+    document.title = `${decodedMake} Chiptuning | Stage 1 & Stage 2 ECU Remapping | HP Chiptuningfiles`;
     
     const metaDescription = document.querySelector('meta[name="description"]');
     if (metaDescription) {
@@ -109,7 +109,7 @@ export default function TuningSpecsBrand() {
     }
 
     return () => {
-      document.title = 'TunedFlow - Professional Chiptuning File Service';
+      document.title = 'HP Chiptuningfiles - Professional Chiptuning File Service';
     };
   }, [decodedMake, totalModels]);
 
@@ -150,7 +150,7 @@ export default function TuningSpecsBrand() {
           "description": `Professional ECU remapping and chiptuning services for ${decodedMake} vehicles. Stage 1 and Stage 2 tuning available for ${totalModels} models.`,
           "brand": {
             "@type": "Brand",
-            "name": "TunedFlow"
+            "name": "HP Chiptuningfiles"
           },
           "category": "Automotive Tuning Services",
           "offers": {
@@ -171,7 +171,7 @@ export default function TuningSpecsBrand() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center">
-              <img src={logoUrl} alt="TunedFlow" className="h-8" />
+              <img src={logoUrl} alt="HP Chiptuningfiles" className="h-8" />
             </Link>
             
             <div className="hidden md:flex items-center gap-6">
@@ -350,11 +350,11 @@ export default function TuningSpecsBrand() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-3xl font-bold mb-6 text-center">
-              Why Choose TunedFlow for Your {decodedMake} Chiptuning?
+              Why Choose HP Chiptuningfiles for Your {decodedMake} Chiptuning?
             </h2>
             <div className="prose prose-invert prose-lg max-w-none text-gray-300">
               <p>
-                TunedFlow is your trusted partner for professional <strong>{decodedMake} ECU remapping</strong> and chiptuning services. 
+                HP Chiptuningfiles is your trusted partner for professional <strong>{decodedMake} ECU remapping</strong> and chiptuning services. 
                 With over 23 years of experience in the automotive tuning industry, our certified WinOLS engineers deliver 
                 premium quality tuning files that maximize your vehicle's performance potential while maintaining reliability.
               </p>
@@ -495,7 +495,7 @@ export default function TuningSpecsBrand() {
             <div className="p-6 rounded-2xl bg-black/40 border border-white/10">
               <h3 className="text-xl font-bold mb-3">Is chiptuning safe for my {decodedMake}?</h3>
               <p className="text-gray-400">
-                Yes, when performed by professionals like TunedFlow. Our tuning files are developed within safe 
+                Yes, when performed by professionals like HP Chiptuningfiles. Our tuning files are developed within safe 
                 parameters for your specific {decodedMake} model and engine. We stay well within the mechanical 
                 limits of your vehicle's components.
               </p>
@@ -527,7 +527,7 @@ export default function TuningSpecsBrand() {
             Ready to Unlock Your {decodedMake}'s Full Potential?
           </h2>
           <p className="text-xl text-gray-400 mb-8 max-w-2xl mx-auto">
-            Join thousands of satisfied {decodedMake} owners who have transformed their driving experience with TunedFlow.
+            Join thousands of satisfied {decodedMake} owners who have transformed their driving experience with HP Chiptuningfiles.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/auth">
@@ -547,7 +547,7 @@ export default function TuningSpecsBrand() {
       {/* Footer */}
       <footer className="py-8 border-t border-white/10">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-gray-400 text-sm">
-          <p>&copy; {new Date().getFullYear()} TunedFlow. Professional {decodedMake} Chiptuning Services.</p>
+          <p>&copy; {new Date().getFullYear()} HP Chiptuningfiles. Professional {decodedMake} Chiptuning Services.</p>
         </div>
       </footer>
     </div>
