@@ -714,6 +714,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                               "Credits Added": t("notifCreditsAdded") as string,
                               "Order Completed": t("notifOrderCompleted") as string,
                               "New Message": t("notifNewMessage") as string,
+                              "Subscription Downgrade Scheduled": t("notifSubDowngrade") as string,
+                              "Subscription Upgraded": t("notifSubUpgraded") as string,
+                              "Subscription Activated": t("notifSubActivated") as string,
+                              "Subscription Cancelled": t("notifSubCancelled") as string,
+                              "Credits Purchased": t("notifCreditsPurchased") as string,
                             };
                             return titleMap[title] || title;
                           };
@@ -726,6 +731,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                               (_, subject, status) => `${t("notifTicketMsg") as string || "Your ticket"} "${subject}" ${t("notifStatusChanged") as string || "status has been changed to"} ${t(status.toLowerCase() as any) || status}`);
                             translated = translated.replace(/Your iFrame subscription has been purchased successfully\. Our engineers will contact you/g,
                               t("notifIframeMsg") as string || "Your iFrame subscription has been purchased successfully. Our engineers will contact you");
+                            translated = translated.replace(/Your subscription will be downgraded to (.+) on (.+)\. The new price of (.+)/g,
+                              (_, plan, date, price) => `${t("notifSubDowngradeMsg") as string || "Your subscription will be downgraded to"} ${plan} ${t("on") as string || "on"} ${date}. ${t("notifNewPrice") as string || "The new price of"} ${price}`);
+                            translated = translated.replace(/Your subscription has been upgraded\. (.+) additional credits have been added\./g,
+                              (_, credits) => `${t("notifSubUpgradedMsg") as string || "Your subscription has been upgraded."} ${credits} ${t("notifAdditionalCredits") as string || "additional credits have been added."}`);
+                            translated = translated.replace(/Your subscription is now active\. (.+) credits have been added to your account\./g,
+                              (_, credits) => `${t("notifSubActivatedMsg") as string || "Your subscription is now active."} ${credits} ${t("notifCreditsAddedAccount") as string || "credits have been added to your account."}`);
                             return translated;
                           };
                           
