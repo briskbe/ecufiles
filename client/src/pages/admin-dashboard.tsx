@@ -673,6 +673,12 @@ export default function AdminDashboard() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>{t("newCustomers")}</CardTitle>
+                <Link href="/admin/companies">
+                  <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+                    {t("viewAll") || "View all"}
+                    <ChevronRight className="h-4 w-4 ml-1" />
+                  </Button>
+                </Link>
               </CardHeader>
               <CardContent>
                 {isLoadingCompanies ? (
