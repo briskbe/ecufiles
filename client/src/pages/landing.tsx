@@ -332,7 +332,7 @@ export default function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section className="relative min-h-[calc(100vh-104px)] flex items-center">
+      <section className="relative min-h-fit lg:min-h-[calc(100vh-104px)] flex items-center">
         {/* Background Image */}
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -345,7 +345,7 @@ export default function LandingPage() {
         </div>
 
         {/* Content */}
-        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-24 pb-48 sm:pb-24">
+        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-24 pb-16 sm:pb-24">
           <div className="max-w-2xl text-left">
             {/* Rating */}
             <div className="flex items-center gap-2 mb-6">
