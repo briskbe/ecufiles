@@ -970,8 +970,8 @@ export default function LandingPage() {
 
             {/* Image Side - Right */}
             <div className="relative order-2 flex">
-              {/* Yellow L-shaped accent behind image - mirrored */}
-              <div className="absolute -left-3 -bottom-3 w-[calc(100%-40px)] h-[calc(100%-40px)] rounded-xl bg-gradient-to-bl from-primary via-yellow-500 to-primary" />
+              {/* Orange/amber L-shaped accent behind image - different from first section */}
+              <div className="absolute -left-3 -top-3 w-[calc(100%-40px)] h-[calc(100%-40px)] rounded-xl bg-gradient-to-tr from-orange-600 via-amber-500 to-orange-400" />
               
               <div className="relative rounded-2xl overflow-hidden flex-1 flex flex-col">
                 {/* Glow effect */}
