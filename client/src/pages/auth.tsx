@@ -251,7 +251,7 @@ export default function AuthPage() {
   const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
   const isPasswordValid = hasNumber && hasSpecialChar && hasUppercase;
   const isCountrySelected = country.length > 0;
-  const isCompanyValid = customerType === "private" || (customerType === "business" && companyName.length > 0);
+  const isCompanyValid = customerType === "private" || (customerType === "business" && companyName.length > 0 && vatNumber.length > 0);
   const isFormValid = isPasswordValid && passwordsMatch && isCountrySelected && isCompanyValid;
 
   if (authLoading) {
@@ -446,11 +446,12 @@ export default function AuthPage() {
                       />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="vatNumber">{t("vatNumber")}</Label>
+                      <Label htmlFor="vatNumber">{t("vatNumber")} *</Label>
                       <Input 
                         id="vatNumber" 
                         type="text" 
                         placeholder="DE123456789" 
+                        required
                         className="bg-muted/50"
                         value={vatNumber}
                         onChange={(e) => setVatNumber(e.target.value.replace(/[\s.,]/g, ''))}
