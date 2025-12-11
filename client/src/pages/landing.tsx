@@ -738,6 +738,9 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-stretch">
             {/* Image Side */}
             <div className="relative order-2 lg:order-1 flex">
+              {/* Yellow L-shaped accent behind image */}
+              <div className="absolute -right-3 -bottom-3 w-[calc(100%-40px)] h-[calc(100%-40px)] rounded-xl bg-gradient-to-br from-primary via-yellow-500 to-primary" />
+              
               <div className="relative rounded-2xl overflow-hidden flex-1 flex flex-col">
                 {/* Glow effect */}
                 <div className="absolute -inset-2 bg-gradient-to-r from-primary/20 to-orange-500/20 rounded-2xl blur-xl opacity-50" />
