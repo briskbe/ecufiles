@@ -271,11 +271,13 @@ export default function AdminDashboard() {
     // Add completed file orders
     filteredCompletedOrders.forEach(order => {
       const company = companies.find(c => c.id === order.companyId);
+      // Use company name from order if available (from joined data), otherwise look up
+      const companyName = (order as any).company?.name || company?.name || 'Unknown';
       unified.push({
         id: order.id,
         type: 'file_order',
         companyId: order.companyId,
-        companyName: company?.name || 'Unknown',
+        companyName,
         description: `${order.vehicleMake} ${order.vehicleModel}`,
         amount: order.creditsUsed * CREDIT_PRICE,
         status: order.status,
@@ -299,7 +301,7 @@ export default function AdminDashboard() {
           id: inv.id,
           type,
           companyId: inv.companyId,
-          companyName: company?.name || 'Unknown',
+          companyName: inv.customerName || company?.name || 'Unknown',
           description: inv.description || `${inv.credits} credits`,
           amount: parseFloat(inv.totalAmount),
           status: 'completed',
