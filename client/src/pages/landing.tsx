@@ -1427,6 +1427,316 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* 4 Easy Steps Section */}
+      <section className="relative py-24 overflow-hidden bg-gradient-to-b from-black via-gray-900 to-black">
+        {/* Animated Background Particles */}
+        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+          {/* Floating particles */}
+          {[...Array(30)].map((_, i) => (
+            <div
+              key={i}
+              className="absolute rounded-full bg-primary/30 animate-pulse"
+              style={{
+                width: `${Math.random() * 6 + 2}px`,
+                height: `${Math.random() * 6 + 2}px`,
+                left: `${Math.random() * 100}%`,
+                top: `${Math.random() * 100}%`,
+                animationDelay: `${Math.random() * 3}s`,
+                animationDuration: `${Math.random() * 3 + 2}s`,
+              }}
+            />
+          ))}
+          {/* Glowing orbs */}
+          <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl animate-pulse" />
+          <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '1s' }} />
+          <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-emerald-500/5 rounded-full blur-3xl animate-pulse" style={{ animationDelay: '2s' }} />
+        </div>
+
+        {/* Animated grid lines */}
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `
+              linear-gradient(rgba(212, 175, 55, 0.1) 1px, transparent 1px),
+              linear-gradient(90deg, rgba(212, 175, 55, 0.1) 1px, transparent 1px)
+            `,
+            backgroundSize: '50px 50px',
+          }} />
+        </div>
+
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Section Header */}
+          <div className="text-center mb-16">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30 mb-6">
+              <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
+              <span className="text-sm font-medium text-primary uppercase tracking-wider">Simple Process</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
+              Get Your Tuning File in{' '}
+              <span className="relative inline-block">
+                <span className="relative z-10 bg-gradient-to-r from-primary via-yellow-400 to-primary bg-clip-text text-transparent animate-pulse">
+                  4 Easy Steps
+                </span>
+                <span className="absolute inset-0 bg-gradient-to-r from-primary/20 to-yellow-400/20 blur-xl" />
+              </span>
+            </h2>
+            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+              From registration to delivery in under an hour. Experience the fastest tuning service in the industry.
+            </p>
+          </div>
+
+          {/* Progress Line - Desktop */}
+          <div className="hidden lg:block absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-3/4 h-1 mt-16">
+            <div className="relative w-full h-full">
+              {/* Base line */}
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent rounded-full" />
+              {/* Animated glow line */}
+              <div className="absolute inset-0 bg-gradient-to-r from-primary via-yellow-400 to-primary rounded-full opacity-50 animate-pulse" />
+              {/* Moving particle on line */}
+              <div className="absolute top-1/2 -translate-y-1/2 w-4 h-4 bg-primary rounded-full shadow-lg shadow-primary/50 animate-[moveParticle_4s_ease-in-out_infinite]" style={{
+                animation: 'moveParticle 4s ease-in-out infinite',
+              }} />
+            </div>
+          </div>
+
+          {/* Steps Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 relative">
+            {/* Step 1 - Create Account */}
+            <div className="group relative">
+              <div className="relative p-8 rounded-3xl bg-black/60 backdrop-blur-xl border border-white/10 hover:border-primary/50 transition-all duration-700 hover:scale-105 hover:shadow-2xl hover:shadow-primary/20 overflow-hidden h-full">
+                {/* Corner accents */}
+                <div className="absolute top-0 left-0 w-16 h-16">
+                  <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-primary to-transparent" />
+                  <div className="absolute top-0 left-0 h-full w-[2px] bg-gradient-to-b from-primary to-transparent" />
+                </div>
+                <div className="absolute bottom-0 right-0 w-16 h-16">
+                  <div className="absolute bottom-0 right-0 w-full h-[2px] bg-gradient-to-l from-primary to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute bottom-0 right-0 h-full w-[2px] bg-gradient-to-t from-primary to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                </div>
+                
+                {/* Hover glow */}
+                <div className="absolute inset-0 bg-gradient-to-br from-primary/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                
+                {/* Scan line effect */}
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-primary/5 to-transparent h-20 opacity-0 group-hover:opacity-100 group-hover:animate-[scanLine_2s_ease-in-out_infinite]" />
+                
+                {/* Step number */}
+                <div className="absolute -top-4 -right-4 w-20 h-20 bg-gradient-to-br from-primary to-yellow-600 rounded-full flex items-center justify-center shadow-2xl shadow-primary/50 group-hover:scale-110 transition-transform duration-500 z-10">
+                  <span className="text-3xl font-bold text-black">1</span>
+                </div>
+                
+                {/* Icon */}
+                <div className="relative w-20 h-20 mb-6 rounded-2xl bg-gradient-to-br from-primary/20 to-primary/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <svg className="w-10 h-10 text-primary relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                  </svg>
+                  {/* Rotating ring */}
+                  <div className="absolute inset-0 border-2 border-dashed border-primary/30 rounded-2xl animate-spin" style={{ animationDuration: '20s' }} />
+                </div>
+                
+                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-primary transition-colors duration-300">Create Account</h3>
+                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">Sign up in seconds with your email. Completely free, no credit card required.</p>
+                
+                {/* Floating particles inside card */}
+                <div className="absolute bottom-4 right-4 flex gap-1">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="w-1.5 h-1.5 rounded-full bg-primary/50 animate-bounce" style={{ animationDelay: `${i * 0.2}s` }} />
+                  ))}
+                </div>
+              </div>
+              
+              {/* Arrow connector - mobile */}
+              <div className="lg:hidden flex justify-center my-4">
+                <svg className="w-8 h-8 text-primary animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Step 2 - Buy Credits */}
+            <div className="group relative">
+              <div className="relative p-8 rounded-3xl bg-black/60 backdrop-blur-xl border border-white/10 hover:border-blue-500/50 transition-all duration-700 hover:scale-105 hover:shadow-2xl hover:shadow-blue-500/20 overflow-hidden h-full">
+                {/* Corner accents */}
+                <div className="absolute top-0 left-0 w-16 h-16">
+                  <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-blue-500 to-transparent" />
+                  <div className="absolute top-0 left-0 h-full w-[2px] bg-gradient-to-b from-blue-500 to-transparent" />
+                </div>
+                <div className="absolute bottom-0 right-0 w-16 h-16">
+                  <div className="absolute bottom-0 right-0 w-full h-[2px] bg-gradient-to-l from-blue-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute bottom-0 right-0 h-full w-[2px] bg-gradient-to-t from-blue-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                </div>
+                
+                {/* Hover glow */}
+                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                
+                {/* Scan line effect */}
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-blue-500/5 to-transparent h-20 opacity-0 group-hover:opacity-100 group-hover:animate-[scanLine_2s_ease-in-out_infinite]" />
+                
+                {/* Step number */}
+                <div className="absolute -top-4 -right-4 w-20 h-20 bg-gradient-to-br from-blue-500 to-blue-700 rounded-full flex items-center justify-center shadow-2xl shadow-blue-500/50 group-hover:scale-110 transition-transform duration-500 z-10">
+                  <span className="text-3xl font-bold text-white">2</span>
+                </div>
+                
+                {/* Icon */}
+                <div className="relative w-20 h-20 mb-6 rounded-2xl bg-gradient-to-br from-blue-500/20 to-blue-500/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-500/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <svg className="w-10 h-10 text-blue-400 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
+                  </svg>
+                  {/* Rotating ring */}
+                  <div className="absolute inset-0 border-2 border-dashed border-blue-500/30 rounded-2xl animate-spin" style={{ animationDuration: '20s', animationDirection: 'reverse' }} />
+                </div>
+                
+                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-blue-400 transition-colors duration-300">Buy Credits</h3>
+                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">Securely purchase credits via Mollie. Multiple payment methods accepted.</p>
+                
+                {/* Credit card animation */}
+                <div className="absolute bottom-4 right-4 flex gap-1">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="w-1.5 h-1.5 rounded-full bg-blue-500/50 animate-bounce" style={{ animationDelay: `${i * 0.2}s` }} />
+                  ))}
+                </div>
+              </div>
+              
+              {/* Arrow connector - mobile */}
+              <div className="lg:hidden flex justify-center my-4">
+                <svg className="w-8 h-8 text-blue-500 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Step 3 - Upload File */}
+            <div className="group relative">
+              <div className="relative p-8 rounded-3xl bg-black/60 backdrop-blur-xl border border-white/10 hover:border-emerald-500/50 transition-all duration-700 hover:scale-105 hover:shadow-2xl hover:shadow-emerald-500/20 overflow-hidden h-full">
+                {/* Corner accents */}
+                <div className="absolute top-0 left-0 w-16 h-16">
+                  <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-emerald-500 to-transparent" />
+                  <div className="absolute top-0 left-0 h-full w-[2px] bg-gradient-to-b from-emerald-500 to-transparent" />
+                </div>
+                <div className="absolute bottom-0 right-0 w-16 h-16">
+                  <div className="absolute bottom-0 right-0 w-full h-[2px] bg-gradient-to-l from-emerald-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute bottom-0 right-0 h-full w-[2px] bg-gradient-to-t from-emerald-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                </div>
+                
+                {/* Hover glow */}
+                <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                
+                {/* Scan line effect */}
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-emerald-500/5 to-transparent h-20 opacity-0 group-hover:opacity-100 group-hover:animate-[scanLine_2s_ease-in-out_infinite]" />
+                
+                {/* Step number */}
+                <div className="absolute -top-4 -right-4 w-20 h-20 bg-gradient-to-br from-emerald-500 to-emerald-700 rounded-full flex items-center justify-center shadow-2xl shadow-emerald-500/50 group-hover:scale-110 transition-transform duration-500 z-10">
+                  <span className="text-3xl font-bold text-white">3</span>
+                </div>
+                
+                {/* Icon */}
+                <div className="relative w-20 h-20 mb-6 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-emerald-500/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <svg className="w-10 h-10 text-emerald-400 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                  </svg>
+                  {/* Upload animation */}
+                  <div className="absolute inset-0 border-2 border-dashed border-emerald-500/30 rounded-2xl animate-spin" style={{ animationDuration: '20s' }} />
+                </div>
+                
+                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-emerald-400 transition-colors duration-300">Upload Your File</h3>
+                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">Submit your original ECU file with your tuning preferences and options.</p>
+                
+                {/* Upload particles */}
+                <div className="absolute bottom-4 right-4 flex gap-1">
+                  {[...Array(3)].map((_, i) => (
+                    <div key={i} className="w-1.5 h-1.5 rounded-full bg-emerald-500/50 animate-bounce" style={{ animationDelay: `${i * 0.2}s` }} />
+                  ))}
+                </div>
+              </div>
+              
+              {/* Arrow connector - mobile */}
+              <div className="lg:hidden flex justify-center my-4">
+                <svg className="w-8 h-8 text-emerald-500 animate-bounce" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+                </svg>
+              </div>
+            </div>
+
+            {/* Step 4 - Download */}
+            <div className="group relative">
+              <div className="relative p-8 rounded-3xl bg-black/60 backdrop-blur-xl border border-white/10 hover:border-orange-500/50 transition-all duration-700 hover:scale-105 hover:shadow-2xl hover:shadow-orange-500/20 overflow-hidden h-full">
+                {/* Corner accents */}
+                <div className="absolute top-0 left-0 w-16 h-16">
+                  <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-orange-500 to-transparent" />
+                  <div className="absolute top-0 left-0 h-full w-[2px] bg-gradient-to-b from-orange-500 to-transparent" />
+                </div>
+                <div className="absolute bottom-0 right-0 w-16 h-16">
+                  <div className="absolute bottom-0 right-0 w-full h-[2px] bg-gradient-to-l from-orange-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <div className="absolute bottom-0 right-0 h-full w-[2px] bg-gradient-to-t from-orange-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                </div>
+                
+                {/* Hover glow */}
+                <div className="absolute inset-0 bg-gradient-to-br from-orange-500/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                
+                {/* Scan line effect */}
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-orange-500/5 to-transparent h-20 opacity-0 group-hover:opacity-100 group-hover:animate-[scanLine_2s_ease-in-out_infinite]" />
+                
+                {/* Step number with special effect */}
+                <div className="absolute -top-4 -right-4 w-20 h-20 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center shadow-2xl shadow-orange-500/50 group-hover:scale-110 transition-transform duration-500 z-10">
+                  <span className="text-3xl font-bold text-white">4</span>
+                  {/* Pulse ring */}
+                  <div className="absolute inset-0 rounded-full border-2 border-orange-400 animate-ping opacity-50" />
+                </div>
+                
+                {/* Icon */}
+                <div className="relative w-20 h-20 mb-6 rounded-2xl bg-gradient-to-br from-orange-500/20 to-orange-500/5 flex items-center justify-center group-hover:scale-110 transition-transform duration-500 overflow-hidden">
+                  <div className="absolute inset-0 bg-gradient-to-br from-orange-500/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                  <svg className="w-10 h-10 text-orange-400 relative z-10" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                  </svg>
+                  {/* Rotating ring */}
+                  <div className="absolute inset-0 border-2 border-dashed border-orange-500/30 rounded-2xl animate-spin" style={{ animationDuration: '20s', animationDirection: 'reverse' }} />
+                </div>
+                
+                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-orange-400 transition-colors duration-300">Download & Flash</h3>
+                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">Receive your optimized file in under an hour. Ready to flash!</p>
+                
+                {/* Success indicator */}
+                <div className="absolute bottom-4 right-4 flex items-center gap-2">
+                  <div className="px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/30">
+                    <span className="text-xs font-medium text-orange-400">{"< 1 HOUR"}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* CTA Button */}
+          <div className="mt-16 text-center">
+            <a
+              href="/auth"
+              className="group relative inline-flex items-center gap-3 px-10 py-5 rounded-2xl bg-gradient-to-r from-primary to-yellow-600 text-black font-bold text-lg overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-primary/40"
+            >
+              <span className="relative z-10">Start Your Free Account</span>
+              <svg className="w-6 h-6 relative z-10 group-hover:translate-x-2 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+              {/* Shine effect */}
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+            </a>
+          </div>
+        </div>
+
+        {/* Custom keyframes style */}
+        <style>{`
+          @keyframes scanLine {
+            0%, 100% { transform: translateY(-100%); }
+            50% { transform: translateY(400%); }
+          }
+          @keyframes moveParticle {
+            0%, 100% { left: 5%; }
+            50% { left: 95%; }
+          }
+        `}</style>
+      </section>
     </div>
   );
 }
