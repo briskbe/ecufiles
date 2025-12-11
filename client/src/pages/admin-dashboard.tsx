@@ -671,7 +671,7 @@ export default function AdminDashboard() {
 
           <div className="grid gap-4 md:grid-cols-2">
             <Card>
-              <CardHeader>
+              <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>{t("newCustomers")}</CardTitle>
               </CardHeader>
               <CardContent>
