@@ -1056,6 +1056,220 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      {/* Tuned Cars Showcase - Bento Grid Section */}
+      <section className="relative py-20 sm:py-28 overflow-hidden" style={{ backgroundColor: '#010202' }}>
+        {/* Background effects */}
+        <div className="absolute inset-0 overflow-hidden">
+          <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-orange-500/40 to-transparent" />
+          {/* Radial glow */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-3xl" />
+        </div>
+
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Section Header */}
+          <div className="text-center mb-12 sm:mb-16">
+            <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/5 border border-white/10 backdrop-blur-sm mb-6">
+              <span className="text-sm font-medium text-gray-300">{t("showcaseTrustedBy")}</span>
+            </div>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4">
+              <span className="text-white">{t("showcaseTitle").split("RESULTS")[0]}</span>
+              <span className="text-primary">RESULTS</span>
+              <span className="text-white">{t("showcaseTitle").split("RESULTS")[1]}</span>
+            </h2>
+            <p className="text-gray-400 text-lg max-w-2xl mx-auto">{t("showcaseSubtitle")}</p>
+          </div>
+
+          {/* Bento Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            
+            {/* Large Hero Card - Spans 2 columns */}
+            <div className="md:col-span-2 lg:row-span-2 group relative rounded-2xl overflow-hidden border border-white/10 hover:border-primary/50 transition-all duration-500 hover:shadow-2xl hover:shadow-primary/20">
+              <div className="absolute inset-0">
+                <img 
+                  src={heroImageUrl}
+                  alt="Lamborghini Urus Tuning"
+                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-transparent" />
+              </div>
+              
+              {/* Animated scan line */}
+              <div className="absolute inset-0 overflow-hidden opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                <div 
+                  className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent"
+                  style={{ animation: 'scanline 3s ease-in-out infinite' }}
+                />
+              </div>
+              
+              {/* Corner accents */}
+              <div className="absolute top-4 left-4 w-10 h-10 border-l-2 border-t-2 border-primary/60 rounded-tl-lg" />
+              <div className="absolute top-4 right-4 w-10 h-10 border-r-2 border-t-2 border-primary/60 rounded-tr-lg" />
+              
+              {/* Content */}
+              <div className="relative h-full min-h-[400px] lg:min-h-[500px] flex flex-col justify-end p-6">
+                <div className="space-y-3">
+                  <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-primary/20 backdrop-blur-sm rounded-full border border-primary/30">
+                    <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                    <span className="text-xs font-bold text-primary uppercase tracking-wider">Featured Tuning</span>
+                  </div>
+                  <h3 className="text-2xl sm:text-3xl font-bold text-white">Lamborghini Urus</h3>
+                  <p className="text-gray-400">Stage 2 Performance Package</p>
+                  
+                  {/* Stats */}
+                  <div className="flex flex-wrap gap-4 pt-2">
+                    <div className="flex items-center gap-2 px-3 py-2 bg-black/50 backdrop-blur-sm rounded-lg border border-white/10">
+                      <span className="text-2xl font-bold text-primary">+180</span>
+                      <span className="text-xs text-gray-400">HP</span>
+                    </div>
+                    <div className="flex items-center gap-2 px-3 py-2 bg-black/50 backdrop-blur-sm rounded-lg border border-white/10">
+                      <span className="text-2xl font-bold text-orange-400">+250</span>
+                      <span className="text-xs text-gray-400">Nm</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Stat Card 1 - Power Gain */}
+            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-green-500/50 bg-gradient-to-br from-green-500/10 via-black to-black p-6 transition-all duration-500 hover:shadow-xl hover:shadow-green-500/10">
+              <div className="absolute inset-0 bg-gradient-to-br from-green-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute top-3 right-3 w-6 h-6 border-r-2 border-t-2 border-green-500/40 rounded-tr-lg" />
+              
+              <div className="relative space-y-4">
+                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-green-500/30 to-green-600/20 flex items-center justify-center border border-green-500/30">
+                  <svg className="w-7 h-7 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+                  </svg>
+                </div>
+                <div>
+                  <div className="text-4xl font-bold text-white group-hover:text-green-400 transition-colors duration-300">+35%</div>
+                  <div className="text-sm text-gray-400 mt-1">{t("showcasePowerGain")}</div>
+                </div>
+                <div className="text-xs text-gray-500">Average across all vehicles</div>
+              </div>
+            </div>
+
+            {/* Stat Card 2 - Torque Gain */}
+            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-orange-500/50 bg-gradient-to-br from-orange-500/10 via-black to-black p-6 transition-all duration-500 hover:shadow-xl hover:shadow-orange-500/10">
+              <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute top-3 right-3 w-6 h-6 border-r-2 border-t-2 border-orange-500/40 rounded-tr-lg" />
+              
+              <div className="relative space-y-4">
+                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-orange-500/30 to-orange-600/20 flex items-center justify-center border border-orange-500/30">
+                  <svg className="w-7 h-7 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
+                  </svg>
+                </div>
+                <div>
+                  <div className="text-4xl font-bold text-white group-hover:text-orange-400 transition-colors duration-300">+40%</div>
+                  <div className="text-sm text-gray-400 mt-1">{t("showcaseTorqueGain")}</div>
+                </div>
+                <div className="text-xs text-gray-500">Average torque increase</div>
+              </div>
+            </div>
+
+            {/* Medium Card - Audi RS6 */}
+            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-primary/50 transition-all duration-500 hover:shadow-xl hover:shadow-primary/10">
+              <div className="absolute inset-0">
+                <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
+              </div>
+              
+              <div className="relative h-full min-h-[200px] flex flex-col justify-end p-5">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <img src="https://www.carlogos.org/car-logos/audi-logo.png" alt="Audi" className="h-5 w-auto" />
+                    <span className="text-xs text-gray-400">Audi</span>
+                  </div>
+                  <h4 className="text-lg font-bold text-white">RS6 Avant</h4>
+                  <div className="flex items-center gap-3">
+                    <span className="text-primary font-bold">+120 HP</span>
+                    <span className="text-orange-400 font-bold">+180 Nm</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Stat Card 3 - Delivery Time */}
+            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-blue-500/50 bg-gradient-to-br from-blue-500/10 via-black to-black p-6 transition-all duration-500 hover:shadow-xl hover:shadow-blue-500/10">
+              <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute top-3 right-3 w-6 h-6 border-r-2 border-t-2 border-blue-500/40 rounded-tr-lg" />
+              
+              <div className="relative space-y-4">
+                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-blue-500/30 to-blue-600/20 flex items-center justify-center border border-blue-500/30">
+                  <svg className="w-7 h-7 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <div className="text-4xl font-bold text-white group-hover:text-blue-400 transition-colors duration-300">30min</div>
+                  <div className="text-sm text-gray-400 mt-1">{t("showcaseDeliveryTime")}</div>
+                </div>
+                <div className="text-xs text-gray-500">Average turnaround</div>
+              </div>
+            </div>
+
+            {/* Medium Card - BMW M4 */}
+            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-primary/50 transition-all duration-500 hover:shadow-xl hover:shadow-primary/10">
+              <div className="absolute inset-0">
+                <div className="w-full h-full bg-gradient-to-br from-gray-800 to-gray-900" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/70 to-transparent" />
+              </div>
+              
+              <div className="relative h-full min-h-[200px] flex flex-col justify-end p-5">
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <img src="https://www.carlogos.org/car-logos/bmw-logo.png" alt="BMW" className="h-5 w-auto" />
+                    <span className="text-xs text-gray-400">BMW</span>
+                  </div>
+                  <h4 className="text-lg font-bold text-white">M4 Competition</h4>
+                  <div className="flex items-center gap-3">
+                    <span className="text-primary font-bold">+85 HP</span>
+                    <span className="text-orange-400 font-bold">+120 Nm</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Stat Card 4 - Happy Customers */}
+            <div className="group relative rounded-2xl overflow-hidden border border-white/10 hover:border-purple-500/50 bg-gradient-to-br from-purple-500/10 via-black to-black p-6 transition-all duration-500 hover:shadow-xl hover:shadow-purple-500/10">
+              <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute top-3 right-3 w-6 h-6 border-r-2 border-t-2 border-purple-500/40 rounded-tr-lg" />
+              
+              <div className="relative space-y-4">
+                <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-purple-500/30 to-purple-600/20 flex items-center justify-center border border-purple-500/30">
+                  <svg className="w-7 h-7 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                </div>
+                <div>
+                  <div className="text-4xl font-bold text-white group-hover:text-purple-400 transition-colors duration-300">25K+</div>
+                  <div className="text-sm text-gray-400 mt-1">{t("showcaseHappyCustomers")}</div>
+                </div>
+                <div className="text-xs text-gray-500">Worldwide satisfied clients</div>
+              </div>
+            </div>
+
+          </div>
+
+          {/* Bottom CTA */}
+          <div className="mt-12 text-center">
+            <Link href="/auth?register=true" asChild>
+              <Button 
+                className="relative bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black px-8 py-3 text-base font-bold shadow-lg shadow-primary/30 group"
+                data-testid="button-view-portfolio"
+              >
+                <span className="mr-2">{t("showcaseViewPortfolio")}</span>
+                <svg className="w-5 h-5 inline-block transition-transform group-hover:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+                </svg>
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
