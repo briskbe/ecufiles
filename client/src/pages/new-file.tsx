@@ -885,7 +885,7 @@ export default function NewFile() {
                         </Popover>
                         {vehicleMake === OTHER_VALUE && (
                           <Input
-                            placeholder={t("enterCustomValue")}
+                            placeholder={t("enterMake")}
                             value={customMake}
                             onChange={(e) => setCustomMake(e.target.value)}
                             data-testid="input-custom-make"
@@ -896,7 +896,7 @@ export default function NewFile() {
                         <Label>{t("model")} <span className="text-red-500">*</span></Label>
                         {vehicleMake === OTHER_VALUE ? (
                           <Input
-                            placeholder={t("enterCustomValue")}
+                            placeholder={t("enterModel")}
                             value={customModel}
                             onChange={(e) => setCustomModel(e.target.value)}
                             data-testid="input-custom-model"
@@ -969,7 +969,7 @@ export default function NewFile() {
                             </Popover>
                             {vehicleModel === OTHER_VALUE && (
                               <Input
-                                placeholder={t("enterCustomValue")}
+                                placeholder={t("enterModel")}
                                 value={customModel}
                                 onChange={(e) => setCustomModel(e.target.value)}
                                 className="mt-2"
@@ -986,7 +986,7 @@ export default function NewFile() {
                         <Label>{t("generationYear")} <span className="text-red-500">*</span></Label>
                         {vehicleMake === OTHER_VALUE ? (
                           <Input
-                            placeholder={t("enterCustomValue")}
+                            placeholder={t("enterGeneration")}
                             value={customGeneration}
                             onChange={(e) => setCustomGeneration(e.target.value)}
                             data-testid="input-custom-generation"
@@ -1059,7 +1059,7 @@ export default function NewFile() {
                             </Popover>
                             {vehicleGeneration === OTHER_VALUE && (
                               <Input
-                                placeholder={t("enterCustomValue")}
+                                placeholder={t("enterGeneration")}
                                 value={customGeneration}
                                 onChange={(e) => setCustomGeneration(e.target.value)}
                                 data-testid="input-custom-generation"
@@ -1072,7 +1072,7 @@ export default function NewFile() {
                         <Label>{t("engine")} <span className="text-red-500">*</span></Label>
                         {vehicleMake === OTHER_VALUE ? (
                           <Input
-                            placeholder={t("enterCustomValue")}
+                            placeholder={t("enterEngine")}
                             value={customEngine}
                             onChange={(e) => setCustomEngine(e.target.value)}
                             data-testid="input-custom-engine"
@@ -1145,7 +1145,7 @@ export default function NewFile() {
                             </Popover>
                             {engine === OTHER_VALUE && (
                               <Input
-                                placeholder={t("enterCustomValue")}
+                                placeholder={t("enterEngine")}
                                 value={customEngine}
                                 onChange={(e) => setCustomEngine(e.target.value)}
                                 data-testid="input-custom-engine"
@@ -1180,7 +1180,7 @@ export default function NewFile() {
                         <Label>{t("ecuType")} <span className="text-red-500">*</span></Label>
                         {vehicleMake === OTHER_VALUE ? (
                           <Input
-                            placeholder={t("enterCustomValue")}
+                            placeholder={t("enterEcu")}
                             value={customEcu}
                             onChange={(e) => setCustomEcu(e.target.value)}
                             data-testid="input-custom-ecu"
@@ -1200,7 +1200,7 @@ export default function NewFile() {
                             </Select>
                             {ecuType === OTHER_VALUE && (
                               <Input
-                                placeholder={t("enterCustomValue")}
+                                placeholder={t("enterEcu")}
                                 value={customEcu}
                                 onChange={(e) => setCustomEcu(e.target.value)}
                                 data-testid="input-custom-ecu"
