@@ -675,7 +675,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                       )}
                     </div>
                   </div>
-                  <ScrollArea className="max-h-96">
+                  <div className="max-h-96 overflow-y-auto">
                     {notifications.length === 0 ? (
                       <div className="p-8 text-center">
                         <div className="h-16 w-16 rounded-full bg-muted/50 flex items-center justify-center mx-auto mb-3">
@@ -706,6 +706,29 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                           };
                           const { icon: NotifIcon, color, bg, ring } = getNotificationIcon();
                           
+                          const translateNotificationTitle = (title: string) => {
+                            const titleMap: Record<string, string> = {
+                              "File Ready for Download": t("notifFileReady") as string,
+                              "Ticket Status Updated": t("notifTicketUpdated") as string,
+                              "iFrame Subscription Purchased": t("notifIframePurchased") as string,
+                              "Credits Added": t("notifCreditsAdded") as string,
+                              "Order Completed": t("notifOrderCompleted") as string,
+                              "New Message": t("notifNewMessage") as string,
+                            };
+                            return titleMap[title] || title;
+                          };
+                          
+                          const translateNotificationMessage = (message: string) => {
+                            let translated = message;
+                            translated = translated.replace(/Your tuning file for (.+) \(Order #(\d+)\) is ready for download\./g, 
+                              (_, vehicle, orderId) => `${t("notifFileReadyMsg") as string || "Your tuning file for"} ${vehicle} (${t("orderNumber")} #${orderId}) ${t("notifIsReady") as string || "is ready for download"}.`);
+                            translated = translated.replace(/Your ticket "(.+)" status has been changed to (.+)/g,
+                              (_, subject, status) => `${t("notifTicketMsg") as string || "Your ticket"} "${subject}" ${t("notifStatusChanged") as string || "status has been changed to"} ${t(status.toLowerCase() as any) || status}`);
+                            translated = translated.replace(/Your iFrame subscription has been purchased successfully\. Our engineers will contact you/g,
+                              t("notifIframeMsg") as string || "Your iFrame subscription has been purchased successfully. Our engineers will contact you");
+                            return translated;
+                          };
+                          
                           return (
                             <div
                               key={notification.id}
@@ -724,14 +747,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-start justify-between gap-2">
                                   <p className={`text-sm font-medium leading-tight ${!notification.isRead ? "text-foreground" : "text-muted-foreground"}`}>
-                                    {notification.title}
+                                    {translateNotificationTitle(notification.title)}
                                   </p>
                                   <span className="text-[10px] text-muted-foreground whitespace-nowrap flex-shrink-0 mt-0.5">
                                     {formatNotificationTime(notification.createdAt)}
                                   </span>
                                 </div>
                                 <p className="text-xs text-muted-foreground line-clamp-2 mt-1 leading-relaxed">
-                                  {notification.message}
+                                  {translateNotificationMessage(notification.message)}
                                 </p>
                               </div>
                             </div>
@@ -739,7 +762,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                         })}
                       </div>
                     )}
-                  </ScrollArea>
+                  </div>
                 </DropdownMenuContent>
               </DropdownMenu>
             )}
