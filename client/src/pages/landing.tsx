@@ -1364,9 +1364,9 @@ export default function LandingPage() {
           </div>
 
           {/* Stats Grid */}
-          <div className="mt-12 flex overflow-x-auto pb-4 gap-4 lg:grid lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:pb-0 scrollbar-hide">
+          <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
             {/* Stat 1 - Files Per Day */}
-            <div className="group relative p-4 sm:p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-primary/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20 min-w-[200px] flex-shrink-0 lg:min-w-0 lg:flex-shrink">
+            <div className="group relative p-4 sm:p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-primary/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               <div className="relative">
                 <div className="w-14 h-14 mb-4 rounded-xl bg-primary/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
@@ -1381,7 +1381,7 @@ export default function LandingPage() {
             </div>
 
             {/* Stat 2 - Engineers */}
-            <div className="group relative p-4 sm:p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-blue-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-500/20 min-w-[200px] flex-shrink-0 lg:min-w-0 lg:flex-shrink">
+            <div className="group relative p-4 sm:p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-blue-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-500/20">
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               <div className="relative">
                 <div className="w-14 h-14 mb-4 rounded-xl bg-blue-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
@@ -1396,7 +1396,7 @@ export default function LandingPage() {
             </div>
 
             {/* Stat 3 - Years Experience */}
-            <div className="group relative p-4 sm:p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-emerald-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-emerald-500/20 min-w-[200px] flex-shrink-0 lg:min-w-0 lg:flex-shrink">
+            <div className="group relative p-4 sm:p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-emerald-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-emerald-500/20">
               <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               <div className="relative">
                 <div className="w-14 h-14 mb-4 rounded-xl bg-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
@@ -1411,7 +1411,7 @@ export default function LandingPage() {
             </div>
 
             {/* Stat 4 - Custom Projects */}
-            <div className="group relative p-4 sm:p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-orange-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-orange-500/20 min-w-[200px] flex-shrink-0 lg:min-w-0 lg:flex-shrink">
+            <div className="group relative p-4 sm:p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-orange-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-orange-500/20">
               <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               <div className="relative">
                 <div className="w-14 h-14 mb-4 rounded-xl bg-orange-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
