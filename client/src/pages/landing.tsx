@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { 
@@ -6,6 +6,7 @@ import {
   Globe, 
   ChevronDown, 
   ChevronRight,
+  ChevronLeft,
   Check,
   Menu,
   X,
@@ -60,8 +61,19 @@ export default function LandingPage() {
   const [generationOpen, setGenerationOpen] = useState(false);
   const [engineOpen, setEngineOpen] = useState(false);
   const [carouselIndex, setCarouselIndex] = useState(0);
+  const brandsScrollRef = useRef<HTMLDivElement>(null);
 
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
+  
+  const scrollBrands = (direction: 'left' | 'right') => {
+    if (brandsScrollRef.current) {
+      const scrollAmount = 300;
+      brandsScrollRef.current.scrollBy({
+        left: direction === 'left' ? -scrollAmount : scrollAmount,
+        behavior: 'smooth'
+      });
+    }
+  };
 
   // Auto-advance carousel
   useEffect(() => {
@@ -1743,6 +1755,104 @@ export default function LandingPage() {
             50% { left: 95%; }
           }
         `}</style>
+      </section>
+
+      {/* Browse Tuning Specs - Brands Section */}
+      <section className="relative py-16 bg-gradient-to-b from-gray-900 to-black overflow-hidden">
+        {/* Subtle background pattern */}
+        <div className="absolute inset-0 opacity-5">
+          <div className="absolute inset-0" style={{
+            backgroundImage: `radial-gradient(circle at 2px 2px, rgba(212, 175, 55, 0.3) 1px, transparent 0)`,
+            backgroundSize: '40px 40px',
+          }} />
+        </div>
+
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          {/* Section Header */}
+          <div className="text-center mb-10">
+            <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
+              Browse our{' '}
+              <span className="bg-gradient-to-r from-primary to-yellow-400 bg-clip-text text-transparent">
+                Tuning Specs
+              </span>
+            </h2>
+            <p className="text-gray-400">Select a brand to explore available tuning options</p>
+          </div>
+
+          {/* Brands Carousel */}
+          <div className="relative">
+            {/* Left Arrow */}
+            <button
+              onClick={() => scrollBrands('left')}
+              className="absolute left-0 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-black/80 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:border-primary/50 hover:text-primary transition-all duration-300 hover:scale-110 shadow-xl"
+            >
+              <ChevronLeft className="w-6 h-6" />
+            </button>
+
+            {/* Right Arrow */}
+            <button
+              onClick={() => scrollBrands('right')}
+              className="absolute right-0 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-black/80 backdrop-blur-sm border border-white/20 flex items-center justify-center text-white hover:border-primary/50 hover:text-primary transition-all duration-300 hover:scale-110 shadow-xl"
+            >
+              <ChevronRight className="w-6 h-6" />
+            </button>
+
+            {/* Gradient Fade Left */}
+            <div className="absolute left-12 top-0 bottom-0 w-20 bg-gradient-to-r from-gray-900 to-transparent z-10 pointer-events-none" />
+            
+            {/* Gradient Fade Right */}
+            <div className="absolute right-12 top-0 bottom-0 w-20 bg-gradient-to-l from-gray-900 to-transparent z-10 pointer-events-none" />
+
+            {/* Scrollable Container */}
+            <div
+              ref={brandsScrollRef}
+              className="flex gap-4 overflow-x-auto scrollbar-hide px-16 py-4"
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            >
+              {vehicleData?.makes?.map((make) => (
+                <Link
+                  key={make}
+                  href={`/tuning-specs/${encodeURIComponent(make)}`}
+                  className="group flex-shrink-0"
+                >
+                  <div className="relative w-28 h-28 sm:w-32 sm:h-32 rounded-2xl bg-white/95 backdrop-blur-sm border border-gray-200 hover:border-primary/50 flex items-center justify-center p-4 transition-all duration-500 hover:scale-110 hover:shadow-2xl hover:shadow-primary/20 overflow-hidden">
+                    {/* Hover glow */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+                    
+                    {/* Corner accent on hover */}
+                    <div className="absolute top-0 left-0 w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-primary to-transparent" />
+                      <div className="absolute top-0 left-0 h-full w-[2px] bg-gradient-to-b from-primary to-transparent" />
+                    </div>
+                    
+                    {/* Logo */}
+                    <img
+                      src={getCarLogoUrl(make)}
+                      alt={make}
+                      className="w-16 h-16 sm:w-20 sm:h-20 object-contain relative z-10 group-hover:scale-110 transition-transform duration-500"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        target.style.display = 'none';
+                        const parent = target.parentElement;
+                        if (parent) {
+                          const fallback = document.createElement('span');
+                          fallback.className = 'text-xl font-bold text-gray-700 relative z-10';
+                          fallback.textContent = make.substring(0, 3).toUpperCase();
+                          parent.appendChild(fallback);
+                        }
+                      }}
+                    />
+                  </div>
+                  
+                  {/* Brand name tooltip */}
+                  <div className="text-center mt-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <span className="text-xs font-medium text-primary">{make}</span>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
     </div>
   );
