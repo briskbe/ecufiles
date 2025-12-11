@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import heroImageUrl from "@assets/heroo_1765380346240.jpg";
+import engineersImageUrl from "@assets/her_1765452884879.png";
 import { useI18n, LANGUAGES, Language } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { getCarLogoUrl } from "@/lib/car-logos";
@@ -964,7 +965,7 @@ export default function LandingPage() {
                 {/* Image container */}
                 <div className="relative flex-1 min-h-[300px] rounded-xl overflow-hidden border border-white/10">
                   <img 
-                    src="/attached_assets/her_1765452884879.png"
+                    src={engineersImageUrl}
                     alt="In-house engineers working on tuning files"
                     className="absolute inset-0 w-full h-full object-cover"
                   />
