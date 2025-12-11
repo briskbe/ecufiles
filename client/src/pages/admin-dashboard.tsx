@@ -191,34 +191,47 @@ export default function AdminDashboard() {
     const to = dateRange.to || dateRange.from;
     const daysDiff = Math.ceil((to.getTime() - from.getTime()) / (1000 * 60 * 60 * 24)) + 1;
     
+    // Filter paid invoices for actual Mollie revenue
+    const paidInvoices = invoices.filter(inv => inv.status === 'paid');
+    
     for (let i = 0; i < daysDiff; i++) {
       const date = new Date(from);
       date.setDate(date.getDate() + i);
       const dateStr = date.toISOString().split('T')[0];
       const displayDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       
-      const dayRevenue = orders
-        .filter(o => o.status === 'completed' && o.completedAt)
-        .filter(o => {
-          const completedDate = new Date(o.completedAt!).toISOString().split('T')[0];
-          return completedDate === dateStr;
+      // Calculate revenue from paid invoices on this day
+      const dayRevenue = paidInvoices
+        .filter(inv => {
+          const invDate = new Date(inv.createdAt).toISOString().split('T')[0];
+          return invDate === dateStr;
         })
-        .reduce((sum, o) => sum + (o.creditsUsed * CREDIT_PRICE), 0);
+        .reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
       
       data.push({ date: displayDate, revenue: dayRevenue });
     }
     return data;
-  }, [orders, dateRange]);
+  }, [invoices, dateRange]);
+
+  const filteredPaidInvoices = useMemo(() => {
+    const paidInvoices = invoices.filter(inv => inv.status === 'paid');
+    if (!normalizedDateRange) return paidInvoices;
+    return paidInvoices.filter(inv => {
+      const invDate = new Date(inv.createdAt);
+      return invDate >= normalizedDateRange.from && invDate <= normalizedDateRange.to;
+    });
+  }, [invoices, normalizedDateRange]);
 
   const periodStats = useMemo(() => {
     const totalOrders = filteredOrders.length;
     const pendingOrders = filteredOrders.filter(o => o.status === 'pending').length;
     const processingOrders = filteredOrders.filter(o => o.status === 'processing').length;
     const completedOrders = filteredCompletedOrders.length;
-    const totalRevenue = filteredCompletedOrders.reduce((sum, o) => sum + (o.creditsUsed * CREDIT_PRICE), 0);
+    // Calculate total revenue from actual paid Mollie invoices
+    const totalRevenue = filteredPaidInvoices.reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
     
     return { totalOrders, pendingOrders, processingOrders, completedOrders, totalRevenue };
-  }, [filteredOrders, filteredCompletedOrders]);
+  }, [filteredOrders, filteredCompletedOrders, filteredPaidInvoices]);
 
   const latestCompletedOrders = useMemo(() => {
     return filteredCompletedOrders
