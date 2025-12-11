@@ -280,10 +280,59 @@ export async function registerRoutes(
       
       const data = await response.json();
       
+      // Parse VIES address into structured fields
+      let parsedAddress: {
+        street?: string;
+        houseNumber?: string;
+        postalCode?: string;
+        city?: string;
+      } = {};
+      
+      if (data.address && typeof data.address === 'string') {
+        const lines = data.address.split('\n').map((l: string) => l.trim()).filter((l: string) => l.length > 0);
+        
+        if (lines.length > 0) {
+          // Last line usually contains postal code and city
+          const lastLine = lines[lines.length - 1];
+          
+          // Match postal code patterns (with optional country prefix like B-, D-, etc.)
+          const postalMatch = lastLine.match(/^([A-Z]{1,2}[\s-]?)?(\d{4,5})\s+(.+)$/i);
+          if (postalMatch) {
+            parsedAddress.postalCode = postalMatch[2];
+            parsedAddress.city = postalMatch[3].replace(/\s*\([^)]*\)\s*$/, '').trim(); // Remove province in parentheses
+          } else {
+            // Try alternative format: city first, then postal
+            const altMatch = lastLine.match(/^(.+?)\s+(\d{4,5})$/);
+            if (altMatch) {
+              parsedAddress.city = altMatch[1].trim();
+              parsedAddress.postalCode = altMatch[2];
+            } else {
+              // Just use the last line as city
+              parsedAddress.city = lastLine;
+            }
+          }
+          
+          // First line(s) are street address
+          if (lines.length > 1) {
+            const streetLine = lines.slice(0, -1).join(' ');
+            
+            // Try to extract house number from end of street
+            const houseMatch = streetLine.match(/^(.+?)\s+(\d+[A-Za-z]?(?:[\s\/\-]+\d*[A-Za-z]*)?)$/);
+            if (houseMatch) {
+              parsedAddress.street = houseMatch[1].trim();
+              parsedAddress.houseNumber = houseMatch[2].trim();
+            } else {
+              parsedAddress.street = streetLine;
+            }
+          }
+        }
+      }
+      
       res.json({
         valid: data.isValid === true,
         name: data.name || null,
         address: data.address || null,
+        parsedAddress,
         countryCode: countryCode,
         vatNumber: vatNum,
         requestDate: data.requestDate || new Date().toISOString()

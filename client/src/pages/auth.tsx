@@ -279,9 +279,34 @@ export default function AuthPage() {
       setVatIsNonEU(data.nonEU || false);
       setVatError(data.valid ? null : (data.error || t("vatInvalid")));
       
-      // Auto-fill company name from VIES data (only for EU VAT)
-      if (data.valid && data.name && !data.nonEU) {
-        setCompanyName(data.name);
+      // Auto-fill company data from VIES (only for EU VAT)
+      if (data.valid && !data.nonEU) {
+        if (data.name) {
+          setCompanyName(data.name);
+        }
+        // Auto-fill address fields from parsed VIES address
+        if (data.parsedAddress) {
+          if (data.parsedAddress.street) {
+            setStreet(data.parsedAddress.street);
+            setStreetHasNumber(false);
+          }
+          if (data.parsedAddress.houseNumber) {
+            setHouseNumber(data.parsedAddress.houseNumber);
+          }
+          if (data.parsedAddress.postalCode) {
+            setPostalCode(data.parsedAddress.postalCode);
+          }
+          if (data.parsedAddress.city) {
+            setCity(data.parsedAddress.city);
+          }
+        }
+        // Set country from VAT country code
+        if (data.countryCode) {
+          const countryMatch = COUNTRIES.find(c => c.code === data.countryCode);
+          if (countryMatch) {
+            setCountry(countryMatch.name);
+          }
+        }
       }
     } catch (error) {
       setVatError(t("vatValidationError") || "Validation service unavailable");
