@@ -707,7 +707,7 @@ function CompanyInfoCard() {
 
           <div className="space-y-4">
             <div className="p-4 rounded-lg bg-muted/40 border border-border text-center space-y-3">
-              <div className="flex justify-center mb-1">
+              <div className="flex justify-center pt-2 pb-3">
                 <img src="/logo-email.png" alt="HP Chiptuningfiles" className="h-6 w-auto opacity-90" />
               </div>
               <div className="flex items-center justify-center gap-2 text-primary">
