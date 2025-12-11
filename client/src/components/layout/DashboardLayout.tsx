@@ -715,11 +715,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           </div>
         </header>
 
-        <ScrollArea className="flex-1 bg-background">
+        <div className="flex-1 bg-background overflow-auto">
           <div className={`p-4 md:p-6 lg:p-8 space-y-6 md:space-y-8 pb-20 ${isAdminRoute ? "" : "max-w-7xl mx-auto"}`}>
             {children}
           </div>
-        </ScrollArea>
+        </div>
       </main>
       
       {!user?.isAdmin && <WhatsAppButton />}
