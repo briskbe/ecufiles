@@ -1366,14 +1366,11 @@ export default function LandingPage() {
           {/* Stats Grid */}
           <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6">
             {/* Stat 1 - Files Per Day */}
-            <div 
-              className="group relative p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-primary/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20"
-              style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '0.1s', opacity: 0 }}
-            >
+            <div className="group relative p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-primary/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/20">
               <div className="absolute inset-0 bg-gradient-to-br from-primary/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               <div className="relative">
                 <div className="w-14 h-14 mb-4 rounded-xl bg-primary/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <svg className="w-7 h-7 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ animation: 'pulse 2s ease-in-out infinite' }}>
+                  <svg className="w-7 h-7 text-primary animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
                 </div>
@@ -1384,14 +1381,11 @@ export default function LandingPage() {
             </div>
 
             {/* Stat 2 - Engineers */}
-            <div 
-              className="group relative p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-blue-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-500/20"
-              style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '0.2s', opacity: 0 }}
-            >
+            <div className="group relative p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-blue-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-blue-500/20">
               <div className="absolute inset-0 bg-gradient-to-br from-blue-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               <div className="relative">
                 <div className="w-14 h-14 mb-4 rounded-xl bg-blue-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <svg className="w-7 h-7 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ animation: 'pulse 2s ease-in-out infinite 0.5s' }}>
+                  <svg className="w-7 h-7 text-blue-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                   </svg>
                 </div>
@@ -1402,14 +1396,11 @@ export default function LandingPage() {
             </div>
 
             {/* Stat 3 - Years Experience */}
-            <div 
-              className="group relative p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-emerald-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-emerald-500/20"
-              style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '0.3s', opacity: 0 }}
-            >
+            <div className="group relative p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-emerald-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-emerald-500/20">
               <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               <div className="relative">
                 <div className="w-14 h-14 mb-4 rounded-xl bg-emerald-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <svg className="w-7 h-7 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ animation: 'pulse 2s ease-in-out infinite 1s' }}>
+                  <svg className="w-7 h-7 text-emerald-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
@@ -1420,14 +1411,11 @@ export default function LandingPage() {
             </div>
 
             {/* Stat 4 - Custom Projects */}
-            <div 
-              className="group relative p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-orange-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-orange-500/20"
-              style={{ animation: 'fadeInUp 0.6s ease-out forwards', animationDelay: '0.4s', opacity: 0 }}
-            >
+            <div className="group relative p-6 rounded-2xl bg-black/40 backdrop-blur-md border border-white/10 hover:border-orange-500/50 transition-all duration-500 hover:scale-[1.02] hover:shadow-lg hover:shadow-orange-500/20">
               <div className="absolute inset-0 bg-gradient-to-br from-orange-500/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               <div className="relative">
                 <div className="w-14 h-14 mb-4 rounded-xl bg-orange-500/20 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                  <svg className="w-7 h-7 text-orange-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" style={{ animation: 'pulse 2s ease-in-out infinite 1.5s' }}>
+                  <svg className="w-7 h-7 text-orange-400 animate-pulse" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                   </svg>
                 </div>
