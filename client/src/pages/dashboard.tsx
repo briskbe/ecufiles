@@ -77,6 +77,7 @@ export default function Dashboard() {
     openTickets: 0
   });
   const [pendingFiles, setPendingFiles] = useState<FileOrder[]>([]);
+  const [recentlyCompletedIds, setRecentlyCompletedIds] = useState<Set<number>>(new Set());
 
   const fetchData = useCallback(async () => {
     try {
@@ -117,9 +118,21 @@ export default function Dashboard() {
     }
   }, []);
 
-  const handleOrderUpdate = useCallback((update: { type: string }) => {
+  const handleOrderUpdate = useCallback((update: { type: string; orderId?: number }) => {
     fetchData();
-    if (update.type === "order_completed") {
+    if (update.type === "order_completed" && update.orderId) {
+      // Add to recently completed set
+      setRecentlyCompletedIds(prev => new Set([...prev, update.orderId!]));
+      
+      // Remove from set after 30 seconds
+      setTimeout(() => {
+        setRecentlyCompletedIds(prev => {
+          const newSet = new Set(prev);
+          newSet.delete(update.orderId!);
+          return newSet;
+        });
+      }, 30000);
+      
       import("canvas-confetti").then((confetti) => {
         confetti.default({
           particleCount: 100,
@@ -371,26 +384,25 @@ export default function Dashboard() {
               <div className="space-y-3">
                 {recentFiles.map((file) => {
                   const isCompleted = file.status === "completed";
-                  const isRecentlyCompleted = isCompleted && file.updatedAt && 
-                    (new Date().getTime() - new Date(file.updatedAt).getTime()) < 24 * 60 * 60 * 1000;
+                  const isNewlyCompleted = recentlyCompletedIds.has(file.id);
                   
                   return (
                   <Link key={file.id} href={`/files/${file.id}`} className="block">
                     <div 
                       className={`flex flex-col sm:flex-row sm:items-center justify-between p-3 md:p-4 rounded-lg transition-all duration-300 gap-3 cursor-pointer ${
-                        isCompleted 
-                          ? 'bg-green-500/10 border-2 border-green-500/40 hover:border-green-500/60 hover:bg-green-500/15 shadow-[0_0_15px_rgba(34,197,94,0.2)]' 
+                        isNewlyCompleted 
+                          ? 'bg-green-500/10 border-2 border-green-500/40 hover:border-green-500/60 hover:bg-green-500/15 shadow-[0_0_15px_rgba(34,197,94,0.2)] animate-pulse-subtle' 
                           : 'bg-muted/40 hover:bg-muted/60 border border-transparent hover:border-border'
-                      } ${isRecentlyCompleted ? 'animate-pulse-subtle' : ''}`} 
+                      }`} 
                       data-testid={`file-row-${file.id}`}
                     >
                       <div className="flex items-center gap-3 md:gap-4 min-w-0">
                         <div className={`h-10 w-10 rounded-lg flex items-center justify-center shrink-0 overflow-hidden ${
-                          isCompleted 
+                          isNewlyCompleted 
                             ? 'bg-green-500/20 border-2 border-green-500/50' 
                             : 'bg-background border border-border'
                         }`}>
-                          {isCompleted ? (
+                          {isNewlyCompleted ? (
                             <CheckCircle2 className="w-6 h-6 text-green-500" />
                           ) : (
                             <img 
@@ -407,10 +419,10 @@ export default function Dashboard() {
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <p className={`font-medium text-sm truncate ${isCompleted ? 'text-green-400' : ''}`}>
+                            <p className={`font-medium text-sm truncate ${isNewlyCompleted ? 'text-green-400' : ''}`}>
                               {file.vehicleMake} {file.vehicleModel} {resolveStage(file.tuningStage)}
                             </p>
-                            {isRecentlyCompleted && (
+                            {isNewlyCompleted && (
                               <Badge className="bg-green-500 text-white text-[10px] px-1.5 py-0 h-4 animate-bounce">
                                 {t("readyToDownload") || "READY!"}
                               </Badge>
@@ -427,7 +439,7 @@ export default function Dashboard() {
                           </Button>
                           {isCompleted && file.modifiedFileUrl && (
                             <a href={`/api/files/${file.id}/download`} onClick={(e) => e.stopPropagation()}>
-                              <Button size="icon" variant="default" className="h-8 w-8 bg-green-500 hover:bg-green-600" data-testid={`button-download-${file.id}`}>
+                              <Button size="icon" variant="ghost" className="h-8 w-8" data-testid={`button-download-${file.id}`}>
                                 <Download className="h-4 w-4" />
                               </Button>
                             </a>
