@@ -686,7 +686,7 @@ function CompanyInfoCard() {
                 <Clock className="h-7 w-7" />
               </div>
               <p className="text-sm text-muted-foreground mb-1">{t("currentTime") || "The current time is"} {timeString}</p>
-              <Badge className={isOpen ? "bg-green-500 hover:bg-green-600" : "bg-red-500 hover:bg-red-600"}>
+              <Badge className={isOpen ? "bg-green-500 hover:bg-green-600" : "bg-rose-500/80 hover:bg-rose-500/90 text-white/90"}>
                 {isOpen ? (t("currentlyOpen") || "Currently open") : (t("currentlyClosed") || "Currently closed")}
               </Badge>
             </div>
