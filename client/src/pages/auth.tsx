@@ -244,6 +244,49 @@ export default function AuthPage() {
   const [countryOpen, setCountryOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  // VAT validation state
+  const [vatValidating, setVatValidating] = useState(false);
+  const [vatValid, setVatValid] = useState<boolean | null>(null);
+  const [vatCompanyName, setVatCompanyName] = useState<string | null>(null);
+  const [vatError, setVatError] = useState<string | null>(null);
+
+  // Validate VAT number using VIES
+  const validateVat = async (vat: string) => {
+    if (vat.length < 4) {
+      setVatValid(null);
+      setVatCompanyName(null);
+      setVatError(null);
+      return;
+    }
+    
+    setVatValidating(true);
+    setVatError(null);
+    
+    try {
+      const response = await fetch('/api/validate-vat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vatNumber: vat }),
+      });
+      
+      const data = await response.json();
+      
+      setVatValid(data.valid);
+      setVatCompanyName(data.name || null);
+      setVatError(data.valid ? null : (data.error || t("vatInvalid")));
+      
+      // Auto-fill company name if valid and empty
+      if (data.valid && data.name && !companyName) {
+        setCompanyName(data.name);
+      }
+    } catch (error) {
+      setVatError(t("vatValidationError") || "Validation service unavailable");
+      setVatValid(null);
+    } finally {
+      setVatValidating(false);
+    }
+  };
+
   // Password validation
   const hasNumber = /\d/.test(password);
   const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
@@ -251,7 +294,7 @@ export default function AuthPage() {
   const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
   const isPasswordValid = hasNumber && hasSpecialChar && hasUppercase;
   const isCountrySelected = country.length > 0;
-  const isCompanyValid = customerType === "private" || (customerType === "business" && companyName.length > 0 && vatNumber.length > 0);
+  const isCompanyValid = customerType === "private" || (customerType === "business" && companyName.length > 0 && vatNumber.length > 0 && vatValid === true);
   const isFormValid = isPasswordValid && passwordsMatch && isCountrySelected && isCompanyValid;
 
   if (authLoading) {
@@ -447,16 +490,51 @@ export default function AuthPage() {
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="vatNumber">{t("vatNumber")} *</Label>
-                      <Input 
-                        id="vatNumber" 
-                        type="text" 
-                        placeholder="DE123456789" 
-                        required
-                        className="bg-muted/50"
-                        value={vatNumber}
-                        onChange={(e) => setVatNumber(e.target.value.replace(/[\s.,]/g, ''))}
-                        data-testid="input-vat-number"
-                      />
+                      <div className="relative">
+                        <Input 
+                          id="vatNumber" 
+                          type="text" 
+                          placeholder="BE0123456789" 
+                          required
+                          className={cn(
+                            "bg-muted/50 pr-10",
+                            vatValid === true && "border-green-500 focus-visible:ring-green-500",
+                            vatValid === false && "border-red-500 focus-visible:ring-red-500"
+                          )}
+                          value={vatNumber}
+                          onChange={(e) => {
+                            const newVat = e.target.value.replace(/[\s.,]/g, '').toUpperCase();
+                            setVatNumber(newVat);
+                            setVatValid(null);
+                            setVatCompanyName(null);
+                          }}
+                          onBlur={() => vatNumber.length >= 4 && validateVat(vatNumber)}
+                          data-testid="input-vat-number"
+                        />
+                        <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                          {vatValidating && (
+                            <div className="animate-spin rounded-full h-4 w-4 border-2 border-primary border-t-transparent" />
+                          )}
+                          {!vatValidating && vatValid === true && (
+                            <Check className="h-4 w-4 text-green-500" />
+                          )}
+                          {!vatValidating && vatValid === false && (
+                            <X className="h-4 w-4 text-red-500" />
+                          )}
+                        </div>
+                      </div>
+                      {vatValid === true && vatCompanyName && (
+                        <p className="text-xs text-green-500 flex items-center gap-1">
+                          <Check className="h-3 w-3" />
+                          {t("vatVerified") || "VAT verified"}: {vatCompanyName}
+                        </p>
+                      )}
+                      {vatValid === false && vatError && (
+                        <p className="text-xs text-red-500">{vatError}</p>
+                      )}
+                      <p className="text-xs text-muted-foreground">
+                        {t("vatHelp") || "Enter your VAT number including country code (e.g., BE0123456789)"}
+                      </p>
                     </div>
                   </>
                 )}

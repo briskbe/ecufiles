@@ -240,6 +240,59 @@ export async function registerRoutes(
     }
   });
 
+  // VIES VAT number validation endpoint
+  app.post("/api/validate-vat", async (req, res) => {
+    try {
+      const { vatNumber } = req.body;
+      
+      if (!vatNumber || typeof vatNumber !== "string" || vatNumber.length < 4) {
+        return res.status(400).json({ valid: false, error: "Invalid VAT number format" });
+      }
+      
+      // Extract country code (first 2 characters) and VAT number
+      const countryCode = vatNumber.substring(0, 2).toUpperCase();
+      const vatNum = vatNumber.substring(2).replace(/\s/g, '');
+      
+      // EU country codes
+      const euCountries = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'EL', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
+      
+      if (!euCountries.includes(countryCode)) {
+        return res.json({ valid: false, error: "Not an EU country code" });
+      }
+      
+      // Use Greece code 'EL' for VIES (not 'GR')
+      const viesCountryCode = countryCode === 'GR' ? 'EL' : countryCode;
+      
+      // Call the EU VIES REST API
+      const viesUrl = `https://ec.europa.eu/taxation_customs/vies/rest-api/ms/${viesCountryCode}/vat/${vatNum}`;
+      
+      const response = await fetch(viesUrl, {
+        method: 'GET',
+        headers: {
+          'Accept': 'application/json',
+        },
+      });
+      
+      if (!response.ok) {
+        return res.json({ valid: false, error: "VIES service unavailable" });
+      }
+      
+      const data = await response.json();
+      
+      res.json({
+        valid: data.isValid === true,
+        name: data.name || null,
+        address: data.address || null,
+        countryCode: countryCode,
+        vatNumber: vatNum,
+        requestDate: data.requestDate || new Date().toISOString()
+      });
+    } catch (error: any) {
+      console.error("[VIES] Validation error:", error);
+      res.json({ valid: false, error: "Validation service error" });
+    }
+  });
+
   app.post("/api/auth/register", async (req, res) => {
     try {
       const validatedData = insertCompanySchema.parse(req.body);
