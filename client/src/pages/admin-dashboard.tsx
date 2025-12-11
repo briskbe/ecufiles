@@ -697,7 +697,7 @@ export default function AdminDashboard() {
                     <div className="space-y-4">
                       {newCustomers.slice(0, 5).map(company => (
                         <Link key={company.id} href={`/admin/companies/${company.id}`} className="block mb-3 last:mb-0">
-                          <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card hover:bg-card/80 transition-all duration-150 cursor-pointer">
+                          <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card/95 hover:bg-muted/80 transition-colors duration-100 cursor-pointer">
                             <div className="flex-1 min-w-0">
                               <p className="font-medium truncate">{company.name}</p>
                               <p className="text-xs text-muted-foreground">{company.email} · #{company.id}</p>
@@ -743,7 +743,7 @@ export default function AdminDashboard() {
                       const statusKey = `ticketStatus${ticket.status.charAt(0).toUpperCase() + ticket.status.slice(1)}` as any;
                       return (
                         <Link key={ticket.id} href={`/admin/tickets/${ticket.id}`} className="block mb-3 last:mb-0">
-                          <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card hover:bg-card/80 transition-all duration-150 cursor-pointer">
+                          <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card/95 hover:bg-muted/80 transition-colors duration-100 cursor-pointer">
                             <div className="flex-1 min-w-0">
                               <p className="font-medium truncate">{ticket.subject}</p>
                               <p className="text-xs text-muted-foreground">{ticketCompany?.name || 'Unknown'} · #{ticket.id}</p>
