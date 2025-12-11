@@ -1709,18 +1709,25 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* CTA Button */}
-          <div className="mt-16 text-center">
+          {/* CTA Buttons */}
+          <div className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-4">
             <a
-              href="/auth"
-              className="group relative inline-flex items-center gap-3 px-10 py-5 rounded-2xl bg-gradient-to-r from-primary to-yellow-600 text-black font-bold text-lg overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-primary/40"
+              href="/credits"
+              className="group relative inline-flex items-center justify-center gap-3 px-10 py-5 rounded-2xl bg-gradient-to-r from-orange-500 to-yellow-500 text-black font-bold text-lg overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-2xl hover:shadow-orange-500/40 min-w-[220px]"
             >
-              <span className="relative z-10">Start Your Free Account</span>
-              <svg className="w-6 h-6 relative z-10 group-hover:translate-x-2 transition-transform duration-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-              </svg>
+              <span className="relative z-10">Buy Tuning Credits</span>
               {/* Shine effect */}
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+              {/* Glow effect */}
+              <div className="absolute -inset-1 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-2xl blur-lg opacity-50 group-hover:opacity-75 transition-opacity duration-500 -z-10" />
+            </a>
+            <a
+              href="/auth"
+              className="group relative inline-flex items-center justify-center gap-3 px-10 py-5 rounded-2xl bg-black/60 backdrop-blur-xl border-2 border-white/30 text-white font-bold text-lg overflow-hidden transition-all duration-500 hover:scale-105 hover:border-white/60 hover:shadow-2xl hover:shadow-white/10 min-w-[220px]"
+            >
+              <span className="relative z-10">Register</span>
+              {/* Shine effect */}
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
             </a>
           </div>
         </div>
