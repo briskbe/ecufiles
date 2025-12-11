@@ -258,10 +258,10 @@ export default function AdminDashboard() {
 
   const getOrderTypeBadgeColor = (type: OrderType): string => {
     switch (type) {
-      case 'file_order': return 'bg-blue-600 hover:bg-blue-700';
-      case 'subscription': return 'bg-purple-600 hover:bg-purple-700';
-      case 'iframe': return 'bg-green-600 hover:bg-green-700';
-      case 'credits': return 'bg-orange-600 hover:bg-orange-700';
+      case 'file_order': return 'bg-orange-500/20 text-orange-400 border border-orange-500/30';
+      case 'subscription': return 'bg-purple-500/20 text-purple-400 border border-purple-500/30';
+      case 'iframe': return 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
+      case 'credits': return 'bg-blue-500/20 text-blue-400 border border-blue-500/30';
     }
   };
 
