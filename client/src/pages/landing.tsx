@@ -105,10 +105,10 @@ export default function LandingPage() {
   ];
 
   const featureBadges = [
-    { icon: <Check className="h-4 w-4" />, text: t("landingFeature1") },
-    { icon: <Check className="h-4 w-4" />, text: t("landingFeature2") },
-    { icon: <Check className="h-4 w-4" />, text: t("landingFeature3") },
-    { icon: <Check className="h-4 w-4" />, text: t("landingFeature4") },
+    { icon: <Check className="h-5 w-5" />, text: t("landingFeature1") },
+    { icon: <Check className="h-5 w-5" />, text: t("landingFeature2") },
+    { icon: <Check className="h-5 w-5" />, text: t("landingFeature3") },
+    { icon: <Check className="h-5 w-5" />, text: t("landingFeature4") },
   ];
 
   return (
@@ -690,24 +690,42 @@ export default function LandingPage() {
           </div>
         </div>
 
-        {/* Feature Badges */}
-        <div className="absolute bottom-0 left-0 right-0 bg-black/60 backdrop-blur-sm border-t border-white/10">
+        {/* Feature Badges - Enhanced USP Section */}
+        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-r from-black/80 via-black/70 to-black/80 backdrop-blur-md border-t border-primary/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center lg:justify-between gap-3 sm:gap-4 py-5 sm:py-4">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center lg:justify-between gap-4 sm:gap-6 py-6 sm:py-5">
               {featureBadges.map((badge, index) => (
                 <div 
                   key={index} 
-                  className="flex items-center gap-2 text-[16px] sm:text-sm text-gray-300"
+                  className="group flex items-center gap-3 px-4 py-2.5 rounded-xl bg-gradient-to-r from-white/5 to-white/[0.02] border border-white/10 hover:border-primary/40 hover:bg-white/10 transition-all duration-300 hover:scale-105 hover:shadow-lg hover:shadow-primary/10"
+                  style={{
+                    animation: `fadeSlideUp 0.6s ease-out ${index * 0.1}s both`,
+                  }}
                   data-testid={`badge-feature-${index}`}
                 >
-                  <span className="flex items-center justify-center h-5 w-5 sm:h-5 sm:w-5 rounded-full bg-green-500/20 text-green-400">
+                  <span className="relative flex items-center justify-center h-8 w-8 rounded-full bg-gradient-to-br from-green-500/30 to-green-600/20 text-green-400 group-hover:from-green-500/50 group-hover:to-green-600/30 transition-all duration-300 shadow-lg shadow-green-500/20">
+                    <span className="absolute inset-0 rounded-full bg-green-500/20 animate-ping opacity-0 group-hover:opacity-50" style={{ animationDuration: '2s' }} />
                     {badge.icon}
                   </span>
-                  <span>{badge.text}</span>
+                  <span className="text-base sm:text-lg font-medium text-gray-200 group-hover:text-white transition-colors duration-300">{badge.text}</span>
                 </div>
               ))}
             </div>
           </div>
+          
+          {/* Add keyframe animation */}
+          <style>{`
+            @keyframes fadeSlideUp {
+              from {
+                opacity: 0;
+                transform: translateY(10px);
+              }
+              to {
+                opacity: 1;
+                transform: translateY(0);
+              }
+            }
+          `}</style>
         </div>
       </section>
 
