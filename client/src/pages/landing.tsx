@@ -749,14 +749,82 @@ export default function LandingPage() {
                     alt="Professional ECU tuning"
                     className="absolute inset-0 w-full h-full object-cover"
                   />
+                  
+                  {/* Grid pattern overlay */}
+                  <div 
+                    className="absolute inset-0 opacity-20"
+                    style={{
+                      backgroundImage: 'linear-gradient(rgba(245,158,11,0.3) 1px, transparent 1px), linear-gradient(90deg, rgba(245,158,11,0.3) 1px, transparent 1px)',
+                      backgroundSize: '30px 30px'
+                    }}
+                  />
+                  
+                  {/* Animated scan line */}
+                  <div className="absolute inset-0 overflow-hidden">
+                    <div 
+                      className="absolute left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary to-transparent opacity-60"
+                      style={{
+                        animation: 'scanline 3s ease-in-out infinite',
+                      }}
+                    />
+                  </div>
+                  
+                  {/* Floating particles */}
+                  <div className="absolute inset-0 overflow-hidden">
+                    {[...Array(8)].map((_, i) => (
+                      <div
+                        key={i}
+                        className="absolute rounded-full bg-primary/60"
+                        style={{
+                          width: `${3 + (i % 3) * 2}px`,
+                          height: `${3 + (i % 3) * 2}px`,
+                          left: `${10 + i * 12}%`,
+                          top: `${20 + (i % 4) * 20}%`,
+                          animation: `float ${3 + i * 0.5}s ease-in-out infinite`,
+                          animationDelay: `${i * 0.3}s`,
+                        }}
+                      />
+                    ))}
+                  </div>
+                  
+                  {/* Corner tech accents */}
+                  <div className="absolute top-3 left-3 w-8 h-8 border-l-2 border-t-2 border-primary/50 rounded-tl-lg" />
+                  <div className="absolute top-3 right-3 w-8 h-8 border-r-2 border-t-2 border-primary/50 rounded-tr-lg" />
+                  <div className="absolute bottom-3 left-3 w-8 h-8 border-l-2 border-b-2 border-orange-500/40 rounded-bl-lg" />
+                  <div className="absolute bottom-3 right-3 w-8 h-8 border-r-2 border-b-2 border-orange-500/40 rounded-br-lg" />
+                  
+                  {/* Data points */}
+                  <div className="absolute top-4 right-4 flex flex-col gap-1 items-end">
+                    <div className="flex items-center gap-2">
+                      <span className="text-[10px] text-primary/70 font-mono">ECU.READY</span>
+                      <div className="w-2 h-2 rounded-full bg-green-400 animate-pulse" />
+                    </div>
+                  </div>
+                  
                   {/* Gradient overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/20" />
                   
                   {/* Logo overlay */}
                   <div className="absolute bottom-4 left-4 flex items-center gap-2">
                     <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" />
                   </div>
                 </div>
+                
+                {/* CSS Keyframes */}
+                <style>{`
+                  @keyframes scanline {
+                    0%, 100% { top: 0%; opacity: 0; }
+                    10% { opacity: 0.6; }
+                    50% { top: 100%; opacity: 0.6; }
+                    60% { opacity: 0; }
+                  }
+                  @keyframes float {
+                    0%, 100% { transform: translateY(0) translateX(0); opacity: 0.6; }
+                    25% { transform: translateY(-10px) translateX(5px); opacity: 1; }
+                    50% { transform: translateY(-5px) translateX(-5px); opacity: 0.8; }
+                    75% { transform: translateY(-15px) translateX(3px); opacity: 1; }
+                  }
+                `}</style>
                 
                 {/* Accent line */}
                 <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3/4 h-1 bg-gradient-to-r from-transparent via-primary to-transparent rounded-full" />
