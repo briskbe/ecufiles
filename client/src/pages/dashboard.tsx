@@ -369,43 +369,43 @@ export default function Dashboard() {
             ) : (
               <div className="space-y-3">
                 {recentFiles.map((file) => (
-                  <div key={file.id} className="flex flex-col sm:flex-row sm:items-center justify-between p-3 md:p-4 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors border border-transparent hover:border-border gap-3" data-testid={`file-row-${file.id}`}>
-                    <div className="flex items-center gap-3 md:gap-4 min-w-0">
-                      <div className="h-10 w-10 rounded-lg bg-background flex items-center justify-center border border-border shrink-0 overflow-hidden">
-                        <img 
-                          src={getCarLogoUrl(file.vehicleMake)} 
-                          alt={file.vehicleMake}
-                          className="w-7 h-7 object-contain"
-                          onError={(e) => {
-                            const target = e.target as HTMLImageElement;
-                            target.style.display = 'none';
-                            target.parentElement!.innerHTML = `<span class="font-bold text-xs text-muted-foreground">${file.vehicleMake.slice(0, 3).toUpperCase()}</span>`;
-                          }}
-                        />
+                  <Link key={file.id} href={`/files/${file.id}`} className="block">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between p-3 md:p-4 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors duration-100 border border-transparent hover:border-border gap-3 cursor-pointer" data-testid={`file-row-${file.id}`}>
+                      <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                        <div className="h-10 w-10 rounded-lg bg-background flex items-center justify-center border border-border shrink-0 overflow-hidden">
+                          <img 
+                            src={getCarLogoUrl(file.vehicleMake)} 
+                            alt={file.vehicleMake}
+                            className="w-7 h-7 object-contain"
+                            onError={(e) => {
+                              const target = e.target as HTMLImageElement;
+                              target.style.display = 'none';
+                              target.parentElement!.innerHTML = `<span class="font-bold text-xs text-muted-foreground">${file.vehicleMake.slice(0, 3).toUpperCase()}</span>`;
+                            }}
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="font-medium text-sm truncate">{file.vehicleMake} {file.vehicleModel} {resolveStage(file.tuningStage)}</p>
+                          <p className="text-xs text-muted-foreground">{t("orderNumber")} #{file.id} • {formatTimeAgo(file.createdAt)}</p>
+                        </div>
                       </div>
-                      <div className="min-w-0">
-                        <p className="font-medium text-sm truncate">{file.vehicleMake} {file.vehicleModel} {resolveStage(file.tuningStage)}</p>
-                        <p className="text-xs text-muted-foreground">{t("orderNumber")} #{file.id} • {formatTimeAgo(file.createdAt)}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center gap-2 sm:gap-4 justify-between sm:justify-end">
-                      {getStatusBadge(file.status)}
-                      <div className="flex items-center gap-1">
-                        <Link href={`/files/${file.id}`}>
+                      <div className="flex items-center gap-2 sm:gap-4 justify-between sm:justify-end">
+                        {getStatusBadge(file.status)}
+                        <div className="flex items-center gap-1">
                           <Button size="icon" variant="ghost" className="h-8 w-8" data-testid={`button-view-${file.id}`}>
                             <Eye className="h-4 w-4" />
                           </Button>
-                        </Link>
-                        {file.status === "completed" && file.modifiedFileUrl && (
-                          <a href={`/api/files/${file.id}/download`}>
-                            <Button size="icon" variant="ghost" className="h-8 w-8" data-testid={`button-download-${file.id}`}>
-                              <Download className="h-4 w-4" />
-                            </Button>
-                          </a>
-                        )}
+                          {file.status === "completed" && file.modifiedFileUrl && (
+                            <a href={`/api/files/${file.id}/download`} onClick={(e) => e.stopPropagation()}>
+                              <Button size="icon" variant="ghost" className="h-8 w-8" data-testid={`button-download-${file.id}`}>
+                                <Download className="h-4 w-4" />
+                              </Button>
+                            </a>
+                          )}
+                        </div>
                       </div>
                     </div>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}
