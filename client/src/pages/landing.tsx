@@ -704,7 +704,7 @@ export default function LandingPage() {
         </div>
 
         {/* Feature Badges - Enhanced USP Section */}
-        <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-r from-black/80 via-black/70 to-black/80 backdrop-blur-md border-t border-primary/20">
+        <div className="relative sm:absolute sm:bottom-0 sm:left-0 sm:right-0 mt-8 sm:mt-0 bg-gradient-to-r from-black/80 via-black/70 to-black/80 backdrop-blur-md border-t border-primary/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center lg:justify-between gap-4 sm:gap-6 py-6 sm:py-5">
               {featureBadges.map((badge, index) => (
