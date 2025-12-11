@@ -537,19 +537,60 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
           {!isAdmin && (
             <div className="p-4 border-t border-sidebar-border">
-              <div className="bg-sidebar-accent/50 rounded-lg p-4 mb-4">
-                <p className="text-xs text-sidebar-foreground/60 mb-1">{t("yourBalance")}</p>
-                <div className="flex items-end justify-between">
-                  <span className="text-2xl font-mono font-bold text-primary" data-testid="text-credit-balance">
-                    {user?.creditBalance || 0}
-                  </span>
-                  <span className="text-xs text-sidebar-foreground/60 mb-1">{t("credits").toUpperCase()}</span>
+              <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-primary/20 via-primary/10 to-amber-500/20 p-[1px] group">
+                <div className="absolute inset-0 bg-gradient-to-r from-primary/0 via-primary/50 to-primary/0 opacity-0 group-hover:opacity-100 blur-xl transition-opacity duration-700" />
+                <div className="absolute inset-0 overflow-hidden">
+                  <div className="absolute -top-1/2 -left-1/2 w-full h-full bg-gradient-to-br from-primary/30 to-transparent rounded-full animate-pulse" style={{ animationDuration: '3s' }} />
+                  <div className="absolute -bottom-1/2 -right-1/2 w-full h-full bg-gradient-to-tl from-amber-500/30 to-transparent rounded-full animate-pulse" style={{ animationDuration: '4s', animationDelay: '1s' }} />
                 </div>
-                <Link href="/credits">
-                  <Button size="sm" variant="secondary" className="w-full mt-3 h-7 text-xs" data-testid="button-topup">{t("topUp")}</Button>
-                </Link>
+                <div className="relative bg-sidebar/95 backdrop-blur-xl rounded-xl p-4">
+                  <div className="absolute top-0 right-0 w-20 h-20 bg-primary/10 rounded-full blur-2xl" />
+                  <div className="absolute bottom-0 left-0 w-16 h-16 bg-amber-500/10 rounded-full blur-xl" />
+                  
+                  <div className="relative">
+                    <div className="flex items-center gap-2 mb-3">
+                      <div className="relative">
+                        <div className="absolute inset-0 bg-primary/30 rounded-full blur-md animate-pulse" />
+                        <div className="relative h-8 w-8 rounded-full bg-gradient-to-br from-primary to-amber-500 flex items-center justify-center">
+                          <Coins className="h-4 w-4 text-white" />
+                        </div>
+                      </div>
+                      <span className="text-xs font-medium text-sidebar-foreground/70 uppercase tracking-wider">{t("yourBalance")}</span>
+                    </div>
+                    
+                    <div className="flex items-end justify-between mb-4">
+                      <div className="relative">
+                        <span 
+                          className="text-4xl font-black bg-gradient-to-r from-primary via-amber-400 to-primary bg-[length:200%_auto] animate-[shimmer_3s_linear_infinite] bg-clip-text text-transparent drop-shadow-lg" 
+                          data-testid="text-credit-balance"
+                          style={{ textShadow: '0 0 30px rgba(var(--primary), 0.3)' }}
+                        >
+                          {user?.creditBalance || 0}
+                        </span>
+                        <div className="absolute -inset-2 bg-primary/20 blur-2xl -z-10 rounded-full opacity-50" />
+                      </div>
+                      <div className="flex flex-col items-end">
+                        <span className="text-[10px] text-sidebar-foreground/50 uppercase tracking-widest">{t("credits")}</span>
+                        {(user?.creditBalance || 0) < 10 && (
+                          <span className="text-[9px] text-amber-500 animate-pulse mt-0.5">{t("lowBalance")}</span>
+                        )}
+                      </div>
+                    </div>
+                    
+                    <Link href="/credits">
+                      <Button 
+                        size="sm" 
+                        className="w-full h-9 text-xs font-semibold bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-white border-0 shadow-lg shadow-primary/25 hover:shadow-primary/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200" 
+                        data-testid="button-topup"
+                      >
+                        <Plus className="h-3.5 w-3.5 mr-1.5" />
+                        {t("topUp")}
+                      </Button>
+                    </Link>
+                  </div>
+                </div>
               </div>
-              <p className="text-[10px] text-sidebar-foreground/40 text-center leading-tight" data-testid="text-platform-built">
+              <p className="text-[10px] text-sidebar-foreground/40 text-center leading-tight mt-4" data-testid="text-platform-built">
                 {t("platformBuiltInHouse")}
               </p>
             </div>
