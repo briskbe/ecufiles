@@ -50,12 +50,14 @@ import Profile from "@/pages/profile";
 import Billing from "@/pages/billing";
 import DTCDatabase from "@/pages/dtc-database";
 import VehicleDetails from "@/pages/vehicle-details";
+import TuningSpecsBrand from "@/pages/tuning-specs-brand";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={LandingPage} />
       <Route path="/vehicle" component={VehicleDetails} />
+      <Route path="/tuning-specs/:make" component={TuningSpecsBrand} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
