@@ -249,6 +249,7 @@ export default function AuthPage() {
   const [vatValid, setVatValid] = useState<boolean | null>(null);
   const [vatCompanyName, setVatCompanyName] = useState<string | null>(null);
   const [vatError, setVatError] = useState<string | null>(null);
+  const [vatIsNonEU, setVatIsNonEU] = useState(false);
 
   // Validate VAT number using VIES
   const validateVat = async (vat: string) => {
@@ -256,11 +257,13 @@ export default function AuthPage() {
       setVatValid(null);
       setVatCompanyName(null);
       setVatError(null);
+      setVatIsNonEU(false);
       return;
     }
     
     setVatValidating(true);
     setVatError(null);
+    setVatIsNonEU(false);
     
     try {
       const response = await fetch('/api/validate-vat', {
@@ -273,10 +276,11 @@ export default function AuthPage() {
       
       setVatValid(data.valid);
       setVatCompanyName(data.name || null);
+      setVatIsNonEU(data.nonEU || false);
       setVatError(data.valid ? null : (data.error || t("vatInvalid")));
       
-      // Auto-fill company name from VIES data
-      if (data.valid && data.name) {
+      // Auto-fill company name from VIES data (only for EU VAT)
+      if (data.valid && data.name && !data.nonEU) {
         setCompanyName(data.name);
       }
     } catch (error) {
@@ -523,10 +527,16 @@ export default function AuthPage() {
                           )}
                         </div>
                       </div>
-                      {vatValid === true && vatCompanyName && (
+                      {vatValid === true && vatCompanyName && !vatIsNonEU && (
                         <p className="text-xs text-green-500 flex items-center gap-1">
                           <Check className="h-3 w-3" />
                           {t("vatVerified") || "VAT verified"}: {vatCompanyName}
+                        </p>
+                      )}
+                      {vatValid === true && vatIsNonEU && (
+                        <p className="text-xs text-green-500 flex items-center gap-1">
+                          <Check className="h-3 w-3" />
+                          {t("vatNonEUAccepted") || "Non-EU VAT number accepted"}
                         </p>
                       )}
                       {vatValid === false && vatError && (

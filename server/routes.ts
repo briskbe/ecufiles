@@ -257,7 +257,8 @@ export async function registerRoutes(
       const euCountries = ['AT', 'BE', 'BG', 'HR', 'CY', 'CZ', 'DK', 'EE', 'FI', 'FR', 'DE', 'EL', 'GR', 'HU', 'IE', 'IT', 'LV', 'LT', 'LU', 'MT', 'NL', 'PL', 'PT', 'RO', 'SK', 'SI', 'ES', 'SE'];
       
       if (!euCountries.includes(countryCode)) {
-        return res.json({ valid: false, error: "Not an EU country code" });
+        // Non-EU VAT numbers are accepted without VIES validation
+        return res.json({ valid: true, nonEU: true, countryCode, vatNumber: vatNum, message: "Non-EU VAT number accepted" });
       }
       
       // Use Greece code 'EL' for VIES (not 'GR')
