@@ -44,6 +44,15 @@ function broadcastToCustomer(companyId: number, message: object) {
   }
 }
 
+function broadcastToAllCustomers(message: object) {
+  console.log("[Socket.IO] Broadcasting to all customers:", message, "clients:", customerSocketClients.size);
+  customerSocketClients.forEach((clients) => {
+    clients.forEach((socket) => {
+      socket.emit("notification", message);
+    });
+  });
+}
+
 // Helper function to send templated emails
 async function sendTemplatedEmail(
   emailType: EmailType,
@@ -1540,6 +1549,15 @@ export async function registerRoutes(
         type: creditAmount > 0 ? "evc_credit_added" : "evc_credit_deducted",
       });
       
+      // Real-time broadcast to customer
+      broadcastToCustomer(company.id, {
+        type: creditAmount > 0 ? "credits_added" : "credits_deducted",
+        creditType: "evc",
+        amount: Math.abs(creditAmount),
+        newBalance: newBalance,
+        timestamp: new Date().toISOString(),
+      });
+      
       // Create in-app notifications for all admins
       const adminNotificationTitle = creditAmount > 0 ? "EVC Credits Added to Customer" : "EVC Credits Deducted from Customer";
       const adminNotificationMessage = creditAmount > 0 
@@ -2258,6 +2276,15 @@ export async function registerRoutes(
         type: 'system_update',
         isRead: false,
         relatedId: update.id,
+      });
+      
+      // Real-time broadcast to all connected customers
+      broadcastToAllCustomers({
+        type: "system_update",
+        updateId: update.id,
+        title: title,
+        message: description.substring(0, 200) + (description.length > 200 ? '...' : ''),
+        timestamp: new Date().toISOString(),
       });
       
       res.status(201).json(update);
@@ -4526,6 +4553,16 @@ export async function registerRoutes(
         relatedId: ticket.id,
       });
       
+      // Real-time broadcast to admins
+      const ticketCreatorForBroadcast = await storage.getCompany(companyId);
+      broadcastToAdmins({
+        type: "new_ticket",
+        ticketId: ticket.id,
+        subject: subject,
+        company: ticketCreatorForBroadcast?.name || ticketCreatorForBroadcast?.email || "Customer",
+        timestamp: new Date().toISOString(),
+      });
+      
       // Send ticket_created email to admins
       const allCompanies = await storage.getAllCompanies();
       const adminUsers = allCompanies.filter(c => c.isAdmin);
@@ -4677,6 +4714,15 @@ export async function registerRoutes(
           isRead: false,
           relatedId: ticketId,
         });
+        
+        // Real-time broadcast to customer
+        broadcastToCustomer(ticket.companyId, {
+          type: "ticket_status_changed",
+          ticketId: ticketId,
+          subject: ticket.subject,
+          status: statusLabel,
+          timestamp: new Date().toISOString(),
+        });
       }
       
       res.json(ticket);
@@ -4758,6 +4804,14 @@ export async function registerRoutes(
           relatedId: ticketId,
         });
         
+        // Real-time broadcast to customer
+        broadcastToCustomer(ticket.companyId, {
+          type: "ticket_reply",
+          ticketId: ticketId,
+          subject: ticket.subject,
+          timestamp: new Date().toISOString(),
+        });
+        
         // Send email to customer when admin replies to their ticket
         const emailTemplate = await storage.getEmailTemplateByType("ticket_updated_customer");
         if (emailTemplate) {
@@ -4808,6 +4862,15 @@ export async function registerRoutes(
           type: "support_ticket",
           isRead: false,
           relatedId: ticketId,
+        });
+        
+        // Real-time broadcast to admins
+        broadcastToAdmins({
+          type: "ticket_reply",
+          ticketId: ticketId,
+          subject: ticket.subject,
+          company: req.user?.name || req.user?.email || "Customer",
+          timestamp: new Date().toISOString(),
         });
         
         // Send email to admins when customer updates a ticket

@@ -143,6 +143,41 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           description: `Your tuning file for ${data.vehicleMake} ${data.vehicleModel} is ready for download.`,
           duration: 10000,
         });
+      } else if (data.type === "ticket_reply") {
+        playNotificationChime();
+        setUnreadCount(prev => prev + 1);
+        toast({
+          title: "New Ticket Reply",
+          description: `Admin replied to your ticket: ${data.subject}`,
+          duration: 8000,
+        });
+        window.dispatchEvent(new CustomEvent("ticket-update", { detail: data }));
+      } else if (data.type === "ticket_status_changed") {
+        playNotificationChime();
+        setUnreadCount(prev => prev + 1);
+        toast({
+          title: "Ticket Status Updated",
+          description: `Your ticket "${data.subject}" is now ${data.status}`,
+          duration: 8000,
+        });
+        window.dispatchEvent(new CustomEvent("ticket-update", { detail: data }));
+      } else if (data.type === "credits_added" || data.type === "credits_deducted") {
+        playNotificationChime();
+        setUnreadCount(prev => prev + 1);
+        toast({
+          title: data.type === "credits_added" ? "Credits Added!" : "Credits Deducted",
+          description: `${data.amount} ${data.creditType?.toUpperCase() || ''} credits ${data.type === "credits_added" ? 'added to' : 'deducted from'} your account.`,
+          duration: 8000,
+        });
+        window.dispatchEvent(new CustomEvent("credits-update", { detail: data }));
+      } else if (data.type === "system_update") {
+        playNotificationChime();
+        setUnreadCount(prev => prev + 1);
+        toast({
+          title: data.title || "System Update",
+          description: data.message,
+          duration: 10000,
+        });
       }
     });
     
@@ -290,8 +325,25 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         playNotificationSound();
         showBrowserNotification(data);
         fetchPendingCount();
-        // Dispatch custom event for admin pages to listen to
         window.dispatchEvent(new CustomEvent("admin-new-order", { detail: data }));
+      } else if (data.type === "ticket_reply") {
+        playNotificationSound();
+        setOpenTicketsCount(prev => prev + 1);
+        toast({
+          title: "New Ticket Reply",
+          description: `${data.company} replied to ticket: ${data.subject}`,
+          duration: 8000,
+        });
+        window.dispatchEvent(new CustomEvent("admin-ticket-update", { detail: data }));
+      } else if (data.type === "new_ticket") {
+        playNotificationSound();
+        setOpenTicketsCount(prev => prev + 1);
+        toast({
+          title: "New Support Ticket",
+          description: `${data.company} created: ${data.subject}`,
+          duration: 8000,
+        });
+        window.dispatchEvent(new CustomEvent("admin-ticket-update", { detail: data }));
       }
     });
     
