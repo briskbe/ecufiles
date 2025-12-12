@@ -36,6 +36,7 @@ import {
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 import { CHIPTUNING_PATH_TRANSLATIONS } from "@/lib/url-helpers";
+import LandingLayout from "@/components/layout/LandingLayout";
 
 // ModelCard component that fetches generations count for each model
 function ModelCard({ model, makeUrlname, language }: { model: DynoModel; makeUrlname: string; language: string }) {
@@ -278,7 +279,7 @@ export default function TuningSpecsBrand() {
   }
 
   return (
-    <div className="min-h-screen bg-black text-white">
+    <LandingLayout showTopBar={true}>
       {/* SEO Structured Data */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{
         __html: JSON.stringify({
@@ -304,88 +305,8 @@ export default function TuningSpecsBrand() {
         })
       }} />
 
-      {/* Navigation */}
-      <nav className="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-xl border-b border-white/10">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center">
-              <img src={logoUrl} alt="HP Chiptuningfiles" className="h-8" />
-            </Link>
-            
-            <div className="hidden md:flex items-center gap-6">
-              <Link href="/" className="text-gray-300 hover:text-primary transition-colors">
-                Home
-              </Link>
-              <Link href="/auth" className="text-gray-300 hover:text-primary transition-colors">
-                {t("signIn")}
-              </Link>
-              
-              <Popover open={isLangOpen} onOpenChange={setIsLangOpen}>
-                <PopoverTrigger asChild>
-                  <Button variant="ghost" size="sm" className="gap-2 text-gray-300 hover:text-white">
-                    <Globe className="w-4 h-4" />
-                    <span>{selectedLang.flag}</span>
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-48 p-0" align="end">
-                  <Command>
-                    <CommandList>
-                      <CommandGroup>
-                        {LANGUAGES.map((lang) => (
-                          <CommandItem
-                            key={lang.code}
-                            value={lang.code}
-                            onSelect={() => {
-                              setLanguage(lang.code as Language);
-                              setIsLangOpen(false);
-                              // Navigate to the language-prefixed URL
-                              if (selectedMake) {
-                                setLocation(buildBrandUrl(lang.code, selectedMake.urlname));
-                              }
-                            }}
-                          >
-                            <span className="mr-2">{lang.flag}</span>
-                            <span>{lang.name}</span>
-                          </CommandItem>
-                        ))}
-                      </CommandGroup>
-                    </CommandList>
-                  </Command>
-                </PopoverContent>
-              </Popover>
-            </div>
-            
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden text-white"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </Button>
-          </div>
-        </div>
-        
-        {isMobileMenuOpen && (
-          <motion.div 
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="md:hidden bg-black/95 backdrop-blur-xl border-b border-white/10"
-          >
-            <div className="container mx-auto px-4 py-4 space-y-4">
-              <Link href="/" className="block text-gray-300 hover:text-primary">
-                Home
-              </Link>
-              <Link href="/auth" className="block text-gray-300 hover:text-primary">
-                {t("signIn")}
-              </Link>
-            </div>
-          </motion.div>
-        )}
-      </nav>
-
       {/* Hero Section */}
-      <section className="relative pt-24 pb-16 overflow-hidden">
+      <section className="relative pt-8 pb-16 overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-b from-primary/5 via-transparent to-transparent" />
         <div className="absolute inset-0 opacity-10">
           <div className="absolute inset-0" style={{
@@ -661,12 +582,6 @@ export default function TuningSpecsBrand() {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="py-8 border-t border-white/10">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center text-gray-400 text-sm">
-          <p>&copy; {new Date().getFullYear()} HP Chiptuningfiles. Professional {decodedMake} Chiptuning Services.</p>
-        </div>
-      </footer>
-    </div>
+    </LandingLayout>
   );
 }

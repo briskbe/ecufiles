@@ -32,6 +32,7 @@ import {
   ZoomIn
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
+import LandingLayout from "@/components/layout/LandingLayout";
 
 interface DynoMake {
   id: number;
@@ -414,7 +415,7 @@ export default function VehicleDetailsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-black text-white overflow-hidden">
+    <LandingLayout showTopBar={true}>
       {/* JSON-LD Structured Data */}
       {structuredData && (
         <script
@@ -424,128 +425,14 @@ export default function VehicleDetailsPage() {
       )}
 
       {/* Animated Background */}
-      <div className="fixed inset-0 pointer-events-none">
+      <div className="fixed inset-0 pointer-events-none -z-10">
         <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-black" />
         <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[150px] animate-pulse" />
         <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-[150px] animate-pulse" style={{ animationDelay: '1s' }} />
         <FloatingParticles />
       </div>
 
-      {/* Top Utility Bar */}
-      <header className="relative z-50 bg-black/50 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-end gap-4 sm:gap-6 h-10 text-sm">
-            <span className="hidden sm:inline text-gray-400">{t("websiteForTuners")}</span>
-            
-            <div className="relative">
-              <button
-                onClick={() => setIsLangOpen(!isLangOpen)}
-                className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors"
-                data-testid="button-language-selector"
-              >
-                <img src={`https://flagcdn.com/24x18/${selectedLang.flag}.png`} alt={selectedLang.name} className="h-4 w-5 object-cover rounded-sm" />
-                <span className="hidden sm:inline">{selectedLang.name}</span>
-                <ChevronDown className="h-4 w-4" />
-              </button>
-              <AnimatePresence>
-                {isLangOpen && (
-                  <motion.div 
-                    initial={{ opacity: 0, y: -10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -10 }}
-                    className="absolute right-0 top-full mt-2 bg-black/90 backdrop-blur-xl border border-white/20 rounded-xl shadow-2xl z-50 min-w-[150px] overflow-hidden"
-                  >
-                    {LANGUAGES.map((lang) => (
-                      <button
-                        key={lang.code}
-                        onClick={() => {
-                          setLanguage(lang.code);
-                          setIsLangOpen(false);
-                          // Navigate to the language-prefixed URL
-                          if (isComplete) {
-                            setLocation(buildLangUrl(lang.code));
-                          }
-                        }}
-                        className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-white/10 transition-colors text-left"
-                        data-testid={`button-lang-${lang.code}`}
-                      >
-                        <img src={`https://flagcdn.com/24x18/${lang.flag}.png`} alt={lang.name} className="h-4 w-5 object-cover rounded-sm" />
-                        <span>{lang.name}</span>
-                      </button>
-                    ))}
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            <a 
-              href="tel:+32486699937" 
-              className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors"
-              data-testid="link-phone"
-            >
-              <div className="flex items-center justify-center h-5 w-5 rounded-full bg-green-500">
-                <Phone className="h-3 w-3 text-white" />
-              </div>
-              <span className="hidden sm:inline">+32 486 69 99 37</span>
-              <span className="flex items-center gap-1 text-green-400">
-                <motion.span 
-                  className="h-2 w-2 rounded-full bg-green-400"
-                  animate={{ scale: [1, 1.2, 1] }}
-                  transition={{ duration: 2, repeat: Infinity }}
-                />
-                <span className="text-xs">{t("online")}</span>
-              </span>
-            </a>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Navigation */}
-      <nav className="relative z-40 bg-black/50 backdrop-blur-xl border-b border-white/10" aria-label="Main navigation">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center" data-testid="link-logo">
-              <img src={logoUrl} alt="HP Chiptuningfiles" className="h-[15px] sm:h-[20px]" />
-            </Link>
-
-            <div className="hidden lg:flex items-center gap-6">
-              {navItems.map((item) => (
-                <Link 
-                  key={item.href} 
-                  href={item.href}
-                  className="text-gray-300 hover:text-white transition-colors text-sm font-medium relative group"
-                >
-                  {item.label}
-                  <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full" />
-                </Link>
-              ))}
-            </div>
-
-            <div className="hidden lg:flex items-center gap-3">
-              <Link href="/auth">
-                <Button variant="ghost" className="text-gray-300 hover:text-white hover:bg-white/10">
-                  {t("signIn")}
-                </Button>
-              </Link>
-              <Link href="/auth?register=true">
-                <Button className="bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold px-6">
-                  {t("registerNow")}
-                </Button>
-              </Link>
-            </div>
-
-            <button
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 text-gray-300 hover:text-white"
-              aria-label="Toggle menu"
-            >
-              {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-            </button>
-          </div>
-        </div>
-      </nav>
-
-      <main>
+      <main className="relative z-10">
         {/* Breadcrumb Navigation - SEO */}
         <nav className="relative z-10 py-4" aria-label="Breadcrumb">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -887,13 +774,6 @@ export default function VehicleDetailsPage() {
         </section>
       </main>
 
-      {/* Footer */}
-      <footer className="relative z-10 bg-black/80 backdrop-blur-xl border-t border-white/10 py-8">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-gray-400 text-sm">
-          <p>&copy; {new Date().getFullYear()} HP Chiptuningfiles. {t("allRightsReserved")}</p>
-        </div>
-      </footer>
-
       {/* Dynograph Lightbox */}
       <AnimatePresence>
         {showDynograph && dynographUrl && (
@@ -925,6 +805,6 @@ export default function VehicleDetailsPage() {
           </motion.div>
         )}
       </AnimatePresence>
-    </div>
+    </LandingLayout>
   );
 }
