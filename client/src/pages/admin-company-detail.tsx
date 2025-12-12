@@ -238,6 +238,8 @@ interface Company {
   creditBalance: number;
   createdAt: string;
   profilePicture: string | null;
+  evcCustomerNumber: string | null;
+  evcCreditsBalance: number | null;
 }
 
 interface CreditTransaction {
@@ -296,6 +298,7 @@ interface Invoice {
   vatExempted: boolean;
   status: string;
   pdfUrl: string | null;
+  description: string | null;
   createdAt: string;
 }
 
@@ -879,7 +882,7 @@ export default function AdminCompanyDetail() {
                     </div>
 
                     {/* Additional Stats */}
-                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                       <div className="p-4 rounded-lg border space-y-1">
                         <div className="flex items-center gap-2 text-muted-foreground text-sm">
                           <CreditCard className="h-4 w-4" />
@@ -911,6 +914,19 @@ export default function AdminCompanyDetail() {
                         </p>
                         <p className="text-xs text-muted-foreground">{t("creditsAvailable")}</p>
                       </div>
+                      
+                      {company.evcCustomerNumber && (
+                        <div className="p-4 rounded-lg border border-cyan-500/30 bg-cyan-500/5 space-y-1">
+                          <div className="flex items-center gap-2 text-cyan-400 text-sm">
+                            <Wallet className="h-4 w-4" />
+                            EVC {t("credits")}
+                          </div>
+                          <p className="text-2xl font-bold text-cyan-400">
+                            {company.evcCreditsBalance ?? 0}
+                          </p>
+                          <p className="text-xs text-muted-foreground">EVC #{company.evcCustomerNumber}</p>
+                        </div>
+                      )}
                     </div>
 
                     {/* Event History Timeline */}
@@ -920,12 +936,23 @@ export default function AdminCompanyDetail() {
                         {(() => {
                           type EventItem = {
                             id: string;
-                            type: 'order' | 'transaction' | 'ticket';
+                            type: 'order' | 'transaction' | 'ticket' | 'evc_purchase';
                             date: string;
                             description: string;
                             icon: typeof ShoppingCart;
-                            variant: 'default' | 'success' | 'warning';
+                            variant: 'default' | 'success' | 'warning' | 'cyan';
                           };
+
+                          const evcPurchases = invoices
+                            .filter(inv => inv.status === 'paid' && inv.description?.toLowerCase().includes('evc'))
+                            .map(inv => ({
+                              id: `evc-${inv.id}`,
+                              type: 'evc_purchase' as const,
+                              date: inv.createdAt,
+                              description: `EVC ${t("credits")}: +${inv.credits} (€${inv.totalAmount})`,
+                              icon: Wallet,
+                              variant: 'cyan' as const,
+                            }));
 
                           const events: EventItem[] = [
                             ...orders.map(o => ({
@@ -952,6 +979,7 @@ export default function AdminCompanyDetail() {
                               icon: MessageSquare,
                               variant: 'default' as const,
                             })),
+                            ...evcPurchases,
                           ].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()).slice(0, 15);
 
                           if (events.length === 0) {
@@ -968,6 +996,7 @@ export default function AdminCompanyDetail() {
                               <div className={`p-1.5 rounded-full ${
                                 event.variant === 'success' ? 'bg-green-500/20 text-green-500' :
                                 event.variant === 'warning' ? 'bg-orange-500/20 text-orange-500' :
+                                event.variant === 'cyan' ? 'bg-cyan-500/20 text-cyan-400' :
                                 'bg-muted text-muted-foreground'
                               }`}>
                                 <event.icon className="h-3.5 w-3.5" />
