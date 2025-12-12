@@ -328,6 +328,12 @@ export default function AdminCompanyDetail() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
+  
+  // EVC Credits management state
+  const [evcCreditDialogOpen, setEvcCreditDialogOpen] = useState(false);
+  const [evcCreditAmount, setEvcCreditAmount] = useState("");
+  const [evcCreditOperation, setEvcCreditOperation] = useState<"add" | "deduct">("add");
+  const [isEvcLoading, setIsEvcLoading] = useState(false);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -528,6 +534,53 @@ export default function AdminCompanyDetail() {
       toast({ title: t("error"), description: "Failed to delete user", variant: "destructive" });
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const openEvcCreditDialog = (operation: "add" | "deduct") => {
+    setEvcCreditOperation(operation);
+    setEvcCreditAmount("");
+    setEvcCreditDialogOpen(true);
+  };
+
+  const handleEvcCreditChange = async () => {
+    if (!company || !evcCreditAmount || !company.evcCustomerNumber) return;
+    
+    const amount = parseInt(evcCreditAmount);
+    if (isNaN(amount) || amount <= 0) {
+      toast({ title: t("error"), description: "Please enter a valid amount", variant: "destructive" });
+      return;
+    }
+
+    setIsEvcLoading(true);
+    try {
+      const res = await fetch(`/api/admin/companies/${id}/evc-credits`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ 
+          amount: evcCreditOperation === "add" ? amount : -amount,
+        }),
+      });
+      
+      if (res.ok) {
+        const data = await res.json();
+        setLiveEvcBalance(data.newBalance);
+        
+        toast({ 
+          title: t("success"), 
+          description: `${evcCreditOperation === "add" ? "Added" : "Deducted"} ${amount} EVC credits` 
+        });
+        setEvcCreditDialogOpen(false);
+      } else {
+        const error = await res.json();
+        toast({ title: t("error"), description: error.message || "Failed to update EVC credits", variant: "destructive" });
+      }
+    } catch (error) {
+      console.error("Failed to update EVC credits:", error);
+      toast({ title: t("error"), description: "Failed to update EVC credits", variant: "destructive" });
+    } finally {
+      setIsEvcLoading(false);
     }
   };
 
@@ -1109,6 +1162,48 @@ export default function AdminCompanyDetail() {
               })()}
             </CardContent>
           </Card>
+
+          {/* EVC Credits Section */}
+          {company.evcCustomerNumber && (
+            <div className="grid gap-4 md:grid-cols-2">
+              <Card className="border-cyan-500/30">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-cyan-400">
+                    <Wallet className="h-5 w-5" />
+                    EVC Credits
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="text-4xl font-bold text-cyan-400">{liveEvcBalance ?? company.evcCreditsBalance ?? 0}</div>
+                  <p className="text-muted-foreground">EVC #{company.evcCustomerNumber}</p>
+                </CardContent>
+              </Card>
+              <Card className="border-cyan-500/30">
+                <CardHeader>
+                  <CardTitle className="text-cyan-400">{t("manageCredits")} (EVC)</CardTitle>
+                </CardHeader>
+                <CardContent className="flex gap-3">
+                  <Button 
+                    onClick={() => openEvcCreditDialog("add")} 
+                    className="flex-1 bg-cyan-600 hover:bg-cyan-700" 
+                    data-testid="button-add-evc-credits"
+                  >
+                    <Plus className="h-4 w-4 mr-1" />
+                    {t("addCredits")}
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    onClick={() => openEvcCreditDialog("deduct")} 
+                    className="flex-1 border-cyan-500/50 text-cyan-400 hover:bg-cyan-500/10"
+                    data-testid="button-deduct-evc-credits"
+                  >
+                    <Minus className="h-4 w-4 mr-1" />
+                    {t("removeCredits")}
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
+          )}
         </TabsContent>
 
         <TabsContent value="transactions" className="space-y-4">
@@ -1318,6 +1413,50 @@ export default function AdminCompanyDetail() {
               data-testid="button-confirm-credit"
             >
               {creditOperation === "add" ? t("addCredits") : t("removeCredits")}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* EVC Credits Dialog */}
+      <Dialog open={evcCreditDialogOpen} onOpenChange={setEvcCreditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2 text-cyan-400">
+              <Wallet className="h-5 w-5" />
+              {evcCreditOperation === "add" ? t("addCredits") : t("removeCredits")} (EVC)
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>{t("amount")}</Label>
+              <Input
+                type="number"
+                min="1"
+                value={evcCreditAmount}
+                onChange={(e) => setEvcCreditAmount(e.target.value)}
+                placeholder="Enter EVC credit amount"
+                data-testid="input-evc-credit-amount"
+              />
+            </div>
+            <div className="text-sm text-muted-foreground">
+              {evcCreditOperation === "add" 
+                ? "Credits will be added to the customer's EVC account directly."
+                : "Credits will be deducted from the customer's EVC account directly."}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEvcCreditDialogOpen(false)}>
+              {t("cancel")}
+            </Button>
+            <Button 
+              onClick={handleEvcCreditChange}
+              disabled={isEvcLoading}
+              className={evcCreditOperation === "deduct" ? "bg-red-600 hover:bg-red-700" : "bg-cyan-600 hover:bg-cyan-700"}
+              data-testid="button-confirm-evc-credit"
+            >
+              {isEvcLoading && <Loader2 className="h-4 w-4 mr-1 animate-spin" />}
+              {evcCreditOperation === "add" ? t("addCredits") : t("removeCredits")}
             </Button>
           </DialogFooter>
         </DialogContent>

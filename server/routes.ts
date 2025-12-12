@@ -1439,6 +1439,54 @@ export async function registerRoutes(
     }
   });
 
+  // Admin EVC Credits Management - Add or deduct credits from customer's EVC account
+  app.post("/api/admin/companies/:id/evc-credits", isAdmin, async (req, res) => {
+    try {
+      const company = await storage.getCompany(parseInt(req.params.id));
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      
+      if (!company.evcCustomerNumber) {
+        return res.status(400).json({ message: "Company has no EVC account linked" });
+      }
+      
+      const { amount } = req.body;
+      if (!amount || isNaN(parseInt(amount))) {
+        return res.status(400).json({ message: "Invalid amount" });
+      }
+      
+      const creditAmount = parseInt(amount);
+      
+      console.log(`[EVC] Admin ${creditAmount > 0 ? 'adding' : 'deducting'} ${Math.abs(creditAmount)} credits for customer ${company.evcCustomerNumber}`);
+      
+      // Use EVC API to add credits (negative for deduction)
+      const result = await evcApi.addCreditsToCustomer(company.evcCustomerNumber, creditAmount);
+      
+      if (!result.success) {
+        return res.status(400).json({ message: result.message || "Failed to update EVC credits" });
+      }
+      
+      // Fetch updated balance
+      const balanceResult = await evcApi.getCustomerBalance(company.evcCustomerNumber);
+      const newBalance = balanceResult.balance ?? company.evcCreditsBalance ?? 0;
+      
+      // Update stored balance
+      await storage.updateCompanyProfile(company.id, { evcCreditsBalance: newBalance });
+      
+      console.log(`[EVC] Credits updated successfully. New balance: ${newBalance}`);
+      
+      res.json({ 
+        success: true, 
+        newBalance,
+        message: `Successfully ${creditAmount > 0 ? 'added' : 'deducted'} ${Math.abs(creditAmount)} EVC credits`
+      });
+    } catch (error: any) {
+      console.error("[EVC] Admin credit change error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Admin Accounts Management
   app.get("/api/admin/admin-accounts", isAdmin, async (req, res) => {
     try {
