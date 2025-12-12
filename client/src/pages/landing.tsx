@@ -1346,7 +1346,7 @@ export default function LandingPage() {
               <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
               <span className="text-sm font-medium text-primary uppercase tracking-wider">Simple Process</span>
             </div>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-4">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
               Get Your Tuning File in{' '}
               <span className="relative inline-block">
                 <span className="relative z-10 bg-gradient-to-r from-primary via-yellow-400 to-primary bg-clip-text text-transparent animate-pulse">
@@ -1633,7 +1633,7 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Section Header */}
           <div className="text-center mb-10">
-            <h2 className="text-2xl md:text-3xl font-bold text-white mb-2">
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-2">
               Browse our{' '}
               <span className="bg-gradient-to-r from-primary to-yellow-400 bg-clip-text text-transparent">
                 Tuning Specs
