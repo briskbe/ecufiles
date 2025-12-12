@@ -73,7 +73,7 @@ function Router() {
       <ScrollToTop />
       <Switch>
       <Route path="/" component={LandingPage} />
-      <Route path="/vehicle" component={VehicleDetails} />
+      <Route path="/chiptuning-files/:make/:model/:generation/:engine" component={VehicleDetails} />
       <Route path="/tuning-specs/:make" component={TuningSpecsBrand} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/forgot-password" component={ForgotPassword} />
