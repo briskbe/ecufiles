@@ -4,7 +4,11 @@ interface DynoMake {
   id: number;
   name: string;
   urlname: string;
-  logo?: string;
+  logo?: {
+    thumb: string;
+    preview: string;
+    big: string;
+  } | null;
 }
 
 interface DynoModel {

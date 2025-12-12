@@ -908,7 +908,7 @@ export default function NewFile() {
                                 ) : (
                                   <div className="flex items-center gap-2">
                                     <img 
-                                      src={getCarLogoUrl(vehicleMake)} 
+                                      src={dynoMakes.find(m => m.name === vehicleMake)?.logo?.thumb || getCarLogoUrl(vehicleMake)} 
                                       alt="" 
                                       className="h-5 w-5 object-contain"
                                       onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
@@ -941,7 +941,7 @@ export default function NewFile() {
                                     >
                                       <div className="flex items-center gap-2 flex-1">
                                         <img 
-                                          src={make.logo || getCarLogoUrl(make.name)} 
+                                          src={make.logo?.thumb || getCarLogoUrl(make.name)} 
                                           alt="" 
                                           className="h-5 w-5 object-contain"
                                           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
