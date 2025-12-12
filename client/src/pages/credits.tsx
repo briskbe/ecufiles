@@ -1,20 +1,24 @@
 import { useState, useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Check, Zap, Loader2, Info, Shield, Clock, Flame, TrendingUp, Star, Users, Gift, Sparkles, Award, Coins, Package, ArrowRight } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Check, Zap, Loader2, Info, Shield, Clock, Flame, TrendingUp, Star, Users, Gift, Sparkles, Award, Coins, Package, ArrowRight, Cpu, Link2, Unlink, ExternalLink } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
-import type { CreditPackage, CompanySubscription } from "@shared/schema";
+import type { CreditPackage, CompanySubscription, EvcCreditPackage } from "@shared/schema";
 import { gtmBeginCheckout, gtmAddToCart } from "@/lib/gtm";
+import { toast } from "sonner";
 
 export default function BuyCredits() {
   const { user, refreshUser } = useAuth();
   const { t } = useI18n();
+  const queryClient = useQueryClient();
   
   const isBelgian = user?.country?.toLowerCase() === "belgium" || user?.country?.toLowerCase() === "be";
   const hasVatNumber = !!user?.vatNumber && user.vatNumber.length > 0;
@@ -23,6 +27,95 @@ export default function BuyCredits() {
   const [success, setSuccess] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [selectedPackage, setSelectedPackage] = useState<number | null>(null);
+  
+  const [evcCustomerNumber, setEvcCustomerNumber] = useState("");
+  const [evcLinking, setEvcLinking] = useState(false);
+  const [evcPurchasing, setEvcPurchasing] = useState<number | null>(null);
+  
+  const { data: evcStatus, refetch: refetchEvcStatus } = useQuery<{ linked: boolean; evcCustomerNumber: string | null; balance: number }>({
+    queryKey: ["/api/evc/status"],
+    queryFn: async () => {
+      const res = await fetch("/api/evc/status", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch EVC status");
+      return res.json();
+    },
+  });
+  
+  const { data: evcPackages = [], isLoading: evcPackagesLoading } = useQuery<EvcCreditPackage[]>({
+    queryKey: ["/api/evc/credit-packages"],
+    queryFn: async () => {
+      const res = await fetch("/api/evc/credit-packages", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch EVC packages");
+      return res.json();
+    },
+  });
+  
+  const linkEvcAccount = async () => {
+    if (!evcCustomerNumber.trim()) {
+      toast.error(t("evcCustomerNumberRequired"));
+      return;
+    }
+    setEvcLinking(true);
+    try {
+      const res = await fetch("/api/evc/link-account", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ evcCustomerNumber: evcCustomerNumber.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || t("evcLinkFailed"));
+      }
+      toast.success(t("evcAccountLinked"));
+      setEvcCustomerNumber("");
+      refetchEvcStatus();
+      refreshUser();
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setEvcLinking(false);
+    }
+  };
+  
+  const unlinkEvcAccount = async () => {
+    try {
+      const res = await fetch("/api/evc/unlink-account", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error(t("evcUnlinkFailed"));
+      toast.success(t("evcAccountUnlinked"));
+      refetchEvcStatus();
+      refreshUser();
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  };
+  
+  const purchaseEvcCredits = async (pkg: EvcCreditPackage) => {
+    setEvcPurchasing(pkg.id);
+    try {
+      const res = await fetch("/api/evc/purchase", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ packageId: pkg.id }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || t("purchaseFailed"));
+      }
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+      }
+    } catch (err: any) {
+      toast.error(err.message);
+    } finally {
+      setEvcPurchasing(null);
+    }
+  };
+  
   const calculateBuyerCount = () => {
     const now = new Date();
     const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -262,6 +355,134 @@ export default function BuyCredits() {
           </div>
         </div>
 
+        <div className="mb-12 pt-8 border-t border-border/30">
+          <div className="text-center mb-8">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-gradient-to-r from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 mb-4">
+              <Cpu className="h-4 w-4 text-cyan-500" />
+              <span className="text-sm font-medium">{t("evcCreditsTitle")}</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold font-display bg-gradient-to-r from-cyan-500 via-blue-500 to-cyan-500 bg-clip-text text-transparent">
+              {t("evcCreditsHeading")}
+            </h2>
+            <p className="text-muted-foreground mt-3 max-w-xl mx-auto text-base">
+              {t("evcCreditsDescription")}
+            </p>
+          </div>
+
+          {!evcStatus?.linked ? (
+            <Card className="max-w-lg mx-auto border-cyan-500/30 bg-gradient-to-br from-cyan-500/5 to-blue-500/5">
+              <CardContent className="p-6">
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="w-12 h-12 rounded-xl bg-cyan-500/20 flex items-center justify-center">
+                    <Link2 className="h-6 w-6 text-cyan-500" />
+                  </div>
+                  <div>
+                    <h3 className="font-semibold">{t("linkEvcAccount")}</h3>
+                    <p className="text-sm text-muted-foreground">{t("linkEvcDescription")}</p>
+                  </div>
+                </div>
+                
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="evc-customer-number">{t("evcCustomerNumber")}</Label>
+                    <Input
+                      id="evc-customer-number"
+                      value={evcCustomerNumber}
+                      onChange={(e) => setEvcCustomerNumber(e.target.value)}
+                      placeholder={t("evcCustomerNumberPlaceholder")}
+                      className="mt-1.5"
+                      data-testid="input-evc-customer-number"
+                    />
+                  </div>
+                  <Button 
+                    onClick={linkEvcAccount} 
+                    disabled={evcLinking}
+                    className="w-full bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600"
+                    data-testid="button-link-evc"
+                  >
+                    {evcLinking ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        {t("linking")}...
+                      </>
+                    ) : (
+                      <>
+                        <Link2 className="mr-2 h-4 w-4" />
+                        {t("linkAccount")}
+                      </>
+                    )}
+                  </Button>
+                  <p className="text-xs text-muted-foreground text-center">
+                    <a href="https://evc.de" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 hover:text-cyan-500 transition-colors">
+                      {t("dontHaveEvcAccount")}
+                      <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          ) : (
+            <>
+              <div className="max-w-lg mx-auto mb-8 p-5 rounded-2xl bg-gradient-to-r from-cyan-500/10 via-blue-500/10 to-cyan-500/10 border border-cyan-500/30">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-4">
+                    <div className="w-14 h-14 rounded-2xl bg-cyan-500/20 flex items-center justify-center">
+                      <Cpu className="h-7 w-7 text-cyan-500" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-muted-foreground">{t("evcAccountLinkedTo")}</p>
+                      <p className="font-bold text-cyan-500" data-testid="text-evc-customer-number">
+                        {evcStatus.evcCustomerNumber}
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {t("evcBalance")}: <span className="font-semibold text-foreground">{evcStatus.balance}</span> {t("credits")}
+                      </p>
+                    </div>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={unlinkEvcAccount}
+                    className="border-red-500/30 text-red-500 hover:bg-red-500/10"
+                    data-testid="button-unlink-evc"
+                  >
+                    <Unlink className="h-4 w-4 mr-1" />
+                    {t("unlink")}
+                  </Button>
+                </div>
+              </div>
+
+              {evcPackagesLoading ? (
+                <div className="flex items-center justify-center py-12">
+                  <Loader2 className="h-8 w-8 animate-spin text-cyan-500" />
+                </div>
+              ) : evcPackages.length === 0 ? (
+                <div className="text-center py-12 text-muted-foreground">
+                  {t("noEvcPackagesAvailable")}
+                </div>
+              ) : (
+                <div className={cn(
+                  "grid gap-6 md:gap-8",
+                  evcPackages.length === 1 && "max-w-md mx-auto",
+                  evcPackages.length === 2 && "sm:grid-cols-2 max-w-2xl mx-auto",
+                  evcPackages.length >= 3 && "sm:grid-cols-2 lg:grid-cols-3"
+                )}>
+                  {evcPackages.map((pkg) => (
+                    <EvcPricingCard
+                      key={pkg.id}
+                      pkg={pkg}
+                      onPurchase={purchaseEvcCredits}
+                      isLoading={evcPurchasing === pkg.id}
+                      isVatExempted={isVatExempted}
+                      t={t}
+                    />
+                  ))}
+                </div>
+              )}
+            </>
+          )}
+        </div>
+
         <div className="mb-16">
           <h3 className="text-xl md:text-2xl font-bold text-center mb-8">{t("whyChoose")}</h3>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
@@ -490,6 +711,159 @@ function PricingCard({
           ) : (
             <>
               <Zap className="mr-2 h-5 w-5" />
+              {t("purchaseNow")}
+            </>
+          )}
+        </Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function EvcPricingCard({ 
+  pkg,
+  onPurchase,
+  isLoading,
+  isVatExempted,
+  t
+}: { 
+  pkg: EvcCreditPackage;
+  onPurchase: (pkg: EvcCreditPackage) => void;
+  isLoading: boolean;
+  isVatExempted: boolean;
+  t: ReturnType<typeof useI18n>["t"];
+}) {
+  const basePrice = parseFloat(pkg.totalPrice);
+  const discountedPrice = pkg.discountPercent > 0 
+    ? basePrice * (1 - pkg.discountPercent / 100) 
+    : basePrice;
+  const effectivePricePerCredit = discountedPrice / pkg.credits;
+  const vatAmount = isVatExempted ? 0 : discountedPrice * 0.21;
+  const totalPrice = discountedPrice + vatAmount;
+
+  return (
+    <Card 
+      className={cn(
+        "relative flex flex-col overflow-hidden transition-all duration-300 border-cyan-500/30 hover:border-cyan-500/60 hover:shadow-xl hover:shadow-cyan-500/10",
+        pkg.isPopular && "border-2 border-cyan-500 shadow-2xl shadow-cyan-500/20 scale-[1.02] z-10"
+      )}
+      data-testid={`card-evc-package-${pkg.id}`}
+    >
+      {pkg.isPopular && (
+        <div className="absolute -top-px left-0 right-0 h-1 bg-gradient-to-r from-cyan-500 via-blue-500 to-cyan-500" />
+      )}
+      
+      {pkg.isPopular && (
+        <div className="absolute top-4 -right-8 px-10 py-1 bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs font-bold transform rotate-45 shadow-lg">
+          {t("mostPopular")}
+        </div>
+      )}
+
+      {pkg.discountPercent > 0 && (
+        <div className="absolute top-4 left-4">
+          <div className="px-2.5 py-1 rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 text-white text-xs font-bold shadow-lg shadow-cyan-500/30 flex items-center gap-1">
+            <Sparkles className="h-3 w-3" />
+            {t("save")} {pkg.discountPercent}%
+          </div>
+        </div>
+      )}
+      
+      <CardContent className="p-6 flex flex-col h-full">
+        <div className="text-center mb-6">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-500 text-xs font-medium mb-3">
+            <Cpu className="h-3 w-3" />
+            EVC Credits
+          </div>
+          <h3 className="text-lg font-medium text-muted-foreground mb-4">{pkg.credits} {t("credits")}</h3>
+          
+          <div className="relative">
+            {pkg.discountPercent > 0 && (
+              <div className="text-lg text-muted-foreground line-through mb-1">
+                €{(basePrice + (isVatExempted ? 0 : basePrice * 0.21)).toFixed(2)}
+              </div>
+            )}
+            <div className="flex items-baseline justify-center gap-1">
+              <span className={cn(
+                "font-bold font-display transition-all duration-300 text-cyan-500",
+                pkg.isPopular ? "text-5xl" : "text-4xl"
+              )}>
+                €{totalPrice.toFixed(2)}
+              </span>
+            </div>
+            <p className="text-sm text-muted-foreground mt-1">
+              €{effectivePricePerCredit.toFixed(2)} {t("perCredit")} ({t("excludingVat")})
+            </p>
+          </div>
+          
+          <div className="mt-6 relative">
+            <div className="absolute inset-0 bg-gradient-to-b from-cyan-500/5 to-transparent rounded-xl" />
+            <div className="relative py-4">
+              <div className={cn(
+                "font-bold font-display transition-all duration-300 text-cyan-500",
+                pkg.isPopular ? "text-6xl" : "text-5xl"
+              )}>
+                {pkg.credits}
+              </div>
+              <div className="text-sm uppercase tracking-widest text-muted-foreground font-medium mt-1">
+                EVC {t("credits")}
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div className="rounded-xl bg-muted/30 border border-border/50 p-4 text-sm space-y-2 mb-6">
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t("subtotal")}</span>
+            <span>€{discountedPrice.toFixed(2)}</span>
+          </div>
+          <div className="flex justify-between">
+            <span className="text-muted-foreground">{t("vat")} (21%)</span>
+            <span>{isVatExempted ? t("vatExempted") : `€${vatAmount.toFixed(2)}`}</span>
+          </div>
+          <div className="flex justify-between font-bold border-t border-border/50 pt-2 mt-2">
+            <span>{t("total")}</span>
+            <span className="text-cyan-500">€{totalPrice.toFixed(2)}</span>
+          </div>
+        </div>
+        
+        <ul className="space-y-2 text-sm mb-6 flex-1">
+          <li className="flex items-center gap-3">
+            <div className="w-5 h-5 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
+              <Check className="h-3 w-3 text-cyan-500" />
+            </div>
+            <span>{t("evcInstantDelivery")}</span>
+          </li>
+          <li className="flex items-center gap-3">
+            <div className="w-5 h-5 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
+              <Check className="h-3 w-3 text-cyan-500" />
+            </div>
+            <span>{t("evcDirectToAccount")}</span>
+          </li>
+          <li className="flex items-center gap-3">
+            <div className="w-5 h-5 rounded-full bg-cyan-500/20 flex items-center justify-center flex-shrink-0">
+              <Check className="h-3 w-3 text-cyan-500" />
+            </div>
+            <span>{t("evcSecurePayment")}</span>
+          </li>
+        </ul>
+        
+        <Button 
+          className={cn(
+            "w-full h-12 text-base font-semibold rounded-xl transition-all duration-300",
+            "bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 shadow-xl shadow-cyan-500/20 hover:scale-[1.02]"
+          )}
+          onClick={() => onPurchase(pkg)}
+          disabled={isLoading}
+          data-testid={`button-purchase-evc-${pkg.id}`}
+        >
+          {isLoading ? (
+            <>
+              <Loader2 className="mr-2 h-5 w-5 animate-spin" />
+              {t("processing")}...
+            </>
+          ) : (
+            <>
+              <Cpu className="mr-2 h-5 w-5" />
               {t("purchaseNow")}
             </>
           )}
