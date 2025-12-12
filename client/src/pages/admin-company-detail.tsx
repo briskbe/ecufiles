@@ -847,9 +847,17 @@ export default function AdminCompanyDetail() {
               {(() => {
                 const completedOrders = orders.filter(o => o.status === 'completed');
                 const totalCreditsSpent = orders.reduce((sum, o) => sum + o.creditsUsed, 0);
-                const lastOrderDate = orders.length > 0 
-                  ? orders.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0].createdAt 
+                
+                // Calculate last activity from all sources: orders, transactions, invoices
+                const allDates: Date[] = [
+                  ...orders.map(o => new Date(o.createdAt)),
+                  ...transactions.map(tx => new Date(tx.createdAt)),
+                  ...invoices.map(inv => new Date(inv.createdAt)),
+                ];
+                const lastActivityDate = allDates.length > 0 
+                  ? allDates.sort((a, b) => b.getTime() - a.getTime())[0].toISOString()
                   : null;
+                  
                 const avgCreditsPerOrder = orders.length > 0 ? Math.round(totalCreditsSpent / orders.length) : 0;
                 const creditPurchases = transactions.filter(tx => tx.type === 'purchase' || tx.type === 'admin_grant');
                 const totalCreditsPurchased = creditPurchases.reduce((sum, tx) => sum + (tx.amount > 0 ? tx.amount : 0), 0);
@@ -891,7 +899,7 @@ export default function AdminCompanyDetail() {
                           <Clock className="h-4 w-4" />
                           {t("lastActivity")}
                         </div>
-                        <p className="text-lg font-semibold">{lastOrderDate ? formatDate(lastOrderDate) : '-'}</p>
+                        <p className="text-lg font-semibold">{lastActivityDate ? formatDate(lastActivityDate) : '-'}</p>
                       </div>
                     </div>
 
