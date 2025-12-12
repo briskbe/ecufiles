@@ -6339,6 +6339,8 @@ Guidelines:
         { emailType: "subscription_downgraded_admin", name: "Subscription Downgraded - Admin", description: "Email sent to admin when customer schedules subscription downgrade", variables: [] },
         { emailType: "iframe_purchase_customer", name: "iFrame Purchase - Customer", description: "Confirmation sent to customer after purchasing iFrame subscription with invoice attached", variables: ["customerName", "amount", "invoiceNumber"] },
         { emailType: "iframe_purchase_admin", name: "iFrame Purchase - Admin", description: "Notification to admin when customer purchases iFrame subscription", variables: ["customerName", "customerEmail", "amount", "invoiceNumber"] },
+        { emailType: "evc_credit_purchase_customer", name: "EVC Credit Purchase - Customer", description: "Email sent to customer after successful EVC credit purchase", variables: ["customerName", "credits", "evcCustomerNumber", "amount", "invoiceNumber", "paymentMethod"] },
+        { emailType: "evc_credit_purchase_admin", name: "EVC Credit Purchase - Admin", description: "Email sent to admin when customer purchases EVC credits", variables: ["customerName", "customerEmail", "credits", "evcCustomerNumber", "amount", "invoiceNumber", "paymentMethod"] },
       ];
 
       const results = { created: 0, skipped: 0, errors: [] as string[] };
@@ -6376,6 +6378,89 @@ Guidelines:
       });
     } catch (error: any) {
       console.error("Error seeding email templates:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Admin endpoint to seed EVC email templates with full translations
+  app.post("/api/admin/seed-evc-email-templates", isAdmin, async (req, res) => {
+    try {
+      const results = { created: 0, skipped: 0, translationsAdded: 0, errors: [] as string[] };
+
+      // EVC Credit Purchase - Customer template
+      const evcCustomerTranslations = [
+        { language: "en", subject: "Your EVC Credits Have Been Added - Invoice {{invoiceNumber}}", htmlContent: `<h2>EVC Credits Purchase Confirmation</h2><p>Dear {{customerName}},</p><p>Thank you for your purchase! Your EVC credits have been successfully added to your account.</p><h3>Purchase Details:</h3><ul><li><strong>Credits Added:</strong> {{credits}} EVC Credits</li><li><strong>EVC Account:</strong> {{evcCustomerNumber}}</li><li><strong>Amount Paid:</strong> €{{amount}}</li><li><strong>Invoice Number:</strong> {{invoiceNumber}}</li><li><strong>Payment Method:</strong> {{paymentMethod}}</li></ul><p>Your invoice is attached to this email.</p><p>You can start using your EVC credits immediately through your EVC chiptuning tool.</p><p>If you have any questions, please don't hesitate to contact us.</p><p>Best regards,<br>HP Chiptuningfiles Team</p>` },
+        { language: "de", subject: "Ihre EVC Credits wurden hinzugefügt - Rechnung {{invoiceNumber}}", htmlContent: `<h2>EVC Credits Kaufbestätigung</h2><p>Sehr geehrte/r {{customerName}},</p><p>Vielen Dank für Ihren Einkauf! Ihre EVC Credits wurden erfolgreich Ihrem Konto hinzugefügt.</p><h3>Kaufdetails:</h3><ul><li><strong>Credits hinzugefügt:</strong> {{credits}} EVC Credits</li><li><strong>EVC-Konto:</strong> {{evcCustomerNumber}}</li><li><strong>Bezahlter Betrag:</strong> €{{amount}}</li><li><strong>Rechnungsnummer:</strong> {{invoiceNumber}}</li><li><strong>Zahlungsmethode:</strong> {{paymentMethod}}</li></ul><p>Ihre Rechnung ist dieser E-Mail beigefügt.</p><p>Sie können Ihre EVC Credits sofort über Ihr EVC Chiptuning-Tool nutzen.</p><p>Bei Fragen stehen wir Ihnen gerne zur Verfügung.</p><p>Mit freundlichen Grüßen,<br>HP Chiptuningfiles Team</p>` },
+        { language: "nl", subject: "Je EVC Credits zijn toegevoegd - Factuur {{invoiceNumber}}", htmlContent: `<h2>EVC Credits Aankoopbevestiging</h2><p>Beste {{customerName}},</p><p>Bedankt voor je aankoop! Je EVC credits zijn succesvol aan je account toegevoegd.</p><h3>Aankoopgegevens:</h3><ul><li><strong>Credits toegevoegd:</strong> {{credits}} EVC Credits</li><li><strong>EVC-account:</strong> {{evcCustomerNumber}}</li><li><strong>Betaald bedrag:</strong> €{{amount}}</li><li><strong>Factuurnummer:</strong> {{invoiceNumber}}</li><li><strong>Betaalmethode:</strong> {{paymentMethod}}</li></ul><p>Je factuur is bijgevoegd bij deze e-mail.</p><p>Je kunt je EVC credits direct gebruiken via je EVC chiptuning tool.</p><p>Heb je vragen? Neem gerust contact met ons op.</p><p>Met vriendelijke groet,<br>HP Chiptuningfiles Team</p>` },
+        { language: "fr", subject: "Vos crédits EVC ont été ajoutés - Facture {{invoiceNumber}}", htmlContent: `<h2>Confirmation d'achat de crédits EVC</h2><p>Cher/Chère {{customerName}},</p><p>Merci pour votre achat ! Vos crédits EVC ont été ajoutés avec succès à votre compte.</p><h3>Détails de l'achat :</h3><ul><li><strong>Crédits ajoutés :</strong> {{credits}} Crédits EVC</li><li><strong>Compte EVC :</strong> {{evcCustomerNumber}}</li><li><strong>Montant payé :</strong> €{{amount}}</li><li><strong>Numéro de facture :</strong> {{invoiceNumber}}</li><li><strong>Méthode de paiement :</strong> {{paymentMethod}}</li></ul><p>Votre facture est jointe à cet e-mail.</p><p>Vous pouvez utiliser vos crédits EVC immédiatement via votre outil EVC chiptuning.</p><p>Si vous avez des questions, n'hésitez pas à nous contacter.</p><p>Cordialement,<br>L'équipe HP Chiptuningfiles</p>` },
+        { language: "tr", subject: "EVC Kredileriniz Eklendi - Fatura {{invoiceNumber}}", htmlContent: `<h2>EVC Kredi Satın Alma Onayı</h2><p>Sayın {{customerName}},</p><p>Satın alımınız için teşekkür ederiz! EVC kredileriniz hesabınıza başarıyla eklendi.</p><h3>Satın Alma Detayları:</h3><ul><li><strong>Eklenen Krediler:</strong> {{credits}} EVC Kredisi</li><li><strong>EVC Hesabı:</strong> {{evcCustomerNumber}}</li><li><strong>Ödenen Tutar:</strong> €{{amount}}</li><li><strong>Fatura Numarası:</strong> {{invoiceNumber}}</li><li><strong>Ödeme Yöntemi:</strong> {{paymentMethod}}</li></ul><p>Faturanız bu e-postaya eklenmiştir.</p><p>EVC kredilerinizi EVC chiptuning aracınız üzerinden hemen kullanmaya başlayabilirsiniz.</p><p>Sorularınız varsa bizimle iletişime geçmekten çekinmeyin.</p><p>Saygılarımızla,<br>HP Chiptuningfiles Ekibi</p>` },
+        { language: "hr", subject: "Vaši EVC Krediti su Dodani - Račun {{invoiceNumber}}", htmlContent: `<h2>Potvrda Kupnje EVC Kredita</h2><p>Poštovani {{customerName}},</p><p>Hvala vam na kupnji! Vaši EVC krediti uspješno su dodani na vaš račun.</p><h3>Detalji Kupnje:</h3><ul><li><strong>Dodani krediti:</strong> {{credits}} EVC Kredita</li><li><strong>EVC Račun:</strong> {{evcCustomerNumber}}</li><li><strong>Plaćeni iznos:</strong> €{{amount}}</li><li><strong>Broj računa:</strong> {{invoiceNumber}}</li><li><strong>Način plaćanja:</strong> {{paymentMethod}}</li></ul><p>Vaš račun je priložen ovom e-mailu.</p><p>Možete odmah početi koristiti svoje EVC kredite putem vašeg EVC chiptuning alata.</p><p>Ako imate pitanja, slobodno nas kontaktirajte.</p><p>Srdačan pozdrav,<br>HP Chiptuningfiles Tim</p>` },
+        { language: "sr", subject: "Ваши EVC Кредити су Додати - Рачун {{invoiceNumber}}", htmlContent: `<h2>Потврда Куповине EVC Кредита</h2><p>Поштовани {{customerName}},</p><p>Хвала вам на куповини! Ваши EVC кредити успешно су додати на ваш рачун.</p><h3>Детаљи Куповине:</h3><ul><li><strong>Додати кредити:</strong> {{credits}} EVC Кредита</li><li><strong>EVC Рачун:</strong> {{evcCustomerNumber}}</li><li><strong>Плаћени износ:</strong> €{{amount}}</li><li><strong>Број рачуна:</strong> {{invoiceNumber}}</li><li><strong>Начин плаћања:</strong> {{paymentMethod}}</li></ul><p>Ваш рачун је приложен овом е-маилу.</p><p>Можете одмах почети да користите своје EVC кредите путем вашег EVC chiptuning алата.</p><p>Ако имате питања, слободно нас контактирајте.</p><p>Срдачан поздрав,<br>HP Chiptuningfiles Тим</p>` },
+      ];
+
+      // EVC Credit Purchase - Admin template
+      const evcAdminTranslations = [
+        { language: "en", subject: "New EVC Credit Purchase - {{customerName}}", htmlContent: `<h2>New EVC Credit Purchase</h2><p>A customer has purchased EVC credits.</p><h3>Customer Details:</h3><ul><li><strong>Customer:</strong> {{customerName}}</li><li><strong>Email:</strong> {{customerEmail}}</li></ul><h3>Purchase Details:</h3><ul><li><strong>Credits Purchased:</strong> {{credits}} EVC Credits</li><li><strong>EVC Account:</strong> {{evcCustomerNumber}}</li><li><strong>Amount:</strong> €{{amount}}</li><li><strong>Invoice Number:</strong> {{invoiceNumber}}</li><li><strong>Payment Method:</strong> {{paymentMethod}}</li></ul><p>The credits have been automatically delivered to the customer's EVC account.</p>` },
+        { language: "de", subject: "Neuer EVC Credit Kauf - {{customerName}}", htmlContent: `<h2>Neuer EVC Credit Kauf</h2><p>Ein Kunde hat EVC Credits gekauft.</p><h3>Kundendetails:</h3><ul><li><strong>Kunde:</strong> {{customerName}}</li><li><strong>E-Mail:</strong> {{customerEmail}}</li></ul><h3>Kaufdetails:</h3><ul><li><strong>Gekaufte Credits:</strong> {{credits}} EVC Credits</li><li><strong>EVC-Konto:</strong> {{evcCustomerNumber}}</li><li><strong>Betrag:</strong> €{{amount}}</li><li><strong>Rechnungsnummer:</strong> {{invoiceNumber}}</li><li><strong>Zahlungsmethode:</strong> {{paymentMethod}}</li></ul><p>Die Credits wurden automatisch dem EVC-Konto des Kunden gutgeschrieben.</p>` },
+        { language: "nl", subject: "Nieuwe EVC Credit Aankoop - {{customerName}}", htmlContent: `<h2>Nieuwe EVC Credit Aankoop</h2><p>Een klant heeft EVC credits gekocht.</p><h3>Klantgegevens:</h3><ul><li><strong>Klant:</strong> {{customerName}}</li><li><strong>E-mail:</strong> {{customerEmail}}</li></ul><h3>Aankoopgegevens:</h3><ul><li><strong>Gekochte credits:</strong> {{credits}} EVC Credits</li><li><strong>EVC-account:</strong> {{evcCustomerNumber}}</li><li><strong>Bedrag:</strong> €{{amount}}</li><li><strong>Factuurnummer:</strong> {{invoiceNumber}}</li><li><strong>Betaalmethode:</strong> {{paymentMethod}}</li></ul><p>De credits zijn automatisch geleverd aan het EVC-account van de klant.</p>` },
+        { language: "fr", subject: "Nouvel Achat de Crédits EVC - {{customerName}}", htmlContent: `<h2>Nouvel Achat de Crédits EVC</h2><p>Un client a acheté des crédits EVC.</p><h3>Détails du Client :</h3><ul><li><strong>Client :</strong> {{customerName}}</li><li><strong>E-mail :</strong> {{customerEmail}}</li></ul><h3>Détails de l'Achat :</h3><ul><li><strong>Crédits achetés :</strong> {{credits}} Crédits EVC</li><li><strong>Compte EVC :</strong> {{evcCustomerNumber}}</li><li><strong>Montant :</strong> €{{amount}}</li><li><strong>Numéro de facture :</strong> {{invoiceNumber}}</li><li><strong>Méthode de paiement :</strong> {{paymentMethod}}</li></ul><p>Les crédits ont été automatiquement livrés sur le compte EVC du client.</p>` },
+        { language: "tr", subject: "Yeni EVC Kredi Satın Alımı - {{customerName}}", htmlContent: `<h2>Yeni EVC Kredi Satın Alımı</h2><p>Bir müşteri EVC kredisi satın aldı.</p><h3>Müşteri Bilgileri:</h3><ul><li><strong>Müşteri:</strong> {{customerName}}</li><li><strong>E-posta:</strong> {{customerEmail}}</li></ul><h3>Satın Alma Detayları:</h3><ul><li><strong>Satın Alınan Krediler:</strong> {{credits}} EVC Kredisi</li><li><strong>EVC Hesabı:</strong> {{evcCustomerNumber}}</li><li><strong>Tutar:</strong> €{{amount}}</li><li><strong>Fatura Numarası:</strong> {{invoiceNumber}}</li><li><strong>Ödeme Yöntemi:</strong> {{paymentMethod}}</li></ul><p>Krediler otomatik olarak müşterinin EVC hesabına teslim edilmiştir.</p>` },
+        { language: "hr", subject: "Nova Kupnja EVC Kredita - {{customerName}}", htmlContent: `<h2>Nova Kupnja EVC Kredita</h2><p>Kupac je kupio EVC kredite.</p><h3>Podaci o Kupcu:</h3><ul><li><strong>Kupac:</strong> {{customerName}}</li><li><strong>E-mail:</strong> {{customerEmail}}</li></ul><h3>Detalji Kupnje:</h3><ul><li><strong>Kupljeni krediti:</strong> {{credits}} EVC Kredita</li><li><strong>EVC Račun:</strong> {{evcCustomerNumber}}</li><li><strong>Iznos:</strong> €{{amount}}</li><li><strong>Broj računa:</strong> {{invoiceNumber}}</li><li><strong>Način plaćanja:</strong> {{paymentMethod}}</li></ul><p>Krediti su automatski isporučeni na EVC račun kupca.</p>` },
+        { language: "sr", subject: "Нова Куповина EVC Кредита - {{customerName}}", htmlContent: `<h2>Нова Куповина EVC Кредита</h2><p>Купац је купио EVC кредите.</p><h3>Подаци о Купцу:</h3><ul><li><strong>Купац:</strong> {{customerName}}</li><li><strong>Е-маил:</strong> {{customerEmail}}</li></ul><h3>Детаљи Куповине:</h3><ul><li><strong>Купљени кредити:</strong> {{credits}} EVC Кредита</li><li><strong>EVC Рачун:</strong> {{evcCustomerNumber}}</li><li><strong>Износ:</strong> €{{amount}}</li><li><strong>Број рачуна:</strong> {{invoiceNumber}}</li><li><strong>Начин плаћања:</strong> {{paymentMethod}}</li></ul><p>Кредити су аутоматски испоручени на EVC рачун купца.</p>` },
+      ];
+
+      // Create or update EVC Customer template
+      try {
+        const existingCustomer = await storage.getEmailTemplateByType("evc_credit_purchase_customer");
+        if (existingCustomer) {
+          // Update existing template with all translations
+          await storage.updateEmailTemplate(existingCustomer.id, {}, evcCustomerTranslations);
+          results.translationsAdded += evcCustomerTranslations.length;
+          results.skipped++;
+        } else {
+          await storage.createEmailTemplate({
+            emailType: "evc_credit_purchase_customer",
+            name: "EVC Credit Purchase - Customer",
+            description: "Email sent to customer after successful EVC credit purchase",
+            variables: ["customerName", "credits", "evcCustomerNumber", "amount", "invoiceNumber", "paymentMethod"],
+            defaultLanguage: "en",
+            isActive: true,
+          }, evcCustomerTranslations);
+          results.created++;
+        }
+      } catch (err: any) {
+        results.errors.push(`evc_credit_purchase_customer: ${err.message}`);
+      }
+
+      // Create or update EVC Admin template
+      try {
+        const existingAdmin = await storage.getEmailTemplateByType("evc_credit_purchase_admin");
+        if (existingAdmin) {
+          // Update existing template with all translations
+          await storage.updateEmailTemplate(existingAdmin.id, {}, evcAdminTranslations);
+          results.translationsAdded += evcAdminTranslations.length;
+          results.skipped++;
+        } else {
+          await storage.createEmailTemplate({
+            emailType: "evc_credit_purchase_admin",
+            name: "EVC Credit Purchase - Admin",
+            description: "Email sent to admin when customer purchases EVC credits",
+            variables: ["customerName", "customerEmail", "credits", "evcCustomerNumber", "amount", "invoiceNumber", "paymentMethod"],
+            defaultLanguage: "en",
+            isActive: true,
+          }, evcAdminTranslations);
+          results.created++;
+        }
+      } catch (err: any) {
+        results.errors.push(`evc_credit_purchase_admin: ${err.message}`);
+      }
+
+      res.json({
+        message: `EVC email templates seeded: ${results.created} created, ${results.skipped} already exist, ${results.translationsAdded} translations added`,
+        ...results,
+      });
+    } catch (error: any) {
+      console.error("Error seeding EVC email templates:", error);
       res.status(500).json({ message: error.message });
     }
   });
