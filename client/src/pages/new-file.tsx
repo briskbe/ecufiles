@@ -651,8 +651,10 @@ export default function NewFile() {
     return sum + (opt ? parseFloat(opt.credits) * basePricePerCredit : 0);
   }, 0);
   const totalEuros = groupEuros + optionsEuros;
-  const hasEnoughCredits = (user?.creditBalance || 0) >= totalCredits;
-  const creditsNeeded = Math.max(0, totalCredits - (user?.creditBalance || 0));
+  // Convert creditBalance to number to avoid string comparison issues
+  const userBalance = Number(user?.creditBalance) || 0;
+  const hasEnoughCredits = userBalance >= totalCredits;
+  const creditsNeeded = Math.max(0, totalCredits - userBalance);
   const eurosNeeded = creditsNeeded * basePricePerCredit;
   
   // VAT calculation: Same logic as backend

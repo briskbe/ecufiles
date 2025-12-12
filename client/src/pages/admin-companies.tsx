@@ -205,7 +205,7 @@ export default function AdminCompanies() {
     const suspended = dateFilteredCompanies.filter(c => c.status === 'suspended');
     const b2b = dateFilteredCompanies.filter(isB2B);
     const b2c = dateFilteredCompanies.filter(c => !isB2B(c));
-    const totalCredits = dateFilteredCompanies.reduce((sum, c) => sum + c.creditBalance, 0);
+    const totalCredits = dateFilteredCompanies.reduce((sum, c) => sum + (Number(c.creditBalance) || 0), 0);
 
     const typeData = [
       { name: 'B2B', value: b2b.length, color: COLORS.b2b },

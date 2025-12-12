@@ -161,7 +161,7 @@ export default function AdminOrders() {
     const open = dateFilteredOrders.filter(o => o.status === 'pending').length;
     const waiting = dateFilteredOrders.filter(o => o.status === 'processing').length;
     const completed = dateFilteredOrders.filter(o => o.status === 'completed').length;
-    const totalCredits = dateFilteredOrders.reduce((sum, o) => sum + o.creditsUsed, 0);
+    const totalCredits = dateFilteredOrders.reduce((sum, o) => sum + (Number(o.creditsUsed) || 0), 0);
     
     return { open, waiting, completed, total: dateFilteredOrders.length, totalCredits };
   }, [dateFilteredOrders]);

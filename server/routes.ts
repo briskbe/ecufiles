@@ -1802,7 +1802,8 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Company not found" });
       }
 
-      const newBalance = company.creditBalance + amount;
+      // Convert to number to avoid string concatenation
+      const newBalance = (Number(company.creditBalance) || 0) + amount;
       if (newBalance < 0) {
         return res.status(400).json({ message: "Cannot reduce balance below zero" });
       }
@@ -3234,8 +3235,8 @@ export async function registerRoutes(
       const optionCredits = selectedOptions.reduce((sum, o) => sum + parseFloat(o.credits), 0);
       const totalCredits = groupCredits + optionCredits;
       
-      // Get user's current credit balance
-      const userBalance = req.user!.creditBalance || 0;
+      // Get user's current credit balance - convert to number to avoid string issues
+      const userBalance = Number(req.user!.creditBalance) || 0;
       
       // Calculate only the credits needed (difference between total and balance)
       const creditsNeeded = Math.max(0, totalCredits - userBalance);
@@ -3449,7 +3450,8 @@ export async function registerRoutes(
           // Add credits to company
           const company = await storage.getCompany(companyId);
           if (company) {
-            const newBalance = (company.creditBalance || 0) + creditsPerMonth;
+            // Convert to number to avoid string concatenation
+            const newBalance = (Number(company.creditBalance) || 0) + creditsPerMonth;
             await storage.updateCompanyCredits(companyId, newBalance);
             
             await storage.createCreditTransaction({
@@ -3613,7 +3615,8 @@ export async function registerRoutes(
             
             const company = await storage.getCompany(companyId);
             if (company) {
-              const newBalance = (company.creditBalance || 0) + creditsDifference;
+              // Convert to number to avoid string concatenation
+              const newBalance = (Number(company.creditBalance) || 0) + creditsDifference;
               await storage.updateCompanyCredits(companyId, newBalance);
               
               await storage.createCreditTransaction({
@@ -6123,7 +6126,8 @@ Guidelines:
         // Process the upgrade
         const creditsDifference = newPackage.creditsPerMonth - currentSubscription.creditsPerMonth;
         
-        const currentBalance = company.creditBalance || 0;
+        // Convert to number to avoid string concatenation
+        const currentBalance = Number(company.creditBalance) || 0;
         const newBalance = currentBalance + creditsDifference;
         await storage.updateCompanyCredits(company.id, newBalance);
         
