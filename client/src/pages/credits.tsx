@@ -262,37 +262,57 @@ export default function BuyCredits() {
         </div>
 
         <div className="max-w-3xl mx-auto mb-8">
-          <div className="p-5 rounded-2xl bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border border-primary/20">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center">
-                  <Coins className="h-7 w-7 text-primary" />
+          <div className="flex flex-col sm:flex-row gap-4">
+            {/* Platform Credits Balance */}
+            <div className="flex-1 p-5 rounded-2xl bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border border-primary/20">
+              <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center">
+                    <Coins className="h-7 w-7 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("yourBalance")}</p>
+                    <p className="text-3xl font-bold text-primary" data-testid="text-credits-balance">
+                      {user?.creditBalance || 0} <span className="text-base font-normal text-muted-foreground">{t("credits")}</span>
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">{t("yourBalance")}</p>
-                  <p className="text-3xl font-bold text-primary" data-testid="text-credits-balance">
-                    {user?.creditBalance || 0} <span className="text-base font-normal text-muted-foreground">{t("credits")}</span>
-                  </p>
+                
+                {subscription && subscription.status === "active" && (
+                  <Link href="/dashboard/subscriptions">
+                    <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30 hover:border-green-500/50 transition-colors cursor-pointer group">
+                      <div className="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
+                        <Package className="h-4 w-4 text-green-500" />
+                      </div>
+                      <div>
+                        <p className="text-xs text-green-500/70">{t("activeSubscription")}</p>
+                        <p className="text-sm font-medium text-green-500">
+                          {subscription.creditsPerMonth} {t("creditsPerMonth")}
+                        </p>
+                      </div>
+                      <ArrowRight className="h-4 w-4 text-green-500/50 group-hover:text-green-500 transition-colors" />
+                    </div>
+                  </Link>
+                )}
+              </div>
+            </div>
+
+            {/* EVC Credits Balance - only show if linked */}
+            {evcStatus?.linked && (
+              <div className="flex-1 p-5 rounded-2xl bg-gradient-to-r from-cyan-500/5 via-cyan-500/10 to-cyan-500/5 border border-cyan-500/20">
+                <div className="flex items-center gap-4">
+                  <div className="w-14 h-14 rounded-2xl bg-cyan-500/20 flex items-center justify-center">
+                    <Cpu className="h-7 w-7 text-cyan-500" />
+                  </div>
+                  <div>
+                    <p className="text-sm text-muted-foreground">{t("evcBalance")}</p>
+                    <p className="text-3xl font-bold text-cyan-500" data-testid="text-evc-balance">
+                      {evcStatus.balance || 0} <span className="text-base font-normal text-muted-foreground">{t("credits")}</span>
+                    </p>
+                  </div>
                 </div>
               </div>
-              
-              {subscription && subscription.status === "active" && (
-                <Link href="/dashboard/subscriptions">
-                  <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30 hover:border-green-500/50 transition-colors cursor-pointer group">
-                    <div className="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
-                      <Package className="h-4 w-4 text-green-500" />
-                    </div>
-                    <div>
-                      <p className="text-xs text-green-500/70">{t("activeSubscription")}</p>
-                      <p className="text-sm font-medium text-green-500">
-                        {subscription.creditsPerMonth} {t("creditsPerMonth")}
-                      </p>
-                    </div>
-                    <ArrowRight className="h-4 w-4 text-green-500/50 group-hover:text-green-500 transition-colors" />
-                  </div>
-                </Link>
-              )}
-            </div>
+            )}
           </div>
         </div>
 
