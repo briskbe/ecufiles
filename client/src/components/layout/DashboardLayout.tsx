@@ -639,15 +639,14 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                     </div>
                     
                     <div className="mb-4">
-                      <div className="flex items-baseline gap-1.5">
+                      <div className="flex items-baseline gap-1">
                         <span 
-                          className="font-black bg-gradient-to-r from-primary via-amber-400 to-primary bg-[length:200%_auto] animate-[shimmer_3s_linear_infinite] bg-clip-text text-transparent" 
+                          className="font-bold text-primary" 
                           data-testid="text-credit-balance"
                         >
-                          <span className="text-2xl">{Math.floor(user?.creditBalance || 0)}</span>
-                          <span className="text-sm">.{((user?.creditBalance || 0) % 1).toFixed(2).slice(2)}</span>
+                          <span className="text-xl">{(user?.creditBalance || 0).toFixed(2)}</span>
                         </span>
-                        <span className="text-[9px] text-sidebar-foreground/50 uppercase tracking-wide">{t("credits")}</span>
+                        <span className="text-[9px] text-sidebar-foreground/50 uppercase">{t("credits")}</span>
                       </div>
                       {(user?.creditBalance || 0) < 10 && (
                         <span className="text-[9px] text-amber-500 animate-pulse mt-1 block">{t("lowBalance")}</span>
