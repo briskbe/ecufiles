@@ -3389,6 +3389,18 @@ export async function registerRoutes(
         const metadata = payment.metadata as Record<string, string> | null;
         const paymentType = metadata?.type;
         
+        // Real-time cash notification to all admins
+        const payerCompanyId = metadata?.companyId ? parseInt(metadata.companyId) : null;
+        const payerCompany = payerCompanyId ? await storage.getCompany(payerCompanyId) : null;
+        broadcastToAdmins({
+          type: "payment_received",
+          amount: payment.amount?.value || "0.00",
+          currency: payment.amount?.currency || "EUR",
+          company: payerCompany?.name || payerCompany?.email || "Customer",
+          paymentType: paymentType || "credit_purchase",
+          timestamp: new Date().toISOString(),
+        });
+        
         // Handle subscription first payment
         if (paymentType === "subscription_first") {
           const companyId = parseInt(metadata!.companyId);

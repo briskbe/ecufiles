@@ -344,6 +344,46 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           duration: 8000,
         });
         window.dispatchEvent(new CustomEvent("admin-ticket-update", { detail: data }));
+      } else if (data.type === "payment_received") {
+        // Play cash register sound effect
+        const playCashSound = () => {
+          try {
+            const audioContext = getAudioContext();
+            if (!audioContext) return;
+            if (audioContext.state === 'suspended') audioContext.resume();
+            
+            const now = audioContext.currentTime;
+            // Cash register "ka-ching" sound - coin drop + register bell
+            const playTone = (freq: number, startTime: number, duration: number, volume: number = 0.4) => {
+              const osc = audioContext.createOscillator();
+              const gain = audioContext.createGain();
+              osc.connect(gain);
+              gain.connect(audioContext.destination);
+              osc.frequency.setValueAtTime(freq, startTime);
+              gain.gain.setValueAtTime(volume, startTime);
+              gain.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+              osc.start(startTime);
+              osc.stop(startTime + duration);
+            };
+            // High bell tones
+            playTone(2093, now, 0.1, 0.5);         // C7
+            playTone(2637, now + 0.05, 0.15, 0.6); // E7
+            playTone(3136, now + 0.1, 0.2, 0.5);  // G7
+            // Second ring
+            playTone(2093, now + 0.3, 0.1, 0.4);
+            playTone(2637, now + 0.35, 0.15, 0.5);
+            playTone(3136, now + 0.4, 0.25, 0.4);
+          } catch (e) {
+            console.log("Cash sound failed:", e);
+          }
+        };
+        playCashSound();
+        toast({
+          title: "💰 Payment Received!",
+          description: `€${data.amount} from ${data.company}`,
+          duration: 10000,
+        });
+        window.dispatchEvent(new CustomEvent("admin-payment-received", { detail: data }));
       }
     });
     
