@@ -55,6 +55,7 @@ import Billing from "@/pages/billing";
 import DTCDatabase from "@/pages/dtc-database";
 import VehicleDetails from "@/pages/vehicle-details";
 import TuningSpecsBrand from "@/pages/tuning-specs-brand";
+import TuningSpecsModel from "@/pages/tuning-specs-model";
 import AdminAccounts from "@/pages/admin-accounts";
 
 function ScrollToTop() {
@@ -101,6 +102,20 @@ function Router() {
       <Route path="/bs/chiptuning-datoteke/:make" component={TuningSpecsBrand} />
       {/* Brand pages - Serbian */}
       <Route path="/sr/chiptuning-datoteke/:make" component={TuningSpecsBrand} />
+      {/* Model pages - English (default) */}
+      <Route path="/chiptuning-files/:make/:model" component={TuningSpecsModel} />
+      {/* Model pages - German */}
+      <Route path="/de/chiptuning-dateien/:make/:model" component={TuningSpecsModel} />
+      {/* Model pages - Dutch */}
+      <Route path="/nl/chiptuning-bestanden/:make/:model" component={TuningSpecsModel} />
+      {/* Model pages - French */}
+      <Route path="/fr/fichiers-de-reglage/:make/:model" component={TuningSpecsModel} />
+      {/* Model pages - Turkish */}
+      <Route path="/tr/cip-tuning-dosyalari/:make/:model" component={TuningSpecsModel} />
+      {/* Model pages - Bosnian */}
+      <Route path="/bs/chiptuning-datoteke/:make/:model" component={TuningSpecsModel} />
+      {/* Model pages - Serbian */}
+      <Route path="/sr/chiptuning-datoteke/:make/:model" component={TuningSpecsModel} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
