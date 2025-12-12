@@ -38,21 +38,41 @@ import {
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
 
-interface VehicleData {
-  makes: string[];
-  models: Record<string, string[]>;
-  generations: Record<string, Record<string, string[]>>;
-  engines: Record<string, Record<string, Record<string, string[]>>>;
+interface DynoMake {
+  id: number;
+  name: string;
+  vehicle_type: string;
+  logo?: { thumb?: string; preview?: string; big?: string };
+}
+
+interface DynoModel {
+  id: number;
+  name: string;
+}
+
+interface DynoGeneration {
+  id: number;
+  name: string;
+}
+
+interface DynoEngine {
+  id: number;
+  name: string;
 }
 
 export default function LandingPage() {
   const { t } = useI18n();
   const [, setLocation] = useLocation();
   
+  const [vehicleType, setVehicleType] = useState("car");
   const [vehicleMake, setVehicleMake] = useState("");
+  const [vehicleMakeId, setVehicleMakeId] = useState<number | null>(null);
   const [vehicleModel, setVehicleModel] = useState("");
+  const [vehicleModelId, setVehicleModelId] = useState<number | null>(null);
   const [vehicleGeneration, setVehicleGeneration] = useState("");
+  const [vehicleGenerationId, setVehicleGenerationId] = useState<number | null>(null);
   const [engine, setEngine] = useState("");
+  const [engineId, setEngineId] = useState<number | null>(null);
   
   const [makeOpen, setMakeOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
@@ -91,30 +111,90 @@ export default function LandingPage() {
     }
   }, [vehicleMake, vehicleModel, vehicleGeneration, engine, setLocation]);
 
-  const { data: vehicleData } = useQuery<VehicleData>({
-    queryKey: ["/api/vehicles"],
+  // Dyno API queries
+  const { data: dynoMakes = [], isLoading: makesLoading } = useQuery<DynoMake[]>({
+    queryKey: ["/api/dyno/makes"],
     queryFn: async () => {
-      const res = await fetch("/api/vehicles", { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to fetch vehicles");
+      const res = await fetch("/api/dyno/makes", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load makes");
       return res.json();
     },
   });
 
+  const { data: dynoModels = [], isLoading: modelsLoading } = useQuery<DynoModel[]>({
+    queryKey: ["/api/dyno/makes", vehicleMakeId, "models"],
+    queryFn: async () => {
+      if (!vehicleMakeId) return [];
+      const res = await fetch(`/api/dyno/makes/${vehicleMakeId}/models`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load models");
+      return res.json();
+    },
+    enabled: !!vehicleMakeId,
+  });
 
-  const availableMakes = useMemo(() => vehicleData?.makes || [], [vehicleData]);
-  const availableModels = useMemo(() => 
-    vehicleMake && vehicleData?.models?.[vehicleMake] || [], 
-    [vehicleMake, vehicleData]
+  const { data: dynoGenerations = [], isLoading: generationsLoading } = useQuery<DynoGeneration[]>({
+    queryKey: ["/api/dyno/models", vehicleModelId, "generations"],
+    queryFn: async () => {
+      if (!vehicleModelId) return [];
+      const res = await fetch(`/api/dyno/models/${vehicleModelId}/generations`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load generations");
+      return res.json();
+    },
+    enabled: !!vehicleModelId,
+  });
+
+  const { data: dynoEngines = [], isLoading: enginesLoading } = useQuery<DynoEngine[]>({
+    queryKey: ["/api/dyno/generations", vehicleGenerationId, "engines"],
+    queryFn: async () => {
+      if (!vehicleGenerationId) return [];
+      const res = await fetch(`/api/dyno/generations/${vehicleGenerationId}/engines`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load engines");
+      return res.json();
+    },
+    enabled: !!vehicleGenerationId,
+  });
+
+  // Filter makes by vehicle type
+  const filteredDynoMakes = useMemo(() => 
+    dynoMakes.filter(m => m.vehicle_type === vehicleType), 
+    [dynoMakes, vehicleType]
   );
-  const availableGenerations = useMemo(() => 
-    vehicleMake && vehicleModel && vehicleData?.generations?.[vehicleMake]?.[vehicleModel] || [], 
-    [vehicleMake, vehicleModel, vehicleData]
-  );
-  const availableEngines = useMemo(() => 
-    vehicleMake && vehicleModel && vehicleGeneration && 
-    vehicleData?.engines?.[vehicleMake]?.[vehicleModel]?.[vehicleGeneration] || [], 
-    [vehicleMake, vehicleModel, vehicleGeneration, vehicleData]
-  );
+
+  // Reset cascading selections when vehicle type changes
+  useEffect(() => {
+    setVehicleMake("");
+    setVehicleMakeId(null);
+    setVehicleModel("");
+    setVehicleModelId(null);
+    setVehicleGeneration("");
+    setVehicleGenerationId(null);
+    setEngine("");
+    setEngineId(null);
+  }, [vehicleType]);
+
+  // Reset model/generation/engine when make changes
+  useEffect(() => {
+    setVehicleModel("");
+    setVehicleModelId(null);
+    setVehicleGeneration("");
+    setVehicleGenerationId(null);
+    setEngine("");
+    setEngineId(null);
+  }, [vehicleMake]);
+
+  // Reset generation/engine when model changes
+  useEffect(() => {
+    setVehicleGeneration("");
+    setVehicleGenerationId(null);
+    setEngine("");
+    setEngineId(null);
+  }, [vehicleModel]);
+
+  // Reset engine when generation changes
+  useEffect(() => {
+    setEngine("");
+    setEngineId(null);
+  }, [vehicleGeneration]);
 
   const featureBadges = [
     { icon: <Check className="h-5 w-5" />, text: t("landingFeature1") },
@@ -327,7 +407,7 @@ export default function LandingPage() {
                   <span className="text-xs sm:text-sm font-bold text-white tracking-wide uppercase">{t("selectVehicle")}</span>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
-                    <span className="text-xs text-gray-400">{availableMakes.length}+ {t("brands")}</span>
+                    <span className="text-xs text-gray-400">{filteredDynoMakes.length}+ {t("brands")}</span>
                   </div>
                 </div>
                 
@@ -358,9 +438,9 @@ export default function LandingPage() {
                       >
                         {vehicleMake ? (
                           <span className="flex items-center gap-2">
-                            <div className="p-1 bg-white/10 rounded-lg">
+                            <div className="p-1 bg-white rounded-lg">
                               <img 
-                                src={getCarLogoUrl(vehicleMake)} 
+                                src={filteredDynoMakes.find(m => m.name === vehicleMake)?.logo?.thumb || getCarLogoUrl(vehicleMake)} 
                                 alt={vehicleMake} 
                                 className="h-5 w-5 object-contain"
                                 onError={(e) => { e.currentTarget.style.display = 'none'; }}
@@ -371,7 +451,7 @@ export default function LandingPage() {
                         ) : (
                           <span className="flex items-center gap-2 text-gray-400">
                             <span className="h-5 w-5 rounded border border-dashed border-gray-500 flex items-center justify-center text-xs">1</span>
-                            {t("selectMake")}
+                            {makesLoading ? t("loading") : t("selectMake")}
                           </span>
                         )}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -383,27 +463,27 @@ export default function LandingPage() {
                         <CommandList className="max-h-[300px]">
                           <CommandEmpty>{t("noResults")}</CommandEmpty>
                           <CommandGroup>
-                            {availableMakes.map((make) => (
+                            {filteredDynoMakes.map((make) => (
                               <CommandItem
-                                key={make}
-                                value={make}
+                                key={make.id}
+                                value={make.name}
                                 onSelect={() => {
-                                  setVehicleMake(make);
-                                  setVehicleModel("");
-                                  setVehicleGeneration("");
-                                  setEngine("");
+                                  setVehicleMake(make.name);
+                                  setVehicleMakeId(make.id);
                                   setMakeOpen(false);
                                 }}
                                 className="hover:bg-primary/20"
                               >
-                                <img 
-                                  src={getCarLogoUrl(make)} 
-                                  alt={make} 
-                                  className="h-5 w-5 object-contain mr-2"
-                                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
-                                />
-                                <span>{make}</span>
-                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleMake === make ? "opacity-100" : "opacity-0")} />
+                                <div className="h-6 w-6 bg-white rounded flex items-center justify-center p-0.5 mr-2">
+                                  <img 
+                                    src={make.logo?.thumb || getCarLogoUrl(make.name)} 
+                                    alt={make.name} 
+                                    className="h-full w-full object-contain"
+                                    onError={(e) => { e.currentTarget.style.display = 'none'; }}
+                                  />
+                                </div>
+                                <span>{make.name}</span>
+                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleMake === make.name ? "opacity-100" : "opacity-0")} />
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -422,7 +502,7 @@ export default function LandingPage() {
                         variant="outline"
                         role="combobox"
                         aria-expanded={modelOpen}
-                        disabled={!vehicleMake}
+                        disabled={!vehicleMakeId}
                         className="relative w-full justify-between bg-gradient-to-br from-white/10 to-white/5 border-white/20 text-white hover:bg-white/15 hover:border-primary/50 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 h-12 rounded-xl"
                         data-testid="select-model"
                       >
@@ -431,7 +511,7 @@ export default function LandingPage() {
                         ) : (
                           <span className="flex items-center gap-2 text-gray-400">
                             <span className="h-5 w-5 rounded border border-dashed border-gray-500 flex items-center justify-center text-xs">2</span>
-                            {t("selectModel")}
+                            {modelsLoading ? t("loading") : t("selectModel")}
                           </span>
                         )}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -443,20 +523,19 @@ export default function LandingPage() {
                         <CommandList className="max-h-[300px]">
                           <CommandEmpty>{t("noResults")}</CommandEmpty>
                           <CommandGroup>
-                            {availableModels.map((model) => (
+                            {dynoModels.map((model) => (
                               <CommandItem
-                                key={model}
-                                value={model}
+                                key={model.id}
+                                value={model.name}
                                 onSelect={() => {
-                                  setVehicleModel(model);
-                                  setVehicleGeneration("");
-                                  setEngine("");
+                                  setVehicleModel(model.name);
+                                  setVehicleModelId(model.id);
                                   setModelOpen(false);
                                 }}
                                 className="hover:bg-primary/20"
                               >
-                                <span>{model}</span>
-                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleModel === model ? "opacity-100" : "opacity-0")} />
+                                <span>{model.name}</span>
+                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleModel === model.name ? "opacity-100" : "opacity-0")} />
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -475,7 +554,7 @@ export default function LandingPage() {
                         variant="outline"
                         role="combobox"
                         aria-expanded={generationOpen}
-                        disabled={!vehicleModel}
+                        disabled={!vehicleModelId}
                         className="relative w-full justify-between bg-gradient-to-br from-white/10 to-white/5 border-white/20 text-white hover:bg-white/15 hover:border-primary/50 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 h-12 rounded-xl"
                         data-testid="select-generation"
                       >
@@ -484,7 +563,7 @@ export default function LandingPage() {
                         ) : (
                           <span className="flex items-center gap-2 text-gray-400">
                             <span className="h-5 w-5 rounded border border-dashed border-gray-500 flex items-center justify-center text-xs">3</span>
-                            {t("selectGeneration")}
+                            {generationsLoading ? t("loading") : t("selectGeneration")}
                           </span>
                         )}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -496,19 +575,19 @@ export default function LandingPage() {
                         <CommandList className="max-h-[300px]">
                           <CommandEmpty>{t("noResults")}</CommandEmpty>
                           <CommandGroup>
-                            {availableGenerations.map((gen) => (
+                            {dynoGenerations.map((gen) => (
                               <CommandItem
-                                key={gen}
-                                value={gen}
+                                key={gen.id}
+                                value={gen.name}
                                 onSelect={() => {
-                                  setVehicleGeneration(gen);
-                                  setEngine("");
+                                  setVehicleGeneration(gen.name);
+                                  setVehicleGenerationId(gen.id);
                                   setGenerationOpen(false);
                                 }}
                                 className="hover:bg-primary/20"
                               >
-                                <span>{gen}</span>
-                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleGeneration === gen ? "opacity-100" : "opacity-0")} />
+                                <span>{gen.name}</span>
+                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleGeneration === gen.name ? "opacity-100" : "opacity-0")} />
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -527,7 +606,7 @@ export default function LandingPage() {
                         variant="outline"
                         role="combobox"
                         aria-expanded={engineOpen}
-                        disabled={!vehicleGeneration}
+                        disabled={!vehicleGenerationId}
                         className={`relative w-full justify-between border-white/20 text-white hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 h-12 rounded-xl ${engine ? 'bg-gradient-to-r from-primary/30 to-orange-500/30 border-primary/50 shadow-lg shadow-primary/20' : 'bg-gradient-to-br from-white/10 to-white/5 hover:bg-white/15 hover:border-orange-500/50'}`}
                         data-testid="select-engine"
                       >
@@ -539,7 +618,7 @@ export default function LandingPage() {
                         ) : (
                           <span className="flex items-center gap-2 text-gray-400">
                             <span className="h-5 w-5 rounded border border-dashed border-gray-500 flex items-center justify-center text-xs">4</span>
-                            {t("selectEngine")}
+                            {enginesLoading ? t("loading") : t("selectEngine")}
                           </span>
                         )}
                         <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
@@ -551,18 +630,19 @@ export default function LandingPage() {
                         <CommandList className="max-h-[300px]">
                           <CommandEmpty>{t("noResults")}</CommandEmpty>
                           <CommandGroup>
-                            {availableEngines.map((eng) => (
+                            {dynoEngines.map((eng) => (
                               <CommandItem
-                                key={eng}
-                                value={eng}
+                                key={eng.id}
+                                value={eng.name}
                                 onSelect={() => {
-                                  setEngine(eng);
+                                  setEngine(eng.name);
+                                  setEngineId(eng.id);
                                   setEngineOpen(false);
                                 }}
                                 className="hover:bg-primary/20"
                               >
-                                <span>{eng}</span>
-                                <Check className={cn("ml-auto h-4 w-4 text-primary", engine === eng ? "opacity-100" : "opacity-0")} />
+                                <span>{eng.name}</span>
+                                <Check className={cn("ml-auto h-4 w-4 text-primary", engine === eng.name ? "opacity-100" : "opacity-0")} />
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -1636,10 +1716,10 @@ export default function LandingPage() {
 
           {/* Brands Grid */}
           <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 gap-3 sm:gap-4">
-            {vehicleData?.makes?.map((make) => (
+            {filteredDynoMakes.map((make) => (
               <Link
-                key={make}
-                href={`/tuning-specs/${encodeURIComponent(make)}`}
+                key={make.id}
+                href={`/tuning-specs/${encodeURIComponent(make.name)}`}
                 className="group"
               >
                 <div className="relative aspect-square rounded-xl sm:rounded-2xl bg-white/95 backdrop-blur-sm border border-gray-200 hover:border-primary/50 flex items-center justify-center p-2 sm:p-3 transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-primary/20 overflow-hidden">
@@ -1654,8 +1734,8 @@ export default function LandingPage() {
                   
                   {/* Logo */}
                   <img
-                    src={getCarLogoUrl(make)}
-                    alt={make}
+                    src={make.logo?.thumb || getCarLogoUrl(make.name)}
+                    alt={make.name}
                     className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 object-contain relative z-10 group-hover:scale-110 transition-transform duration-500"
                     onError={(e) => {
                       const target = e.target as HTMLImageElement;
@@ -1664,7 +1744,7 @@ export default function LandingPage() {
                       if (parent) {
                         const fallback = document.createElement('span');
                         fallback.className = 'text-xs sm:text-sm font-bold text-gray-700 relative z-10';
-                        fallback.textContent = make.substring(0, 3).toUpperCase();
+                        fallback.textContent = make.name.substring(0, 3).toUpperCase();
                         parent.appendChild(fallback);
                       }
                     }}
@@ -1673,7 +1753,7 @@ export default function LandingPage() {
                 
                 {/* Brand name tooltip */}
                 <div className="text-center mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <span className="text-[10px] sm:text-xs font-medium text-primary truncate block">{make}</span>
+                  <span className="text-[10px] sm:text-xs font-medium text-primary truncate block">{make.name}</span>
                 </div>
               </Link>
             ))}
