@@ -761,6 +761,210 @@ export default function VehicleDetailsPage() {
             </motion.div>
           </div>
         </section>
+
+        {/* SEO Content Section */}
+        <section className="relative py-20 border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            {/* Intro Section */}
+            <div className="mb-16">
+              <h2 className="text-2xl sm:text-3xl font-bold mb-6 text-white">
+                {make} {model} {engineName} {t("seoIntroTitle")}
+              </h2>
+              <p className="text-gray-300 text-lg leading-relaxed mb-4">
+                {t("seoIntroText1")} <strong>{make}</strong> {t("seoIntroText2")} <strong>{engineName}</strong> {t("seoIntroText3")} <strong>{make} {model} {generation}</strong> {t("seoIntroText4")} <strong>{make}</strong> {t("seoIntroText5")}
+              </p>
+              <p className="text-gray-300 text-lg leading-relaxed">
+                {t("seoIntroText6")} <strong>{make} {model}</strong> {t("seoIntroText7")} <strong>{make} {model}</strong> {t("seoIntroText8")} <strong>{make}</strong> {t("seoIntroText9")}
+              </p>
+            </div>
+
+            {/* Engine Overview */}
+            <div className="mb-16">
+              <h3 className="text-xl sm:text-2xl font-bold mb-6 text-white flex items-center gap-3">
+                <Cpu className="h-6 w-6 text-primary" />
+                {make} {model} {engineName} - {t("seoEngineOverviewTitle")}
+              </h3>
+              
+              <div className="grid md:grid-cols-2 gap-8">
+                {/* Engine Details */}
+                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                  <h4 className="text-lg font-semibold mb-4 text-primary">{t("seoEngineDetailsTitle")}</h4>
+                  <ul className="space-y-3 text-gray-300">
+                    <li className="flex items-start gap-2">
+                      <Check className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
+                      <span>{t("seoEngineDetail1")}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
+                      <span>{t("seoEngineDetail2")}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
+                      <span>{t("seoEngineDetail3")}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
+                      <span>{t("seoEngineDetail4")}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Check className="h-5 w-5 text-green-400 flex-shrink-0 mt-0.5" />
+                      <span>{t("seoEngineDetail5")}</span>
+                    </li>
+                  </ul>
+                </div>
+
+                {/* Key Features */}
+                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                  <h4 className="text-lg font-semibold mb-4 text-primary">{t("seoKeyFeaturesTitle")}</h4>
+                  <ul className="space-y-3 text-gray-300">
+                    <li className="flex items-start gap-2">
+                      <Zap className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
+                      <span>{t("seoKeyFeature1")}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Zap className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
+                      <span>{t("seoKeyFeature2")}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Zap className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
+                      <span>{t("seoKeyFeature3")}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Zap className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
+                      <span>{t("seoKeyFeature4")}</span>
+                    </li>
+                    <li className="flex items-start gap-2">
+                      <Zap className="h-5 w-5 text-amber-400 flex-shrink-0 mt-0.5" />
+                      <span>{t("seoKeyFeature5")}</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <p className="text-gray-300 mt-6 leading-relaxed">
+                {t("seoEngineOverviewText1")} <strong>{engineName}</strong> {t("seoEngineOverviewText2")} <strong>{make} {model} {generation}</strong> {t("seoEngineOverviewText3")} <strong>{make}</strong> {t("seoEngineOverviewText4")}
+              </p>
+            </div>
+
+            {/* Performance Potential */}
+            <div className="mb-16">
+              <h3 className="text-xl sm:text-2xl font-bold mb-6 text-white flex items-center gap-3">
+                <TrendingUp className="h-6 w-6 text-primary" />
+                {make} {model} {engineName} - {t("seoPerformancePotentialTitle")}
+              </h3>
+              
+              <div className="grid md:grid-cols-2 gap-8">
+                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                  <h4 className="text-lg font-semibold mb-4 text-blue-400">{t("seoStage1ResultsTitle")}</h4>
+                  <p className="text-gray-300 leading-relaxed">{t("seoStage1Text")}</p>
+                </div>
+                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                  <h4 className="text-lg font-semibold mb-4 text-orange-400">{t("seoStage2ResultsTitle")}</h4>
+                  <p className="text-gray-300 leading-relaxed">{t("seoStage2Text")}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* ECU Systems & Tuning Methods */}
+            <div className="mb-16">
+              <h3 className="text-xl sm:text-2xl font-bold mb-6 text-white flex items-center gap-3">
+                <Settings className="h-6 w-6 text-primary" />
+                {t("seoEcuSystemsTitle")}
+              </h3>
+              
+              <p className="text-gray-300 mb-6 leading-relaxed">{t("seoEcuDetailsText")}</p>
+              
+              <div className="grid sm:grid-cols-3 gap-6 mb-8">
+                <div className="bg-gradient-to-br from-blue-500/10 to-transparent border border-blue-500/20 rounded-xl p-5">
+                  <h4 className="text-lg font-semibold mb-3 text-blue-400">{t("seoObdTuningTitle")}</h4>
+                  <p className="text-gray-400 text-sm">{t("seoObdTuningText")}</p>
+                </div>
+                <div className="bg-gradient-to-br from-green-500/10 to-transparent border border-green-500/20 rounded-xl p-5">
+                  <h4 className="text-lg font-semibold mb-3 text-green-400">{t("seoBenchReadingTitle")}</h4>
+                  <p className="text-gray-400 text-sm">{t("seoBenchReadingText")}</p>
+                </div>
+                <div className="bg-gradient-to-br from-purple-500/10 to-transparent border border-purple-500/20 rounded-xl p-5">
+                  <h4 className="text-lg font-semibold mb-3 text-purple-400">{t("seoBdmJtagTitle")}</h4>
+                  <p className="text-gray-400 text-sm">{t("seoBdmJtagText")}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Tuning Stages */}
+            <div className="mb-16">
+              <h3 className="text-xl sm:text-2xl font-bold mb-6 text-white flex items-center gap-3">
+                <Gauge className="h-6 w-6 text-primary" />
+                {make} {model} {t("seoTuningStagesTitle")}
+              </h3>
+              
+              <div className="grid md:grid-cols-3 gap-6">
+                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center mb-4">
+                    <span className="text-white font-bold">1</span>
+                  </div>
+                  <h4 className="text-lg font-semibold mb-3">{t("seoStage1OptTitle")}</h4>
+                  <p className="text-gray-400 text-sm">{t("seoStage1OptText")}</p>
+                </div>
+                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-orange-500 to-orange-600 flex items-center justify-center mb-4">
+                    <span className="text-white font-bold">2</span>
+                  </div>
+                  <h4 className="text-lg font-semibold mb-3">{t("seoStage2EnhTitle")}</h4>
+                  <p className="text-gray-400 text-sm">{t("seoStage2EnhText")}</p>
+                </div>
+                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-2xl p-6">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500 to-green-600 flex items-center justify-center mb-4">
+                    <Fuel className="h-5 w-5 text-white" />
+                  </div>
+                  <h4 className="text-lg font-semibold mb-3">{t("seoEcoTuningTitle")}</h4>
+                  <p className="text-gray-400 text-sm">{t("seoEcoTuningText")}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Specialized Services */}
+            <div className="mb-16">
+              <h3 className="text-xl sm:text-2xl font-bold mb-6 text-white flex items-center gap-3">
+                <Wrench className="h-6 w-6 text-primary" />
+                {make} {model} {t("seoSpecializedServicesTitle")}
+              </h3>
+              
+              <div className="grid sm:grid-cols-3 gap-6">
+                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-5">
+                  <h4 className="text-lg font-semibold mb-3 text-red-400">{t("seoDpfSolutionsTitle")}</h4>
+                  <p className="text-gray-400 text-sm">{t("seoDpfSolutionsText")}</p>
+                </div>
+                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-5">
+                  <h4 className="text-lg font-semibold mb-3 text-cyan-400">{t("seoAdblueSolutionsTitle")}</h4>
+                  <p className="text-gray-400 text-sm">{t("seoAdblueSolutionsText")}</p>
+                </div>
+                <div className="bg-white/5 backdrop-blur-xl border border-white/10 rounded-xl p-5">
+                  <h4 className="text-lg font-semibold mb-3 text-yellow-400">{t("seoEgrSolutionsTitle")}</h4>
+                  <p className="text-gray-400 text-sm">{t("seoEgrSolutionsText")}</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Quality Assurance */}
+            <div className="mb-16">
+              <h3 className="text-xl sm:text-2xl font-bold mb-6 text-white flex items-center gap-3">
+                <Shield className="h-6 w-6 text-primary" />
+                {t("seoQualityAssuranceTitle")}
+              </h3>
+              
+              <div className="bg-gradient-to-br from-primary/10 to-orange-500/5 border border-primary/20 rounded-2xl p-6">
+                <p className="text-gray-300 leading-relaxed mb-4">{t("seoQualityText1")}</p>
+                <p className="text-gray-300 leading-relaxed">{t("seoQualityText2")}</p>
+              </div>
+            </div>
+
+            {/* Why Choose Us */}
+            <div className="text-center">
+              <h3 className="text-xl sm:text-2xl font-bold mb-4 text-white">{t("seoWhyChooseTitle")}</h3>
+              <p className="text-gray-300 text-lg leading-relaxed max-w-3xl mx-auto">{t("seoWhyChooseText")}</p>
+            </div>
+          </div>
+        </section>
       </main>
 
       {/* Dynograph Lightbox */}
