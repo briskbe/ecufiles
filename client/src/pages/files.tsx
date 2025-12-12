@@ -29,13 +29,39 @@ interface FileOrder {
   modifiedFileUrl: string | null;
 }
 
+interface TuningOption {
+  id: number;
+  name: string;
+}
+
 export default function FileHistory() {
   const { resolveStage } = useTuningGroupResolver();
   const [location, setLocation] = useLocation();
   const [files, setFiles] = useState<FileOrder[]>([]);
+  const [tuningOptions, setTuningOptions] = useState<TuningOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [showPaymentSuccess, setShowPaymentSuccess] = useState(false);
+
+  useEffect(() => {
+    const fetchTuningOptions = async () => {
+      try {
+        const res = await fetch("/api/tuning-options", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          setTuningOptions(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch tuning options:", error);
+      }
+    };
+    fetchTuningOptions();
+  }, []);
+
+  const resolveOptionName = (optionId: string | number): string => {
+    const option = tuningOptions.find(o => o.id.toString() === optionId.toString());
+    return option?.name || String(optionId);
+  };
 
   const fetchFiles = useCallback(async () => {
     try {
@@ -221,7 +247,7 @@ export default function FileHistory() {
                         </Badge>
                         {file.options?.map((option: string, idx: number) => (
                           <Badge key={idx} variant="outline" className="text-xs">
-                            {option}
+                            {resolveOptionName(option)}
                           </Badge>
                         ))}
                       </div>
