@@ -907,12 +907,14 @@ export default function NewFile() {
                                   <span>{t("otherwiseNamely")}</span>
                                 ) : (
                                   <div className="flex items-center gap-2">
-                                    <img 
-                                      src={dynoMakes.find(m => m.name === vehicleMake)?.logo?.thumb || getCarLogoUrl(vehicleMake)} 
-                                      alt="" 
-                                      className="h-5 w-5 object-contain"
-                                      onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                                    />
+                                    <div className="h-6 w-6 bg-white rounded flex items-center justify-center p-0.5">
+                                      <img 
+                                        src={dynoMakes.find(m => m.name === vehicleMake)?.logo?.thumb || getCarLogoUrl(vehicleMake)} 
+                                        alt="" 
+                                        className="h-full w-full object-contain"
+                                        onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                      />
+                                    </div>
                                     <span>{vehicleMake}</span>
                                   </div>
                                 )
@@ -940,12 +942,14 @@ export default function NewFile() {
                                       }}
                                     >
                                       <div className="flex items-center gap-2 flex-1">
-                                        <img 
-                                          src={make.logo?.thumb || getCarLogoUrl(make.name)} 
-                                          alt="" 
-                                          className="h-5 w-5 object-contain"
-                                          onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
-                                        />
+                                        <div className="h-6 w-6 bg-white rounded flex items-center justify-center p-0.5">
+                                          <img 
+                                            src={make.logo?.thumb || getCarLogoUrl(make.name)} 
+                                            alt="" 
+                                            className="h-full w-full object-contain"
+                                            onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
+                                          />
+                                        </div>
                                         <span>{make.name}</span>
                                       </div>
                                       <Check
