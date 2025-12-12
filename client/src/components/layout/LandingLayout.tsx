@@ -24,7 +24,6 @@ export default function LandingLayout({ children, showTopBar = true, className =
     { label: t("landingNavPricing"), href: "/pricing" },
     { label: t("landingNavReseller"), href: "/reseller" },
     { label: t("landingNavNews"), href: "/news" },
-    { label: t("landingNavApiIframe"), href: "/api-iframe" },
     { label: t("landingNavSubscriptions"), href: "/subscriptions" },
   ];
 
@@ -267,7 +266,6 @@ export default function LandingLayout({ children, showTopBar = true, className =
                 <li><Link href="/pricing" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavPricing")}</Link></li>
                 <li><Link href="/reseller" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavReseller")}</Link></li>
                 <li><Link href="/news" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavNews")}</Link></li>
-                <li><Link href="/api-iframe" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavApiIframe")}</Link></li>
                 <li><Link href="/subscriptions" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavSubscriptions")}</Link></li>
               </ul>
             </div>
