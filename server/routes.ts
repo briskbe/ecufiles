@@ -3293,12 +3293,12 @@ export async function registerRoutes(
           currency: "EUR",
           value: totalAmount.toFixed(2),
         },
-        description: `Purchase ${Math.ceil(creditsNeeded)} credits for HP Chiptuningfiles`,
+        description: `Purchase ${creditsNeeded.toFixed(2)} credits for HP Chiptuningfiles`,
         redirectUrl: `${baseUrl}/api/payments/return`,
         webhookUrl: `${baseUrl}/api/payments/webhook`,
         metadata: {
           companyId: req.user!.id.toString(),
-          credits: Math.ceil(creditsNeeded).toString(),
+          credits: creditsNeeded.toFixed(2),
         },
       });
       
@@ -3306,7 +3306,7 @@ export async function registerRoutes(
       await storage.createPendingPayment({
         molliePaymentId: payment.id,
         companyId: req.user!.id,
-        credits: Math.ceil(creditsNeeded),
+        credits: creditsNeeded.toFixed(2),
         amountEuros: totalAmount.toFixed(2),
         status: "pending",
       });

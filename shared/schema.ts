@@ -23,7 +23,7 @@ export const companies = pgTable("companies", {
   preferredLanguage: text("preferred_language").default("en").notNull(),
   isAdmin: boolean("is_admin").default(false).notNull(),
   status: text("status").default("active").notNull(),
-  creditBalance: integer("credit_balance").default(0).notNull(),
+  creditBalance: numeric("credit_balance", { precision: 10, scale: 2 }).default("0").notNull(),
   mollieCustomerId: text("mollie_customer_id"),
   profilePicture: text("profile_picture"),
   evcCustomerNumber: text("evc_customer_number"),
@@ -72,10 +72,10 @@ export type PasswordResetToken = typeof passwordResetTokens.$inferSelect;
 export const creditTransactions = pgTable("credit_transactions", {
   id: serial("id").primaryKey(),
   companyId: integer("company_id").notNull().references(() => companies.id),
-  amount: integer("amount").notNull(),
+  amount: numeric("amount", { precision: 10, scale: 2 }).notNull(),
   type: text("type").notNull(),
   description: text("description"),
-  balanceAfter: integer("balance_after").notNull(),
+  balanceAfter: numeric("balance_after", { precision: 10, scale: 2 }).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -116,7 +116,7 @@ export const fileOrders = pgTable("file_orders", {
   dynographName: text("dynograph_name"),
   adminRemarks: text("admin_remarks"),
   status: text("status").default("pending").notNull(),
-  creditsUsed: integer("credits_used").notNull(),
+  creditsUsed: numeric("credits_used", { precision: 10, scale: 2 }).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
   engineHP: text("engine_hp"),
@@ -152,7 +152,7 @@ export type FileOrder = typeof fileOrders.$inferSelect;
 export const pricingConfig = pgTable("pricing_config", {
   id: serial("id").primaryKey(),
   serviceType: text("service_type").notNull().unique(),
-  credits: integer("credits").notNull(),
+  credits: numeric("credits", { precision: 10, scale: 2 }).notNull(),
   description: text("description"),
 });
 
@@ -330,7 +330,7 @@ export const pendingPayments = pgTable("pending_payments", {
   id: serial("id").primaryKey(),
   molliePaymentId: text("mollie_payment_id").notNull().unique(),
   companyId: integer("company_id").notNull().references(() => companies.id),
-  credits: integer("credits").notNull(),
+  credits: numeric("credits", { precision: 10, scale: 2 }).notNull(),
   amountEuros: numeric("amount_euros", { precision: 10, scale: 2 }).notNull(),
   status: text("status").default("pending").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -607,7 +607,7 @@ export const invoices = pgTable("invoices", {
   invoiceNumber: text("invoice_number").notNull().unique(),
   companyId: integer("company_id").notNull().references(() => companies.id),
   molliePaymentId: text("mollie_payment_id"),
-  credits: integer("credits").notNull(),
+  credits: numeric("credits", { precision: 10, scale: 2 }).notNull(),
   subtotalAmount: numeric("subtotal_amount", { precision: 10, scale: 2 }).notNull(),
   vatPercentage: numeric("vat_percentage", { precision: 5, scale: 2 }).default("21").notNull(),
   vatAmount: numeric("vat_amount", { precision: 10, scale: 2 }).notNull(),
