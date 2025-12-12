@@ -230,10 +230,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   // WebSocket for admin real-time notifications with sound
   useEffect(() => {
+    console.log("[ADMIN WS] User check - isAdmin:", user?.isAdmin, "user:", user?.email);
     if (!user?.isAdmin) return;
 
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const wsUrl = `${protocol}//${window.location.host}/ws/admin`;
+    console.log("[ADMIN WS] Attempting to connect to:", wsUrl);
     
     let ws: WebSocket | null = null;
     let reconnectTimeout: NodeJS.Timeout;
@@ -286,16 +288,19 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     };
 
     const connect = () => {
+      console.log("[ADMIN WS] Creating WebSocket connection...");
       ws = new WebSocket(wsUrl);
       
       ws.onopen = () => {
-        console.log("Admin WebSocket connected");
+        console.log("[ADMIN WS] ✓ WebSocket connected successfully!");
       };
       
       ws.onmessage = (event) => {
         try {
+          console.log("[ADMIN WS] Message received:", event.data);
           const data = JSON.parse(event.data);
           if (data.type === "new_order") {
+            console.log("[ADMIN WS] New order notification! Playing sound...");
             playNotificationSound();
             showBrowserNotification(data);
             fetchPendingCount();
@@ -303,17 +308,17 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             window.dispatchEvent(new CustomEvent("admin-new-order", { detail: data }));
           }
         } catch (error) {
-          console.error("WebSocket message parse error:", error);
+          console.error("[ADMIN WS] Message parse error:", error);
         }
       };
       
-      ws.onclose = () => {
-        console.log("Admin WebSocket disconnected, reconnecting...");
+      ws.onclose = (event) => {
+        console.log("[ADMIN WS] Disconnected, code:", event.code, "reason:", event.reason);
         reconnectTimeout = setTimeout(connect, 3000);
       };
       
       ws.onerror = (error) => {
-        console.error("Admin WebSocket error:", error);
+        console.error("[ADMIN WS] Connection error:", error);
         ws?.close();
       };
     };
