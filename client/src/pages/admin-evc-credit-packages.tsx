@@ -105,18 +105,6 @@ function SortableRow({ pkg, openEditDialog, setDeleteId, t }: SortableRowProps) 
       <TableCell>
         {(pkg.discountPercent || 0) > 0 ? (
           <div className="flex flex-col">
-            <span className="line-through text-muted-foreground">€{pkg.pricePerCredit}</span>
-            <span className="text-green-600 font-medium">
-              €{(parseFloat(pkg.totalPrice) * (1 - (pkg.discountPercent || 0) / 100) / pkg.credits).toFixed(2)}
-            </span>
-          </div>
-        ) : (
-          <>€{pkg.pricePerCredit}</>
-        )}
-      </TableCell>
-      <TableCell>
-        {(pkg.discountPercent || 0) > 0 ? (
-          <div className="flex flex-col">
             <span className="line-through text-muted-foreground">€{pkg.totalPrice}</span>
             <span className="text-green-600 font-medium">
               €{(parseFloat(pkg.totalPrice) * (1 - (pkg.discountPercent || 0) / 100)).toFixed(2)}
@@ -174,7 +162,6 @@ export default function AdminEvcCreditPackages() {
   const [editingPackage, setEditingPackage] = useState<EvcCreditPackage | null>(null);
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [credits, setCredits] = useState("");
-  const [pricePerCredit, setPricePerCredit] = useState("");
   const [totalPrice, setTotalPrice] = useState("");
   const [isPopular, setIsPopular] = useState(false);
   const [isActive, setIsActive] = useState(true);
@@ -200,7 +187,7 @@ export default function AdminEvcCreditPackages() {
   const sortedPackages = [...packages].sort((a, b) => a.sortOrder - b.sortOrder);
 
   const createMutation = useMutation({
-    mutationFn: async (data: { credits: number; pricePerCredit: string; totalPrice: string; isPopular: boolean; isActive: boolean; sortOrder: number; discountPercent: number }) => {
+    mutationFn: async (data: { credits: number; totalPrice: string; isPopular: boolean; isActive: boolean; sortOrder: number; discountPercent: number }) => {
       const res = await fetch("/api/admin/evc-credit-packages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -222,7 +209,7 @@ export default function AdminEvcCreditPackages() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: { credits: number; pricePerCredit: string; totalPrice: string; isPopular: boolean; isActive: boolean; sortOrder: number; discountPercent: number } }) => {
+    mutationFn: async ({ id, data }: { id: number; data: { credits: number; totalPrice: string; isPopular: boolean; isActive: boolean; sortOrder: number; discountPercent: number } }) => {
       const res = await fetch(`/api/admin/evc-credit-packages/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -305,7 +292,6 @@ export default function AdminEvcCreditPackages() {
   const openCreateDialog = () => {
     setEditingPackage(null);
     setCredits("");
-    setPricePerCredit("");
     setTotalPrice("");
     setIsPopular(false);
     setIsActive(true);
@@ -317,7 +303,6 @@ export default function AdminEvcCreditPackages() {
   const openEditDialog = (pkg: EvcCreditPackage) => {
     setEditingPackage(pkg);
     setCredits(pkg.credits.toString());
-    setPricePerCredit(pkg.pricePerCredit);
     setTotalPrice(pkg.totalPrice);
     setIsPopular(pkg.isPopular);
     setIsActive(pkg.isActive);
@@ -330,7 +315,6 @@ export default function AdminEvcCreditPackages() {
     setIsDialogOpen(false);
     setEditingPackage(null);
     setCredits("");
-    setPricePerCredit("");
     setTotalPrice("");
     setIsPopular(false);
     setIsActive(true);
@@ -338,31 +322,14 @@ export default function AdminEvcCreditPackages() {
     setDiscountPercent("0");
   };
 
-  const handleCreditsChange = (value: string) => {
-    setCredits(value);
-    if (pricePerCredit && value) {
-      const calculatedTotal = (parseFloat(pricePerCredit) * parseInt(value)).toFixed(2);
-      setTotalPrice(calculatedTotal);
-    }
-  };
-
-  const handlePricePerCreditChange = (value: string) => {
-    setPricePerCredit(value);
-    if (credits && value) {
-      const calculatedTotal = (parseFloat(value) * parseInt(credits)).toFixed(2);
-      setTotalPrice(calculatedTotal);
-    }
-  };
-
   const handleSubmit = () => {
-    if (!credits || !pricePerCredit || !totalPrice) return;
+    if (!credits || !totalPrice) return;
     
     const parsedDiscount = parseInt(discountPercent) || 0;
     const validatedDiscount = Math.min(100, Math.max(0, parsedDiscount));
     
     const data = {
       credits: parseInt(credits),
-      pricePerCredit,
       totalPrice,
       isPopular,
       isActive,
@@ -418,7 +385,6 @@ export default function AdminEvcCreditPackages() {
                   <TableRow>
                     <TableHead className="w-10"></TableHead>
                     <TableHead>{t("credits")}</TableHead>
-                    <TableHead>{t("pricePerCredit")}</TableHead>
                     <TableHead>{t("totalPrice")}</TableHead>
                     <TableHead>{t("discountPercent")}</TableHead>
                     <TableHead>{t("status")}</TableHead>
@@ -464,22 +430,9 @@ export default function AdminEvcCreditPackages() {
                 type="number"
                 min="1"
                 value={credits}
-                onChange={(e) => handleCreditsChange(e.target.value)}
+                onChange={(e) => setCredits(e.target.value)}
                 placeholder="10"
                 data-testid="input-evc-credits"
-              />
-            </div>
-            <div className="grid gap-2">
-              <Label htmlFor="pricePerCredit">{t("pricePerCredit")} (€)</Label>
-              <Input
-                id="pricePerCredit"
-                type="number"
-                step="0.01"
-                min="0"
-                value={pricePerCredit}
-                onChange={(e) => handlePricePerCreditChange(e.target.value)}
-                placeholder="55.00"
-                data-testid="input-evc-price-per-credit"
               />
             </div>
             <div className="grid gap-2">
@@ -545,7 +498,7 @@ export default function AdminEvcCreditPackages() {
             </Button>
             <Button 
               onClick={handleSubmit} 
-              disabled={!credits || !pricePerCredit || !totalPrice || createMutation.isPending || updateMutation.isPending}
+              disabled={!credits || !totalPrice || createMutation.isPending || updateMutation.isPending}
               data-testid="button-save-evc-package"
             >
               {(createMutation.isPending || updateMutation.isPending) ? t("saving") : t("save")}
