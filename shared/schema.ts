@@ -26,6 +26,8 @@ export const companies = pgTable("companies", {
   creditBalance: integer("credit_balance").default(0).notNull(),
   mollieCustomerId: text("mollie_customer_id"),
   profilePicture: text("profile_picture"),
+  evcCustomerNumber: text("evc_customer_number"),
+  evcCreditsBalance: integer("evc_credits_balance").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -258,6 +260,26 @@ export const insertCreditPackageSchema = createInsertSchema(creditPackages).omit
 
 export type InsertCreditPackage = z.infer<typeof insertCreditPackageSchema>;
 export type CreditPackage = typeof creditPackages.$inferSelect;
+
+export const evcCreditPackages = pgTable("evc_credit_packages", {
+  id: serial("id").primaryKey(),
+  credits: integer("credits").notNull(),
+  pricePerCredit: numeric("price_per_credit", { precision: 10, scale: 2 }).notNull(),
+  totalPrice: numeric("total_price", { precision: 10, scale: 2 }).notNull(),
+  discountPercent: integer("discount_percent").default(0).notNull(),
+  isPopular: boolean("is_popular").default(false).notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertEvcCreditPackageSchema = createInsertSchema(evcCreditPackages).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertEvcCreditPackage = z.infer<typeof insertEvcCreditPackageSchema>;
+export type EvcCreditPackage = typeof evcCreditPackages.$inferSelect;
 
 export const tuningGroups = pgTable("tuning_groups", {
   id: serial("id").primaryKey(),
