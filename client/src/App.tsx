@@ -56,6 +56,7 @@ import DTCDatabase from "@/pages/dtc-database";
 import VehicleDetails from "@/pages/vehicle-details";
 import TuningSpecsBrand from "@/pages/tuning-specs-brand";
 import TuningSpecsModel from "@/pages/tuning-specs-model";
+import TuningSpecsGeneration from "@/pages/tuning-specs-generation";
 import AdminAccounts from "@/pages/admin-accounts";
 
 function ScrollToTop() {
@@ -116,6 +117,20 @@ function Router() {
       <Route path="/bs/chiptuning-datoteke/:make/:model" component={TuningSpecsModel} />
       {/* Model pages - Serbian */}
       <Route path="/sr/chiptuning-datoteke/:make/:model" component={TuningSpecsModel} />
+      {/* Generation pages - English (default) */}
+      <Route path="/chiptuning-files/:make/:model/:generation" component={TuningSpecsGeneration} />
+      {/* Generation pages - German */}
+      <Route path="/de/chiptuning-dateien/:make/:model/:generation" component={TuningSpecsGeneration} />
+      {/* Generation pages - Dutch */}
+      <Route path="/nl/chiptuning-bestanden/:make/:model/:generation" component={TuningSpecsGeneration} />
+      {/* Generation pages - French */}
+      <Route path="/fr/fichiers-de-reglage/:make/:model/:generation" component={TuningSpecsGeneration} />
+      {/* Generation pages - Turkish */}
+      <Route path="/tr/cip-tuning-dosyalari/:make/:model/:generation" component={TuningSpecsGeneration} />
+      {/* Generation pages - Bosnian */}
+      <Route path="/bs/chiptuning-datoteke/:make/:model/:generation" component={TuningSpecsGeneration} />
+      {/* Generation pages - Serbian */}
+      <Route path="/sr/chiptuning-datoteke/:make/:model/:generation" component={TuningSpecsGeneration} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
