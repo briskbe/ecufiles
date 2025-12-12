@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useRoute } from "wouter";
 import { io, Socket } from "socket.io-client";
 import { useAuth } from "@/lib/auth";
 import { useFileOrderUpdates, playNotificationChime } from "@/hooks/useFileOrderUpdates";
@@ -95,7 +95,7 @@ interface NotificationData {
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [location] = useLocation();
+  const [location, navigate] = useLocation();
   const { user, logout } = useAuth();
   const { t } = useI18n();
   const [openingHours, setOpeningHours] = useState<OpeningHoursData[]>([]);
@@ -846,6 +846,25 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                             return titleMap[title] || title;
                           };
                           
+                          const getNotificationLink = (notif: NotificationData): string | null => {
+                            if (notif.type === "credit" || notif.title.toLowerCase().includes("credit")) {
+                              return `/credits`;
+                            }
+                            if (notif.type === "subscription" || notif.title.toLowerCase().includes("subscription") || notif.title.toLowerCase().includes("iframe")) {
+                              return `/billing`;
+                            }
+                            if (!notif.relatedId) return null;
+                            if (notif.type === "support_ticket" || notif.type === "ticket_update" || notif.title.toLowerCase().includes("ticket")) {
+                              return `/tickets/${notif.relatedId}`;
+                            }
+                            if (notif.type === "file_ready" || notif.type === "order" || notif.type === "order_completed" || notif.title.toLowerCase().includes("order") || notif.title.toLowerCase().includes("file") || notif.title.toLowerCase().includes("download")) {
+                              return `/files/${notif.relatedId}`;
+                            }
+                            return null;
+                          };
+                          
+                          const notificationLink = getNotificationLink(notification);
+                          
                           const translateNotificationMessage = (message: string) => {
                             let translated = message;
                             translated = translated.replace(/Your tuning file for (.+) \(Order #(\d+)\) is ready for download\./g, 
@@ -881,6 +900,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                               className={`group flex items-start gap-3 p-3 rounded-xl cursor-pointer transition-all duration-200 hover:bg-muted/80 ${!notification.isRead ? "bg-gradient-to-r from-primary/5 to-transparent" : ""}`}
                               onClick={() => {
                                 if (!notification.isRead) markAsRead(notification.id);
+                                if (notificationLink) {
+                                  setNotificationOpen(false);
+                                  navigate(notificationLink);
+                                }
                               }}
                               data-testid={`notification-item-${notification.id}`}
                             >

@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useParams, Link } from "wouter";
+import { io } from "socket.io-client";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -122,6 +123,29 @@ export default function TicketDetail() {
       toast.error(t("errorSendingMessage"));
     },
   });
+
+  useEffect(() => {
+    if (!user || !id) return;
+
+    const socket = io("/customer", {
+      transports: ["websocket", "polling"],
+      withCredentials: true,
+    });
+    
+    socket.on("connect", () => {
+      socket.emit("auth", { companyId: user.id });
+    });
+    
+    socket.on("notification", (data: any) => {
+      if (data.type === "ticket_reply" && data.ticketId === parseInt(id)) {
+        queryClient.invalidateQueries({ queryKey: [`/api/tickets/${id}/full`] });
+      }
+    });
+
+    return () => {
+      socket.disconnect();
+    };
+  }, [user?.id, id, queryClient]);
 
   const handleSendMessage = () => {
     if (!newMessage.trim()) return;
