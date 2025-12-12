@@ -63,7 +63,7 @@ interface Invoice {
   company?: { name: string; email: string };
 }
 
-type OrderType = 'file_order' | 'subscription' | 'iframe' | 'credits';
+type OrderType = 'file_order' | 'subscription' | 'iframe' | 'credits' | 'evc_credits';
 
 interface UnifiedOrder {
   id: number;
@@ -244,6 +244,7 @@ export default function AdminDashboard() {
     const desc = description.toLowerCase();
     if (desc.includes('iframe')) return 'iframe';
     if (desc.includes('subscription')) return 'subscription';
+    if (desc.includes('evc')) return 'evc_credits';
     return 'credits';
   };
 
@@ -253,6 +254,7 @@ export default function AdminDashboard() {
       case 'subscription': return t("subscription") || 'Subscription';
       case 'iframe': return 'iFrame';
       case 'credits': return t("credits") || 'Credits';
+      case 'evc_credits': return 'EVC Credits';
     }
   };
 
@@ -262,6 +264,7 @@ export default function AdminDashboard() {
       case 'subscription': return 'bg-purple-500/20 text-purple-400 border border-purple-500/30';
       case 'iframe': return 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30';
       case 'credits': return 'bg-blue-500/20 text-blue-400 border border-blue-500/30';
+      case 'evc_credits': return 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30';
     }
   };
 
