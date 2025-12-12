@@ -25,6 +25,7 @@ import { sendEmail, replaceVariables, wrapEmailContent } from "./gmail";
 import type { Company, EmailType } from "@shared/schema";
 import { generateInvoicePdf, generateInvoicePdfBuffer } from "./invoice-pdf";
 import type { EmailAttachment } from "./gmail";
+import * as evcApi from "./evc-api";
 
 const adminWebSocketClients = new Set<WebSocket>();
 const customerWebSocketClients = new Map<number, Set<WebSocket>>();
@@ -1392,7 +1393,7 @@ export async function registerRoutes(
 
   app.get("/api/admin/companies/:id/tickets", isAdmin, async (req, res) => {
     try {
-      const tickets = await storage.getTicketsByCompanyId(parseInt(req.params.id));
+      const tickets = await storage.getCompanySupportTickets(parseInt(req.params.id));
       res.json(tickets);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
