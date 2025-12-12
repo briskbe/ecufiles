@@ -1347,10 +1347,10 @@ export default function LandingPage() {
               <span className="text-sm font-medium text-primary uppercase tracking-wider">Simple Process</span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
-              Get Your Tuning File in{' '}
+              GET YOUR TUNING FILE IN{' '}
               <span className="relative inline-block">
                 <span className="relative z-10 bg-gradient-to-r from-primary via-yellow-400 to-primary bg-clip-text text-transparent animate-pulse">
-                  4 Easy Steps
+                  4 EASY STEPS
                 </span>
                 <span className="absolute inset-0 bg-gradient-to-r from-primary/20 to-yellow-400/20 blur-xl" />
               </span>
@@ -1634,9 +1634,9 @@ export default function LandingPage() {
           {/* Section Header */}
           <div className="text-center mb-10">
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-2">
-              Browse our{' '}
+              BROWSE OUR{' '}
               <span className="bg-gradient-to-r from-primary to-yellow-400 bg-clip-text text-transparent">
-                Tuning Specs
+                TUNING SPECS
               </span>
             </h2>
             <p className="text-gray-400">Select a brand to explore available tuning options</p>
