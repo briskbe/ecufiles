@@ -73,8 +73,20 @@ function Router() {
       <ScrollToTop />
       <Switch>
       <Route path="/" component={LandingPage} />
+      {/* English (default) */}
       <Route path="/chiptuning-files/:make/:model/:generation/:engine" component={VehicleDetails} />
-      <Route path="/:lang/chiptuning-files/:make/:model/:generation/:engine" component={VehicleDetails} />
+      {/* German */}
+      <Route path="/de/chiptuning-dateien/:make/:model/:generation/:engine" component={VehicleDetails} />
+      {/* Dutch */}
+      <Route path="/nl/chiptuning-bestanden/:make/:model/:generation/:engine" component={VehicleDetails} />
+      {/* French */}
+      <Route path="/fr/fichiers-de-reglage/:make/:model/:generation/:engine" component={VehicleDetails} />
+      {/* Turkish */}
+      <Route path="/tr/cip-tuning-dosyalari/:make/:model/:generation/:engine" component={VehicleDetails} />
+      {/* Bosnian */}
+      <Route path="/bs/chiptuning-datoteke/:make/:model/:generation/:engine" component={VehicleDetails} />
+      {/* Serbian */}
+      <Route path="/sr/chiptuning-datoteke/:make/:model/:generation/:engine" component={VehicleDetails} />
       <Route path="/tuning-specs/:make" component={TuningSpecsBrand} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/forgot-password" component={ForgotPassword} />

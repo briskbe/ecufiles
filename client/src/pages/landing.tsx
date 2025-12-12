@@ -109,8 +109,18 @@ export default function LandingPage() {
 
   useEffect(() => {
     if (vehicleMakeUrlname && vehicleModelUrlname && vehicleGenerationUrlname && engineUrlname) {
-      // Build clean SEO-friendly URL using API's urlname fields with language prefix
-      const basePath = `/chiptuning-files/${vehicleMakeUrlname}/${vehicleModelUrlname}/${vehicleGenerationUrlname}/${engineUrlname}`;
+      // Build clean SEO-friendly URL using API's urlname fields with translated path
+      const pathTranslations: Record<string, string> = {
+        en: "chiptuning-files",
+        de: "chiptuning-dateien",
+        nl: "chiptuning-bestanden",
+        fr: "fichiers-de-reglage",
+        tr: "cip-tuning-dosyalari",
+        bs: "chiptuning-datoteke",
+        sr: "chiptuning-datoteke",
+      };
+      const pathSegment = pathTranslations[language] || pathTranslations.en;
+      const basePath = `/${pathSegment}/${vehicleMakeUrlname}/${vehicleModelUrlname}/${vehicleGenerationUrlname}/${engineUrlname}`;
       const url = language === "en" ? basePath : `/${language}${basePath}`;
       setLocation(url);
     }

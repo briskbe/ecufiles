@@ -5,7 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { useI18n, LANGUAGES } from "@/lib/i18n";
 import { getCarLogoUrl } from "@/lib/car-logos";
 import { motion, AnimatePresence } from "framer-motion";
-import { buildVehicleUrl } from "@/lib/url-helpers";
+import { buildVehicleUrl, CHIPTUNING_PATH_TRANSLATIONS, VALID_LANG_CODES } from "@/lib/url-helpers";
 import { 
   Zap, 
   Cpu, 
@@ -122,8 +122,6 @@ function FloatingParticles() {
   );
 }
 
-const VALID_LANG_CODES = ["en", "de", "nl", "fr", "tr", "bs", "sr"];
-
 export default function VehicleDetailsPage() {
   const { t, language, setLanguage } = useI18n();
   const [, setLocation] = useLocation();
@@ -133,13 +131,26 @@ export default function VehicleDetailsPage() {
   
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
   
-  // Try both routes: with and without language prefix
-  const [, paramsWithLang] = useRoute("/:lang/chiptuning-files/:make/:model/:generation/:engine");
-  const [, paramsWithoutLang] = useRoute("/chiptuning-files/:make/:model/:generation/:engine");
+  // Try all translated routes
+  const [, paramsEn] = useRoute("/chiptuning-files/:make/:model/:generation/:engine");
+  const [, paramsDe] = useRoute("/de/chiptuning-dateien/:make/:model/:generation/:engine");
+  const [, paramsNl] = useRoute("/nl/chiptuning-bestanden/:make/:model/:generation/:engine");
+  const [, paramsFr] = useRoute("/fr/fichiers-de-reglage/:make/:model/:generation/:engine");
+  const [, paramsTr] = useRoute("/tr/cip-tuning-dosyalari/:make/:model/:generation/:engine");
+  const [, paramsBs] = useRoute("/bs/chiptuning-datoteke/:make/:model/:generation/:engine");
+  const [, paramsSr] = useRoute("/sr/chiptuning-datoteke/:make/:model/:generation/:engine");
   
   // Determine which route matched and extract params
-  const urlLang = paramsWithLang?.lang && VALID_LANG_CODES.includes(paramsWithLang.lang) ? paramsWithLang.lang : null;
-  const params = urlLang ? paramsWithLang : paramsWithoutLang;
+  const routeMatch = paramsDe ? { lang: "de", params: paramsDe }
+    : paramsNl ? { lang: "nl", params: paramsNl }
+    : paramsFr ? { lang: "fr", params: paramsFr }
+    : paramsTr ? { lang: "tr", params: paramsTr }
+    : paramsBs ? { lang: "bs", params: paramsBs }
+    : paramsSr ? { lang: "sr", params: paramsSr }
+    : { lang: "en", params: paramsEn };
+  
+  const urlLang = routeMatch.lang;
+  const params = routeMatch.params;
   
   const makeSlug = params?.make ? decodeURIComponent(params.make) : "";
   const modelSlug = params?.model ? decodeURIComponent(params.model) : "";
@@ -155,9 +166,10 @@ export default function VehicleDetailsPage() {
 
   const isComplete = makeSlug && modelSlug && generationSlug && engineSlug;
   
-  // Helper to build URL with language prefix
+  // Helper to build URL with translated path and language prefix
   const buildLangUrl = (langCode: string) => {
-    const basePath = `/chiptuning-files/${makeSlug}/${modelSlug}/${generationSlug}/${engineSlug}`;
+    const pathSegment = CHIPTUNING_PATH_TRANSLATIONS[langCode] || CHIPTUNING_PATH_TRANSLATIONS.en;
+    const basePath = `/${pathSegment}/${makeSlug}/${modelSlug}/${generationSlug}/${engineSlug}`;
     return langCode === "en" ? basePath : `/${langCode}${basePath}`;
   };
 

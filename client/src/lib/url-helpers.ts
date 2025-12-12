@@ -1,3 +1,15 @@
+export const CHIPTUNING_PATH_TRANSLATIONS: Record<string, string> = {
+  en: "chiptuning-files",
+  de: "chiptuning-dateien",
+  nl: "chiptuning-bestanden",
+  fr: "fichiers-de-reglage",
+  tr: "cip-tuning-dosyalari",
+  bs: "chiptuning-datoteke",
+  sr: "chiptuning-datoteke",
+};
+
+export const VALID_LANG_CODES = ["en", "de", "nl", "fr", "tr", "bs", "sr"];
+
 export function toSlug(str: string): string {
   return str
     .toLowerCase()
@@ -14,8 +26,29 @@ export function fromSlug(slug: string): string {
     .replace(/\b\w/g, c => c.toUpperCase());
 }
 
-export function buildVehicleUrl(make: string, model: string, generation: string, engine: string): string {
-  return `/chiptuning-files/${encodeURIComponent(toSlug(make))}/${encodeURIComponent(toSlug(model))}/${encodeURIComponent(toSlug(generation))}/${encodeURIComponent(toSlug(engine))}`;
+export function buildVehicleUrl(
+  make: string, 
+  model: string, 
+  generation: string, 
+  engine: string,
+  language: string = "en"
+): string {
+  const pathSegment = CHIPTUNING_PATH_TRANSLATIONS[language] || CHIPTUNING_PATH_TRANSLATIONS.en;
+  const basePath = `/${pathSegment}/${make}/${model}/${generation}/${engine}`;
+  return language === "en" ? basePath : `/${language}${basePath}`;
+}
+
+export function getChiptuningPathForLang(lang: string): string {
+  return CHIPTUNING_PATH_TRANSLATIONS[lang] || CHIPTUNING_PATH_TRANSLATIONS.en;
+}
+
+export function getLangFromChiptuningPath(pathSegment: string): string | null {
+  for (const [lang, path] of Object.entries(CHIPTUNING_PATH_TRANSLATIONS)) {
+    if (path === pathSegment) {
+      return lang;
+    }
+  }
+  return null;
 }
 
 export function parseVehicleUrl(params: {
