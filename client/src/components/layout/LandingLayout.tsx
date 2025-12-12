@@ -14,6 +14,7 @@ interface LandingLayoutProps {
 export default function LandingLayout({ children, showTopBar = true, className = "" }: LandingLayoutProps) {
   const { t, language, setLanguage } = useI18n();
   const [isLangOpen, setIsLangOpen] = useState(false);
+  const [isFooterLangOpen, setIsFooterLangOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
@@ -231,7 +232,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
 
               <div className="relative inline-block">
                 <button
-                  onClick={() => setIsLangOpen(!isLangOpen)}
+                  onClick={() => setIsFooterLangOpen(!isFooterLangOpen)}
                   className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors text-sm"
                   data-testid="button-footer-language"
                 >
@@ -239,14 +240,14 @@ export default function LandingLayout({ children, showTopBar = true, className =
                   <span>{selectedLang.name}</span>
                   <ChevronDown className="h-4 w-4" />
                 </button>
-                {isLangOpen && (
+                {isFooterLangOpen && (
                   <div className="absolute left-0 bottom-full mb-2 bg-[#2a2a2a] border border-white/10 rounded-lg shadow-xl z-50 min-w-[150px]">
                     {LANGUAGES.map((lang) => (
                       <button
                         key={lang.code}
                         onClick={() => {
                           setLanguage(lang.code);
-                          setIsLangOpen(false);
+                          setIsFooterLangOpen(false);
                         }}
                         className="flex items-center gap-3 w-full px-4 py-2 hover:bg-white/10 transition-colors text-left text-sm"
                       >
