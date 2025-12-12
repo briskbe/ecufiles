@@ -1420,16 +1420,18 @@ export async function registerRoutes(
         return res.json({ linked: false, balance: 0 });
       }
       
-      const balance = await evcApi.getCustomerBalance(company.evcCustomerNumber);
+      console.log(`[EVC] Fetching balance for customer ${company.evcCustomerNumber}`);
+      const result = await evcApi.getCustomerBalance(company.evcCustomerNumber);
+      console.log(`[EVC] Balance returned: ${result.balance}, message: ${result.message}`);
       
-      if (balance !== null) {
-        await storage.updateCompany(company.id, { evcCreditsBalance: balance });
+      if (result.balance !== null) {
+        await storage.updateCompanyProfile(company.id, { evcCreditsBalance: result.balance });
       }
       
       res.json({ 
         linked: true, 
         evcCustomerNumber: company.evcCustomerNumber,
-        balance: balance ?? company.evcCreditsBalance ?? 0 
+        balance: result.balance ?? company.evcCreditsBalance ?? 0 
       });
     } catch (error: any) {
       console.error("[EVC] Admin balance fetch error:", error);
