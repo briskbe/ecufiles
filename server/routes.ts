@@ -3320,8 +3320,16 @@ export async function registerRoutes(
   });
   
   app.post("/api/payments/webhook", async (req, res) => {
+    console.log("[WEBHOOK] ========================================");
+    console.log("[WEBHOOK] Mollie webhook received at:", new Date().toISOString());
+    console.log("[WEBHOOK] Request body:", JSON.stringify(req.body));
+    console.log("[WEBHOOK] Request headers host:", req.headers.host);
+    console.log("[WEBHOOK] Environment - REPLIT_DEPLOYMENT:", process.env.REPLIT_DEPLOYMENT);
+    console.log("[WEBHOOK] Environment - REPLIT_DOMAINS:", process.env.REPLIT_DOMAINS);
+    
     try {
       if (!mollieApiKey) {
+        console.log("[WEBHOOK] ERROR: Mollie API key not configured");
         return res.status(500).json({ message: "Payment system not configured" });
       }
       
@@ -3329,11 +3337,16 @@ export async function registerRoutes(
       const { id } = req.body;
       
       if (!id) {
+        console.log("[WEBHOOK] ERROR: No payment ID in request body");
         return res.status(400).json({ message: "Payment ID required" });
       }
       
+      console.log("[WEBHOOK] Processing payment ID:", id);
+      
       // Verify payment with Mollie API
       const payment = await mollieClient.payments.get(id);
+      console.log("[WEBHOOK] Payment status from Mollie:", payment.status);
+      console.log("[WEBHOOK] Payment metadata:", JSON.stringify(payment.metadata));
       
       // Handle failed/expired/canceled payments
       if (payment.status === "failed" || payment.status === "expired" || payment.status === "canceled") {
@@ -4085,21 +4098,37 @@ export async function registerRoutes(
         }
         
         // Look up the pending payment in our database (not from request body)
+        console.log("[WEBHOOK] Looking up pending payment for Mollie ID:", id);
         const pendingPayment = await storage.getPendingPaymentByMollieId(id);
         
         if (!pendingPayment) {
-          console.error(`No pending payment found for Mollie ID: ${id}`);
+          console.error(`[WEBHOOK] ERROR: No pending payment found for Mollie ID: ${id}`);
+          console.log("[WEBHOOK] This could indicate:");
+          console.log("[WEBHOOK] 1. Payment record was never created");
+          console.log("[WEBHOOK] 2. Database connection issue");
+          console.log("[WEBHOOK] 3. Different database between payment creation and webhook");
           return res.status(200).send("OK");
         }
+        
+        console.log("[WEBHOOK] Found pending payment:", JSON.stringify({
+          id: pendingPayment.id,
+          molliePaymentId: pendingPayment.molliePaymentId,
+          companyId: pendingPayment.companyId,
+          credits: pendingPayment.credits,
+          status: pendingPayment.status,
+          amountEuros: pendingPayment.amountEuros
+        }));
         
         // Idempotency check: only process if still pending
         const processedPayment = await storage.markPendingPaymentProcessed(id);
         
         if (!processedPayment) {
           // Already processed, skip
-          console.log(`Payment ${id} already processed, skipping`);
+          console.log(`[WEBHOOK] Payment ${id} already processed, skipping`);
           return res.status(200).send("OK");
         }
+        
+        console.log("[WEBHOOK] Payment marked as processed, proceeding with credit addition");
         
         // Use data from our database, not from Mollie metadata (more secure)
         const companyId = pendingPayment.companyId;
@@ -4139,28 +4168,33 @@ export async function registerRoutes(
         
         if (metadataType === "iframe_subscription") {
           // This will be handled by the iFrame subscription handler below
-          console.log(`Skipping credit processing for iFrame subscription payment ${id}`);
+          console.log(`[WEBHOOK] Skipping credit processing for iFrame subscription payment ${id}`);
         } else {
+          console.log(`[WEBHOOK] Processing credit purchase for company ${companyId}`);
           const company = await storage.getCompany(companyId);
           if (company) {
+            console.log(`[WEBHOOK] Company found: ${company.email}, current balance: ${company.creditBalance}, adding: ${credits}`);
             const newBalance = company.creditBalance + credits;
-          await storage.updateCompanyCredits(companyId, newBalance);
-          
-          await storage.createCreditTransaction({
-            companyId,
-            amount: credits,
-            type: "purchase",
-            description: `Purchased ${credits} credits via Mollie (Payment: ${id})`,
-            balanceAfter: newBalance,
-          });
-          
-          await storage.createNotification({
-            companyId,
-            title: "Credits Added",
-            message: `${credits} credits have been added to your account.`,
-            type: "credit_purchase",
-            isRead: false,
-          });
+            await storage.updateCompanyCredits(companyId, newBalance);
+            console.log(`[WEBHOOK] Credits updated. New balance: ${newBalance}`);
+            
+            await storage.createCreditTransaction({
+              companyId,
+              amount: credits,
+              type: "purchase",
+              description: `Purchased ${credits} credits via Mollie (Payment: ${id})`,
+              balanceAfter: newBalance,
+            });
+            console.log(`[WEBHOOK] Credit transaction created`);
+            
+            await storage.createNotification({
+              companyId,
+              title: "Credits Added",
+              message: `${credits} credits have been added to your account.`,
+              type: "credit_purchase",
+              isRead: false,
+            });
+            console.log(`[WEBHOOK] Notification created`);
           
           // Create invoice FIRST so we can attach it to the customer email
           let invoiceAttachment: EmailAttachment | null = null;
@@ -4439,9 +4473,13 @@ export async function registerRoutes(
         }
       }
       
+      console.log("[WEBHOOK] Webhook processing completed successfully");
       res.status(200).send("OK");
     } catch (error: any) {
-      console.error("Mollie webhook error:", error);
+      console.error("[WEBHOOK] ========================================");
+      console.error("[WEBHOOK] ERROR processing webhook:", error);
+      console.error("[WEBHOOK] Error message:", error.message);
+      console.error("[WEBHOOK] Error stack:", error.stack);
       res.status(500).json({ message: error.message });
     }
   });
