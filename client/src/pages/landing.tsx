@@ -65,7 +65,7 @@ interface DynoEngine {
 }
 
 export default function LandingPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const [, setLocation] = useLocation();
   
   const [vehicleType, setVehicleType] = useState("car");
@@ -109,11 +109,12 @@ export default function LandingPage() {
 
   useEffect(() => {
     if (vehicleMakeUrlname && vehicleModelUrlname && vehicleGenerationUrlname && engineUrlname) {
-      // Build clean SEO-friendly URL using API's urlname fields
-      const url = `/chiptuning-files/${vehicleMakeUrlname}/${vehicleModelUrlname}/${vehicleGenerationUrlname}/${engineUrlname}`;
+      // Build clean SEO-friendly URL using API's urlname fields with language prefix
+      const basePath = `/chiptuning-files/${vehicleMakeUrlname}/${vehicleModelUrlname}/${vehicleGenerationUrlname}/${engineUrlname}`;
+      const url = language === "en" ? basePath : `/${language}${basePath}`;
       setLocation(url);
     }
-  }, [vehicleMakeUrlname, vehicleModelUrlname, vehicleGenerationUrlname, engineUrlname, setLocation]);
+  }, [vehicleMakeUrlname, vehicleModelUrlname, vehicleGenerationUrlname, engineUrlname, language, setLocation]);
 
   // Dyno API queries
   const { data: dynoMakes = [], isLoading: makesLoading } = useQuery<DynoMake[]>({

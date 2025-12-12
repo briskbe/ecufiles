@@ -122,6 +122,8 @@ function FloatingParticles() {
   );
 }
 
+const VALID_LANG_CODES = ["en", "de", "nl", "fr", "tr", "bs", "sr"];
+
 export default function VehicleDetailsPage() {
   const { t, language, setLanguage } = useI18n();
   const [, setLocation] = useLocation();
@@ -131,15 +133,33 @@ export default function VehicleDetailsPage() {
   
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
   
-  // Parse path parameters from clean URL (these are urlname slugs)
-  const [, params] = useRoute("/chiptuning-files/:make/:model/:generation/:engine");
+  // Try both routes: with and without language prefix
+  const [, paramsWithLang] = useRoute("/:lang/chiptuning-files/:make/:model/:generation/:engine");
+  const [, paramsWithoutLang] = useRoute("/chiptuning-files/:make/:model/:generation/:engine");
+  
+  // Determine which route matched and extract params
+  const urlLang = paramsWithLang?.lang && VALID_LANG_CODES.includes(paramsWithLang.lang) ? paramsWithLang.lang : null;
+  const params = urlLang ? paramsWithLang : paramsWithoutLang;
   
   const makeSlug = params?.make ? decodeURIComponent(params.make) : "";
   const modelSlug = params?.model ? decodeURIComponent(params.model) : "";
   const generationSlug = params?.generation ? decodeURIComponent(params.generation) : "";
   const engineSlug = params?.engine ? decodeURIComponent(params.engine) : "";
 
+  // Set language from URL on mount
+  useEffect(() => {
+    if (urlLang && urlLang !== language) {
+      setLanguage(urlLang as any);
+    }
+  }, [urlLang, language, setLanguage]);
+
   const isComplete = makeSlug && modelSlug && generationSlug && engineSlug;
+  
+  // Helper to build URL with language prefix
+  const buildLangUrl = (langCode: string) => {
+    const basePath = `/chiptuning-files/${makeSlug}/${modelSlug}/${generationSlug}/${engineSlug}`;
+    return langCode === "en" ? basePath : `/${langCode}${basePath}`;
+  };
 
   // Fetch makes to get the make ID and logo
   const { data: dynoMakes = [] } = useQuery<DynoMake[]>({
@@ -429,6 +449,10 @@ export default function VehicleDetailsPage() {
                         onClick={() => {
                           setLanguage(lang.code);
                           setIsLangOpen(false);
+                          // Navigate to the language-prefixed URL
+                          if (isComplete) {
+                            setLocation(buildLangUrl(lang.code));
+                          }
                         }}
                         className="flex items-center gap-3 w-full px-4 py-2.5 hover:bg-white/10 transition-colors text-left"
                         data-testid={`button-lang-${lang.code}`}

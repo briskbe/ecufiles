@@ -74,6 +74,7 @@ function Router() {
       <Switch>
       <Route path="/" component={LandingPage} />
       <Route path="/chiptuning-files/:make/:model/:generation/:engine" component={VehicleDetails} />
+      <Route path="/:lang/chiptuning-files/:make/:model/:generation/:engine" component={VehicleDetails} />
       <Route path="/tuning-specs/:make" component={TuningSpecsBrand} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/forgot-password" component={ForgotPassword} />
