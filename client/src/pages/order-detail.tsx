@@ -503,63 +503,81 @@ export default function OrderDetail() {
           </Card>
 
           <Card>
-            <CardHeader>
+            <CardHeader className="pb-4">
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
                 {t("files")}
               </CardTitle>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent className="space-y-3">
               {order.originalFileName && (
-                <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
-                  <div className="flex items-center gap-3">
-                    <FileText className="h-5 w-5 text-muted-foreground" />
-                    <div>
-                      <p className="text-sm font-medium">{t("originalFile")}</p>
-                      <p className="text-xs text-muted-foreground">{order.originalFileName}</p>
+                <div className="rounded-lg border border-border bg-muted/30 overflow-hidden">
+                  <div className="p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-muted flex items-center justify-center">
+                        <FileText className="h-5 w-5 text-muted-foreground" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium">{t("originalFile")}</p>
+                        <p className="text-xs text-muted-foreground truncate mt-0.5" title={order.originalFileName}>
+                          {order.originalFileName}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-3">
+                      <a href={`/api/files/${order.id}/download-original`} className="block">
+                        <Button size="sm" variant="outline" className="w-full gap-2" data-testid="button-download-original">
+                          <Download className="h-4 w-4" />
+                          {t("download")}
+                        </Button>
+                      </a>
                     </div>
                   </div>
-                  <a href={`/api/files/${order.id}/download-original`}>
-                    <Button size="sm" variant="outline" className="gap-2" data-testid="button-download-original">
-                      <Download className="h-4 w-4" />
-                      {t("download")}
-                    </Button>
-                  </a>
                 </div>
               )}
 
               {order.status === "completed" && order.modifiedFileUrl && (
-                <div className="flex items-center justify-between p-3 bg-green-500/10 border border-green-500/30 rounded-lg">
-                  <div className="flex items-center gap-3">
-                    <FileText className="h-5 w-5 text-green-500" />
-                    <div>
-                      <p className="text-sm font-medium text-green-500">{t("modifiedFile")}</p>
-                      <p className="text-xs text-muted-foreground">{order.modifiedFileName || t("readyForDownload")}</p>
+                <div className="rounded-lg border-2 border-green-500/40 bg-green-500/5 overflow-hidden">
+                  <div className="p-4">
+                    <div className="flex items-start gap-3">
+                      <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center">
+                        <FileText className="h-5 w-5 text-green-500" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-medium text-green-500">{t("modifiedFile")}</p>
+                        <p className="text-xs text-muted-foreground truncate mt-0.5" title={order.modifiedFileName || t("readyForDownload")}>
+                          {order.modifiedFileName || t("readyForDownload")}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="mt-3">
+                      <a href={`/api/files/${order.id}/download`} className="block">
+                        <Button size="sm" className="w-full gap-2 bg-green-600 hover:bg-green-700" data-testid="button-download-modified">
+                          <Download className="h-4 w-4" />
+                          {t("download")}
+                        </Button>
+                      </a>
                     </div>
                   </div>
-                  <a href={`/api/files/${order.id}/download`}>
-                    <Button size="sm" className="gap-2" data-testid="button-download-modified">
-                      <Download className="h-4 w-4" />
-                      {t("download")}
-                    </Button>
-                  </a>
                 </div>
               )}
 
               {order.extraFiles && order.extraFiles.length > 0 && (
                 <div className="space-y-2">
-                  <p className="text-sm font-medium">{t("extraFiles")}</p>
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide px-1">{t("extraFiles")}</p>
                   {order.extraFiles.map((file, index) => (
-                    <div key={index} className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
-                      <div className="flex items-center gap-3">
-                        <FileText className="h-4 w-4 text-muted-foreground" />
-                        <span className="text-sm">{file.name}</span>
+                    <div key={index} className="rounded-lg border border-border bg-muted/30 overflow-hidden">
+                      <div className="p-3 flex items-center gap-3">
+                        <div className="flex-shrink-0 w-8 h-8 rounded bg-muted flex items-center justify-center">
+                          <FileText className="h-4 w-4 text-muted-foreground" />
+                        </div>
+                        <span className="flex-1 min-w-0 text-sm truncate" title={file.name}>{file.name}</span>
+                        <a href={`/api/admin/orders/${order.id}/download-extra/${index}`} className="flex-shrink-0">
+                          <Button size="sm" variant="ghost" className="h-8 w-8 p-0" data-testid={`button-download-extra-${index}`}>
+                            <Download className="h-4 w-4" />
+                          </Button>
+                        </a>
                       </div>
-                      <a href={`/api/admin/orders/${order.id}/download-extra/${index}`}>
-                        <Button size="sm" variant="outline" data-testid={`button-download-extra-${index}`}>
-                          <Download className="h-4 w-4" />
-                        </Button>
-                      </a>
                     </div>
                   ))}
                 </div>
@@ -567,23 +585,27 @@ export default function OrderDetail() {
 
               {order.dynographUrl && (
                 <div className="space-y-2">
-                  <p className="text-sm font-medium">{t("dynograph")}</p>
-                  <div className="flex items-center justify-between p-3 bg-muted/40 rounded-lg">
-                    <div className="flex items-center gap-3">
-                      <Image className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-sm">{order.dynographName || "Dynograph"}</span>
+                  <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide px-1">{t("dynograph")}</p>
+                  <div className="rounded-lg border border-border bg-muted/30 overflow-hidden">
+                    <div className="p-3 flex items-center gap-3">
+                      <div className="flex-shrink-0 w-8 h-8 rounded bg-muted flex items-center justify-center">
+                        <Image className="h-4 w-4 text-muted-foreground" />
+                      </div>
+                      <span className="flex-1 min-w-0 text-sm truncate" title={order.dynographName || "Dynograph"}>
+                        {order.dynographName || "Dynograph"}
+                      </span>
+                      <a href={`/api/admin/orders/${order.id}/download-dynograph`} className="flex-shrink-0">
+                        <Button size="sm" variant="ghost" className="h-8 w-8 p-0" data-testid="button-download-dynograph">
+                          <Download className="h-4 w-4" />
+                        </Button>
+                      </a>
                     </div>
-                    <a href={`/api/admin/orders/${order.id}/download-dynograph`}>
-                      <Button size="sm" variant="outline" data-testid="button-download-dynograph">
-                        <Download className="h-4 w-4" />
-                      </Button>
-                    </a>
                   </div>
                 </div>
               )}
 
-              {order.status !== "completed" && (
-                <div className="text-center py-4 text-muted-foreground">
+              {order.status !== "completed" && !order.originalFileName && (
+                <div className="text-center py-6 text-muted-foreground">
                   <Clock className="h-8 w-8 mx-auto mb-2 opacity-50" />
                   <p className="text-sm">{t("noFilesAvailable")}</p>
                   <p className="text-xs">{t("processing")}...</p>
