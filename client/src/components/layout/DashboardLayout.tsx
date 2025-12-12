@@ -644,11 +644,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                           className="font-bold text-primary" 
                           data-testid="text-credit-balance"
                         >
-                          <span className="text-xl">{(user?.creditBalance || 0).toFixed(2)}</span>
+                          <span className="text-xl">{Number(user?.creditBalance || 0).toFixed(2)}</span>
                         </span>
                         <span className="text-[9px] text-sidebar-foreground/50 uppercase">{t("credits")}</span>
                       </div>
-                      {(user?.creditBalance || 0) < 10 && (
+                      {Number(user?.creditBalance || 0) < 10 && (
                         <span className="text-[9px] text-amber-500 animate-pulse mt-1 block">{t("lowBalance")}</span>
                       )}
                     </div>
