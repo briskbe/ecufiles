@@ -113,6 +113,8 @@ interface DynoEngine {
   nm_stage2?: number;
 }
 
+const VALID_LANG_CODES = ["en", "de", "nl", "fr", "tr", "bs", "sr"];
+
 export default function TuningSpecsBrand() {
   const { make } = useParams<{ make: string }>();
   const decodedMake = decodeURIComponent(make || "");
@@ -122,6 +124,22 @@ export default function TuningSpecsBrand() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
+  
+  // Try to detect language from URL path
+  const [location] = useLocation();
+  useEffect(() => {
+    const pathParts = location.split('/').filter(Boolean);
+    if (pathParts.length > 0 && VALID_LANG_CODES.includes(pathParts[0]) && pathParts[0] !== language) {
+      setLanguage(pathParts[0] as any);
+    }
+  }, [location, language, setLanguage]);
+  
+  // Helper to build brand URL with language prefix
+  const buildBrandUrl = (langCode: string, makeUrlname: string) => {
+    const pathSegment = CHIPTUNING_PATH_TRANSLATIONS[langCode] || CHIPTUNING_PATH_TRANSLATIONS.en;
+    const basePath = `/${pathSegment}/${makeUrlname}`;
+    return langCode === "en" ? basePath : `/${langCode}${basePath}`;
+  };
 
   // Fetch all makes from Dyno API
   const { data: dynoMakes = [] } = useQuery<DynoMake[]>({
@@ -218,12 +236,13 @@ export default function TuningSpecsBrand() {
     }
 
     const canonicalLink = document.querySelector('link[rel="canonical"]') as HTMLLinkElement;
+    const canonicalPath = buildBrandUrl("en", selectedMake?.urlname || decodedMake.toLowerCase());
     if (canonicalLink) {
-      canonicalLink.href = `${window.location.origin}/tuning-specs/${encodeURIComponent(decodedMake)}`;
+      canonicalLink.href = `${window.location.origin}${canonicalPath}`;
     } else {
       const link = document.createElement('link');
       link.rel = 'canonical';
-      link.href = `${window.location.origin}/tuning-specs/${encodeURIComponent(decodedMake)}`;
+      link.href = `${window.location.origin}${canonicalPath}`;
       document.head.appendChild(link);
     }
 
@@ -319,6 +338,10 @@ export default function TuningSpecsBrand() {
                             onSelect={() => {
                               setLanguage(lang.code as Language);
                               setIsLangOpen(false);
+                              // Navigate to the language-prefixed URL
+                              if (selectedMake) {
+                                setLocation(buildBrandUrl(lang.code, selectedMake.urlname));
+                              }
                             }}
                           >
                             <span className="mr-2">{lang.flag}</span>

@@ -559,7 +559,7 @@ export default function VehicleDetailsPage() {
               </li>
               <ChevronRight className="h-4 w-4" />
               <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
-                <Link href={`/tuning-specs/${encodeURIComponent(make)}`} className="hover:text-primary transition-colors">
+                <Link href={buildLangUrl(language).split('/').slice(0, -3).join('/') || `/${CHIPTUNING_PATH_TRANSLATIONS[language] || 'chiptuning-files'}/${makeSlug}`} className="hover:text-primary transition-colors">
                   <span itemProp="name">{make}</span>
                 </Link>
                 <meta itemProp="position" content="2" />

@@ -1745,10 +1745,23 @@ export default function LandingPage() {
 
           {/* Brands Grid */}
           <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 gap-3 sm:gap-4">
-            {filteredDynoMakes.map((make) => (
+            {filteredDynoMakes.map((make) => {
+              const pathSegment = {
+                en: "chiptuning-files",
+                de: "chiptuning-dateien",
+                nl: "chiptuning-bestanden",
+                fr: "fichiers-de-reglage",
+                tr: "cip-tuning-dosyalari",
+                bs: "chiptuning-datoteke",
+                sr: "chiptuning-datoteke",
+              }[language] || "chiptuning-files";
+              const brandUrl = language === "en" 
+                ? `/${pathSegment}/${make.urlname}` 
+                : `/${language}/${pathSegment}/${make.urlname}`;
+              return (
               <Link
                 key={make.id}
-                href={`/tuning-specs/${make.urlname}`}
+                href={brandUrl}
                 className="group"
               >
                 <div className="relative aspect-square rounded-xl sm:rounded-2xl bg-white/95 backdrop-blur-sm border border-gray-200 hover:border-primary/50 flex items-center justify-center p-2 sm:p-3 transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-primary/20 overflow-hidden">
@@ -1785,7 +1798,8 @@ export default function LandingPage() {
                   <span className="text-[10px] sm:text-xs font-medium text-primary truncate block">{make.name}</span>
                 </div>
               </Link>
-            ))}
+            );
+            })}
           </div>
         </div>
       </section>

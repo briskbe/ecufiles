@@ -87,7 +87,20 @@ function Router() {
       <Route path="/bs/chiptuning-datoteke/:make/:model/:generation/:engine" component={VehicleDetails} />
       {/* Serbian */}
       <Route path="/sr/chiptuning-datoteke/:make/:model/:generation/:engine" component={VehicleDetails} />
-      <Route path="/tuning-specs/:make" component={TuningSpecsBrand} />
+      {/* Brand pages - English (default) */}
+      <Route path="/chiptuning-files/:make" component={TuningSpecsBrand} />
+      {/* Brand pages - German */}
+      <Route path="/de/chiptuning-dateien/:make" component={TuningSpecsBrand} />
+      {/* Brand pages - Dutch */}
+      <Route path="/nl/chiptuning-bestanden/:make" component={TuningSpecsBrand} />
+      {/* Brand pages - French */}
+      <Route path="/fr/fichiers-de-reglage/:make" component={TuningSpecsBrand} />
+      {/* Brand pages - Turkish */}
+      <Route path="/tr/cip-tuning-dosyalari/:make" component={TuningSpecsBrand} />
+      {/* Brand pages - Bosnian */}
+      <Route path="/bs/chiptuning-datoteke/:make" component={TuningSpecsBrand} />
+      {/* Brand pages - Serbian */}
+      <Route path="/sr/chiptuning-datoteke/:make" component={TuningSpecsBrand} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/forgot-password" component={ForgotPassword} />
       <Route path="/reset-password" component={ResetPassword} />
