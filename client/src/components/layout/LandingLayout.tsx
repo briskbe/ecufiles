@@ -9,9 +9,10 @@ interface LandingLayoutProps {
   children: ReactNode;
   showTopBar?: boolean;
   className?: string;
+  onLanguageChange?: (langCode: string) => void;
 }
 
-export default function LandingLayout({ children, showTopBar = true, className = "" }: LandingLayoutProps) {
+export default function LandingLayout({ children, showTopBar = true, className = "", onLanguageChange }: LandingLayoutProps) {
   const { t, language, setLanguage } = useI18n();
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isFooterLangOpen, setIsFooterLangOpen] = useState(false);
@@ -53,6 +54,9 @@ export default function LandingLayout({ children, showTopBar = true, className =
                         onClick={() => {
                           setLanguage(lang.code);
                           setIsLangOpen(false);
+                          if (onLanguageChange) {
+                            onLanguageChange(lang.code);
+                          }
                         }}
                         className="flex items-center gap-3 w-full px-4 py-2 hover:bg-white/10 transition-colors text-left"
                         data-testid={`button-lang-${lang.code}`}

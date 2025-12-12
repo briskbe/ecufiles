@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -40,7 +40,7 @@ interface DynoGeneration {
 
 export default function TuningSpecsModel() {
   const params = useParams<{ make: string; model: string }>();
-  const [location] = useLocation();
+  const [location, setLocation] = useLocation();
   const { t, language, setLanguage } = useI18n();
   
   const makeSlug = params.make || "";
@@ -114,12 +114,25 @@ export default function TuningSpecsModel() {
     return language === "en" ? baseUrl : `/${language}${baseUrl}`;
   };
 
-  const buildBrandUrl = () => {
-    const pathSegment = CHIPTUNING_PATH_TRANSLATIONS[language] || CHIPTUNING_PATH_TRANSLATIONS.en;
+  const buildBrandUrl = (lang?: string) => {
+    const langCode = lang || language;
+    const pathSegment = CHIPTUNING_PATH_TRANSLATIONS[langCode] || CHIPTUNING_PATH_TRANSLATIONS.en;
     const makeUrl = selectedMake?.urlname || decodedMake.toLowerCase();
     const baseUrl = `/${pathSegment}/${makeUrl}`;
-    return language === "en" ? baseUrl : `/${language}${baseUrl}`;
+    return langCode === "en" ? baseUrl : `/${langCode}${baseUrl}`;
   };
+
+  const buildModelUrl = (lang: string) => {
+    const pathSegment = CHIPTUNING_PATH_TRANSLATIONS[lang] || CHIPTUNING_PATH_TRANSLATIONS.en;
+    const makeUrl = selectedMake?.urlname || decodedMake.toLowerCase();
+    const modelUrl = selectedModel?.urlname || decodedModel.toLowerCase();
+    const baseUrl = `/${pathSegment}/${makeUrl}/${modelUrl}`;
+    return lang === "en" ? baseUrl : `/${lang}${baseUrl}`;
+  };
+
+  const handleLanguageChange = useCallback((langCode: string) => {
+    setLocation(buildModelUrl(langCode));
+  }, [selectedMake, selectedModel, decodedMake, decodedModel]);
 
   // Format generation name with years
   const formatGenerationName = (gen: DynoGeneration) => {
@@ -147,7 +160,7 @@ export default function TuningSpecsModel() {
   const modelName = selectedModel?.name || decodedModel;
 
   return (
-    <LandingLayout showTopBar={true}>
+    <LandingLayout showTopBar={true} onLanguageChange={handleLanguageChange}>
       {/* SEO Structured Data */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{
         __html: JSON.stringify({

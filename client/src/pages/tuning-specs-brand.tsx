@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { Link, useLocation, useParams } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "framer-motion";
@@ -209,6 +209,13 @@ export default function TuningSpecsBrand() {
   const totalGenerations = makeStats?.totalGenerations || 0;
   const totalEngines = makeStats?.totalEngines || 0;
 
+  // Handle language change - navigate to translated URL
+  const handleLanguageChange = useCallback((langCode: string) => {
+    if (selectedMake) {
+      setLocation(buildBrandUrl(langCode, selectedMake.urlname));
+    }
+  }, [selectedMake, setLocation]);
+
   useEffect(() => {
     document.title = `${decodedMake} Chiptuning | Stage 1 & Stage 2 ECU Remapping | HP Chiptuningfiles`;
     
@@ -279,7 +286,7 @@ export default function TuningSpecsBrand() {
   }
 
   return (
-    <LandingLayout showTopBar={true}>
+    <LandingLayout showTopBar={true} onLanguageChange={handleLanguageChange}>
       {/* SEO Structured Data */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{
         __html: JSON.stringify({

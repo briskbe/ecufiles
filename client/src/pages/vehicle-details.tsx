@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useCallback } from "react";
 import { Link, useLocation, useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
@@ -173,6 +173,11 @@ export default function VehicleDetailsPage() {
     const basePath = `/${pathSegment}/${makeSlug}/${modelSlug}/${generationSlug}/${engineSlug}`;
     return langCode === "en" ? basePath : `/${langCode}${basePath}`;
   };
+
+  // Handle language change - navigate to translated URL
+  const handleLanguageChange = useCallback((langCode: string) => {
+    setLocation(buildLangUrl(langCode));
+  }, [makeSlug, modelSlug, generationSlug, engineSlug]);
 
   // Fetch makes to get the make ID and logo
   const { data: dynoMakes = [] } = useQuery<DynoMake[]>({
@@ -415,7 +420,7 @@ export default function VehicleDetailsPage() {
   ];
 
   return (
-    <LandingLayout showTopBar={true}>
+    <LandingLayout showTopBar={true} onLanguageChange={handleLanguageChange}>
       {/* JSON-LD Structured Data */}
       {structuredData && (
         <script
