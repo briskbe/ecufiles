@@ -35,12 +35,82 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
+import { CHIPTUNING_PATH_TRANSLATIONS } from "@/lib/url-helpers";
 
-interface VehicleData {
-  makes: string[];
-  models: Record<string, string[]>;
-  generations: Record<string, Record<string, string[]>>;
-  engines: Record<string, Record<string, Record<string, string[]>>>;
+// ModelCard component that fetches generations count for each model
+function ModelCard({ model, makeUrlname, language }: { model: DynoModel; makeUrlname: string; language: string }) {
+  const { data: generations = [] } = useQuery<DynoGeneration[]>({
+    queryKey: ["/api/dyno/models", model.id, "generations"],
+    queryFn: async () => {
+      const res = await fetch(`/api/dyno/models/${model.id}/generations`, { credentials: "include" });
+      if (!res.ok) return [];
+      return res.json();
+    },
+  });
+
+  // Build URL with language prefix and translated path
+  const pathSegment = CHIPTUNING_PATH_TRANSLATIONS[language] || CHIPTUNING_PATH_TRANSLATIONS.en;
+  const baseUrl = `/${pathSegment}/${makeUrlname}/${model.urlname}`;
+  const url = language === "en" ? baseUrl : `/${language}${baseUrl}`;
+
+  return (
+    <Link href={url} className="group block">
+      <div className="relative p-4 sm:p-6 rounded-2xl bg-black/40 backdrop-blur-sm border border-white/10 hover:border-primary/50 transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-primary/10 overflow-hidden">
+        <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+        <div className="absolute top-0 left-0 w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+          <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-primary to-transparent" />
+          <div className="absolute top-0 left-0 h-full w-[2px] bg-gradient-to-b from-primary to-transparent" />
+        </div>
+        <div className="relative z-10">
+          <h3 className="text-lg font-bold text-white group-hover:text-primary transition-colors mb-2 truncate">
+            {model.name}
+          </h3>
+          <div className="flex flex-wrap gap-2 text-xs text-gray-400">
+            <span className="px-2 py-1 rounded-full bg-white/5 border border-white/10">
+              {generations.length} gen
+            </span>
+          </div>
+        </div>
+        <ArrowRight className="absolute bottom-4 right-4 w-5 h-5 text-gray-600 group-hover:text-primary group-hover:translate-x-1 transition-all" />
+      </div>
+    </Link>
+  );
+}
+
+interface DynoMake {
+  id: number;
+  name: string;
+  urlname: string;
+  vehicle_type: string;
+  logo?: { thumb?: string; preview?: string; big?: string };
+}
+
+interface DynoModel {
+  id: number;
+  name: string;
+  urlname: string;
+  make_id: number;
+}
+
+interface DynoGeneration {
+  id: number;
+  name: string;
+  urlname: string;
+  model_id: number;
+}
+
+interface DynoEngine {
+  id: number;
+  name: string;
+  urlname: string;
+  generation_id: number;
+  ecu?: string;
+  hp_original?: number;
+  nm_original?: number;
+  hp_stage1?: number;
+  nm_stage1?: number;
+  hp_stage2?: number;
+  nm_stage2?: number;
 }
 
 export default function TuningSpecsBrand() {
@@ -53,23 +123,37 @@ export default function TuningSpecsBrand() {
   
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
 
-  const { data: vehicleData, isLoading } = useQuery<VehicleData>({
-    queryKey: ["/api/vehicles"],
+  // Fetch all makes from Dyno API
+  const { data: dynoMakes = [] } = useQuery<DynoMake[]>({
+    queryKey: ["/api/dyno/makes"],
     queryFn: async () => {
-      const res = await fetch("/api/vehicles");
-      if (!res.ok) throw new Error("Failed to fetch vehicles");
+      const res = await fetch("/api/dyno/makes", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch makes");
       return res.json();
     },
   });
 
-  const models = vehicleData?.models?.[decodedMake] || [];
-  const generations = vehicleData?.generations?.[decodedMake] || {};
-  const engines = vehicleData?.engines?.[decodedMake] || {};
+  // Find the make by name or urlname
+  const selectedMake = dynoMakes.find(
+    m => m.name.toLowerCase() === decodedMake.toLowerCase() || m.urlname === decodedMake.toLowerCase()
+  );
 
-  const totalModels = models.length;
-  const totalGenerations = Object.values(generations).reduce((acc, gens) => acc + gens.length, 0);
-  const totalEngines = Object.values(engines).reduce((acc, modelEngines) => 
-    acc + Object.values(modelEngines).reduce((a, genEngines) => a + genEngines.length, 0), 0);
+  // Fetch models for this make
+  const { data: dynoModels = [], isLoading: modelsLoading } = useQuery<DynoModel[]>({
+    queryKey: ["/api/dyno/makes", selectedMake?.id, "models"],
+    queryFn: async () => {
+      if (!selectedMake?.id) return [];
+      const res = await fetch(`/api/dyno/makes/${selectedMake.id}/models`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch models");
+      return res.json();
+    },
+    enabled: !!selectedMake?.id,
+  });
+
+  const isLoading = !selectedMake && dynoMakes.length === 0;
+  const totalModels = dynoModels.length;
+  const totalGenerations = 0; // Will be fetched per model if needed
+  const totalEngines = 0; // Will be fetched per model if needed
 
   useEffect(() => {
     document.title = `${decodedMake} Chiptuning | Stage 1 & Stage 2 ECU Remapping | HP Chiptuningfiles`;
@@ -404,48 +488,23 @@ export default function TuningSpecsBrand() {
           </p>
           
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
-            {models.map((model, index) => {
-              const modelGenerations = generations[model] || [];
-              const modelEngineCount = Object.values(engines[model] || {}).reduce((a, b) => a + b.length, 0);
-              
+            {modelsLoading ? (
+              <div className="col-span-full flex justify-center py-12">
+                <div className="animate-spin w-8 h-8 border-2 border-primary border-t-transparent rounded-full" />
+              </div>
+            ) : dynoModels.map((model, index) => {
               return (
                 <motion.div
-                  key={model}
+                  key={model.id}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.02 }}
                 >
-                  <Link
-                    href={`/tuning-specs/${encodeURIComponent(decodedMake)}/${encodeURIComponent(model)}`}
-                    className="group block"
-                  >
-                    <div className="relative p-4 sm:p-6 rounded-2xl bg-black/40 backdrop-blur-sm border border-white/10 hover:border-primary/50 transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-primary/10 overflow-hidden">
-                      {/* Hover glow */}
-                      <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                      
-                      {/* Corner accent */}
-                      <div className="absolute top-0 left-0 w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-primary to-transparent" />
-                        <div className="absolute top-0 left-0 h-full w-[2px] bg-gradient-to-b from-primary to-transparent" />
-                      </div>
-                      
-                      <div className="relative z-10">
-                        <h3 className="text-lg font-bold text-white group-hover:text-primary transition-colors mb-2 truncate">
-                          {model}
-                        </h3>
-                        <div className="flex flex-wrap gap-2 text-xs text-gray-400">
-                          <span className="px-2 py-1 rounded-full bg-white/5 border border-white/10">
-                            {modelGenerations.length} gen
-                          </span>
-                          <span className="px-2 py-1 rounded-full bg-white/5 border border-white/10">
-                            {modelEngineCount} engines
-                          </span>
-                        </div>
-                      </div>
-                      
-                      <ArrowRight className="absolute bottom-4 right-4 w-5 h-5 text-gray-600 group-hover:text-primary group-hover:translate-x-1 transition-all" />
-                    </div>
-                  </Link>
+                  <ModelCard 
+                    model={model} 
+                    makeUrlname={selectedMake?.urlname || decodedMake.toLowerCase()} 
+                    language={language}
+                  />
                 </motion.div>
               );
             })}

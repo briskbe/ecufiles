@@ -1748,7 +1748,7 @@ export default function LandingPage() {
             {filteredDynoMakes.map((make) => (
               <Link
                 key={make.id}
-                href={`/tuning-specs/${encodeURIComponent(make.name)}`}
+                href={`/tuning-specs/${make.urlname}`}
                 className="group"
               >
                 <div className="relative aspect-square rounded-xl sm:rounded-2xl bg-white/95 backdrop-blur-sm border border-gray-200 hover:border-primary/50 flex items-center justify-center p-2 sm:p-3 transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-primary/20 overflow-hidden">
