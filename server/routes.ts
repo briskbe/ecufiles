@@ -1408,6 +1408,34 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/admin/companies/:id/evc-balance", isAdmin, async (req, res) => {
+    try {
+      const company = await storage.getCompany(parseInt(req.params.id));
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      
+      if (!company.evcCustomerNumber) {
+        return res.json({ linked: false, balance: 0 });
+      }
+      
+      const balance = await evcApi.getCustomerBalance(company.evcCustomerNumber);
+      
+      if (balance !== null) {
+        await storage.updateCompany(company.id, { evcCreditsBalance: balance });
+      }
+      
+      res.json({ 
+        linked: true, 
+        evcCustomerNumber: company.evcCustomerNumber,
+        balance: balance ?? company.evcCreditsBalance ?? 0 
+      });
+    } catch (error: any) {
+      console.error("[EVC] Admin balance fetch error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Admin Accounts Management
   app.get("/api/admin/admin-accounts", isAdmin, async (req, res) => {
     try {

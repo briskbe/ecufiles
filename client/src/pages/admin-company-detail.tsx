@@ -316,6 +316,7 @@ export default function AdminCompanyDetail() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  const [liveEvcBalance, setLiveEvcBalance] = useState<number | null>(null);
   
   const [editedCompany, setEditedCompany] = useState<Partial<Company>>({});
   
@@ -359,6 +360,19 @@ export default function AdminCompanyDetail() {
         if (invoicesRes.ok) {
           const invoicesData = await invoicesRes.json();
           setInvoices(invoicesData);
+        }
+        
+        // Fetch live EVC balance
+        try {
+          const evcRes = await fetch(`/api/admin/companies/${id}/evc-balance`, { credentials: "include" });
+          if (evcRes.ok) {
+            const evcData = await evcRes.json();
+            if (evcData.linked) {
+              setLiveEvcBalance(evcData.balance);
+            }
+          }
+        } catch (evcError) {
+          console.error("Failed to fetch EVC balance:", evcError);
         }
       } catch (error) {
         console.error("Failed to fetch company data:", error);
@@ -922,7 +936,7 @@ export default function AdminCompanyDetail() {
                             EVC {t("credits")}
                           </div>
                           <p className="text-2xl font-bold text-cyan-400">
-                            {company.evcCreditsBalance ?? 0}
+                            {liveEvcBalance ?? company.evcCreditsBalance ?? 0}
                           </p>
                           <p className="text-xs text-muted-foreground">EVC #{company.evcCustomerNumber}</p>
                         </div>
