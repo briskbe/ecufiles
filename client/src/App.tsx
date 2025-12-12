@@ -45,6 +45,7 @@ import CreateTicket from "@/pages/create-ticket";
 import TicketDetail from "@/pages/ticket-detail";
 import PaymentStatus from "@/pages/payment-status";
 import Subscriptions from "@/pages/subscriptions";
+import SubscriptionsLanding from "@/pages/subscriptions-landing";
 import SubscriptionSuccess from "@/pages/subscription-success";
 import Profile from "@/pages/profile";
 import Billing from "@/pages/billing";
@@ -93,7 +94,9 @@ function Router() {
         </RequireAuth>
       </Route>
       
-      <Route path="/subscriptions">
+      <Route path="/subscriptions" component={SubscriptionsLanding} />
+      
+      <Route path="/dashboard/subscriptions">
         <RequireAuth>
           <Subscriptions />
         </RequireAuth>

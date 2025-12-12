@@ -162,7 +162,7 @@ export default function BuyCredits() {
               </div>
               
               {subscription && subscription.status === "active" && (
-                <Link href="/subscriptions">
+                <Link href="/dashboard/subscriptions">
                   <div className="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-gradient-to-r from-green-500/10 to-emerald-500/10 border border-green-500/30 hover:border-green-500/50 transition-colors cursor-pointer group">
                     <div className="w-8 h-8 rounded-lg bg-green-500/20 flex items-center justify-center">
                       <Package className="h-4 w-4 text-green-500" />

@@ -512,7 +512,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   
                   <NavGroup label={t("navTransactions")} icon={<CreditCard />}>
                     <NavItem href="/credits" label={t("navBuyCredits")} icon={<ShoppingCart className="h-4 w-4" />} active={location === "/credits"} isChild testId="nav-buy-credits" onNavigate={closeSidebar} />
-                    <NavItem href="/subscriptions" label={t("payPerMonth")} icon={<Package className="h-4 w-4" />} active={location === "/subscriptions"} isChild testId="nav-subscriptions" onNavigate={closeSidebar} hotBadge />
+                    <NavItem href="/dashboard/subscriptions" label={t("payPerMonth")} icon={<Package className="h-4 w-4" />} active={location === "/dashboard/subscriptions"} isChild testId="nav-subscriptions" onNavigate={closeSidebar} hotBadge />
                     <NavItem href="/orders" label={t("navOrders")} icon={<ListOrdered className="h-4 w-4" />} active={location === "/orders"} isChild testId="nav-orders" onNavigate={closeSidebar} />
                   </NavGroup>
 

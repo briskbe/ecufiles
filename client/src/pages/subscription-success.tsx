@@ -107,7 +107,7 @@ export default function SubscriptionSuccess() {
     
     try {
       // Redirect back to subscriptions page to start fresh
-      setLocation("/subscriptions");
+      setLocation("/dashboard/subscriptions");
     } catch (error: any) {
       setRetryError(error.message || t("retryFailed"));
     } finally {
@@ -270,7 +270,7 @@ export default function SubscriptionSuccess() {
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/subscriptions" className="flex-1">
+              <Link href="/dashboard/subscriptions" className="flex-1">
                 <Button variant="outline" className="w-full" data-testid="button-view-subscription">
                   {t("viewSubscription")}
                 </Button>
