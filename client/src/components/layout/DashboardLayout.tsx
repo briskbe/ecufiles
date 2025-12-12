@@ -247,21 +247,29 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           audioContext.resume();
         }
         
-        const oscillator = audioContext.createOscillator();
-        const gainNode = audioContext.createGain();
+        // Play a louder, more noticeable notification sound
+        // Three-tone ascending chime pattern
+        const playTone = (freq: number, startTime: number, duration: number) => {
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          oscillator.frequency.setValueAtTime(freq, startTime);
+          gainNode.gain.setValueAtTime(0.5, startTime);
+          gainNode.gain.exponentialRampToValueAtTime(0.01, startTime + duration);
+          oscillator.start(startTime);
+          oscillator.stop(startTime + duration);
+        };
         
-        oscillator.connect(gainNode);
-        gainNode.connect(audioContext.destination);
-        
-        oscillator.frequency.setValueAtTime(880, audioContext.currentTime);
-        oscillator.frequency.setValueAtTime(1100, audioContext.currentTime + 0.1);
-        oscillator.frequency.setValueAtTime(880, audioContext.currentTime + 0.2);
-        
-        gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
-        gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
-        
-        oscillator.start(audioContext.currentTime);
-        oscillator.stop(audioContext.currentTime + 0.5);
+        const now = audioContext.currentTime;
+        // First chime - ascending pattern
+        playTone(523.25, now, 0.15);        // C5
+        playTone(659.25, now + 0.15, 0.15); // E5
+        playTone(783.99, now + 0.3, 0.25);  // G5
+        // Repeat for emphasis
+        playTone(523.25, now + 0.6, 0.15);  // C5
+        playTone(659.25, now + 0.75, 0.15); // E5
+        playTone(783.99, now + 0.9, 0.3);   // G5
       } catch (e) {
         console.log("Audio notification failed:", e);
       }
@@ -291,6 +299,8 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
             playNotificationSound();
             showBrowserNotification(data);
             fetchPendingCount();
+            // Dispatch custom event for admin pages to listen to
+            window.dispatchEvent(new CustomEvent("admin-new-order", { detail: data }));
           }
         } catch (error) {
           console.error("WebSocket message parse error:", error);

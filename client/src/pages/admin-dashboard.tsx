@@ -319,6 +319,20 @@ export default function AdminDashboard() {
       .slice(0, 10);
   }, [filteredCompletedOrders, invoices, companies, normalizedDateRange]);
 
+  const fetchOrders = async () => {
+    try {
+      const res = await fetch("/api/admin/orders-with-company", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        setOrders(data);
+      }
+    } catch (error) {
+      console.error("Failed to fetch orders:", error);
+    } finally {
+      setIsLoadingOrders(false);
+    }
+  };
+
   useEffect(() => {
     const fetchCompanies = async () => {
       try {
@@ -331,20 +345,6 @@ export default function AdminDashboard() {
         console.error("Failed to fetch companies:", error);
       } finally {
         setIsLoadingCompanies(false);
-      }
-    };
-
-    const fetchOrders = async () => {
-      try {
-        const res = await fetch("/api/admin/orders-with-company", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          setOrders(data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch orders:", error);
-      } finally {
-        setIsLoadingOrders(false);
       }
     };
 
@@ -380,6 +380,19 @@ export default function AdminDashboard() {
     fetchOrders();
     fetchTickets();
     fetchInvoices();
+  }, []);
+
+  // Listen for real-time new order events from WebSocket
+  useEffect(() => {
+    const handleNewOrder = () => {
+      console.log("New order received via WebSocket, refreshing dashboard data...");
+      fetchOrders();
+    };
+
+    window.addEventListener("admin-new-order", handleNewOrder);
+    return () => {
+      window.removeEventListener("admin-new-order", handleNewOrder);
+    };
   }, []);
 
   const stats = {

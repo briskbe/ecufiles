@@ -112,22 +112,35 @@ export default function AdminOrders() {
     { value: "thisYear", label: t("thisYear") },
   ];
 
-  useEffect(() => {
-    const fetchOrders = async () => {
-      try {
-        const res = await fetch("/api/admin/orders-with-company", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          setOrders(data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch orders:", error);
-      } finally {
-        setIsLoading(false);
+  const fetchOrders = async () => {
+    try {
+      const res = await fetch("/api/admin/orders-with-company", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        setOrders(data);
       }
+    } catch (error) {
+      console.error("Failed to fetch orders:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchOrders();
+  }, []);
+
+  // Listen for real-time new order events from WebSocket
+  useEffect(() => {
+    const handleNewOrder = () => {
+      console.log("New order received via WebSocket, refreshing orders list...");
+      fetchOrders();
     };
 
-    fetchOrders();
+    window.addEventListener("admin-new-order", handleNewOrder);
+    return () => {
+      window.removeEventListener("admin-new-order", handleNewOrder);
+    };
   }, []);
 
 
