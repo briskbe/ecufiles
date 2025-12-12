@@ -2642,7 +2642,7 @@ export async function registerRoutes(
         baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
       }
       
-      const redirectUrl = `${baseUrl}/dashboard/buy-credits?evc=success`;
+      const redirectUrl = `${baseUrl}/credits?evc=success`;
       const webhookUrl = `${baseUrl}/api/payments/webhook`;
       
       const mollieClient = createMollieClient({ apiKey: mollieApiKey });

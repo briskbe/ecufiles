@@ -152,6 +152,28 @@ export default function BuyCredits() {
     return () => clearInterval(interval);
   }, []);
 
+  // Handle EVC success redirect
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get("evc") === "success") {
+      // Clear the URL parameter
+      window.history.replaceState({}, "", window.location.pathname);
+      // Show confetti
+      confetti({
+        particleCount: 150,
+        spread: 100,
+        origin: { y: 0.6 }
+      });
+      // Show success toast
+      toast.success(t("evcCreditsAdded"), {
+        description: t("evcCreditsAddedDescription"),
+        duration: 5000,
+      });
+      // Refetch EVC status to update balance
+      refetchEvcStatus();
+    }
+  }, [t, refetchEvcStatus]);
+
   const handlePurchase = async (pkg: CreditPackage) => {
     setIsLoading(pkg.id);
     setError("");
