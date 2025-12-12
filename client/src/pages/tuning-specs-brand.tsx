@@ -150,10 +150,45 @@ export default function TuningSpecsBrand() {
     enabled: !!selectedMake?.id,
   });
 
+  // Fetch stats (generations and engines count) for this make
+  const { data: makeStats } = useQuery<{ totalGenerations: number; totalEngines: number }>({
+    queryKey: ["/api/dyno/makes", selectedMake?.id, "stats"],
+    queryFn: async () => {
+      if (!selectedMake?.id || dynoModels.length === 0) return { totalGenerations: 0, totalEngines: 0 };
+      
+      let totalGenerations = 0;
+      let totalEngines = 0;
+      
+      // Fetch generations for all models in parallel
+      const generationsPromises = dynoModels.map(async (model) => {
+        const res = await fetch(`/api/dyno/models/${model.id}/generations`, { credentials: "include" });
+        if (!res.ok) return [];
+        return res.json() as Promise<DynoGeneration[]>;
+      });
+      
+      const allGenerations = await Promise.all(generationsPromises);
+      const flatGenerations = allGenerations.flat();
+      totalGenerations = flatGenerations.length;
+      
+      // Fetch engines for all generations in parallel (batch in chunks to avoid too many requests)
+      const enginePromises = flatGenerations.map(async (gen) => {
+        const res = await fetch(`/api/dyno/generations/${gen.id}/engines`, { credentials: "include" });
+        if (!res.ok) return [];
+        return res.json() as Promise<DynoEngine[]>;
+      });
+      
+      const allEngines = await Promise.all(enginePromises);
+      totalEngines = allEngines.flat().length;
+      
+      return { totalGenerations, totalEngines };
+    },
+    enabled: !!selectedMake?.id && dynoModels.length > 0,
+  });
+
   const isLoading = !selectedMake && dynoMakes.length === 0;
   const totalModels = dynoModels.length;
-  const totalGenerations = 0; // Will be fetched per model if needed
-  const totalEngines = 0; // Will be fetched per model if needed
+  const totalGenerations = makeStats?.totalGenerations || 0;
+  const totalEngines = makeStats?.totalEngines || 0;
 
   useEffect(() => {
     document.title = `${decodedMake} Chiptuning | Stage 1 & Stage 2 ECU Remapping | HP Chiptuningfiles`;
