@@ -4173,8 +4173,11 @@ export async function registerRoutes(
           console.log(`[WEBHOOK] Processing credit purchase for company ${companyId}`);
           const company = await storage.getCompany(companyId);
           if (company) {
-            console.log(`[WEBHOOK] Company found: ${company.email}, current balance: ${company.creditBalance}, adding: ${credits}`);
-            const newBalance = company.creditBalance + credits;
+            // IMPORTANT: Convert to numbers to avoid string concatenation
+            const currentBalance = Number(company.creditBalance) || 0;
+            const creditsToAdd = Number(credits) || 0;
+            console.log(`[WEBHOOK] Company found: ${company.email}, current balance: ${currentBalance}, adding: ${creditsToAdd}`);
+            const newBalance = currentBalance + creditsToAdd;
             await storage.updateCompanyCredits(companyId, newBalance);
             console.log(`[WEBHOOK] Credits updated. New balance: ${newBalance}`);
             
