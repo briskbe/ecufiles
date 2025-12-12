@@ -26,6 +26,7 @@ import type { Company, EmailType } from "@shared/schema";
 import { generateInvoicePdf, generateInvoicePdfBuffer } from "./invoice-pdf";
 import type { EmailAttachment } from "./gmail";
 import * as evcApi from "./evc-api";
+import { dynoApi } from "./dyno-api";
 
 const adminWebSocketClients = new Set<WebSocket>();
 const customerWebSocketClients = new Map<number, Set<WebSocket>>();
@@ -2682,6 +2683,114 @@ export async function registerRoutes(
         additionalOptions: detailedInfo?.additionalOptions || null
       });
     } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Dyno API endpoints for dynamic vehicle data
+  app.get("/api/dyno/makes", async (req, res) => {
+    try {
+      const makes = await dynoApi.getMakes();
+      res.json(makes);
+    } catch (error: any) {
+      console.error("[DYNO API] getMakes route error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/dyno/makes/:makeId/models", async (req, res) => {
+    try {
+      const makeId = parseInt(req.params.makeId);
+      if (isNaN(makeId)) {
+        return res.status(400).json({ message: "Invalid make ID" });
+      }
+      const models = await dynoApi.getModels(makeId);
+      res.json(models);
+    } catch (error: any) {
+      console.error("[DYNO API] getModels route error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/dyno/models/:modelId/generations", async (req, res) => {
+    try {
+      const modelId = parseInt(req.params.modelId);
+      if (isNaN(modelId)) {
+        return res.status(400).json({ message: "Invalid model ID" });
+      }
+      const generations = await dynoApi.getGenerations(modelId);
+      res.json(generations);
+    } catch (error: any) {
+      console.error("[DYNO API] getGenerations route error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/dyno/generations/:generationId/engines", async (req, res) => {
+    try {
+      const generationId = parseInt(req.params.generationId);
+      if (isNaN(generationId)) {
+        return res.status(400).json({ message: "Invalid generation ID" });
+      }
+      const engines = await dynoApi.getEngines(generationId);
+      res.json(engines);
+    } catch (error: any) {
+      console.error("[DYNO API] getEngines route error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/dyno/engines/:engineId", async (req, res) => {
+    try {
+      const engineId = parseInt(req.params.engineId);
+      if (isNaN(engineId)) {
+        return res.status(400).json({ message: "Invalid engine ID" });
+      }
+      const engine = await dynoApi.getEngine(engineId);
+      if (!engine) {
+        return res.status(404).json({ message: "Engine not found" });
+      }
+      res.json(engine);
+    } catch (error: any) {
+      console.error("[DYNO API] getEngine route error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/dyno/engines/:engineId/ecus", async (req, res) => {
+    try {
+      const engineId = parseInt(req.params.engineId);
+      if (isNaN(engineId)) {
+        return res.status(400).json({ message: "Invalid engine ID" });
+      }
+      const ecus = await dynoApi.getEcus(engineId);
+      res.json(ecus);
+    } catch (error: any) {
+      console.error("[DYNO API] getEcus route error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/dyno/ecu-manufacturers", async (req, res) => {
+    try {
+      const manufacturers = await dynoApi.getEcuManufacturers();
+      res.json(manufacturers);
+    } catch (error: any) {
+      console.error("[DYNO API] getEcuManufacturers route error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/dyno/ecu-manufacturers/:manufacturerId/ecu-types", async (req, res) => {
+    try {
+      const manufacturerId = parseInt(req.params.manufacturerId);
+      if (isNaN(manufacturerId)) {
+        return res.status(400).json({ message: "Invalid manufacturer ID" });
+      }
+      const ecuTypes = await dynoApi.getEcuTypes(manufacturerId);
+      res.json(ecuTypes);
+    } catch (error: any) {
+      console.error("[DYNO API] getEcuTypes route error:", error);
       res.status(500).json({ message: error.message });
     }
   });

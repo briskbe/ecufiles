@@ -48,11 +48,48 @@ type VehicleDetails = {
   additionalOptions: string | null;
 };
 
-type VehicleData = {
-  makes: string[];
-  models: Record<string, string[]>;
-  generations: Record<string, Record<string, string[]>>;
-  engines: Record<string, Record<string, Record<string, string[]>>>;
+type DynoMake = {
+  id: number;
+  name: string;
+  urlname: string;
+  logo?: string;
+};
+
+type DynoModel = {
+  id: number;
+  name: string;
+  urlname: string;
+  make_id: number;
+};
+
+type DynoGeneration = {
+  id: number;
+  name: string;
+  urlname: string;
+  model_id: number;
+  year_start?: number;
+  year_end?: number;
+};
+
+type DynoEngine = {
+  id: number;
+  name: string;
+  urlname: string;
+  generation_id: number;
+  fuel_type?: string;
+  hp_stock?: number;
+  nm_stock?: number;
+  hp_stage1?: number;
+  nm_stage1?: number;
+  hp_stage2?: number;
+  nm_stage2?: number;
+};
+
+type DynoEcu = {
+  id: number;
+  name: string;
+  manufacturer?: string;
+  ecu_type?: string;
 };
 
 const localLogos: Record<string, string> = {
@@ -116,9 +153,13 @@ export default function NewFile() {
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
   const [vehicleMake, setVehicleMake] = useState("");
+  const [vehicleMakeId, setVehicleMakeId] = useState<number | null>(null);
   const [vehicleModel, setVehicleModel] = useState("");
+  const [vehicleModelId, setVehicleModelId] = useState<number | null>(null);
   const [vehicleGeneration, setVehicleGeneration] = useState("");
+  const [vehicleGenerationId, setVehicleGenerationId] = useState<number | null>(null);
   const [engine, setEngine] = useState("");
+  const [engineId, setEngineId] = useState<number | null>(null);
   const [vin, setVin] = useState("");
   const [ecuType, setEcuType] = useState("");
   const [selectedGroups, setSelectedGroups] = useState<number[]>([]);
@@ -300,29 +341,6 @@ export default function NewFile() {
     "Plasini Serial Suite"
   ];
 
-  const OTHER_VALUE = "___OTHER___";
-
-  const canShowPowerGains = vehicleMake && vehicleMake !== OTHER_VALUE && 
-                             vehicleModel && 
-                             vehicleGeneration && vehicleGeneration !== OTHER_VALUE && 
-                             engine && engine !== OTHER_VALUE;
-
-  const { data: vehicleDetails, isLoading: vehicleDetailsLoading } = useQuery<VehicleDetails>({
-    queryKey: ["/api/vehicles/details", vehicleMake, vehicleModel, vehicleGeneration, engine],
-    queryFn: async () => {
-      const params = new URLSearchParams({
-        make: vehicleMake,
-        model: vehicleModel,
-        generation: vehicleGeneration,
-        engine: engine,
-      });
-      const res = await fetch(`/api/vehicles/details?${params}`, { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to load vehicle details");
-      return res.json();
-    },
-    enabled: !!canShowPowerGains,
-  });
-
   const [selectedOptions, setSelectedOptions] = useState<number[]>([]);
 
   const { data: tuningGroups = [] } = useQuery<TuningGroup[]>({
@@ -368,71 +386,140 @@ export default function NewFile() {
     return parseFloat(sortedPackages[0].pricePerCredit) || 1;
   }, [creditPackages]);
 
-  const { data: vehicleData, isLoading: vehicleDataLoading } = useQuery<VehicleData>({
-    queryKey: ["/api/vehicles"],
+  const { data: dynoMakes = [], isLoading: makesLoading } = useQuery<DynoMake[]>({
+    queryKey: ["/api/dyno/makes"],
     queryFn: async () => {
-      const res = await fetch("/api/vehicles", { credentials: "include" });
-      if (!res.ok) throw new Error("Failed to load vehicle data");
+      const res = await fetch("/api/dyno/makes", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load makes");
       return res.json();
     },
   });
 
-  const makes = useMemo(() => {
-    if (!vehicleData?.makes) return [];
-    return vehicleData.makes;
-  }, [vehicleData]);
-
-  const models = useMemo(() => {
-    if (!vehicleData?.models || !vehicleMake) return [];
-    return vehicleData.models[vehicleMake] || [];
-  }, [vehicleData, vehicleMake]);
-
-  const generations = useMemo(() => {
-    if (!vehicleData?.generations || !vehicleMake || !vehicleModel) return [];
-    return vehicleData.generations[vehicleMake]?.[vehicleModel] || [];
-  }, [vehicleData, vehicleMake, vehicleModel]);
-
-  const engines = useMemo(() => {
-    if (!vehicleData?.engines || !vehicleMake || !vehicleModel || !vehicleGeneration) return [];
-    return vehicleData.engines[vehicleMake]?.[vehicleModel]?.[vehicleGeneration] || [];
-  }, [vehicleData, vehicleMake, vehicleModel, vehicleGeneration]);
-
-  const { data: ecuData } = useQuery({
-    queryKey: ["/api/vehicles/ecus", vehicleMake, vehicleModel, vehicleGeneration, engine],
+  const { data: dynoModels = [], isLoading: modelsLoading } = useQuery<DynoModel[]>({
+    queryKey: ["/api/dyno/makes", vehicleMakeId, "models"],
     queryFn: async () => {
-      if (!vehicleMake || !vehicleModel || !vehicleGeneration || !engine) return [];
-      const params = new URLSearchParams({ 
-        make: vehicleMake, 
-        model: vehicleModel, 
-        generation: vehicleGeneration, 
-        engine 
-      });
-      const res = await fetch(`/api/vehicles/ecus?${params}`, { credentials: "include" });
-      if (!res.ok) return [];
+      if (!vehicleMakeId) return [];
+      const res = await fetch(`/api/dyno/makes/${vehicleMakeId}/models`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load models");
       return res.json();
     },
-    enabled: !!vehicleMake && !!vehicleModel && !!vehicleGeneration && !!engine,
+    enabled: !!vehicleMakeId,
   });
 
-  const ecus = useMemo(() => {
-    return ecuData || [];
-  }, [ecuData]);
+  const { data: dynoGenerations = [], isLoading: generationsLoading } = useQuery<DynoGeneration[]>({
+    queryKey: ["/api/dyno/models", vehicleModelId, "generations"],
+    queryFn: async () => {
+      if (!vehicleModelId) return [];
+      const res = await fetch(`/api/dyno/models/${vehicleModelId}/generations`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load generations");
+      return res.json();
+    },
+    enabled: !!vehicleModelId,
+  });
+
+  const { data: dynoEngines = [], isLoading: enginesLoading } = useQuery<DynoEngine[]>({
+    queryKey: ["/api/dyno/generations", vehicleGenerationId, "engines"],
+    queryFn: async () => {
+      if (!vehicleGenerationId) return [];
+      const res = await fetch(`/api/dyno/generations/${vehicleGenerationId}/engines`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load engines");
+      return res.json();
+    },
+    enabled: !!vehicleGenerationId,
+  });
+
+  const { data: dynoEcus = [], isLoading: ecusLoading } = useQuery<DynoEcu[]>({
+    queryKey: ["/api/dyno/engines", engineId, "ecus"],
+    queryFn: async () => {
+      if (!engineId) return [];
+      const res = await fetch(`/api/dyno/engines/${engineId}/ecus`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load ECUs");
+      return res.json();
+    },
+    enabled: !!engineId,
+  });
+
+  const makes = useMemo(() => dynoMakes.map(m => m.name).sort(), [dynoMakes]);
+  const models = useMemo(() => dynoModels.map(m => m.name).sort(), [dynoModels]);
+  const generations = useMemo(() => dynoGenerations.map(g => g.name).sort(), [dynoGenerations]);
+  const engines = useMemo(() => dynoEngines.map(e => e.name).sort(), [dynoEngines]);
+  const ecus = useMemo(() => dynoEcus.map(e => e.name), [dynoEcus]);
+  
+  const vehicleDataLoading = makesLoading;
+
+  const OTHER_VALUE = "___OTHER___";
+
+  const canShowPowerGains = vehicleMake && vehicleMake !== OTHER_VALUE && 
+                             vehicleModel && 
+                             vehicleGeneration && vehicleGeneration !== OTHER_VALUE && 
+                             engine && engine !== OTHER_VALUE &&
+                             engineId !== null;
+
+  const selectedEngine = useMemo(() => {
+    if (!engineId) return null;
+    return dynoEngines.find(e => e.id === engineId) || null;
+  }, [dynoEngines, engineId]);
+
+  const vehicleDetails = useMemo((): VehicleDetails | null => {
+    if (!selectedEngine) return null;
+    
+    const isTurbo = engine.toLowerCase().includes('t ') || 
+                    engine.toLowerCase().includes('tdi') || 
+                    engine.toLowerCase().includes('tsi') ||
+                    engine.toLowerCase().includes('tfsi') ||
+                    engine.toLowerCase().includes('turbo') ||
+                    engine.toLowerCase().includes('d ');
+    
+    return {
+      make: vehicleMake,
+      model: vehicleModel,
+      generation: vehicleGeneration,
+      engine: engine,
+      ecuTypes: ecus,
+      originalHp: selectedEngine.power?.standard || null,
+      stage1Hp: selectedEngine.power?.stage_1 || null,
+      stage2Hp: selectedEngine.power?.stage_2 || null,
+      originalNm: selectedEngine.torque?.standard || null,
+      stage1Nm: selectedEngine.torque?.stage_1 || null,
+      stage2Nm: selectedEngine.torque?.stage_2 || null,
+      isTurbo,
+      available: true,
+      fuelType: selectedEngine.fuel_type || selectedEngine.fuel_name || null,
+      cylinderContent: selectedEngine.cylinder_capacity || null,
+      engineEcu: null,
+      gearboxEcu: null,
+      compressionRatio: selectedEngine.compression_ratio || null,
+      boreStroke: null,
+      turboType: selectedEngine.turbo_type || null,
+      engineNumber: selectedEngine.engine_code || null,
+      readMethods: selectedEngine.read_methods?.map((m: { name: string }) => m.name).join(', ') || null,
+      additionalOptions: null
+    };
+  }, [selectedEngine, vehicleMake, vehicleModel, vehicleGeneration, engine, ecus]);
+
+  const vehicleDetailsLoading = enginesLoading;
 
   useEffect(() => {
     setVehicleModel("");
+    setVehicleModelId(null);
     setVehicleGeneration("");
+    setVehicleGenerationId(null);
     setEngine("");
+    setEngineId(null);
     setEcuType("");
   }, [vehicleMake]);
 
   useEffect(() => {
     setVehicleGeneration("");
+    setVehicleGenerationId(null);
     setEngine("");
+    setEngineId(null);
     setEcuType("");
   }, [vehicleModel]);
 
   useEffect(() => {
     setEngine("");
+    setEngineId(null);
     setEcuType("");
   }, [vehicleGeneration]);
 
@@ -841,29 +928,30 @@ export default function NewFile() {
                               <CommandList>
                                 <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
                                 <CommandGroup>
-                                  {makes.map((make) => (
+                                  {dynoMakes.map((make) => (
                                     <CommandItem
-                                      key={make}
-                                      value={make}
+                                      key={make.id}
+                                      value={make.name}
                                       onSelect={() => {
-                                        setVehicleMake(make);
+                                        setVehicleMake(make.name);
+                                        setVehicleMakeId(make.id);
                                         setCustomMake("");
                                         setMakeComboOpen(false);
                                       }}
                                     >
                                       <div className="flex items-center gap-2 flex-1">
                                         <img 
-                                          src={getCarLogoUrl(make)} 
+                                          src={make.logo || getCarLogoUrl(make.name)} 
                                           alt="" 
                                           className="h-5 w-5 object-contain"
                                           onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
                                         />
-                                        <span>{make}</span>
+                                        <span>{make.name}</span>
                                       </div>
                                       <Check
                                         className={cn(
                                           "ml-auto h-4 w-4",
-                                          vehicleMake === make ? "opacity-100" : "opacity-0"
+                                          vehicleMake === make.name ? "opacity-100" : "opacity-0"
                                         )}
                                       />
                                     </CommandItem>
@@ -873,6 +961,7 @@ export default function NewFile() {
                                     value={OTHER_VALUE}
                                     onSelect={() => {
                                       setVehicleMake(OTHER_VALUE);
+                                      setVehicleMakeId(null);
                                       setMakeComboOpen(false);
                                     }}
                                   >
@@ -933,21 +1022,22 @@ export default function NewFile() {
                                   <CommandList>
                                     <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
                                     <CommandGroup>
-                                      {models.map((model) => (
+                                      {dynoModels.map((model) => (
                                         <CommandItem
-                                          key={model}
-                                          value={model}
+                                          key={model.id}
+                                          value={model.name}
                                           onSelect={() => {
-                                            setVehicleModel(model);
+                                            setVehicleModel(model.name);
+                                            setVehicleModelId(model.id);
                                             setCustomModel("");
                                             setModelComboOpen(false);
                                           }}
                                         >
-                                          <span>{model}</span>
+                                          <span>{model.name}</span>
                                           <Check
                                             className={cn(
                                               "ml-auto h-4 w-4",
-                                              vehicleModel === model ? "opacity-100" : "opacity-0"
+                                              vehicleModel === model.name ? "opacity-100" : "opacity-0"
                                             )}
                                           />
                                         </CommandItem>
@@ -957,6 +1047,7 @@ export default function NewFile() {
                                         value={OTHER_VALUE}
                                         onSelect={() => {
                                           setVehicleModel(OTHER_VALUE);
+                                          setVehicleModelId(null);
                                           setModelComboOpen(false);
                                         }}
                                       >
@@ -1023,21 +1114,22 @@ export default function NewFile() {
                                   <CommandList>
                                     <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
                                     <CommandGroup>
-                                      {generations.map((gen) => (
+                                      {dynoGenerations.map((gen) => (
                                         <CommandItem
-                                          key={gen}
-                                          value={gen}
+                                          key={gen.id}
+                                          value={gen.name}
                                           onSelect={() => {
-                                            setVehicleGeneration(gen);
+                                            setVehicleGeneration(gen.name);
+                                            setVehicleGenerationId(gen.id);
                                             setCustomGeneration("");
                                             setGenerationComboOpen(false);
                                           }}
                                         >
-                                          <span>{gen}</span>
+                                          <span>{gen.name}</span>
                                           <Check
                                             className={cn(
                                               "ml-auto h-4 w-4",
-                                              vehicleGeneration === gen ? "opacity-100" : "opacity-0"
+                                              vehicleGeneration === gen.name ? "opacity-100" : "opacity-0"
                                             )}
                                           />
                                         </CommandItem>
@@ -1047,6 +1139,7 @@ export default function NewFile() {
                                         value={OTHER_VALUE}
                                         onSelect={() => {
                                           setVehicleGeneration(OTHER_VALUE);
+                                          setVehicleGenerationId(null);
                                           setGenerationComboOpen(false);
                                         }}
                                       >
@@ -1109,21 +1202,22 @@ export default function NewFile() {
                                   <CommandList>
                                     <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
                                     <CommandGroup>
-                                      {engines.map((eng) => (
+                                      {dynoEngines.map((eng) => (
                                         <CommandItem
-                                          key={eng}
-                                          value={eng}
+                                          key={eng.id}
+                                          value={eng.name}
                                           onSelect={() => {
-                                            setEngine(eng);
+                                            setEngine(eng.name);
+                                            setEngineId(eng.id);
                                             setCustomEngine("");
                                             setEngineComboOpen(false);
                                           }}
                                         >
-                                          <span>{eng}</span>
+                                          <span>{eng.name}</span>
                                           <Check
                                             className={cn(
                                               "ml-auto h-4 w-4",
-                                              engine === eng ? "opacity-100" : "opacity-0"
+                                              engine === eng.name ? "opacity-100" : "opacity-0"
                                             )}
                                           />
                                         </CommandItem>
@@ -1133,6 +1227,7 @@ export default function NewFile() {
                                         value={OTHER_VALUE}
                                         onSelect={() => {
                                           setEngine(OTHER_VALUE);
+                                          setEngineId(null);
                                           setEngineComboOpen(false);
                                         }}
                                       >
