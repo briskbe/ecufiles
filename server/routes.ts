@@ -2530,6 +2530,189 @@ export async function registerRoutes(
     }
   });
 
+  // EVC Credits - Customer routes
+  app.get("/api/evc/status", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const evcCustomerNumber = company.evcCustomerNumber;
+      
+      if (!evcCustomerNumber) {
+        return res.json({ 
+          linked: false, 
+          evcCustomerNumber: null,
+          balance: 0
+        });
+      }
+      
+      const { getCustomerBalance } = await import("./evc-api");
+      const { balance } = await getCustomerBalance(evcCustomerNumber);
+      
+      res.json({
+        linked: true,
+        evcCustomerNumber,
+        balance: balance ?? 0
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/evc/link-account", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      const { evcCustomerNumber } = req.body;
+      
+      if (!evcCustomerNumber || typeof evcCustomerNumber !== "string") {
+        return res.status(400).json({ message: "EVC customer number is required" });
+      }
+      
+      const { checkEvcCustomerExists, checkIsResellerCustomer, addResellerCustomer } = await import("./evc-api");
+      
+      const existsResult = await checkEvcCustomerExists(evcCustomerNumber);
+      if (!existsResult.exists) {
+        return res.status(400).json({ message: "Invalid EVC customer number. Please check and try again." });
+      }
+      
+      const isCustomerResult = await checkIsResellerCustomer(evcCustomerNumber);
+      if (!isCustomerResult.isCustomer) {
+        const addResult = await addResellerCustomer(evcCustomerNumber);
+        if (!addResult.success) {
+          return res.status(400).json({ message: "Failed to link EVC account. Please try again." });
+        }
+      }
+      
+      await storage.updateCompanyProfile(company.id, { evcCustomerNumber });
+      
+      res.json({ 
+        success: true, 
+        message: "EVC account linked successfully",
+        evcCustomerNumber 
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/evc/unlink-account", isAuthenticated, async (req, res) => {
+    try {
+      const company = req.user as Company;
+      await storage.updateCompanyProfile(company.id, { evcCustomerNumber: null });
+      res.json({ success: true, message: "EVC account unlinked successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/evc/credit-packages", async (req, res) => {
+    try {
+      const packages = await storage.getActiveEvcCreditPackages();
+      res.json(packages);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/evc/purchase", isAuthenticated, async (req, res) => {
+    try {
+      const mollieApiKey = process.env.MOLLIE_API_KEY;
+      if (!mollieApiKey) {
+        return res.status(500).json({ message: "Payment system not configured" });
+      }
+      
+      const company = req.user as Company;
+      const { packageId } = req.body;
+      
+      if (!company.evcCustomerNumber) {
+        return res.status(400).json({ message: "Please link your EVC account first" });
+      }
+      
+      const pkg = await storage.getEvcCreditPackage(packageId);
+      if (!pkg) {
+        return res.status(404).json({ message: "EVC credit package not found" });
+      }
+      
+      const totalPrice = parseFloat(pkg.totalPrice);
+      
+      let baseUrl = "http://localhost:5000";
+      const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+      if (isProduction && process.env.REPLIT_DOMAINS) {
+        const primaryDomain = process.env.REPLIT_DOMAINS.split(",")[0];
+        baseUrl = `https://${primaryDomain}`;
+      } else if (process.env.REPLIT_DEV_DOMAIN) {
+        baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+      }
+      
+      const redirectUrl = `${baseUrl}/dashboard/buy-credits?evc=success`;
+      const webhookUrl = `${baseUrl}/api/payments/webhook`;
+      
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+      const payment = await mollieClient.payments.create({
+        amount: {
+          currency: "EUR",
+          value: totalPrice.toFixed(2),
+        },
+        description: `EVC Credits: ${pkg.credits} credits`,
+        redirectUrl,
+        webhookUrl,
+        metadata: {
+          companyId: company.id.toString(),
+          type: "evc_credits",
+          packageId: pkg.id.toString(),
+          credits: pkg.credits.toString(),
+          evcCustomerNumber: company.evcCustomerNumber,
+        },
+      });
+      
+      res.json({ checkoutUrl: payment.getCheckoutUrl() });
+    } catch (error: any) {
+      console.error("EVC purchase error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // EVC Credits - Admin routes
+  app.get("/api/admin/evc-credit-packages", isAdmin, async (req, res) => {
+    try {
+      const packages = await storage.getAllEvcCreditPackages();
+      res.json(packages);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/evc-credit-packages", isAdmin, async (req, res) => {
+    try {
+      const pkg = await storage.createEvcCreditPackage(req.body);
+      res.status(201).json(pkg);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/evc-credit-packages/:id", isAdmin, async (req, res) => {
+    try {
+      const pkg = await storage.updateEvcCreditPackage(parseInt(req.params.id), req.body);
+      if (!pkg) {
+        return res.status(404).json({ message: "EVC credit package not found" });
+      }
+      res.json(pkg);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/evc-credit-packages/:id", isAdmin, async (req, res) => {
+    try {
+      const deleted = await storage.deleteEvcCreditPackage(parseInt(req.params.id));
+      if (!deleted) {
+        return res.status(404).json({ message: "EVC credit package not found" });
+      }
+      res.json({ success: true, message: "EVC credit package deleted successfully" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Tuning Groups - Admin routes
   app.get("/api/admin/tuning-groups", isAdmin, async (req, res) => {
     try {
@@ -3334,6 +3517,37 @@ export async function registerRoutes(
                 
                 console.log(`Recurring subscription payment processed for company ${company.id}`);
               }
+            }
+          }
+          
+          return res.status(200).send("OK");
+        }
+        
+        // Handle EVC credits purchase
+        if (paymentType === "evc_credits") {
+          const companyId = parseInt(metadata!.companyId);
+          const credits = parseInt(metadata!.credits);
+          const evcCustomerNumber = metadata!.evcCustomerNumber;
+          
+          if (evcCustomerNumber) {
+            const { addCreditsToCustomer } = await import("./evc-api");
+            const result = await addCreditsToCustomer(evcCustomerNumber, credits);
+            
+            if (result.success) {
+              const company = await storage.getCompany(companyId);
+              if (company) {
+                await storage.createNotification({
+                  companyId,
+                  title: "EVC Credits Added",
+                  message: `${credits} EVC credits have been added to your EVC account.`,
+                  type: "evc_credit_purchase",
+                  isRead: false,
+                });
+                
+                console.log(`EVC credits (${credits}) added to customer ${evcCustomerNumber}`);
+              }
+            } else {
+              console.error(`Failed to add EVC credits: ${result.message}`);
             }
           }
           

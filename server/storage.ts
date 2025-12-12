@@ -43,6 +43,9 @@ import {
   type InsertMemo,
   type CreditPackage,
   type InsertCreditPackage,
+  type EvcCreditPackage,
+  type InsertEvcCreditPackage,
+  evcCreditPackages,
   type TuningGroup,
   type InsertTuningGroup,
   type TuningOption,
@@ -137,6 +140,13 @@ export interface IStorage {
   createCreditPackage(pkg: InsertCreditPackage): Promise<CreditPackage>;
   updateCreditPackage(id: number, data: Partial<InsertCreditPackage>): Promise<CreditPackage | undefined>;
   deleteCreditPackage(id: number): Promise<boolean>;
+  
+  getAllEvcCreditPackages(): Promise<EvcCreditPackage[]>;
+  getActiveEvcCreditPackages(): Promise<EvcCreditPackage[]>;
+  getEvcCreditPackage(id: number): Promise<EvcCreditPackage | undefined>;
+  createEvcCreditPackage(pkg: InsertEvcCreditPackage): Promise<EvcCreditPackage>;
+  updateEvcCreditPackage(id: number, data: Partial<InsertEvcCreditPackage>): Promise<EvcCreditPackage | undefined>;
+  deleteEvcCreditPackage(id: number): Promise<boolean>;
   
   getAllTuningGroups(): Promise<TuningGroup[]>;
   getActiveTuningGroups(): Promise<TuningGroup[]>;
@@ -565,6 +575,34 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCreditPackage(id: number): Promise<boolean> {
     const result = await db.delete(creditPackages).where(eq(creditPackages.id, id)).returning();
+    return result.length > 0;
+  }
+
+  async getAllEvcCreditPackages(): Promise<EvcCreditPackage[]> {
+    return await db.select().from(evcCreditPackages).orderBy(evcCreditPackages.sortOrder);
+  }
+
+  async getActiveEvcCreditPackages(): Promise<EvcCreditPackage[]> {
+    return await db.select().from(evcCreditPackages).where(eq(evcCreditPackages.isActive, true)).orderBy(evcCreditPackages.sortOrder);
+  }
+
+  async getEvcCreditPackage(id: number): Promise<EvcCreditPackage | undefined> {
+    const [pkg] = await db.select().from(evcCreditPackages).where(eq(evcCreditPackages.id, id));
+    return pkg || undefined;
+  }
+
+  async createEvcCreditPackage(pkg: InsertEvcCreditPackage): Promise<EvcCreditPackage> {
+    const [created] = await db.insert(evcCreditPackages).values(pkg).returning();
+    return created;
+  }
+
+  async updateEvcCreditPackage(id: number, data: Partial<InsertEvcCreditPackage>): Promise<EvcCreditPackage | undefined> {
+    const [updated] = await db.update(evcCreditPackages).set(data).where(eq(evcCreditPackages.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteEvcCreditPackage(id: number): Promise<boolean> {
+    const result = await db.delete(evcCreditPackages).where(eq(evcCreditPackages.id, id)).returning();
     return result.length > 0;
   }
 
