@@ -458,6 +458,8 @@ export const EMAIL_TYPES = [
   "iframe_purchase_admin",
   "admin_account_created",
   "admin_account_deleted",
+  "evc_credit_purchase_customer",
+  "evc_credit_purchase_admin",
 ] as const;
 
 export type EmailType = typeof EMAIL_TYPES[number];
@@ -507,6 +509,8 @@ export const EMAIL_TYPE_VARIABLES: Record<EmailType, string[]> = {
   iframe_purchase_admin: ["customerName", "customerEmail", "amount", "invoiceNumber"],
   admin_account_created: ["adminName", "adminEmail", "loginLink"],
   admin_account_deleted: ["adminName", "adminEmail"],
+  evc_credit_purchase_customer: ["customerName", "credits", "evcCustomerNumber", "amount", "invoiceNumber", "paymentMethod"],
+  evc_credit_purchase_admin: ["customerName", "customerEmail", "credits", "evcCustomerNumber", "amount", "invoiceNumber", "paymentMethod"],
 };
 
 export const emailTemplates = pgTable("email_templates", {

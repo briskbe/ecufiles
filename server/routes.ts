@@ -3533,27 +3533,194 @@ export async function registerRoutes(
           const companyId = parseInt(metadata!.companyId);
           const credits = parseInt(metadata!.credits);
           const evcCustomerNumber = metadata!.evcCustomerNumber;
+          const packageId = metadata!.packageId ? parseInt(metadata!.packageId) : null;
           
+          const company = await storage.getCompany(companyId);
+          if (!company) {
+            console.error(`Company not found for EVC credits: ${companyId}`);
+            return res.status(200).send("OK");
+          }
+          
+          // Get payment amount from Mollie
+          const paymentAmount = parseFloat(payment.amount.value);
+          
+          // Add EVC credits to customer's account
+          let evcSuccess = false;
           if (evcCustomerNumber) {
             const { addCreditsToCustomer } = await import("./evc-api");
             const result = await addCreditsToCustomer(evcCustomerNumber, credits);
+            evcSuccess = result.success;
             
             if (result.success) {
-              const company = await storage.getCompany(companyId);
-              if (company) {
-                await storage.createNotification({
-                  companyId,
-                  title: "EVC Credits Added",
-                  message: `${credits} EVC credits have been added to your EVC account.`,
-                  type: "evc_credit_purchase",
-                  isRead: false,
-                });
-                
-                console.log(`EVC credits (${credits}) added to customer ${evcCustomerNumber}`);
-              }
+              console.log(`EVC credits (${credits}) added to customer ${evcCustomerNumber}`);
             } else {
               console.error(`Failed to add EVC credits: ${result.message}`);
             }
+          }
+          
+          // Create notification
+          await storage.createNotification({
+            companyId,
+            title: "EVC Credits Added",
+            message: `${credits} EVC credits have been added to your EVC account.`,
+            type: "evc_credit_purchase",
+            isRead: false,
+          });
+          
+          // Get payment method name
+          const evcMollieMethod = payment.method || "unknown";
+          const evcMethodNames: Record<string, string> = {
+            bancontact: "Bancontact",
+            ideal: "iDEAL",
+            creditcard: "Credit Card",
+            paypal: "PayPal",
+            sofort: "SOFORT",
+            giropay: "Giropay",
+            eps: "EPS",
+            kbc: "KBC/CBC",
+            belfius: "Belfius",
+            applepay: "Apple Pay",
+            googlepay: "Google Pay",
+          };
+          const evcPaymentMethodName = `Mollie - ${evcMethodNames[evcMollieMethod] || evcMollieMethod}`;
+          
+          // Create invoice for EVC credits purchase
+          let evcInvoiceAttachment: EmailAttachment | null = null;
+          let evcInvoiceNumber: string = "";
+          
+          try {
+            // Determine if VAT exempted based on customer's country and VAT number
+            const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+            const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+            const vatExempted = !isBelgian && hasValidVatNumber;
+            const vatPercentage = vatExempted ? "0" : "21";
+            
+            // Calculate amounts
+            let subtotalAmount: number;
+            let vatAmount: number;
+            let totalAmount: number;
+            
+            if (vatExempted) {
+              totalAmount = paymentAmount;
+              subtotalAmount = paymentAmount;
+              vatAmount = 0;
+            } else {
+              totalAmount = paymentAmount;
+              subtotalAmount = paymentAmount / 1.21;
+              vatAmount = totalAmount - subtotalAmount;
+            }
+            
+            evcInvoiceNumber = await storage.getNextInvoiceNumber();
+            
+            const customerAddress = [
+              `${company.street || ""} ${company.houseNumber || ""}`.trim(),
+              `${company.postalCode || ""} ${company.city || ""}`.trim(),
+            ].filter(Boolean).join("\n") || "Address not provided";
+            
+            const evcInvoice = await storage.createInvoice({
+              invoiceNumber: evcInvoiceNumber,
+              companyId: company.id,
+              molliePaymentId: id,
+              credits,
+              subtotalAmount: subtotalAmount.toFixed(2),
+              vatPercentage,
+              vatAmount: vatAmount.toFixed(2),
+              totalAmount: totalAmount.toFixed(2),
+              vatExempted,
+              customerName: company.name || `${company.firstName || ""} ${company.lastName || ""}`.trim() || "Customer",
+              customerEmail: company.email,
+              customerAddress,
+              customerVatNumber: company.vatNumber,
+              customerCountry: company.country,
+              status: "paid",
+              description: `EVC Credits: ${credits} credits`,
+            });
+            
+            // Generate PDF for storage
+            const evcPdfUrl = await generateInvoicePdf(evcInvoice);
+            await storage.updateInvoicePdfUrl(evcInvoice.id, evcPdfUrl);
+            
+            // Generate invoice PDF buffer for email attachment
+            const evcPdfBuffer = await generateInvoicePdfBuffer(evcInvoice);
+            evcInvoiceAttachment = {
+              filename: `invoice-${evcInvoiceNumber}.pdf`,
+              content: evcPdfBuffer,
+              contentType: "application/pdf",
+            };
+            
+            console.log(`EVC Invoice ${evcInvoiceNumber} created for company ${company.id}`);
+          } catch (invoiceError) {
+            console.error("Failed to create EVC invoice:", invoiceError);
+          }
+          
+          // Send email to customer with invoice
+          const evcBaseUrl = process.env.REPLIT_DEV_DOMAIN 
+            ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+            : 'https://hp-chiptuningfiles.com';
+          
+          console.log(`[EMAIL] Sending EVC credit purchase confirmation to customer: ${company.email}`);
+          
+          if (evcInvoiceAttachment) {
+            sendTemplatedEmail(
+              "evc_credit_purchase_customer",
+              company.email,
+              company.name || company.email,
+              {
+                customerName: company.name || company.firstName || "Customer",
+                credits: credits.toString(),
+                evcCustomerNumber: evcCustomerNumber || "N/A",
+                amount: paymentAmount.toFixed(2),
+                invoiceNumber: evcInvoiceNumber || "N/A",
+                paymentMethod: evcPaymentMethodName,
+              },
+              company.preferredLanguage || "en",
+              "View Credits",
+              `${evcBaseUrl}/credits`,
+              company.id,
+              [evcInvoiceAttachment]
+            ).catch(err => console.error("[EMAIL ERROR] Failed to send evc_credit_purchase_customer email:", err));
+          } else {
+            sendTemplatedEmail(
+              "evc_credit_purchase_customer",
+              company.email,
+              company.name || company.email,
+              {
+                customerName: company.name || company.firstName || "Customer",
+                credits: credits.toString(),
+                evcCustomerNumber: evcCustomerNumber || "N/A",
+                amount: paymentAmount.toFixed(2),
+                invoiceNumber: evcInvoiceNumber || "N/A",
+                paymentMethod: evcPaymentMethodName,
+              },
+              company.preferredLanguage || "en",
+              "View Credits",
+              `${evcBaseUrl}/credits`,
+              company.id
+            ).catch(err => console.error("[EMAIL ERROR] Failed to send evc_credit_purchase_customer email:", err));
+          }
+          
+          // Send email to all admins
+          const evcAdmins = await storage.getAllCompanies();
+          const evcAdminUsers = evcAdmins.filter((c: Company) => c.isAdmin && c.email);
+          for (const admin of evcAdminUsers) {
+            sendTemplatedEmail(
+              "evc_credit_purchase_admin",
+              admin.email,
+              admin.name || admin.email,
+              {
+                customerName: company.name || company.firstName || "Customer",
+                customerEmail: company.email,
+                credits: credits.toString(),
+                evcCustomerNumber: evcCustomerNumber || "N/A",
+                amount: paymentAmount.toFixed(2),
+                invoiceNumber: evcInvoiceNumber || "N/A",
+                paymentMethod: evcPaymentMethodName,
+              },
+              admin.preferredLanguage || "en",
+              "View Platform",
+              `${evcBaseUrl}/admin/dashboard`,
+              admin.id
+            ).catch(err => console.error("[EMAIL ERROR] Failed to send evc_credit_purchase_admin email:", err));
           }
           
           return res.status(200).send("OK");
