@@ -2682,7 +2682,9 @@ export async function registerRoutes(
 
   app.post("/api/admin/evc-credit-packages", isAdmin, async (req, res) => {
     try {
-      const pkg = await storage.createEvcCreditPackage(req.body);
+      const { credits, totalPrice, ...rest } = req.body;
+      const pricePerCredit = credits > 0 ? (parseFloat(totalPrice) / credits).toFixed(2) : "0.00";
+      const pkg = await storage.createEvcCreditPackage({ credits, totalPrice, pricePerCredit, ...rest });
       res.status(201).json(pkg);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
@@ -2691,6 +2693,9 @@ export async function registerRoutes(
 
   app.put("/api/admin/evc-credit-packages/:id", isAdmin, async (req, res) => {
     try {
+      const { credits, totalPrice, ...rest } = req.body;
+      const pricePerCredit = credits > 0 ? (parseFloat(totalPrice) / credits).toFixed(2) : "0.00";
+      req.body = { credits, totalPrice, pricePerCredit, ...rest };
       const pkg = await storage.updateEvcCreditPackage(parseInt(req.params.id), req.body);
       if (!pkg) {
         return res.status(404).json({ message: "EVC credit package not found" });
