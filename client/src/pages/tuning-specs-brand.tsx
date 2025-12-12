@@ -315,7 +315,7 @@ export default function TuningSpecsBrand() {
           }} />
         </div>
         
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Breadcrumb */}
           <nav className="flex items-center gap-2 text-sm text-gray-400 mb-8">
             <Link href="/" className="hover:text-primary transition-colors">Home</Link>
@@ -410,7 +410,7 @@ export default function TuningSpecsBrand() {
 
       {/* SEO Content Section */}
       <section className="py-16 bg-gradient-to-b from-transparent via-gray-900/50 to-transparent">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-3xl font-bold mb-6 text-center">
               Why Choose HP Chiptuningfiles for Your {decodedMake} Chiptuning?
@@ -458,7 +458,7 @@ export default function TuningSpecsBrand() {
 
       {/* Models Grid */}
       <section className="py-16">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold mb-2 text-center">
             Available {decodedMake} Models
           </h2>
@@ -493,7 +493,7 @@ export default function TuningSpecsBrand() {
 
       {/* Trust Indicators */}
       <section className="py-16 bg-gradient-to-b from-transparent to-gray-900/50">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid md:grid-cols-4 gap-8 text-center">
             <div>
               <div className="text-4xl font-bold text-primary mb-2">23+</div>
@@ -517,7 +517,7 @@ export default function TuningSpecsBrand() {
 
       {/* FAQ Section for SEO */}
       <section className="py-16">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold mb-8 text-center">
             Frequently Asked Questions About {decodedMake} Chiptuning
           </h2>
@@ -560,7 +560,7 @@ export default function TuningSpecsBrand() {
 
       {/* CTA Section */}
       <section className="py-20 bg-gradient-to-b from-gray-900/50 to-black">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl md:text-4xl font-bold mb-4">
             Ready to Unlock Your {decodedMake}'s Full Potential?
           </h2>
