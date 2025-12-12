@@ -67,6 +67,11 @@ export default function AdminInvoices() {
     },
   });
 
+  // Helper to get start of day
+  const startOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
+  // Helper to get end of day
+  const endOfDay = (date: Date) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+
   const filteredInvoices = useMemo(() => {
     let filtered = invoices;
 
@@ -127,8 +132,9 @@ export default function AdminInvoices() {
     if (!statsDateRange?.from) return invoices;
     return invoices.filter(inv => {
       const invDate = new Date(inv.createdAt);
-      if (statsDateRange.from && invDate < statsDateRange.from) return false;
-      if (statsDateRange.to && invDate > new Date(statsDateRange.to.getTime() + 24 * 60 * 60 * 1000 - 1)) return false;
+      // Compare using start of day for 'from' and end of day for 'to'
+      if (statsDateRange.from && invDate < startOfDay(statsDateRange.from)) return false;
+      if (statsDateRange.to && invDate > endOfDay(statsDateRange.to)) return false;
       return true;
     });
   }, [invoices, statsDateRange]);
