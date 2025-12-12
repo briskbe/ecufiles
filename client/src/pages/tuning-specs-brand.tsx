@@ -37,6 +37,7 @@ import {
 import { cn } from "@/lib/utils";
 import { CHIPTUNING_PATH_TRANSLATIONS } from "@/lib/url-helpers";
 import LandingLayout from "@/components/layout/LandingLayout";
+import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
 
 // ModelCard component that fetches generations count for each model
 function ModelCard({ model, makeUrlname, language }: { model: DynoModel; makeUrlname: string; language: string }) {
@@ -324,11 +325,9 @@ export default function TuningSpecsBrand() {
         
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-sm text-gray-400 mb-8">
-            <Link href="/" className="hover:text-primary transition-colors">Home</Link>
-            <ChevronRight className="w-4 h-4" />
-            <span className="text-primary">{decodedMake} Chiptuning</span>
-          </nav>
+          <TuningBreadcrumb items={[
+            { label: `${decodedMake} Chiptuning` }
+          ]} />
           
           <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-16">
             {/* Brand Logo */}

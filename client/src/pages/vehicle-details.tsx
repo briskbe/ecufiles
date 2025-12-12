@@ -33,6 +33,7 @@ import {
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
+import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
 
 interface DynoMake {
   id: number;
@@ -438,32 +439,15 @@ export default function VehicleDetailsPage() {
       </div>
 
       <main className="relative z-10">
-        {/* Breadcrumb Navigation - SEO */}
-        <nav className="relative z-10 py-4" aria-label="Breadcrumb">
+        {/* Breadcrumb Navigation */}
+        <div className="relative z-10 py-4">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <ol className="flex items-center gap-2 text-sm text-gray-400 flex-wrap" itemScope itemType="https://schema.org/BreadcrumbList">
-              <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
-                <Link href="/" className="flex items-center gap-1 hover:text-primary transition-colors">
-                  <Home className="h-4 w-4" />
-                  <span itemProp="name">{t("home")}</span>
-                </Link>
-                <meta itemProp="position" content="1" />
-              </li>
-              <ChevronRight className="h-4 w-4" />
-              <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
-                <Link href={buildLangUrl(language).split('/').slice(0, -3).join('/') || `/${CHIPTUNING_PATH_TRANSLATIONS[language] || 'chiptuning-files'}/${makeSlug}`} className="hover:text-primary transition-colors">
-                  <span itemProp="name">{make}</span>
-                </Link>
-                <meta itemProp="position" content="2" />
-              </li>
-              <ChevronRight className="h-4 w-4" />
-              <li itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
-                <span itemProp="name" className="text-white">{model}</span>
-                <meta itemProp="position" content="3" />
-              </li>
-            </ol>
+            <TuningBreadcrumb items={[
+              { label: make, href: `/${language !== 'en' ? language + '/' : ''}${CHIPTUNING_PATH_TRANSLATIONS[language] || 'chiptuning-files'}/${makeSlug}` },
+              { label: model }
+            ]} />
           </div>
-        </nav>
+        </div>
 
         {/* Hero Section */}
         <section className="relative pt-4 pb-12">

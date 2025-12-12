@@ -13,6 +13,7 @@ import { useI18n, Language } from "@/lib/i18n";
 import { getCarLogoUrl } from "@/lib/car-logos";
 import { CHIPTUNING_PATH_TRANSLATIONS } from "@/lib/url-helpers";
 import LandingLayout from "@/components/layout/LandingLayout";
+import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
 
 interface DynoMake {
   id: number;
@@ -224,19 +225,11 @@ export default function TuningSpecsGeneration() {
       <section className="relative pt-8 pb-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-sm text-gray-400 mb-8 flex-wrap">
-            <Link href="/" className="hover:text-primary transition-colors">Home</Link>
-            <ChevronRight className="w-4 h-4" />
-            <Link href={buildBrandUrl()} className="hover:text-primary transition-colors">
-              {makeName} Chiptuning
-            </Link>
-            <ChevronRight className="w-4 h-4" />
-            <Link href={buildModelUrl()} className="hover:text-primary transition-colors">
-              {modelName}
-            </Link>
-            <ChevronRight className="w-4 h-4" />
-            <span className="text-primary">{generationName}</span>
-          </nav>
+          <TuningBreadcrumb items={[
+            { label: `${makeName} Chiptuning`, href: buildBrandUrl() },
+            { label: modelName, href: buildModelUrl() },
+            { label: generationName }
+          ]} />
 
           {/* Engines Section */}
           <div className="mb-12">
