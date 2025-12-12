@@ -101,13 +101,17 @@ export default function LandingPage() {
 
   useEffect(() => {
     if (vehicleMake && vehicleModel && vehicleGeneration && engine) {
-      const params = new URLSearchParams({
-        make: vehicleMake,
-        model: vehicleModel,
-        generation: vehicleGeneration,
-        engine: engine,
-      });
-      setLocation(`/vehicle?${params}`);
+      // Build clean SEO-friendly URL: /chiptuning-files/brand/model/generation/engine
+      const toSlug = (str: string) => str
+        .toLowerCase()
+        .replace(/[\/\\]/g, '-')
+        .replace(/\s+/g, '-')
+        .replace(/[^\w\-]/g, '')
+        .replace(/\-+/g, '-')
+        .replace(/^-+|-+$/g, '');
+      
+      const url = `/chiptuning-files/${encodeURIComponent(toSlug(vehicleMake))}/${encodeURIComponent(toSlug(vehicleModel))}/${encodeURIComponent(toSlug(vehicleGeneration))}/${encodeURIComponent(toSlug(engine))}`;
+      setLocation(url);
     }
   }, [vehicleMake, vehicleModel, vehicleGeneration, engine, setLocation]);
 

@@ -1,10 +1,11 @@
 import { useEffect, useState, useMemo } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useRoute } from "wouter";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useI18n, LANGUAGES } from "@/lib/i18n";
 import { getCarLogoUrl } from "@/lib/car-logos";
 import { motion, AnimatePresence } from "framer-motion";
+import { buildVehicleUrl } from "@/lib/url-helpers";
 import { 
   Zap, 
   Cpu, 
@@ -126,11 +127,13 @@ export default function VehicleDetailsPage() {
   
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
   
-  const searchParams = new URLSearchParams(window.location.search);
-  const make = searchParams.get("make") || "";
-  const model = searchParams.get("model") || "";
-  const generation = searchParams.get("generation") || "";
-  const engineName = searchParams.get("engine") || "";
+  // Parse path parameters from clean URL
+  const [, params] = useRoute("/chiptuning-files/:make/:model/:generation/:engine");
+  
+  const make = params?.make ? decodeURIComponent(params.make).replace(/-/g, ' ') : "";
+  const model = params?.model ? decodeURIComponent(params.model).replace(/-/g, ' ') : "";
+  const generation = params?.generation ? decodeURIComponent(params.generation).replace(/-/g, ' ') : "";
+  const engineName = params?.engine ? decodeURIComponent(params.engine).replace(/-/g, ' ') : "";
 
   const isComplete = make && model && generation && engineName;
 
