@@ -25,6 +25,12 @@ Preferred communication style: Simple, everyday language.
 - **Tailwind CSS v4** for styling with custom theme configuration
 - **Custom fonts**: Inter (sans-serif), Rajdhani (display), JetBrains Mono (monospace)
 - **New York** style variant for shadcn components
+- **LandingButton** component (`client/src/components/ui/landing-button.tsx`) for consistent landing page buttons:
+  - `variant="primary"`: Orange-to-yellow gradient background, dark text
+  - `variant="secondary"`: Transparent with white border, white text
+  - `glow` prop: Adds animated glow effect around primary buttons
+  - `size`: default, sm, lg
+  - Supports `asChild` for use with Link components
 
 **State Management Strategy**
 - Authentication state managed through React Context (`AuthProvider`)

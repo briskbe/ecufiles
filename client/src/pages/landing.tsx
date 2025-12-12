@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
+import { LandingButton } from "@/components/ui/landing-button";
 import { 
   Star, 
   Globe, 
@@ -250,25 +251,22 @@ export default function LandingPage() {
             <div className="flex flex-col gap-3 mb-8">
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link href="/auth" asChild>
-                  <Button 
-                    variant="outline"
-                    className="w-full sm:w-auto border-white/30 text-white hover:bg-white/10 hover:border-white/50 px-6 py-2.5 text-sm font-semibold"
+                  <LandingButton 
+                    variant="secondary"
                     data-testid="button-signin-hero"
                   >
                     {t("signIn")}
-                  </Button>
+                  </LandingButton>
                 </Link>
-                <div className="relative group w-full sm:w-auto">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-primary via-orange-500 to-primary rounded-lg blur opacity-60 group-hover:opacity-100 animate-pulse transition duration-300" />
-                  <Link href="/auth?register=true" asChild>
-                    <Button 
-                      className="relative w-full sm:w-auto bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black px-6 py-2.5 text-sm font-bold shadow-lg shadow-primary/30"
-                      data-testid="button-buy-tuning-hero"
-                    >
-                      {t("buyTuningFiles")}
-                    </Button>
-                  </Link>
-                </div>
+                <Link href="/auth?register=true" asChild>
+                  <LandingButton 
+                    variant="primary"
+                    glow
+                    data-testid="button-buy-tuning-hero"
+                  >
+                    {t("buyTuningFiles")}
+                  </LandingButton>
+                </Link>
               </div>
               <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 bg-gradient-to-r from-primary/20 to-orange-500/10 border border-primary/30 rounded-lg px-3 py-2 w-full sm:max-w-fit animate-pulse text-center sm:text-left">
                 <div className="flex items-center gap-2">
@@ -762,25 +760,22 @@ export default function LandingPage() {
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-3 pt-6">
-                <div className="relative group w-full sm:w-auto">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-primary via-orange-500 to-primary rounded-lg blur opacity-60 group-hover:opacity-100 animate-pulse transition duration-300" />
-                  <Link href="/credits" asChild>
-                    <Button 
-                      className="relative w-full sm:w-auto bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black px-6 py-2.5 text-sm font-bold shadow-lg shadow-primary/30"
-                      data-testid="button-buy-credits-cta"
-                    >
-                      {t("buyTuningCredits")}
-                    </Button>
-                  </Link>
-                </div>
+                <Link href="/credits" asChild>
+                  <LandingButton 
+                    variant="primary"
+                    glow
+                    data-testid="button-buy-credits-cta"
+                  >
+                    {t("buyTuningCredits")}
+                  </LandingButton>
+                </Link>
                 <Link href="/auth?register=true" asChild>
-                  <Button 
-                    variant="outline"
-                    className="w-full sm:w-auto border-white/30 text-white hover:bg-white/10 hover:border-white/50 px-6 py-2.5 text-sm font-semibold"
+                  <LandingButton 
+                    variant="secondary"
                     data-testid="button-register-cta"
                   >
                     {t("register")}
-                  </Button>
+                  </LandingButton>
                 </Link>
               </div>
             </div>
@@ -836,25 +831,22 @@ export default function LandingPage() {
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-3 pt-6">
-                <div className="relative group w-full sm:w-auto">
-                  <div className="absolute -inset-1 bg-gradient-to-r from-primary via-orange-500 to-primary rounded-lg blur opacity-60 group-hover:opacity-100 animate-pulse transition duration-300" />
-                  <Link href="/credits" asChild>
-                    <Button 
-                      className="relative w-full sm:w-auto bg-gradient-to-r from-primary to-orange-500 hover:from-primary/90 hover:to-orange-500/90 text-black px-6 py-2.5 text-sm font-bold shadow-lg shadow-primary/30"
-                      data-testid="button-buy-credits-cta-2"
-                    >
-                      {t("buyTuningCredits")}
-                    </Button>
-                  </Link>
-                </div>
+                <Link href="/credits" asChild>
+                  <LandingButton 
+                    variant="primary"
+                    glow
+                    data-testid="button-buy-credits-cta-2"
+                  >
+                    {t("buyTuningCredits")}
+                  </LandingButton>
+                </Link>
                 <Link href="/auth?register=true" asChild>
-                  <Button 
-                    variant="outline"
-                    className="w-full sm:w-auto border-white/30 text-white hover:bg-white/10 hover:border-white/50 px-6 py-2.5 text-sm font-semibold"
+                  <LandingButton 
+                    variant="secondary"
                     data-testid="button-register-cta-2"
                   >
                     {t("register")}
-                  </Button>
+                  </LandingButton>
                 </Link>
               </div>
             </div>
