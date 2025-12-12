@@ -17,6 +17,7 @@ interface PendingPayment {
   amountEuros: string;
   status: string;
   createdAt: string;
+  fileOrderId?: number | null;
 }
 
 type PaymentState = "loading" | "success" | "failed" | "pending" | "expired";
@@ -170,13 +171,17 @@ export default function PaymentStatus() {
         );
         
       case "success":
+        const hasFileOrder = pendingPayment?.fileOrderId != null;
         return (
           <Card className="max-w-md mx-auto border-green-500/30">
             <CardHeader className="text-center pb-2">
               <CheckCircle className="h-16 w-16 text-green-500 mx-auto mb-4" />
               <CardTitle className="text-2xl text-green-500">{t("paymentSuccessful")}</CardTitle>
               <CardDescription className="text-base mt-2">
-                {t("paymentSuccessMessage")}
+                {hasFileOrder 
+                  ? t("paymentAndFileSuccessMessage") || "Payment successful! Your credits have been added and your file request has been automatically submitted."
+                  : t("paymentSuccessMessage")
+                }
               </CardDescription>
             </CardHeader>
             <CardContent className="text-center pb-2">
@@ -186,6 +191,13 @@ export default function PaymentStatus() {
                   <p className="text-3xl font-bold text-primary">{pendingPayment.credits}</p>
                 </div>
               )}
+              {hasFileOrder && (
+                <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 mb-4">
+                  <p className="text-sm text-green-600 dark:text-green-400 font-medium">
+                    {t("fileAutoSubmitted") || "Your tuning file request has been automatically submitted!"}
+                  </p>
+                </div>
+              )}
             </CardContent>
             <CardFooter className="flex flex-col gap-3">
               <Button 
@@ -193,7 +205,10 @@ export default function PaymentStatus() {
                 className="w-full"
                 data-testid="button-go-to-files"
               >
-                {t("goToFileServices")}
+                {hasFileOrder 
+                  ? (t("viewMyOrder") || "View My Order")
+                  : t("goToFileServices")
+                }
               </Button>
               <Button 
                 variant="outline" 

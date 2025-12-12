@@ -847,17 +847,64 @@ export default function NewFile() {
   };
 
   const handleBuyCredits = async () => {
+    if (!vehicleMake || !vehicleModel || selectedGroups.length === 0) {
+      setError(t("fillRequiredFields"));
+      return;
+    }
+    if (isOptionsStepRequired && selectedOptions.length === 0) {
+      setError(t("selectAtLeastOneOption"));
+      return;
+    }
+    if (!selectedFile) {
+      setError(t("selectFileToUpload"));
+      return;
+    }
+
     setIsSubmitting(true);
     setError("");
+
+    const finalMake = vehicleMake === OTHER_VALUE ? customMake : vehicleMake;
+    const finalModel = vehicleMake === OTHER_VALUE ? customModel : (vehicleModel === OTHER_VALUE ? customModel : vehicleModel);
+    const finalGeneration = vehicleGeneration === OTHER_VALUE ? customGeneration : (vehicleMake === OTHER_VALUE ? customGeneration : vehicleGeneration);
+    const finalEngine = engine === OTHER_VALUE ? customEngine : (vehicleMake === OTHER_VALUE ? customEngine : engine);
+    const finalEcu = ecuType === OTHER_VALUE ? customEcu : ecuType;
+    const finalReadMethod = readMethod === OTHER_VALUE ? customReadMethod : readMethod;
+
+    const formData = new FormData();
+    formData.append("file", selectedFile);
+    formData.append("vehicleMake", finalMake);
+    formData.append("vehicleModel", finalModel);
+    formData.append("vehicleGeneration", finalGeneration);
+    formData.append("engine", finalEngine);
+    formData.append("vin", vin);
+    formData.append("ecuType", finalEcu);
+    formData.append("toolUsed", finalReadMethod);
+    formData.append("tuningStage", JSON.stringify(selectedGroups));
+    formData.append("options", JSON.stringify(selectedOptions));
+    formData.append("additionalComments", additionalComments);
+    formData.append("engineHP", engineHP);
+    formData.append("engineKW", engineKW);
+    formData.append("vehicleYear", vehicleYear);
+    formData.append("gearbox", gearbox);
+    formData.append("licensePlate", licensePlate);
+    formData.append("fuelType", fuelType);
+    formData.append("readMethod", finalReadMethod);
+    formData.append("hardwareNumber", hardwareNumber);
+    formData.append("softwareNumber", softwareNumber);
+    formData.append("serviceTimeframe", serviceTimeframe);
+    formData.append("onDyno", onDyno);
+    formData.append("serviceInfo", serviceInfo);
+    formData.append("tuningGroupIds", JSON.stringify(selectedGroups));
+    formData.append("tuningOptionIds", JSON.stringify(selectedOptions));
+    additionalFiles.forEach((file, index) => {
+      formData.append(`additionalFile${index}`, file);
+    });
+
     try {
-      const res = await fetch("/api/payments/create", {
+      const res = await fetch("/api/payments/create-with-file", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({
-          tuningGroupIds: selectedGroups,
-          tuningOptionIds: selectedOptions,
-        }),
+        body: formData,
       });
       if (res.ok) {
         const { checkoutUrl } = await res.json();

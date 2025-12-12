@@ -326,6 +326,34 @@ export type InsertTuningOption = z.infer<typeof insertTuningOptionSchema>;
 export type TuningOption = typeof tuningOptions.$inferSelect;
 export type TuningOptionGroup = typeof tuningOptionGroups.$inferSelect;
 
+export type PendingFileOrderData = {
+  vehicleMake: string;
+  vehicleModel: string;
+  vehicleGeneration?: string | null;
+  engine?: string | null;
+  vin?: string | null;
+  ecuType?: string | null;
+  toolUsed?: string | null;
+  tuningStage: string;
+  options: string[];
+  additionalComments?: string | null;
+  originalFileName: string;
+  originalFileUrl: string;
+  engineHP?: string | null;
+  engineKW?: string | null;
+  vehicleYear?: string | null;
+  gearbox?: string | null;
+  licensePlate?: string | null;
+  fuelType?: string | null;
+  readMethod?: string | null;
+  hardwareNumber?: string | null;
+  softwareNumber?: string | null;
+  serviceTimeframe?: string | null;
+  onDyno?: string | null;
+  serviceInfo?: string | null;
+  creditsRequired: number;
+};
+
 export const pendingPayments = pgTable("pending_payments", {
   id: serial("id").primaryKey(),
   molliePaymentId: text("mollie_payment_id").notNull().unique(),
@@ -333,6 +361,8 @@ export const pendingPayments = pgTable("pending_payments", {
   credits: numeric("credits", { precision: 10, scale: 2 }).notNull(),
   amountEuros: numeric("amount_euros", { precision: 10, scale: 2 }).notNull(),
   status: text("status").default("pending").notNull(),
+  pendingFileOrderData: jsonb("pending_file_order_data").$type<PendingFileOrderData | null>().default(null),
+  fileOrderId: integer("file_order_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   processedAt: timestamp("processed_at"),
 });

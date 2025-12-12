@@ -3319,6 +3319,208 @@ export async function registerRoutes(
       res.status(500).json({ message: error.message || "Failed to create payment" });
     }
   });
+
+  // Create payment with file upload - auto-submits file order after payment
+  app.post("/api/payments/create-with-file", isAuthenticated, upload.single("file"), async (req, res) => {
+    try {
+      if (!mollieApiKey) {
+        if (req.file) fs.unlinkSync(req.file.path);
+        return res.status(500).json({ message: "Payment system not configured" });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+
+      const {
+        vehicleMake,
+        vehicleModel,
+        vehicleGeneration,
+        engine,
+        vin,
+        ecuType,
+        toolUsed,
+        tuningStage,
+        options,
+        additionalComments,
+        engineHP,
+        engineKW,
+        vehicleYear,
+        gearbox,
+        licensePlate,
+        fuelType,
+        readMethod,
+        hardwareNumber,
+        softwareNumber,
+        serviceTimeframe,
+        onDyno,
+        serviceInfo,
+        tuningGroupIds,
+        tuningOptionIds,
+      } = req.body;
+
+      // Validate required fields
+      if (!vehicleMake || !vehicleModel) {
+        fs.unlinkSync(req.file.path);
+        return res.status(400).json({ message: "Vehicle make and model are required" });
+      }
+
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+
+      // Calculate credits required using server-side data
+      const allGroups = await storage.getActiveTuningGroups();
+      const allOptions = await storage.getActiveTuningOptions();
+
+      // Safely parse tuningGroupIds and tuningOptionIds with try-catch
+      let parsedGroupIds: number[] = [];
+      let parsedOptionIds: number[] = [];
+      
+      try {
+        parsedGroupIds = Array.isArray(tuningGroupIds) 
+          ? tuningGroupIds.map((id: any) => parseInt(id)) 
+          : tuningGroupIds ? JSON.parse(tuningGroupIds).map((id: any) => parseInt(id)) : [];
+      } catch (e) {
+        fs.unlinkSync(req.file.path);
+        return res.status(400).json({ message: "Invalid tuning group selection" });
+      }
+      
+      try {
+        parsedOptionIds = Array.isArray(tuningOptionIds) 
+          ? tuningOptionIds.map((id: any) => parseInt(id)) 
+          : tuningOptionIds ? JSON.parse(tuningOptionIds).map((id: any) => parseInt(id)) : [];
+      } catch (e) {
+        fs.unlinkSync(req.file.path);
+        return res.status(400).json({ message: "Invalid tuning option selection" });
+      }
+
+      const selectedGroups = allGroups.filter(g => parsedGroupIds.includes(g.id));
+      const selectedOptions = allOptions.filter(o => parsedOptionIds.includes(o.id));
+
+      if (selectedGroups.length === 0 && selectedOptions.length === 0) {
+        fs.unlinkSync(req.file.path);
+        return res.status(400).json({ message: "No valid services selected" });
+      }
+
+      const groupCredits = selectedGroups.reduce((sum, g) => sum + parseFloat(g.credits), 0);
+      const optionCredits = selectedOptions.reduce((sum, o) => sum + parseFloat(o.credits), 0);
+      const totalCredits = groupCredits + optionCredits;
+
+      const userBalance = Number(req.user!.creditBalance) || 0;
+      const creditsNeeded = Math.max(0, totalCredits - userBalance);
+
+      if (creditsNeeded <= 0) {
+        fs.unlinkSync(req.file.path);
+        return res.status(400).json({ message: "You already have enough credits for this order" });
+      }
+
+      // Get base price per credit
+      const creditPackages = await storage.getActiveCreditPackages();
+      const sortedPackages = [...creditPackages].sort((a, b) => a.sortOrder - b.sortOrder);
+      const basePricePerCredit = sortedPackages.length > 0 ? parseFloat(sortedPackages[0].pricePerCredit) : 1;
+
+      const subtotalNeeded = creditsNeeded * basePricePerCredit;
+
+      if (subtotalNeeded <= 0) {
+        fs.unlinkSync(req.file.path);
+        return res.status(400).json({ message: "Invalid payment amount" });
+      }
+
+      const company = await storage.getCompany(req.user!.id);
+      if (!company) {
+        fs.unlinkSync(req.file.path);
+        return res.status(404).json({ message: "Company not found" });
+      }
+
+      // Determine VAT
+      const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+      const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+      const vatExempted = !isBelgian && hasValidVatNumber;
+
+      const vatAmount = vatExempted ? 0 : subtotalNeeded * 0.21;
+      const totalAmount = subtotalNeeded + vatAmount;
+
+      let baseUrl = "http://localhost:5000";
+      const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+
+      if (isProduction && process.env.REPLIT_DOMAINS) {
+        const primaryDomain = process.env.REPLIT_DOMAINS.split(",")[0];
+        baseUrl = `https://${primaryDomain}`;
+      } else if (process.env.REPLIT_DEV_DOMAIN) {
+        baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+      }
+
+      console.log(`[Mollie] Creating payment with file for baseUrl: ${baseUrl}`);
+
+      const payment = await mollieClient.payments.create({
+        amount: {
+          currency: "EUR",
+          value: totalAmount.toFixed(2),
+        },
+        description: `Purchase ${creditsNeeded.toFixed(2)} credits + File submission for HP Chiptuningfiles`,
+        redirectUrl: `${baseUrl}/api/payments/return`,
+        webhookUrl: `${baseUrl}/api/payments/webhook`,
+        metadata: {
+          companyId: req.user!.id.toString(),
+          credits: creditsNeeded.toFixed(2),
+          hasFileOrder: "true",
+        },
+      });
+
+      // Store pending file order data
+      let parsedOptions2: number[] = [];
+      try {
+        parsedOptions2 = options ? JSON.parse(options) : [];
+      } catch (e) {
+        // Fall back to empty array if parsing fails
+        parsedOptions2 = [];
+      }
+      const pendingFileOrderData = {
+        vehicleMake,
+        vehicleModel,
+        vehicleGeneration: vehicleGeneration || null,
+        engine: engine || null,
+        vin: vin || null,
+        ecuType: ecuType || null,
+        toolUsed: toolUsed || null,
+        tuningStage,
+        options: parsedOptions2,
+        additionalComments: additionalComments || null,
+        originalFileName: req.file.originalname,
+        originalFileUrl: req.file.path,
+        engineHP: engineHP || null,
+        engineKW: engineKW || null,
+        vehicleYear: vehicleYear || null,
+        gearbox: gearbox || null,
+        licensePlate: licensePlate || null,
+        fuelType: fuelType || null,
+        readMethod: readMethod || null,
+        hardwareNumber: hardwareNumber || null,
+        softwareNumber: softwareNumber || null,
+        serviceTimeframe: serviceTimeframe || null,
+        onDyno: onDyno || null,
+        serviceInfo: serviceInfo || null,
+        creditsRequired: totalCredits,
+      };
+
+      // Store pending payment with file order data
+      await storage.createPendingPayment({
+        molliePaymentId: payment.id,
+        companyId: req.user!.id,
+        credits: creditsNeeded.toFixed(2),
+        amountEuros: totalAmount.toFixed(2),
+        status: "pending",
+        pendingFileOrderData,
+      });
+
+      res.json({ checkoutUrl: payment.getCheckoutUrl() });
+    } catch (error: any) {
+      if (req.file) {
+        try { fs.unlinkSync(req.file.path); } catch (e) {}
+      }
+      console.error("Mollie payment with file creation error:", error);
+      res.status(500).json({ message: error.message || "Failed to create payment" });
+    }
+  });
   
   app.post("/api/payments/webhook", async (req, res) => {
     console.log("[WEBHOOK] ========================================");
@@ -4201,6 +4403,121 @@ export async function registerRoutes(
               isRead: false,
             });
             console.log(`[WEBHOOK] Notification created`);
+            
+            // AUTO-SUBMIT FILE ORDER if pendingFileOrderData exists
+            let autoSubmittedFileOrder: any = null;
+            if (pendingPayment.pendingFileOrderData) {
+              console.log(`[WEBHOOK] Found pending file order data, auto-submitting file order`);
+              const fileData = pendingPayment.pendingFileOrderData;
+              const creditsToDeduct = fileData.creditsRequired;
+              
+              // Check if we have enough credits after the purchase
+              if (newBalance >= creditsToDeduct) {
+                // Deduct credits for the file order
+                const balanceAfterOrder = newBalance - creditsToDeduct;
+                await storage.updateCompanyCredits(companyId, balanceAfterOrder);
+                console.log(`[WEBHOOK] Credits deducted for file order. Balance: ${newBalance} -> ${balanceAfterOrder}`);
+                
+                // Build the service description for transaction
+                const serviceDescription = fileData.tuningStage + (fileData.options.length > 0 ? ` + ${fileData.options.join(', ')}` : '');
+                
+                // Create credit transaction for file order
+                await storage.createCreditTransaction({
+                  companyId,
+                  amount: -creditsToDeduct,
+                  type: "usage",
+                  description: `File order: ${fileData.vehicleMake} ${fileData.vehicleModel} - ${serviceDescription}`,
+                  balanceAfter: balanceAfterOrder,
+                });
+                console.log(`[WEBHOOK] Credit transaction for file order created`);
+                
+                // Create the file order
+                autoSubmittedFileOrder = await storage.createFileOrder({
+                  companyId,
+                  vehicleMake: fileData.vehicleMake,
+                  vehicleModel: fileData.vehicleModel,
+                  vehicleGeneration: fileData.vehicleGeneration || null,
+                  engine: fileData.engine || null,
+                  vin: fileData.vin || null,
+                  ecuType: fileData.ecuType || null,
+                  toolUsed: fileData.toolUsed || null,
+                  tuningStage: fileData.tuningStage,
+                  options: fileData.options,
+                  additionalComments: fileData.additionalComments || null,
+                  originalFileName: fileData.originalFileName,
+                  originalFileUrl: fileData.originalFileUrl,
+                  modifiedFileUrl: null,
+                  status: "pending",
+                  creditsUsed: creditsToDeduct,
+                  engineHP: fileData.engineHP || null,
+                  engineKW: fileData.engineKW || null,
+                  vehicleYear: fileData.vehicleYear || null,
+                  gearbox: fileData.gearbox || null,
+                  licensePlate: fileData.licensePlate || null,
+                  fuelType: fileData.fuelType || null,
+                  readMethod: fileData.readMethod || null,
+                  hardwareNumber: fileData.hardwareNumber || null,
+                  softwareNumber: fileData.softwareNumber || null,
+                  serviceTimeframe: fileData.serviceTimeframe || null,
+                  onDyno: fileData.onDyno || null,
+                  serviceInfo: fileData.serviceInfo || null,
+                });
+                console.log(`[WEBHOOK] File order created with ID: ${autoSubmittedFileOrder.id}`);
+                
+                // Update pending payment with file order ID
+                await storage.updatePendingPaymentFileOrderId(pendingPayment.id, autoSubmittedFileOrder.id);
+                console.log(`[WEBHOOK] Pending payment updated with file order ID`);
+                
+                // Create notification for file order
+                await storage.createNotification({
+                  companyId,
+                  title: "File Order Submitted",
+                  message: `Your file order for ${fileData.vehicleMake} ${fileData.vehicleModel} has been submitted automatically after payment.`,
+                  type: "file_order",
+                  isRead: false,
+                });
+                
+                // Broadcast to customer about file order
+                broadcastToCustomer(companyId, {
+                  type: "file_order",
+                  orderId: autoSubmittedFileOrder.id,
+                  status: "pending",
+                  message: "File order submitted successfully",
+                });
+                
+                // Broadcast to admins about new file order
+                broadcastToAdmins({
+                  type: "new_order",
+                  orderId: autoSubmittedFileOrder.id,
+                  company: company.name || company.email,
+                  vehicle: `${fileData.vehicleMake} ${fileData.vehicleModel}`,
+                  stage: fileData.tuningStage,
+                });
+                
+                // Send email notification to admins about new file order
+                const fileOrderAdmins = await storage.getAllCompanies();
+                for (const admin of fileOrderAdmins.filter((c: Company) => c.isAdmin)) {
+                  sendTemplatedEmail(
+                    "new_file_order_admin",
+                    admin.email,
+                    admin.name || admin.email,
+                    {
+                      customerName: company.name || company.firstName || "Customer",
+                      customerEmail: company.email,
+                      vehicleMake: fileData.vehicleMake,
+                      vehicleModel: fileData.vehicleModel,
+                      tuningStage: fileData.tuningStage,
+                      orderId: autoSubmittedFileOrder.id.toString(),
+                    },
+                    admin.preferredLanguage || "en"
+                  ).catch(err => console.error("[EMAIL ERROR] Failed to send new_file_order_admin email:", err));
+                }
+                
+                console.log(`[WEBHOOK] Auto-submitted file order ${autoSubmittedFileOrder.id} for company ${companyId}`);
+              } else {
+                console.error(`[WEBHOOK] Not enough credits after purchase. Balance: ${newBalance}, Required: ${creditsToDeduct}`);
+              }
+            }
           
           // Create invoice FIRST so we can attach it to the customer email
           let invoiceAttachment: EmailAttachment | null = null;
