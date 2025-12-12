@@ -37,6 +37,7 @@ import AdminProfile from "@/pages/admin-profile";
 import AdminBilling from "@/pages/admin-billing";
 import AdminSubscriptions from "@/pages/admin-subscriptions";
 import AdminIframes from "@/pages/admin-iframes";
+import AdminEvcCreditPackages from "@/pages/admin-evc-credit-packages";
 import PlaceholderPage from "@/pages/placeholder";
 import IframeLanding from "@/pages/iframe-landing";
 import Orders from "@/pages/orders";
@@ -178,6 +179,12 @@ function Router() {
       <Route path="/admin/credit-prices">
         <RequireAuth adminOnly>
           <AdminCreditPrices />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/evc-credits">
+        <RequireAuth adminOnly>
+          <AdminEvcCreditPackages />
         </RequireAuth>
       </Route>
 
