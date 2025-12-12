@@ -641,11 +641,12 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                     <div className="flex items-end justify-between mb-4">
                       <div className="relative">
                         <span 
-                          className="text-4xl font-black bg-gradient-to-r from-primary via-amber-400 to-primary bg-[length:200%_auto] animate-[shimmer_3s_linear_infinite] bg-clip-text text-transparent drop-shadow-lg" 
+                          className="font-black bg-gradient-to-r from-primary via-amber-400 to-primary bg-[length:200%_auto] animate-[shimmer_3s_linear_infinite] bg-clip-text text-transparent drop-shadow-lg" 
                           data-testid="text-credit-balance"
                           style={{ textShadow: '0 0 30px rgba(var(--primary), 0.3)' }}
                         >
-                          {user?.creditBalance || 0}
+                          <span className="text-4xl">{Math.floor(user?.creditBalance || 0)}</span>
+                          <span className="text-xl">.{((user?.creditBalance || 0) % 1).toFixed(2).slice(2)}</span>
                         </span>
                         <div className="absolute -inset-2 bg-primary/20 blur-2xl -z-10 rounded-full opacity-50" />
                       </div>
