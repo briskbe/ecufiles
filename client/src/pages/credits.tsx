@@ -262,7 +262,7 @@ export default function BuyCredits() {
         </div>
 
         <div className="max-w-3xl mx-auto mb-8">
-          <div className="flex flex-col sm:flex-row gap-4">
+          <div className="flex flex-col gap-4">
             {/* Platform Credits Balance */}
             <div className="flex-1 p-5 rounded-2xl bg-gradient-to-r from-primary/5 via-primary/10 to-primary/5 border border-primary/20">
               <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
