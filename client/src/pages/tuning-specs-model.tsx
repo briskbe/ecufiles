@@ -193,7 +193,7 @@ export default function TuningSpecsModel() {
           {/* Generations Section */}
           <div className="mb-12">
             <h1 className="text-2xl font-bold mb-6 text-white">
-              {makeName} generations
+              {makeName} {t("generations")}
             </h1>
             
             {generationsLoading ? (
@@ -221,7 +221,7 @@ export default function TuningSpecsModel() {
               </div>
             ) : (
               <div className="text-center py-12 text-gray-400">
-                No generations found for this model.
+                {t("noGenerationsFound")}
               </div>
             )}
           </div>
@@ -235,15 +235,11 @@ export default function TuningSpecsModel() {
               </h2>
               <div className="prose prose-invert prose-lg max-w-none text-gray-300 space-y-4">
                 <p>
-                  HP Chiptuningfiles is leading in the development of {makeName} {modelName} tuning files. 
-                  The development of each {makeName} {modelName} tuning file is the result of perfection and dedication 
-                  by HP Chiptuningfiles programmers. The organization only uses the latest technologies and has many 
-                  years experience in ECU remapping software.
+                  {t("modelPageLeading")} {makeName} {modelName} {t("modelPageTuningFiles")}. 
+                  {t("modelPageDevelopment")} {makeName} {modelName} {t("modelPageResult")}
                 </p>
                 <p>
-                  Many (chiptuning) organizations around the globe download their tuning files for {makeName} {modelName} 
-                  at HP Chiptuningfiles for the best possible result. All {makeName} {modelName} tuning files deliver 
-                  the best possible performance and results within the safety margins.
+                  {t("modelPageMany")} {makeName} {modelName} {t("modelPageBestResult")} {makeName} {modelName} {t("modelPageDeliver")}
                 </p>
               </div>
               
@@ -251,19 +247,19 @@ export default function TuningSpecsModel() {
               <ul className="mt-8 space-y-3">
                 <li className="flex items-center gap-3 text-gray-300">
                   <Check className="w-5 h-5 text-primary flex-shrink-0" />
-                  <span>100% custom made tuning file guarantee;</span>
+                  <span>{t("genPageBenefit1")}</span>
                 </li>
                 <li className="flex items-center gap-3 text-gray-300">
                   <Check className="w-5 h-5 text-primary flex-shrink-0" />
-                  <span>Tested and developed via a 4x4 Dynometer;</span>
+                  <span>{t("genPageBenefit2")}</span>
                 </li>
                 <li className="flex items-center gap-3 text-gray-300">
                   <Check className="w-5 h-5 text-primary flex-shrink-0" />
-                  <span>Best possible performance and results, within the safety margins;</span>
+                  <span>{t("genPageBenefit3")}</span>
                 </li>
                 <li className="flex items-center gap-3 text-gray-300">
                   <Check className="w-5 h-5 text-primary flex-shrink-0" />
-                  <span>Reduced fuel consumption.</span>
+                  <span>{t("genPageBenefit4")}</span>
                 </li>
               </ul>
             </div>
