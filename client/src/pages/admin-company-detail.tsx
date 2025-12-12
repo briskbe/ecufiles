@@ -899,7 +899,8 @@ export default function AdminCompanyDetail() {
             <CardContent>
               {(() => {
                 const completedOrders = orders.filter(o => o.status === 'completed');
-                const totalCreditsSpent = orders.reduce((sum, o) => sum + o.creditsUsed, 0);
+                // Convert creditsUsed to number to avoid string concatenation
+                const totalCreditsSpent = orders.reduce((sum, o) => sum + (Number(o.creditsUsed) || 0), 0);
                 
                 // Calculate last activity from all sources: orders, transactions, invoices
                 const allDates: Date[] = [
@@ -913,7 +914,8 @@ export default function AdminCompanyDetail() {
                   
                 const avgCreditsPerOrder = orders.length > 0 ? Math.round(totalCreditsSpent / orders.length) : 0;
                 const creditPurchases = transactions.filter(tx => tx.type === 'purchase' || tx.type === 'admin_grant');
-                const totalCreditsPurchased = creditPurchases.reduce((sum, tx) => sum + (tx.amount > 0 ? tx.amount : 0), 0);
+                // Convert tx.amount to number to avoid string concatenation
+                const totalCreditsPurchased = creditPurchases.reduce((sum, tx) => sum + (Number(tx.amount) > 0 ? Number(tx.amount) : 0), 0);
                 const openTickets = tickets.filter(t => t.status === 'open').length;
                 const totalTickets = tickets.length;
 
