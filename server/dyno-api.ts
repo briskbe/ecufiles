@@ -49,6 +49,11 @@ interface DynoEngine {
   turbo_type?: string;
   engine_code?: string;
   read_methods?: { id: number; name: string; brand: string }[];
+  dynograph?: {
+    thumb: string;
+    big: string;
+    lightbox: string;
+  } | false;
 }
 
 interface DynoEcu {

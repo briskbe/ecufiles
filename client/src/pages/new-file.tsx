@@ -493,7 +493,8 @@ export default function NewFile() {
       turboType: selectedEngine.turbo_type || null,
       engineNumber: selectedEngine.engine_code || null,
       readMethods: selectedEngine.read_methods?.map((m: { name: string }) => m.name).join(', ') || null,
-      additionalOptions: null
+      additionalOptions: null,
+      dynograph: selectedEngine.dynograph && typeof selectedEngine.dynograph === 'object' ? selectedEngine.dynograph.big : null
     };
   }, [selectedEngine, vehicleMake, vehicleModel, vehicleGeneration, engine, ecus]);
 
@@ -2340,8 +2341,8 @@ export default function NewFile() {
                   {vehicleDetails.isTurbo !== undefined && (
                     <div className="flex items-center gap-2 p-2 bg-muted/50 rounded">
                       <Settings className="h-4 w-4 text-muted-foreground" />
-                      <span className="text-muted-foreground">{t("engineType") || "Engine Type"}:</span>
-                      <span className="font-medium">{vehicleDetails.isTurbo ? "Turbocharged" : "Naturally Aspirated"}</span>
+                      <span className="text-muted-foreground">{t("engineType")}:</span>
+                      <span className="font-medium">{vehicleDetails.isTurbo ? t("turbocharged") : t("naturallyAspirated")}</span>
                     </div>
                   )}
                   {vehicleDetails.fuelType && (
@@ -2397,7 +2398,7 @@ export default function NewFile() {
                     {t("readMethods") || "Read Methods / Tools"}
                   </h4>
                   <div className="flex flex-wrap gap-2">
-                    {vehicleDetails.readMethods.split(';').filter(m => m.trim()).map((method, idx) => (
+                    {vehicleDetails.readMethods.split(',').filter(m => m.trim()).map((method, idx) => (
                       <span key={idx} className="px-3 py-1 bg-primary/10 text-primary rounded-full text-sm font-medium">
                         {method.trim()}
                       </span>
@@ -2419,6 +2420,24 @@ export default function NewFile() {
                         {option.trim()}
                       </span>
                     ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Dynograph Section */}
+              {vehicleDetails.dynograph && (
+                <div className="space-y-4">
+                  <h4 className="font-semibold flex items-center gap-2 text-sm uppercase tracking-wide text-muted-foreground">
+                    <Gauge className="h-4 w-4" />
+                    {t("dynograph") || "Dynograph"}
+                  </h4>
+                  <div className="bg-white rounded-lg p-2">
+                    <img 
+                      src={vehicleDetails.dynograph}
+                      alt="Dynograph"
+                      className="w-full h-auto rounded"
+                      onError={(e) => { (e.target as HTMLImageElement).parentElement!.style.display = 'none'; }}
+                    />
                   </div>
                 </div>
               )}
