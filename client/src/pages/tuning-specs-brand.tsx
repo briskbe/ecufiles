@@ -372,8 +372,7 @@ export default function TuningSpecsBrand() {
                 transition={{ delay: 0.1 }}
                 className="text-xl text-gray-400 mb-8 max-w-2xl"
               >
-                Professional ECU remapping and Stage 1 & Stage 2 tuning for all {decodedMake} models. 
-                Unlock hidden power, improve torque delivery, and enhance fuel efficiency with our expert tuning files.
+                {t("brandPageHeroDesc")} {decodedMake} {t("brandPageHeroDesc2")}
               </motion.p>
               
               {/* Stats */}
@@ -385,15 +384,15 @@ export default function TuningSpecsBrand() {
               >
                 <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
                   <div className="text-3xl font-bold text-primary">{totalModels}+</div>
-                  <div className="text-sm text-gray-400">Models</div>
+                  <div className="text-sm text-gray-400">{t("brandPageModels")}</div>
                 </div>
                 <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
                   <div className="text-3xl font-bold text-blue-400">{totalGenerations}+</div>
-                  <div className="text-sm text-gray-400">Generations</div>
+                  <div className="text-sm text-gray-400">{t("brandPageGenerations")}</div>
                 </div>
                 <div className="p-4 rounded-2xl bg-white/5 border border-white/10">
                   <div className="text-3xl font-bold text-emerald-400">{totalEngines}+</div>
-                  <div className="text-sm text-gray-400">Engines</div>
+                  <div className="text-sm text-gray-400">{t("brandPageEngines")}</div>
                 </div>
               </motion.div>
               
@@ -405,7 +404,7 @@ export default function TuningSpecsBrand() {
               >
                 <Link href="/auth">
                   <Button className="bg-gradient-to-r from-primary to-yellow-600 text-black font-semibold px-8 py-6 text-lg hover:scale-105 transition-transform">
-                    Get Started
+                    {t("brandPageGetStarted")}
                     <ArrowRight className="ml-2 w-5 h-5" />
                   </Button>
                 </Link>
@@ -420,18 +419,14 @@ export default function TuningSpecsBrand() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-3xl font-bold mb-6 text-center">
-              Why Choose HP Chiptuningfiles for Your {decodedMake} Chiptuning?
+              {t("brandPageWhyChoose")} {decodedMake} {t("brandPageChiptuning")}?
             </h2>
             <div className="prose prose-invert prose-lg max-w-none text-gray-300">
               <p>
-                HP Chiptuningfiles is your trusted partner for professional <strong>{decodedMake} ECU remapping</strong> and chiptuning services. 
-                With over 23 years of experience in the automotive tuning industry, our certified WinOLS engineers deliver 
-                premium quality tuning files that maximize your vehicle's performance potential while maintaining reliability.
+                {t("brandPageTrustedPartner")} <strong>{decodedMake} {t("brandPageEcuRemapping")}</strong> {t("brandPageAndChiptuning")}
               </p>
               <p>
-                Our <strong>{decodedMake} Stage 1 tuning</strong> is designed for stock vehicles, providing significant power gains 
-                without hardware modifications. For enthusiasts seeking maximum performance, our <strong>{decodedMake} Stage 2 tuning</strong> 
-                is developed for vehicles with upgraded intake, exhaust, and intercooler systems.
+                {t("brandPageStage1Tuning")} {decodedMake} {t("brandPageStage1Desc")} <strong>{decodedMake} {t("brandPageStage2Tuning")}</strong> {t("brandPageStage2Desc")}
               </p>
             </div>
             
@@ -441,22 +436,22 @@ export default function TuningSpecsBrand() {
                 <div className="w-12 h-12 rounded-xl bg-primary/20 flex items-center justify-center mb-4">
                   <Zap className="w-6 h-6 text-primary" />
                 </div>
-                <h3 className="text-xl font-bold mb-2">Increased Power</h3>
-                <p className="text-gray-400">Gain up to 30% more horsepower and torque with our optimized {decodedMake} tuning files.</p>
+                <h3 className="text-xl font-bold mb-2">{t("brandPageIncreasedPower")}</h3>
+                <p className="text-gray-400">{t("brandPageIncreasedPowerDesc")} {decodedMake} {t("brandPageTuningFiles")}</p>
               </div>
               <div className="p-6 rounded-2xl bg-black/40 border border-white/10 hover:border-blue-500/50 transition-colors">
                 <div className="w-12 h-12 rounded-xl bg-blue-500/20 flex items-center justify-center mb-4">
                   <Gauge className="w-6 h-6 text-blue-400" />
                 </div>
-                <h3 className="text-xl font-bold mb-2">Better Fuel Economy</h3>
-                <p className="text-gray-400">Optimized fuel maps can improve your {decodedMake}'s fuel efficiency by up to 15%.</p>
+                <h3 className="text-xl font-bold mb-2">{t("brandPageBetterFuel")}</h3>
+                <p className="text-gray-400">{t("brandPageBetterFuelDesc")} {decodedMake}{t("brandPageFuelEfficiency")}</p>
               </div>
               <div className="p-6 rounded-2xl bg-black/40 border border-white/10 hover:border-emerald-500/50 transition-colors">
                 <div className="w-12 h-12 rounded-xl bg-emerald-500/20 flex items-center justify-center mb-4">
                   <Clock className="w-6 h-6 text-emerald-400" />
                 </div>
-                <h3 className="text-xl font-bold mb-2">Fast Delivery</h3>
-                <p className="text-gray-400">Receive your custom {decodedMake} tuning file within 15-45 minutes.</p>
+                <h3 className="text-xl font-bold mb-2">{t("brandPageFastDelivery")}</h3>
+                <p className="text-gray-400">{t("brandPageFastDeliveryDesc")} {decodedMake} {t("brandPageTuningFileIn")}</p>
               </div>
             </div>
           </div>
@@ -467,10 +462,10 @@ export default function TuningSpecsBrand() {
       <section className="py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl font-bold mb-2 text-center">
-            Available {decodedMake} Models
+            {t("brandPageAvailableModels")} {decodedMake} {t("brandPageModelsTitle")}
           </h2>
           <p className="text-gray-400 text-center mb-12">
-            Select your {decodedMake} model to view available tuning options
+            {t("brandPageSelectModel")} {decodedMake} {t("brandPageSelectModelDesc")}
           </p>
           
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
