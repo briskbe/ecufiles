@@ -182,8 +182,8 @@ export default function NewFile() {
   const [customReadMethod, setCustomReadMethod] = useState("");
   const [hardwareNumber, setHardwareNumber] = useState("");
   const [softwareNumber, setSoftwareNumber] = useState("");
-  const [serviceTimeframe, setServiceTimeframe] = useState("");
-  const [onDyno, setOnDyno] = useState("");
+  const [serviceTimeframe, setServiceTimeframe] = useState("asap");
+  const [onDyno, setOnDyno] = useState("no");
   const [serviceInfo, setServiceInfo] = useState("");
 
   const [makeComboOpen, setMakeComboOpen] = useState(false);
@@ -557,6 +557,41 @@ export default function NewFile() {
       setEcuType(ecus[0]);
     }
   }, [ecus, ecuType]);
+
+  // Auto-fill fuel type and gearbox from API when engine is selected
+  useEffect(() => {
+    if (selectedEngine) {
+      // Auto-fill fuel type if available from API
+      const apiFuelType = selectedEngine.fuel_type || selectedEngine.fuel_name;
+      if (apiFuelType && !fuelType) {
+        // Map API fuel type to our dropdown options
+        const lowerFuel = apiFuelType.toLowerCase();
+        if (lowerFuel.includes('diesel')) {
+          setFuelType("Diesel");
+        } else if (lowerFuel.includes('electric')) {
+          setFuelType("Electric");
+        } else if (lowerFuel.includes('hybrid')) {
+          setFuelType("Hybride");
+        } else if (lowerFuel.includes('petrol') || lowerFuel.includes('gasoline') || lowerFuel.includes('benzine')) {
+          // Default petrol to 95 RON
+          setFuelType("91AKI / 95 RON");
+        }
+      }
+      
+      // Auto-fill gearbox if available from API
+      const apiGearbox = selectedEngine.gearbox_type || selectedEngine.transmission;
+      if (apiGearbox && !gearbox) {
+        const lowerGearbox = apiGearbox.toLowerCase();
+        if (lowerGearbox.includes('manual')) {
+          setGearbox("manual");
+        } else if (lowerGearbox.includes('automatic') || lowerGearbox.includes('auto')) {
+          setGearbox("automatic");
+        } else if (lowerGearbox.includes('semi')) {
+          setGearbox("semi-automatic");
+        }
+      }
+    }
+  }, [selectedEngine, fuelType, gearbox]);
 
   const validOptionIds = useMemo(() => {
     if (selectedGroups.length === 0) return new Set<number>();
@@ -1459,7 +1494,7 @@ export default function NewFile() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div className="space-y-2">
-                    <Label>{t("year")} <span className="text-red-500">*</span></Label>
+                    <Label>Year <span className="text-red-500">*</span></Label>
                     <Popover open={yearComboOpen} onOpenChange={setYearComboOpen}>
                       <PopoverTrigger asChild>
                         <Button
@@ -1508,7 +1543,7 @@ export default function NewFile() {
                     </Popover>
                   </div>
                   <div className="space-y-2">
-                    <Label>{t("gearboxType")} <span className="text-red-500">*</span></Label>
+                    <Label>{t("gearboxType")} ({t("optional")})</Label>
                     <Select value={gearbox} onValueChange={setGearbox}>
                       <SelectTrigger data-testid="select-gearbox">
                         <SelectValue placeholder={t("selectGearbox")} />
@@ -1590,7 +1625,7 @@ export default function NewFile() {
                 </Button>
                 <Button 
                   onClick={() => setCurrentStep(2)} 
-                  disabled={!vehicleYear || !gearbox}
+                  disabled={!vehicleYear}
                   data-testid="button-next-step-1"
                 >
                   {t("nextStep")}
