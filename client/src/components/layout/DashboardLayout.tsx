@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useLocation } from "wouter";
+import { io, Socket } from "socket.io-client";
 import { useAuth } from "@/lib/auth";
 import { useFileOrderUpdates, playNotificationChime } from "@/hooks/useFileOrderUpdates";
 import { useToast } from "@/hooks/use-toast";
@@ -112,67 +113,50 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   const { toast } = useToast();
 
-  // Customer WebSocket for order completion notifications - plays sound and shows badge
+  // Customer Socket.IO for order completion notifications - plays sound and shows badge
   useEffect(() => {
     if (!user || user.isAdmin) return;
 
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${protocol}//${window.location.host}/ws/customer`;
+    console.log("[Customer Socket.IO] Connecting for user:", user.id);
+    const socket = io("/customer", {
+      transports: ["websocket", "polling"],
+      withCredentials: true,
+    });
     
-    let ws: WebSocket | null = null;
-    let reconnectTimeout: NodeJS.Timeout;
-    let isCleanedUp = false;
-
-    const connect = () => {
-      if (isCleanedUp) return;
-      console.log("Customer notification WebSocket connecting for user:", user.id);
-      ws = new WebSocket(wsUrl);
+    socket.on("connect", () => {
+      console.log("[Customer Socket.IO] Connected, authenticating...");
+      socket.emit("auth", { companyId: user.id });
+    });
+    
+    socket.on("connected", (data: any) => {
+      console.log("[Customer Socket.IO] Authenticated:", data);
+    });
+    
+    socket.on("notification", (data: any) => {
+      console.log("[Customer Socket.IO] Notification received:", data);
       
-      ws.onopen = () => {
-        console.log("Customer notification WebSocket connected");
-        ws?.send(JSON.stringify({ type: "auth", companyId: user.id }));
-      };
-      
-      ws.onmessage = (event) => {
-        try {
-          const data = JSON.parse(event.data);
-          console.log("Customer notification received:", data);
-          
-          if (data.type === "order_completed") {
-            setCompletedOrdersCount(prev => prev + 1);
-            playNotificationChime();
-            toast({
-              title: "File Ready!",
-              description: `Your tuning file for ${data.vehicleMake} ${data.vehicleModel} is ready for download.`,
-              duration: 10000,
-            });
-          }
-        } catch (error) {
-          console.error("Customer WebSocket message parse error:", error);
-        }
-      };
-      
-      ws.onclose = () => {
-        console.log("Customer notification WebSocket disconnected");
-        if (!isCleanedUp) {
-          console.log("Reconnecting in 5 seconds...");
-          reconnectTimeout = setTimeout(connect, 5000);
-        }
-      };
-      
-      ws.onerror = (error) => {
-        console.error("Customer notification WebSocket error:", error);
-      };
-    };
-
-    connect();
+      if (data.type === "order_completed") {
+        setCompletedOrdersCount(prev => prev + 1);
+        playNotificationChime();
+        toast({
+          title: "File Ready!",
+          description: `Your tuning file for ${data.vehicleMake} ${data.vehicleModel} is ready for download.`,
+          duration: 10000,
+        });
+      }
+    });
+    
+    socket.on("disconnect", (reason) => {
+      console.log("[Customer Socket.IO] Disconnected:", reason);
+    });
+    
+    socket.on("connect_error", (error) => {
+      console.error("[Customer Socket.IO] Connection error:", error);
+    });
 
     return () => {
-      isCleanedUp = true;
-      clearTimeout(reconnectTimeout);
-      if (ws) {
-        ws.close();
-      }
+      console.log("[Customer Socket.IO] Cleaning up...");
+      socket.disconnect();
     };
   }, [user?.id, user?.isAdmin]);
 
@@ -228,17 +212,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     return () => clearInterval(interval);
   }, [user]);
 
-  // WebSocket for admin real-time notifications with sound
+  // Socket.IO for admin real-time notifications with sound
   useEffect(() => {
-    console.log("[ADMIN WS] User check - isAdmin:", user?.isAdmin, "user:", user?.email);
+    console.log("[Admin Socket.IO] User check - isAdmin:", user?.isAdmin, "user:", user?.email);
     if (!user?.isAdmin) return;
-
-    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${protocol}//${window.location.host}/ws/admin`;
-    console.log("[ADMIN WS] Attempting to connect to:", wsUrl);
-    
-    let ws: WebSocket | null = null;
-    let reconnectTimeout: NodeJS.Timeout;
 
     const playNotificationSound = () => {
       try {
@@ -287,52 +264,48 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       }
     };
 
-    const connect = () => {
-      console.log("[ADMIN WS] Creating WebSocket connection...");
-      ws = new WebSocket(wsUrl);
-      
-      ws.onopen = () => {
-        console.log("[ADMIN WS] ✓ WebSocket connected successfully!");
-      };
-      
-      ws.onmessage = (event) => {
-        try {
-          console.log("[ADMIN WS] Message received:", event.data);
-          const data = JSON.parse(event.data);
-          if (data.type === "new_order") {
-            console.log("[ADMIN WS] New order notification! Playing sound...");
-            playNotificationSound();
-            showBrowserNotification(data);
-            fetchPendingCount();
-            // Dispatch custom event for admin pages to listen to
-            window.dispatchEvent(new CustomEvent("admin-new-order", { detail: data }));
-          }
-        } catch (error) {
-          console.error("[ADMIN WS] Message parse error:", error);
-        }
-      };
-      
-      ws.onclose = (event) => {
-        console.log("[ADMIN WS] Disconnected, code:", event.code, "reason:", event.reason);
-        reconnectTimeout = setTimeout(connect, 3000);
-      };
-      
-      ws.onerror = (error) => {
-        console.error("[ADMIN WS] Connection error:", error);
-        ws?.close();
-      };
-    };
-
     // Request notification permission
     if (typeof Notification !== "undefined" && Notification.permission === "default") {
       Notification.requestPermission();
     }
 
-    connect();
+    console.log("[Admin Socket.IO] Connecting to /admin namespace...");
+    const socket = io("/admin", {
+      transports: ["websocket", "polling"],
+      withCredentials: true,
+    });
+    
+    socket.on("connect", () => {
+      console.log("[Admin Socket.IO] ✓ Connected successfully!");
+    });
+    
+    socket.on("connected", (data: any) => {
+      console.log("[Admin Socket.IO] Server confirmed connection:", data);
+    });
+    
+    socket.on("notification", (data: any) => {
+      console.log("[Admin Socket.IO] Notification received:", data);
+      if (data.type === "new_order") {
+        console.log("[Admin Socket.IO] New order! Playing sound...");
+        playNotificationSound();
+        showBrowserNotification(data);
+        fetchPendingCount();
+        // Dispatch custom event for admin pages to listen to
+        window.dispatchEvent(new CustomEvent("admin-new-order", { detail: data }));
+      }
+    });
+    
+    socket.on("disconnect", (reason) => {
+      console.log("[Admin Socket.IO] Disconnected:", reason);
+    });
+    
+    socket.on("connect_error", (error) => {
+      console.error("[Admin Socket.IO] Connection error:", error);
+    });
 
     return () => {
-      clearTimeout(reconnectTimeout);
-      ws?.close();
+      console.log("[Admin Socket.IO] Cleaning up...");
+      socket.disconnect();
     };
   }, [user?.isAdmin]);
 

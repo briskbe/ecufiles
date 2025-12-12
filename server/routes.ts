@@ -1,6 +1,6 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { createServer, type Server } from "http";
-import { WebSocketServer, WebSocket } from "ws";
+import { Server as SocketIOServer } from "socket.io";
 import { storage } from "./storage";
 import session from "express-session";
 import connectPgSimple from "connect-pg-simple";
@@ -28,17 +28,18 @@ import type { EmailAttachment } from "./gmail";
 import * as evcApi from "./evc-api";
 import { dynoApi } from "./dyno-api";
 
-const adminWebSocketClients = new Set<WebSocket>();
-const customerWebSocketClients = new Map<number, Set<WebSocket>>();
+import { Socket } from "socket.io";
+
+const adminSocketClients = new Set<Socket>();
+const customerSocketClients = new Map<number, Set<Socket>>();
+
+let io: SocketIOServer | null = null;
 
 function broadcastToCustomer(companyId: number, message: object) {
-  const clients = customerWebSocketClients.get(companyId);
+  const clients = customerSocketClients.get(companyId);
   if (clients) {
-    const data = JSON.stringify(message);
-    clients.forEach((client) => {
-      if (client.readyState === WebSocket.OPEN) {
-        client.send(data);
-      }
+    clients.forEach((socket) => {
+      socket.emit("notification", message);
     });
   }
 }
@@ -123,11 +124,9 @@ async function sendTemplatedEmail(
 }
 
 function broadcastToAdmins(message: object) {
-  const data = JSON.stringify(message);
-  adminWebSocketClients.forEach((client) => {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(data);
-    }
+  console.log("[Socket.IO] Broadcasting to admins:", message, "clients:", adminSocketClients.size);
+  adminSocketClients.forEach((socket) => {
+    socket.emit("notification", message);
   });
 }
 
@@ -5184,68 +5183,73 @@ export async function registerRoutes(
     }
   });
 
-  // WebSocket server for admin real-time notifications
-  const wss = new WebSocketServer({ server: httpServer, path: "/ws/admin" });
-  
-  wss.on("connection", (ws) => {
-    adminWebSocketClients.add(ws);
-    console.log("Admin WebSocket client connected");
+  // Socket.IO server for real-time notifications
+  io = new SocketIOServer(httpServer, {
+    cors: {
+      origin: true,
+      credentials: true
+    },
+    transports: ["websocket", "polling"]
+  });
+
+  // Admin namespace for admin notifications
+  const adminNamespace = io.of("/admin");
+  adminNamespace.on("connection", (socket) => {
+    adminSocketClients.add(socket);
+    console.log("[Socket.IO] Admin client connected, total:", adminSocketClients.size);
     
-    ws.on("close", () => {
-      adminWebSocketClients.delete(ws);
-      console.log("Admin WebSocket client disconnected");
+    socket.emit("connected", { message: "Connected to admin notifications" });
+    
+    socket.on("disconnect", () => {
+      adminSocketClients.delete(socket);
+      console.log("[Socket.IO] Admin client disconnected, remaining:", adminSocketClients.size);
     });
     
-    ws.on("error", (error) => {
-      console.error("WebSocket error:", error);
-      adminWebSocketClients.delete(ws);
+    socket.on("error", (error) => {
+      console.error("[Socket.IO] Admin socket error:", error);
+      adminSocketClients.delete(socket);
     });
   });
 
-  // WebSocket server for customer real-time notifications
-  const customerWss = new WebSocketServer({ server: httpServer, path: "/ws/customer" });
-  
-  customerWss.on("connection", (ws, req) => {
+  // Customer namespace for customer notifications
+  const customerNamespace = io.of("/customer");
+  customerNamespace.on("connection", (socket) => {
     let companyId: number | null = null;
+    console.log("[Socket.IO] Customer client connected");
     
-    ws.on("message", (data) => {
-      try {
-        const message = JSON.parse(data.toString());
-        if (message.type === "auth" && message.companyId) {
-          companyId = parseInt(message.companyId);
-          if (!customerWebSocketClients.has(companyId)) {
-            customerWebSocketClients.set(companyId, new Set());
-          }
-          customerWebSocketClients.get(companyId)!.add(ws);
-          console.log(`Customer WebSocket client connected for company ${companyId}`);
-          ws.send(JSON.stringify({ type: "connected", companyId }));
+    socket.on("auth", (data: { companyId: number }) => {
+      if (data.companyId) {
+        companyId = data.companyId;
+        if (!customerSocketClients.has(companyId)) {
+          customerSocketClients.set(companyId, new Set());
         }
-      } catch (e) {
-        console.error("Error parsing WebSocket message:", e);
+        customerSocketClients.get(companyId)!.add(socket);
+        console.log(`[Socket.IO] Customer authenticated for company ${companyId}`);
+        socket.emit("connected", { companyId });
       }
     });
     
-    ws.on("close", () => {
+    socket.on("disconnect", () => {
       if (companyId !== null) {
-        const clients = customerWebSocketClients.get(companyId);
+        const clients = customerSocketClients.get(companyId);
         if (clients) {
-          clients.delete(ws);
+          clients.delete(socket);
           if (clients.size === 0) {
-            customerWebSocketClients.delete(companyId);
+            customerSocketClients.delete(companyId);
           }
         }
-        console.log(`Customer WebSocket client disconnected for company ${companyId}`);
+        console.log(`[Socket.IO] Customer disconnected for company ${companyId}`);
       }
     });
     
-    ws.on("error", (error) => {
-      console.error("Customer WebSocket error:", error);
+    socket.on("error", (error) => {
+      console.error("[Socket.IO] Customer socket error:", error);
       if (companyId !== null) {
-        const clients = customerWebSocketClients.get(companyId);
+        const clients = customerSocketClients.get(companyId);
         if (clients) {
-          clients.delete(ws);
+          clients.delete(socket);
           if (clients.size === 0) {
-            customerWebSocketClients.delete(companyId);
+            customerSocketClients.delete(companyId);
           }
         }
       }
