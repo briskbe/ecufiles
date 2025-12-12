@@ -36,6 +36,7 @@ import logoUrl from "@assets/Group_16_1765310783985.png";
 interface DynoMake {
   id: number;
   name: string;
+  urlname: string;
   vehicle_type: string;
   logo?: { thumb?: string; preview?: string; big?: string };
 }
@@ -43,16 +44,19 @@ interface DynoMake {
 interface DynoModel {
   id: number;
   name: string;
+  urlname: string;
 }
 
 interface DynoGeneration {
   id: number;
   name: string;
+  urlname: string;
 }
 
 interface DynoEngine {
   id: number;
   name: string;
+  urlname: string;
   power?: { standard?: number; stage_1?: number; stage_2?: number };
   torque?: { standard?: number; stage_1?: number; stage_2?: number };
   fuel_type?: string;
@@ -127,15 +131,15 @@ export default function VehicleDetailsPage() {
   
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
   
-  // Parse path parameters from clean URL
+  // Parse path parameters from clean URL (these are urlname slugs)
   const [, params] = useRoute("/chiptuning-files/:make/:model/:generation/:engine");
   
-  const make = params?.make ? decodeURIComponent(params.make).replace(/-/g, ' ') : "";
-  const model = params?.model ? decodeURIComponent(params.model).replace(/-/g, ' ') : "";
-  const generation = params?.generation ? decodeURIComponent(params.generation).replace(/-/g, ' ') : "";
-  const engineName = params?.engine ? decodeURIComponent(params.engine).replace(/-/g, ' ') : "";
+  const makeSlug = params?.make ? decodeURIComponent(params.make) : "";
+  const modelSlug = params?.model ? decodeURIComponent(params.model) : "";
+  const generationSlug = params?.generation ? decodeURIComponent(params.generation) : "";
+  const engineSlug = params?.engine ? decodeURIComponent(params.engine) : "";
 
-  const isComplete = make && model && generation && engineName;
+  const isComplete = makeSlug && modelSlug && generationSlug && engineSlug;
 
   // Fetch makes to get the make ID and logo
   const { data: dynoMakes = [] } = useQuery<DynoMake[]>({
@@ -148,9 +152,12 @@ export default function VehicleDetailsPage() {
   });
 
   const selectedMake = useMemo(() => 
-    dynoMakes.find(m => m.name.toLowerCase() === make.toLowerCase()),
-    [dynoMakes, make]
+    dynoMakes.find(m => m.urlname === makeSlug || m.name.toLowerCase() === makeSlug.toLowerCase()),
+    [dynoMakes, makeSlug]
   );
+  
+  // Get display names from the selected entities
+  const make = selectedMake?.name || makeSlug;
 
   // Fetch models
   const { data: dynoModels = [] } = useQuery<DynoModel[]>({
@@ -165,9 +172,11 @@ export default function VehicleDetailsPage() {
   });
 
   const selectedModel = useMemo(() =>
-    dynoModels.find(m => m.name.toLowerCase() === model.toLowerCase()),
-    [dynoModels, model]
+    dynoModels.find(m => m.urlname === modelSlug || m.name.toLowerCase() === modelSlug.toLowerCase()),
+    [dynoModels, modelSlug]
   );
+  
+  const model = selectedModel?.name || modelSlug;
 
   // Fetch generations
   const { data: dynoGenerations = [] } = useQuery<DynoGeneration[]>({
@@ -182,9 +191,11 @@ export default function VehicleDetailsPage() {
   });
 
   const selectedGeneration = useMemo(() =>
-    dynoGenerations.find(g => g.name === generation),
-    [dynoGenerations, generation]
+    dynoGenerations.find(g => g.urlname === generationSlug || g.name === generationSlug),
+    [dynoGenerations, generationSlug]
   );
+  
+  const generation = selectedGeneration?.name || generationSlug;
 
   // Fetch engines
   const { data: dynoEngines = [], isLoading: enginesLoading } = useQuery<DynoEngine[]>({
@@ -199,9 +210,11 @@ export default function VehicleDetailsPage() {
   });
 
   const selectedEngine = useMemo(() =>
-    dynoEngines.find(e => e.name === engineName),
-    [dynoEngines, engineName]
+    dynoEngines.find(e => e.urlname === engineSlug || e.name === engineSlug),
+    [dynoEngines, engineSlug]
   );
+  
+  const engineName = selectedEngine?.name || engineSlug;
 
   const isLoading = enginesLoading || !selectedEngine;
 

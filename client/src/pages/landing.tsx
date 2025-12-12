@@ -41,6 +41,7 @@ import { cn } from "@/lib/utils";
 interface DynoMake {
   id: number;
   name: string;
+  urlname: string;
   vehicle_type: string;
   logo?: { thumb?: string; preview?: string; big?: string };
 }
@@ -48,16 +49,19 @@ interface DynoMake {
 interface DynoModel {
   id: number;
   name: string;
+  urlname: string;
 }
 
 interface DynoGeneration {
   id: number;
   name: string;
+  urlname: string;
 }
 
 interface DynoEngine {
   id: number;
   name: string;
+  urlname: string;
 }
 
 export default function LandingPage() {
@@ -67,12 +71,16 @@ export default function LandingPage() {
   const [vehicleType, setVehicleType] = useState("car");
   const [vehicleMake, setVehicleMake] = useState("");
   const [vehicleMakeId, setVehicleMakeId] = useState<number | null>(null);
+  const [vehicleMakeUrlname, setVehicleMakeUrlname] = useState("");
   const [vehicleModel, setVehicleModel] = useState("");
   const [vehicleModelId, setVehicleModelId] = useState<number | null>(null);
+  const [vehicleModelUrlname, setVehicleModelUrlname] = useState("");
   const [vehicleGeneration, setVehicleGeneration] = useState("");
   const [vehicleGenerationId, setVehicleGenerationId] = useState<number | null>(null);
+  const [vehicleGenerationUrlname, setVehicleGenerationUrlname] = useState("");
   const [engine, setEngine] = useState("");
   const [engineId, setEngineId] = useState<number | null>(null);
+  const [engineUrlname, setEngineUrlname] = useState("");
   
   const [makeOpen, setMakeOpen] = useState(false);
   const [modelOpen, setModelOpen] = useState(false);
@@ -100,20 +108,12 @@ export default function LandingPage() {
   }, []);
 
   useEffect(() => {
-    if (vehicleMake && vehicleModel && vehicleGeneration && engine) {
-      // Build clean SEO-friendly URL: /chiptuning-files/brand/model/generation/engine
-      const toSlug = (str: string) => str
-        .toLowerCase()
-        .replace(/[\/\\]/g, '-')
-        .replace(/\s+/g, '-')
-        .replace(/[^\w\-]/g, '')
-        .replace(/\-+/g, '-')
-        .replace(/^-+|-+$/g, '');
-      
-      const url = `/chiptuning-files/${encodeURIComponent(toSlug(vehicleMake))}/${encodeURIComponent(toSlug(vehicleModel))}/${encodeURIComponent(toSlug(vehicleGeneration))}/${encodeURIComponent(toSlug(engine))}`;
+    if (vehicleMakeUrlname && vehicleModelUrlname && vehicleGenerationUrlname && engineUrlname) {
+      // Build clean SEO-friendly URL using API's urlname fields
+      const url = `/chiptuning-files/${vehicleMakeUrlname}/${vehicleModelUrlname}/${vehicleGenerationUrlname}/${engineUrlname}`;
       setLocation(url);
     }
-  }, [vehicleMake, vehicleModel, vehicleGeneration, engine, setLocation]);
+  }, [vehicleMakeUrlname, vehicleModelUrlname, vehicleGenerationUrlname, engineUrlname, setLocation]);
 
   // Dyno API queries
   const { data: dynoMakes = [], isLoading: makesLoading } = useQuery<DynoMake[]>({
@@ -168,36 +168,46 @@ export default function LandingPage() {
   useEffect(() => {
     setVehicleMake("");
     setVehicleMakeId(null);
+    setVehicleMakeUrlname("");
     setVehicleModel("");
     setVehicleModelId(null);
+    setVehicleModelUrlname("");
     setVehicleGeneration("");
     setVehicleGenerationId(null);
+    setVehicleGenerationUrlname("");
     setEngine("");
     setEngineId(null);
+    setEngineUrlname("");
   }, [vehicleType]);
 
   // Reset model/generation/engine when make changes
   useEffect(() => {
     setVehicleModel("");
     setVehicleModelId(null);
+    setVehicleModelUrlname("");
     setVehicleGeneration("");
     setVehicleGenerationId(null);
+    setVehicleGenerationUrlname("");
     setEngine("");
     setEngineId(null);
+    setEngineUrlname("");
   }, [vehicleMake]);
 
   // Reset generation/engine when model changes
   useEffect(() => {
     setVehicleGeneration("");
     setVehicleGenerationId(null);
+    setVehicleGenerationUrlname("");
     setEngine("");
     setEngineId(null);
+    setEngineUrlname("");
   }, [vehicleModel]);
 
   // Reset engine when generation changes
   useEffect(() => {
     setEngine("");
     setEngineId(null);
+    setEngineUrlname("");
   }, [vehicleGeneration]);
 
   const featureBadges = [
@@ -474,6 +484,7 @@ export default function LandingPage() {
                                 onSelect={() => {
                                   setVehicleMake(make.name);
                                   setVehicleMakeId(make.id);
+                                  setVehicleMakeUrlname(make.urlname);
                                   setMakeOpen(false);
                                 }}
                                 className="hover:bg-primary/20"
@@ -534,6 +545,7 @@ export default function LandingPage() {
                                 onSelect={() => {
                                   setVehicleModel(model.name);
                                   setVehicleModelId(model.id);
+                                  setVehicleModelUrlname(model.urlname);
                                   setModelOpen(false);
                                 }}
                                 className="hover:bg-primary/20"
@@ -586,6 +598,7 @@ export default function LandingPage() {
                                 onSelect={() => {
                                   setVehicleGeneration(gen.name);
                                   setVehicleGenerationId(gen.id);
+                                  setVehicleGenerationUrlname(gen.urlname);
                                   setGenerationOpen(false);
                                 }}
                                 className="hover:bg-primary/20"
@@ -641,6 +654,7 @@ export default function LandingPage() {
                                 onSelect={() => {
                                   setEngine(eng.name);
                                   setEngineId(eng.id);
+                                  setEngineUrlname(eng.urlname);
                                   setEngineOpen(false);
                                 }}
                                 className="hover:bg-primary/20"
