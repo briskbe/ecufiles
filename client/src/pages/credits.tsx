@@ -456,9 +456,6 @@ export default function BuyCredits() {
                       <p className="font-bold text-cyan-500" data-testid="text-evc-customer-number">
                         {evcStatus.evcCustomerNumber}
                       </p>
-                      <p className="text-xs text-muted-foreground">
-                        {t("evcBalance")}: <span className="font-semibold text-foreground">{evcStatus.balance}</span> {t("credits")}
-                      </p>
                     </div>
                   </div>
                   <Button 
