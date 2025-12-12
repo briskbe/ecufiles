@@ -152,6 +152,7 @@ export default function NewFile() {
   const [additionalFiles, setAdditionalFiles] = useState<File[]>([]);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
 
+  const [vehicleType, setVehicleType] = useState("car");
   const [vehicleMake, setVehicleMake] = useState("");
   const [vehicleMakeId, setVehicleMakeId] = useState<number | null>(null);
   const [vehicleModel, setVehicleModel] = useState("");
@@ -439,11 +440,20 @@ export default function NewFile() {
     enabled: !!engineId,
   });
 
-  const makes = useMemo(() => dynoMakes.map(m => m.name).sort(), [dynoMakes]);
+  const filteredDynoMakes = useMemo(() => 
+    dynoMakes.filter(m => m.vehicle_type === vehicleType), 
+    [dynoMakes, vehicleType]
+  );
+  const makes = useMemo(() => filteredDynoMakes.map(m => m.name).sort(), [filteredDynoMakes]);
   const models = useMemo(() => dynoModels.map(m => m.name).sort(), [dynoModels]);
   const generations = useMemo(() => dynoGenerations.map(g => g.name).sort(), [dynoGenerations]);
   const engines = useMemo(() => dynoEngines.map(e => e.name).sort(), [dynoEngines]);
   const ecus = useMemo(() => dynoEcus.map(e => e.name), [dynoEcus]);
+  
+  const vehicleTypes = useMemo(() => {
+    const types = [...new Set(dynoMakes.map(m => m.vehicle_type).filter(Boolean))];
+    return types.sort();
+  }, [dynoMakes]);
   
   const vehicleDataLoading = makesLoading;
 
@@ -499,6 +509,19 @@ export default function NewFile() {
   }, [selectedEngine, vehicleMake, vehicleModel, vehicleGeneration, engine, ecus]);
 
   const vehicleDetailsLoading = enginesLoading;
+
+  useEffect(() => {
+    setVehicleMake("");
+    setVehicleMakeId(null);
+    setVehicleModel("");
+    setVehicleModelId(null);
+    setVehicleGeneration("");
+    setVehicleGenerationId(null);
+    setEngine("");
+    setEngineId(null);
+    setEcuType("");
+    setCustomMake("");
+  }, [vehicleType]);
 
   useEffect(() => {
     setVehicleModel("");
@@ -891,6 +914,33 @@ export default function NewFile() {
                   </div>
                 ) : (
                   <>
+                    {/* Vehicle Type Selection */}
+                    <div className="space-y-2 mb-4">
+                      <Label>{t("vehicleType")} <span className="text-red-500">*</span></Label>
+                      <div className="flex flex-wrap gap-2">
+                        {[
+                          { value: "car", label: t("car"), icon: "🚗" },
+                          { value: "truck", label: t("truck"), icon: "🚛" },
+                          { value: "agriculture", label: t("agriculture"), icon: "🚜" },
+                        ].map((type) => (
+                          <Button
+                            key={type.value}
+                            type="button"
+                            variant={vehicleType === type.value ? "default" : "outline"}
+                            className={cn(
+                              "flex items-center gap-2 px-4 py-2",
+                              vehicleType === type.value && "bg-primary text-primary-foreground"
+                            )}
+                            onClick={() => setVehicleType(type.value)}
+                            data-testid={`button-vehicle-type-${type.value}`}
+                          >
+                            <span className="text-lg">{type.icon}</span>
+                            <span>{type.label}</span>
+                          </Button>
+                        ))}
+                      </div>
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="space-y-2">
                         <Label>{t("vehicleMake")} <span className="text-red-500">*</span></Label>
@@ -910,7 +960,7 @@ export default function NewFile() {
                                   <div className="flex items-center gap-2">
                                     <div className="h-6 w-6 bg-white rounded flex items-center justify-center p-0.5">
                                       <img 
-                                        src={dynoMakes.find(m => m.name === vehicleMake)?.logo?.thumb || getCarLogoUrl(vehicleMake)} 
+                                        src={filteredDynoMakes.find(m => m.name === vehicleMake)?.logo?.thumb || getCarLogoUrl(vehicleMake)} 
                                         alt="" 
                                         className="h-full w-full object-contain"
                                         onError={(e) => { (e.target as HTMLImageElement).style.display = 'none'; }}
@@ -931,7 +981,7 @@ export default function NewFile() {
                               <CommandList>
                                 <CommandEmpty>{t("noCompaniesFound")}</CommandEmpty>
                                 <CommandGroup>
-                                  {dynoMakes.map((make) => (
+                                  {filteredDynoMakes.map((make) => (
                                     <CommandItem
                                       key={make.id}
                                       value={make.name}

@@ -4,6 +4,7 @@ interface DynoMake {
   id: number;
   name: string;
   urlname: string;
+  vehicle_type?: string;
   logo?: {
     thumb: string;
     preview: string;
