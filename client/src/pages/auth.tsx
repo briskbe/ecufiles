@@ -240,6 +240,7 @@ export default function AuthPage() {
   const [postalCode, setPostalCode] = useState("");
   const [city, setCity] = useState("");
   const [phone, setPhone] = useState("");
+  const [evcCustomerNumber, setEvcCustomerNumber] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [countryOpen, setCountryOpen] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -366,6 +367,7 @@ export default function AuthPage() {
           postalCode,
           city,
           phone: phone || undefined,
+          evcCustomerNumber: evcCustomerNumber || undefined,
         });
       } else {
         await login(email, password, rememberMe);
@@ -743,6 +745,21 @@ export default function AuthPage() {
                     onChange={(e) => setPhone(e.target.value)}
                     data-testid="input-phone"
                   />
+                </div>
+
+                {/* EVC Account Number */}
+                <div className="space-y-2">
+                  <Label htmlFor="evcCustomerNumber">{t("evcCustomerNumber")} ({t("optional")})</Label>
+                  <Input 
+                    id="evcCustomerNumber" 
+                    type="text" 
+                    placeholder="EVC-12345" 
+                    className="bg-muted/50"
+                    value={evcCustomerNumber}
+                    onChange={(e) => setEvcCustomerNumber(e.target.value)}
+                    data-testid="input-evc-customer-number"
+                  />
+                  <p className="text-xs text-muted-foreground">{t("evcRegisterHint")}</p>
                 </div>
               </>
             )}

@@ -48,6 +48,7 @@ interface RegisterData {
   postalCode: string;
   city: string;
   phone?: string;
+  evcCustomerNumber?: string;
 }
 
 const AuthContext = createContext<AuthContextType | null>(null);
