@@ -995,16 +995,17 @@ export async function registerRoutes(
         return res.status(404).json({ message: "Company not found" });
       }
 
-      if (company.creditBalance < creditsRequired) {
+      const currentBalance = parseFloat(String(company.creditBalance)) || 0;
+      if (currentBalance < creditsRequired) {
         fs.unlinkSync(req.file.path);
         return res.status(400).json({ 
-          message: `Insufficient credits. Required: ${creditsRequired}, Available: ${company.creditBalance}` 
+          message: `Insufficient credits. Required: ${creditsRequired}, Available: ${currentBalance}` 
         });
       }
 
-      // Round credits up to ensure minimum charge (schema uses integer type)
-      const creditsRounded = Math.ceil(creditsRequired);
-      const newBalance = company.creditBalance - creditsRounded;
+      // Use actual decimal credits (no rounding)
+      const creditsToDeduct = creditsRequired;
+      const newBalance = currentBalance - creditsToDeduct;
       await storage.updateCompanyCredits(company.id, newBalance);
 
       // Create description with selected group names or legacy stage label
@@ -1017,7 +1018,7 @@ export async function registerRoutes(
       }
       await storage.createCreditTransaction({
         companyId: company.id,
-        amount: -creditsRounded,
+        amount: -creditsToDeduct,
         type: "usage",
         description: `File order: ${vehicleMake} ${vehicleModel} - ${serviceDescription}`,
         balanceAfter: newBalance,
@@ -1039,7 +1040,7 @@ export async function registerRoutes(
         originalFileUrl: req.file.path,
         modifiedFileUrl: null,
         status: "pending",
-        creditsUsed: creditsRounded,
+        creditsUsed: creditsToDeduct,
         engineHP: engineHP || null,
         engineKW: engineKW || null,
         vehicleYear: vehicleYear || null,
@@ -1088,7 +1089,7 @@ export async function registerRoutes(
           vehicleModel,
           engine: engine || "N/A",
           ecuType: ecuType || "N/A",
-          creditsUsed: creditsRounded.toString(),
+          creditsUsed: creditsToDeduct.toString(),
         },
         company.preferredLanguage || "en",
         "View Order",
@@ -1111,7 +1112,7 @@ export async function registerRoutes(
             vehicleModel,
             engine: engine || "N/A",
             ecuType: ecuType || "N/A",
-            creditsUsed: creditsRounded.toString(),
+            creditsUsed: creditsToDeduct.toString(),
           },
           admin.preferredLanguage || "en",
           "View Order",
