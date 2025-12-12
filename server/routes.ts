@@ -1476,6 +1476,82 @@ export async function registerRoutes(
       
       console.log(`[EVC] Credits updated successfully. New balance: ${newBalance}`);
       
+      // Send email and notification for EVC credit changes
+      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+        : 'https://hp-chiptuningfiles.com';
+      
+      const emailType = creditAmount > 0 ? "credits_added" : "credits_deducted";
+      const adminEmailType = creditAmount > 0 ? "credits_added_admin" : "credits_deducted_admin";
+      const adminUser = req.user!;
+      const adminName = adminUser.name || adminUser.firstName || adminUser.email;
+      const description = `EVC credits ${creditAmount > 0 ? 'added' : 'deducted'} by admin`;
+      
+      // Send email to customer
+      sendTemplatedEmail(
+        emailType,
+        company.email,
+        company.name || company.firstName || "Customer",
+        {
+          customerName: company.name || company.firstName || "Customer",
+          creditAmount: Math.abs(creditAmount).toString(),
+          newBalance: newBalance.toString(),
+          reason: description,
+        },
+        company.preferredLanguage || "en",
+        "View Account",
+        `${baseUrl}/credits`,
+        company.id
+      ).catch(err => console.error(`[EMAIL ERROR] Failed to send ${emailType} EVC email:`, err));
+      
+      // Send email to all admins
+      const allCompanies = await storage.getAllCompanies();
+      const adminUsers = allCompanies.filter(c => c.isAdmin);
+      for (const admin of adminUsers) {
+        sendTemplatedEmail(
+          adminEmailType as any,
+          admin.email,
+          admin.name || admin.email,
+          {
+            customerName: company.name || company.firstName || "Customer",
+            customerEmail: company.email,
+            creditAmount: Math.abs(creditAmount).toString(),
+            newBalance: newBalance.toString(),
+            reason: description,
+            adminName,
+          },
+          admin.preferredLanguage || "en",
+          "View Customer",
+          `${baseUrl}/admin/companies/${company.id}`,
+          admin.id
+        ).catch(err => console.error(`[EMAIL ERROR] Failed to send ${adminEmailType} EVC email:`, err));
+      }
+      
+      // Create in-app notification for customer
+      const notificationTitle = creditAmount > 0 ? "EVC Credits Added" : "EVC Credits Deducted";
+      const notificationMessage = creditAmount > 0 
+        ? `${Math.abs(creditAmount)} EVC credits have been added to your account. New EVC balance: ${newBalance} credits.`
+        : `${Math.abs(creditAmount)} EVC credits have been deducted from your account. New EVC balance: ${newBalance} credits.`;
+      
+      await storage.createNotification({
+        companyId: company.id,
+        title: notificationTitle,
+        message: notificationMessage,
+        type: creditAmount > 0 ? "evc_credit_added" : "evc_credit_deducted",
+      });
+      
+      // Create in-app notifications for all admins
+      const adminNotificationTitle = creditAmount > 0 ? "EVC Credits Added to Customer" : "EVC Credits Deducted from Customer";
+      const adminNotificationMessage = creditAmount > 0 
+        ? `${Math.abs(creditAmount)} EVC credits added to ${company.name || company.email}. New EVC balance: ${newBalance} credits.`
+        : `${Math.abs(creditAmount)} EVC credits deducted from ${company.name || company.email}. New EVC balance: ${newBalance} credits.`;
+      
+      await storage.createNotificationsForAdmins({
+        title: adminNotificationTitle,
+        message: adminNotificationMessage,
+        type: creditAmount > 0 ? "admin_evc_credit_added" : "admin_evc_credit_deducted",
+      });
+      
       res.json({ 
         success: true, 
         newBalance,
@@ -1733,6 +1809,11 @@ export async function registerRoutes(
         : 'https://hp-chiptuningfiles.com';
       
       const emailType = amount > 0 ? "credits_added" : "credits_deducted";
+      const adminEmailType = amount > 0 ? "credits_added_admin" : "credits_deducted_admin";
+      const adminUser = req.user!;
+      const adminName = adminUser.name || adminUser.firstName || adminUser.email;
+      
+      // Send email to customer
       sendTemplatedEmail(
         emailType,
         company.email,
@@ -1748,6 +1829,56 @@ export async function registerRoutes(
         `${baseUrl}/credits`,
         company.id
       ).catch(err => console.error(`[EMAIL ERROR] Failed to send ${emailType} email:`, err));
+      
+      // Send email to all admins
+      const allCompanies = await storage.getAllCompanies();
+      const adminUsers = allCompanies.filter(c => c.isAdmin);
+      for (const admin of adminUsers) {
+        sendTemplatedEmail(
+          adminEmailType as any,
+          admin.email,
+          admin.name || admin.email,
+          {
+            customerName: company.name || company.firstName || "Customer",
+            customerEmail: company.email,
+            creditAmount: Math.abs(amount).toString(),
+            newBalance: newBalance.toString(),
+            reason: description || defaultDescription,
+            adminName,
+          },
+          admin.preferredLanguage || "en",
+          "View Customer",
+          `${baseUrl}/admin/companies/${company.id}`,
+          admin.id
+        ).catch(err => console.error(`[EMAIL ERROR] Failed to send ${adminEmailType} email:`, err));
+      }
+      
+      // Create in-app notification for customer
+      const notificationTitle = amount > 0 ? "Credits Added" : "Credits Deducted";
+      const notificationMessage = amount > 0 
+        ? `${Math.abs(amount)} credits have been added to your account. New balance: ${newBalance} credits.`
+        : `${Math.abs(amount)} credits have been deducted from your account. New balance: ${newBalance} credits.`;
+      
+      await storage.createNotification({
+        companyId: company.id,
+        title: notificationTitle,
+        message: notificationMessage,
+        type: amount > 0 ? "credit_added" : "credit_deducted",
+        relatedId: transaction.id,
+      });
+      
+      // Create in-app notifications for all admins
+      const adminNotificationTitle = amount > 0 ? "Credits Added to Customer" : "Credits Deducted from Customer";
+      const adminNotificationMessage = amount > 0 
+        ? `${Math.abs(amount)} credits added to ${company.name || company.email}. New balance: ${newBalance} credits.`
+        : `${Math.abs(amount)} credits deducted from ${company.name || company.email}. New balance: ${newBalance} credits.`;
+      
+      await storage.createNotificationsForAdmins({
+        title: adminNotificationTitle,
+        message: adminNotificationMessage,
+        type: amount > 0 ? "admin_credit_added" : "admin_credit_deducted",
+        relatedId: transaction.id,
+      });
 
       res.json({ transaction, newBalance });
     } catch (error: any) {
@@ -6511,6 +6642,153 @@ Guidelines:
       });
     } catch (error: any) {
       console.error("Error seeding EVC email templates:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Admin endpoint to seed credit change email templates with full translations
+  app.post("/api/admin/seed-credit-email-templates", isAdmin, async (req, res) => {
+    try {
+      const results = { created: 0, skipped: 0, translationsAdded: 0, errors: [] as string[] };
+
+      // Credits Added - Customer template
+      const creditsAddedCustomerTranslations = [
+        { language: "en", subject: "Credits Added to Your Account", htmlContent: `<h2>Credits Added to Your Account</h2><p>Dear {{customerName}},</p><p>Good news! Credits have been added to your HP Chiptuningfiles account by our administrator.</p><h3>Details:</h3><ul><li><strong>Credits Added:</strong> {{creditAmount}}</li><li><strong>New Balance:</strong> {{newBalance}} credits</li><li><strong>Reason:</strong> {{reason}}</li></ul><p>You can use these credits for your tuning file orders.</p><p>Best regards,<br>HP Chiptuningfiles Team</p>` },
+        { language: "de", subject: "Credits zu Ihrem Konto hinzugefügt", htmlContent: `<h2>Credits zu Ihrem Konto hinzugefügt</h2><p>Sehr geehrte/r {{customerName}},</p><p>Gute Nachrichten! Credits wurden Ihrem HP Chiptuningfiles-Konto von unserem Administrator hinzugefügt.</p><h3>Details:</h3><ul><li><strong>Hinzugefügte Credits:</strong> {{creditAmount}}</li><li><strong>Neuer Kontostand:</strong> {{newBalance}} Credits</li><li><strong>Grund:</strong> {{reason}}</li></ul><p>Sie können diese Credits für Ihre Tuning-Datei-Bestellungen verwenden.</p><p>Mit freundlichen Grüßen,<br>HP Chiptuningfiles Team</p>` },
+        { language: "nl", subject: "Credits toegevoegd aan je account", htmlContent: `<h2>Credits toegevoegd aan je account</h2><p>Beste {{customerName}},</p><p>Goed nieuws! Credits zijn door onze beheerder aan je HP Chiptuningfiles account toegevoegd.</p><h3>Details:</h3><ul><li><strong>Toegevoegde credits:</strong> {{creditAmount}}</li><li><strong>Nieuw saldo:</strong> {{newBalance}} credits</li><li><strong>Reden:</strong> {{reason}}</li></ul><p>Je kunt deze credits gebruiken voor je tuning bestand bestellingen.</p><p>Met vriendelijke groet,<br>HP Chiptuningfiles Team</p>` },
+        { language: "fr", subject: "Crédits ajoutés à votre compte", htmlContent: `<h2>Crédits ajoutés à votre compte</h2><p>Cher/Chère {{customerName}},</p><p>Bonne nouvelle ! Des crédits ont été ajoutés à votre compte HP Chiptuningfiles par notre administrateur.</p><h3>Détails :</h3><ul><li><strong>Crédits ajoutés :</strong> {{creditAmount}}</li><li><strong>Nouveau solde :</strong> {{newBalance}} crédits</li><li><strong>Raison :</strong> {{reason}}</li></ul><p>Vous pouvez utiliser ces crédits pour vos commandes de fichiers de tuning.</p><p>Cordialement,<br>L'équipe HP Chiptuningfiles</p>` },
+        { language: "tr", subject: "Hesabınıza Kredi Eklendi", htmlContent: `<h2>Hesabınıza Kredi Eklendi</h2><p>Sayın {{customerName}},</p><p>İyi haberler! Yöneticimiz tarafından HP Chiptuningfiles hesabınıza kredi eklendi.</p><h3>Detaylar:</h3><ul><li><strong>Eklenen Kredi:</strong> {{creditAmount}}</li><li><strong>Yeni Bakiye:</strong> {{newBalance}} kredi</li><li><strong>Neden:</strong> {{reason}}</li></ul><p>Bu kredileri tuning dosyası siparişleriniz için kullanabilirsiniz.</p><p>Saygılarımızla,<br>HP Chiptuningfiles Ekibi</p>` },
+        { language: "hr", subject: "Krediti dodani na vaš račun", htmlContent: `<h2>Krediti dodani na vaš račun</h2><p>Poštovani {{customerName}},</p><p>Dobre vijesti! Krediti su dodani na vaš HP Chiptuningfiles račun od strane našeg administratora.</p><h3>Detalji:</h3><ul><li><strong>Dodani krediti:</strong> {{creditAmount}}</li><li><strong>Novi saldo:</strong> {{newBalance}} kredita</li><li><strong>Razlog:</strong> {{reason}}</li></ul><p>Možete koristiti ove kredite za svoje narudžbe tuning datoteka.</p><p>Srdačan pozdrav,<br>HP Chiptuningfiles Tim</p>` },
+        { language: "sr", subject: "Кредити додати на ваш рачун", htmlContent: `<h2>Кредити додати на ваш рачун</h2><p>Поштовани {{customerName}},</p><p>Добре вести! Кредити су додати на ваш HP Chiptuningfiles рачун од стране нашег администратора.</p><h3>Детаљи:</h3><ul><li><strong>Додати кредити:</strong> {{creditAmount}}</li><li><strong>Нови салдо:</strong> {{newBalance}} кредита</li><li><strong>Разлог:</strong> {{reason}}</li></ul><p>Можете користити ове кредите за своје наруџбе tuning датотека.</p><p>Срдачан поздрав,<br>HP Chiptuningfiles Тим</p>` },
+      ];
+
+      // Credits Added - Admin template
+      const creditsAddedAdminTranslations = [
+        { language: "en", subject: "Credits Added to Customer Account - {{customerName}}", htmlContent: `<h2>Credits Added to Customer Account</h2><p>An administrator has added credits to a customer account.</p><h3>Customer Details:</h3><ul><li><strong>Customer:</strong> {{customerName}}</li><li><strong>Email:</strong> {{customerEmail}}</li></ul><h3>Credit Details:</h3><ul><li><strong>Credits Added:</strong> {{creditAmount}}</li><li><strong>New Balance:</strong> {{newBalance}} credits</li><li><strong>Reason:</strong> {{reason}}</li><li><strong>Admin:</strong> {{adminName}}</li></ul>` },
+        { language: "de", subject: "Credits zum Kundenkonto hinzugefügt - {{customerName}}", htmlContent: `<h2>Credits zum Kundenkonto hinzugefügt</h2><p>Ein Administrator hat Credits zu einem Kundenkonto hinzugefügt.</p><h3>Kundendetails:</h3><ul><li><strong>Kunde:</strong> {{customerName}}</li><li><strong>E-Mail:</strong> {{customerEmail}}</li></ul><h3>Credit-Details:</h3><ul><li><strong>Hinzugefügte Credits:</strong> {{creditAmount}}</li><li><strong>Neuer Kontostand:</strong> {{newBalance}} Credits</li><li><strong>Grund:</strong> {{reason}}</li><li><strong>Administrator:</strong> {{adminName}}</li></ul>` },
+        { language: "nl", subject: "Credits toegevoegd aan klantaccount - {{customerName}}", htmlContent: `<h2>Credits toegevoegd aan klantaccount</h2><p>Een beheerder heeft credits toegevoegd aan een klantaccount.</p><h3>Klantgegevens:</h3><ul><li><strong>Klant:</strong> {{customerName}}</li><li><strong>E-mail:</strong> {{customerEmail}}</li></ul><h3>Credit details:</h3><ul><li><strong>Toegevoegde credits:</strong> {{creditAmount}}</li><li><strong>Nieuw saldo:</strong> {{newBalance}} credits</li><li><strong>Reden:</strong> {{reason}}</li><li><strong>Beheerder:</strong> {{adminName}}</li></ul>` },
+        { language: "fr", subject: "Crédits ajoutés au compte client - {{customerName}}", htmlContent: `<h2>Crédits ajoutés au compte client</h2><p>Un administrateur a ajouté des crédits à un compte client.</p><h3>Détails du client :</h3><ul><li><strong>Client :</strong> {{customerName}}</li><li><strong>E-mail :</strong> {{customerEmail}}</li></ul><h3>Détails des crédits :</h3><ul><li><strong>Crédits ajoutés :</strong> {{creditAmount}}</li><li><strong>Nouveau solde :</strong> {{newBalance}} crédits</li><li><strong>Raison :</strong> {{reason}}</li><li><strong>Administrateur :</strong> {{adminName}}</li></ul>` },
+        { language: "tr", subject: "Müşteri Hesabına Kredi Eklendi - {{customerName}}", htmlContent: `<h2>Müşteri Hesabına Kredi Eklendi</h2><p>Bir yönetici müşteri hesabına kredi ekledi.</p><h3>Müşteri Detayları:</h3><ul><li><strong>Müşteri:</strong> {{customerName}}</li><li><strong>E-posta:</strong> {{customerEmail}}</li></ul><h3>Kredi Detayları:</h3><ul><li><strong>Eklenen Krediler:</strong> {{creditAmount}}</li><li><strong>Yeni Bakiye:</strong> {{newBalance}} kredi</li><li><strong>Neden:</strong> {{reason}}</li><li><strong>Yönetici:</strong> {{adminName}}</li></ul>` },
+        { language: "hr", subject: "Krediti dodani na račun kupca - {{customerName}}", htmlContent: `<h2>Krediti dodani na račun kupca</h2><p>Administrator je dodao kredite na račun kupca.</p><h3>Podaci o kupcu:</h3><ul><li><strong>Kupac:</strong> {{customerName}}</li><li><strong>E-mail:</strong> {{customerEmail}}</li></ul><h3>Detalji kredita:</h3><ul><li><strong>Dodani krediti:</strong> {{creditAmount}}</li><li><strong>Novi saldo:</strong> {{newBalance}} kredita</li><li><strong>Razlog:</strong> {{reason}}</li><li><strong>Administrator:</strong> {{adminName}}</li></ul>` },
+        { language: "sr", subject: "Кредити додати на рачун купца - {{customerName}}", htmlContent: `<h2>Кредити додати на рачун купца</h2><p>Администратор је додао кредите на рачун купца.</p><h3>Подаци о купцу:</h3><ul><li><strong>Купац:</strong> {{customerName}}</li><li><strong>Е-маил:</strong> {{customerEmail}}</li></ul><h3>Детаљи кредита:</h3><ul><li><strong>Додати кредити:</strong> {{creditAmount}}</li><li><strong>Нови салдо:</strong> {{newBalance}} кредита</li><li><strong>Разлог:</strong> {{reason}}</li><li><strong>Администратор:</strong> {{adminName}}</li></ul>` },
+      ];
+
+      // Credits Deducted - Customer template
+      const creditsDeductedCustomerTranslations = [
+        { language: "en", subject: "Credits Deducted from Your Account", htmlContent: `<h2>Credits Deducted from Your Account</h2><p>Dear {{customerName}},</p><p>Credits have been deducted from your HP Chiptuningfiles account by our administrator.</p><h3>Details:</h3><ul><li><strong>Credits Deducted:</strong> {{creditAmount}}</li><li><strong>New Balance:</strong> {{newBalance}} credits</li><li><strong>Reason:</strong> {{reason}}</li></ul><p>If you have any questions about this adjustment, please contact our support team.</p><p>Best regards,<br>HP Chiptuningfiles Team</p>` },
+        { language: "de", subject: "Credits von Ihrem Konto abgezogen", htmlContent: `<h2>Credits von Ihrem Konto abgezogen</h2><p>Sehr geehrte/r {{customerName}},</p><p>Credits wurden von Ihrem HP Chiptuningfiles-Konto durch unseren Administrator abgezogen.</p><h3>Details:</h3><ul><li><strong>Abgezogene Credits:</strong> {{creditAmount}}</li><li><strong>Neuer Kontostand:</strong> {{newBalance}} Credits</li><li><strong>Grund:</strong> {{reason}}</li></ul><p>Bei Fragen zu dieser Anpassung kontaktieren Sie bitte unser Support-Team.</p><p>Mit freundlichen Grüßen,<br>HP Chiptuningfiles Team</p>` },
+        { language: "nl", subject: "Credits afgeschreven van je account", htmlContent: `<h2>Credits afgeschreven van je account</h2><p>Beste {{customerName}},</p><p>Credits zijn door onze beheerder van je HP Chiptuningfiles account afgeschreven.</p><h3>Details:</h3><ul><li><strong>Afgeschreven credits:</strong> {{creditAmount}}</li><li><strong>Nieuw saldo:</strong> {{newBalance}} credits</li><li><strong>Reden:</strong> {{reason}}</li></ul><p>Als je vragen hebt over deze aanpassing, neem dan contact op met ons support team.</p><p>Met vriendelijke groet,<br>HP Chiptuningfiles Team</p>` },
+        { language: "fr", subject: "Crédits déduits de votre compte", htmlContent: `<h2>Crédits déduits de votre compte</h2><p>Cher/Chère {{customerName}},</p><p>Des crédits ont été déduits de votre compte HP Chiptuningfiles par notre administrateur.</p><h3>Détails :</h3><ul><li><strong>Crédits déduits :</strong> {{creditAmount}}</li><li><strong>Nouveau solde :</strong> {{newBalance}} crédits</li><li><strong>Raison :</strong> {{reason}}</li></ul><p>Si vous avez des questions concernant cet ajustement, veuillez contacter notre équipe de support.</p><p>Cordialement,<br>L'équipe HP Chiptuningfiles</p>` },
+        { language: "tr", subject: "Hesabınızdan Kredi Düşüldü", htmlContent: `<h2>Hesabınızdan Kredi Düşüldü</h2><p>Sayın {{customerName}},</p><p>Yöneticimiz tarafından HP Chiptuningfiles hesabınızdan kredi düşüldü.</p><h3>Detaylar:</h3><ul><li><strong>Düşülen Kredi:</strong> {{creditAmount}}</li><li><strong>Yeni Bakiye:</strong> {{newBalance}} kredi</li><li><strong>Neden:</strong> {{reason}}</li></ul><p>Bu ayarlama hakkında sorularınız varsa, destek ekibimizle iletişime geçin.</p><p>Saygılarımızla,<br>HP Chiptuningfiles Ekibi</p>` },
+        { language: "hr", subject: "Krediti oduzeti s vašeg računa", htmlContent: `<h2>Krediti oduzeti s vašeg računa</h2><p>Poštovani {{customerName}},</p><p>Krediti su oduzeti s vašeg HP Chiptuningfiles računa od strane našeg administratora.</p><h3>Detalji:</h3><ul><li><strong>Oduzeti krediti:</strong> {{creditAmount}}</li><li><strong>Novi saldo:</strong> {{newBalance}} kredita</li><li><strong>Razlog:</strong> {{reason}}</li></ul><p>Ako imate pitanja o ovoj prilagodbi, kontaktirajte naš tim za podršku.</p><p>Srdačan pozdrav,<br>HP Chiptuningfiles Tim</p>` },
+        { language: "sr", subject: "Кредити одузети са вашег рачуна", htmlContent: `<h2>Кредити одузети са вашег рачуна</h2><p>Поштовани {{customerName}},</p><p>Кредити су одузети са вашег HP Chiptuningfiles рачуна од стране нашег администратора.</p><h3>Детаљи:</h3><ul><li><strong>Одузети кредити:</strong> {{creditAmount}}</li><li><strong>Нови салдо:</strong> {{newBalance}} кредита</li><li><strong>Разлог:</strong> {{reason}}</li></ul><p>Ако имате питања о овој прилагодби, контактирајте наш тим за подршку.</p><p>Срдачан поздрав,<br>HP Chiptuningfiles Тим</p>` },
+      ];
+
+      // Credits Deducted - Admin template
+      const creditsDeductedAdminTranslations = [
+        { language: "en", subject: "Credits Deducted from Customer Account - {{customerName}}", htmlContent: `<h2>Credits Deducted from Customer Account</h2><p>An administrator has deducted credits from a customer account.</p><h3>Customer Details:</h3><ul><li><strong>Customer:</strong> {{customerName}}</li><li><strong>Email:</strong> {{customerEmail}}</li></ul><h3>Credit Details:</h3><ul><li><strong>Credits Deducted:</strong> {{creditAmount}}</li><li><strong>New Balance:</strong> {{newBalance}} credits</li><li><strong>Reason:</strong> {{reason}}</li><li><strong>Admin:</strong> {{adminName}}</li></ul>` },
+        { language: "de", subject: "Credits vom Kundenkonto abgezogen - {{customerName}}", htmlContent: `<h2>Credits vom Kundenkonto abgezogen</h2><p>Ein Administrator hat Credits von einem Kundenkonto abgezogen.</p><h3>Kundendetails:</h3><ul><li><strong>Kunde:</strong> {{customerName}}</li><li><strong>E-Mail:</strong> {{customerEmail}}</li></ul><h3>Credit-Details:</h3><ul><li><strong>Abgezogene Credits:</strong> {{creditAmount}}</li><li><strong>Neuer Kontostand:</strong> {{newBalance}} Credits</li><li><strong>Grund:</strong> {{reason}}</li><li><strong>Administrator:</strong> {{adminName}}</li></ul>` },
+        { language: "nl", subject: "Credits afgeschreven van klantaccount - {{customerName}}", htmlContent: `<h2>Credits afgeschreven van klantaccount</h2><p>Een beheerder heeft credits afgeschreven van een klantaccount.</p><h3>Klantgegevens:</h3><ul><li><strong>Klant:</strong> {{customerName}}</li><li><strong>E-mail:</strong> {{customerEmail}}</li></ul><h3>Credit details:</h3><ul><li><strong>Afgeschreven credits:</strong> {{creditAmount}}</li><li><strong>Nieuw saldo:</strong> {{newBalance}} credits</li><li><strong>Reden:</strong> {{reason}}</li><li><strong>Beheerder:</strong> {{adminName}}</li></ul>` },
+        { language: "fr", subject: "Crédits déduits du compte client - {{customerName}}", htmlContent: `<h2>Crédits déduits du compte client</h2><p>Un administrateur a déduit des crédits d'un compte client.</p><h3>Détails du client :</h3><ul><li><strong>Client :</strong> {{customerName}}</li><li><strong>E-mail :</strong> {{customerEmail}}</li></ul><h3>Détails des crédits :</h3><ul><li><strong>Crédits déduits :</strong> {{creditAmount}}</li><li><strong>Nouveau solde :</strong> {{newBalance}} crédits</li><li><strong>Raison :</strong> {{reason}}</li><li><strong>Administrateur :</strong> {{adminName}}</li></ul>` },
+        { language: "tr", subject: "Müşteri Hesabından Kredi Düşüldü - {{customerName}}", htmlContent: `<h2>Müşteri Hesabından Kredi Düşüldü</h2><p>Bir yönetici müşteri hesabından kredi düştü.</p><h3>Müşteri Detayları:</h3><ul><li><strong>Müşteri:</strong> {{customerName}}</li><li><strong>E-posta:</strong> {{customerEmail}}</li></ul><h3>Kredi Detayları:</h3><ul><li><strong>Düşülen Krediler:</strong> {{creditAmount}}</li><li><strong>Yeni Bakiye:</strong> {{newBalance}} kredi</li><li><strong>Neden:</strong> {{reason}}</li><li><strong>Yönetici:</strong> {{adminName}}</li></ul>` },
+        { language: "hr", subject: "Krediti oduzeti s računa kupca - {{customerName}}", htmlContent: `<h2>Krediti oduzeti s računa kupca</h2><p>Administrator je oduzeo kredite s računa kupca.</p><h3>Podaci o kupcu:</h3><ul><li><strong>Kupac:</strong> {{customerName}}</li><li><strong>E-mail:</strong> {{customerEmail}}</li></ul><h3>Detalji kredita:</h3><ul><li><strong>Oduzeti krediti:</strong> {{creditAmount}}</li><li><strong>Novi saldo:</strong> {{newBalance}} kredita</li><li><strong>Razlog:</strong> {{reason}}</li><li><strong>Administrator:</strong> {{adminName}}</li></ul>` },
+        { language: "sr", subject: "Кредити одузети са рачуна купца - {{customerName}}", htmlContent: `<h2>Кредити одузети са рачуна купца</h2><p>Администратор је одузео кредите са рачуна купца.</p><h3>Подаци о купцу:</h3><ul><li><strong>Купац:</strong> {{customerName}}</li><li><strong>Е-маил:</strong> {{customerEmail}}</li></ul><h3>Детаљи кредита:</h3><ul><li><strong>Одузети кредити:</strong> {{creditAmount}}</li><li><strong>Нови салдо:</strong> {{newBalance}} кредита</li><li><strong>Разлог:</strong> {{reason}}</li><li><strong>Администратор:</strong> {{adminName}}</li></ul>` },
+      ];
+
+      // Create or update credits_added template
+      try {
+        const existing = await storage.getEmailTemplateByType("credits_added");
+        if (existing) {
+          await storage.updateEmailTemplate(existing.id, {}, creditsAddedCustomerTranslations);
+          results.translationsAdded += creditsAddedCustomerTranslations.length;
+          results.skipped++;
+        } else {
+          await storage.createEmailTemplate({
+            emailType: "credits_added" as any,
+            name: "Credits Added by Admin",
+            description: "Email sent to customer when admin adds credits",
+            variables: ["customerName", "creditAmount", "newBalance", "reason"],
+            defaultLanguage: "en",
+            isActive: true,
+          }, creditsAddedCustomerTranslations);
+          results.created++;
+        }
+      } catch (err: any) {
+        results.errors.push(`credits_added: ${err.message}`);
+      }
+
+      // Create or update credits_added_admin template
+      try {
+        const existing = await storage.getEmailTemplateByType("credits_added_admin");
+        if (existing) {
+          await storage.updateEmailTemplate(existing.id, {}, creditsAddedAdminTranslations);
+          results.translationsAdded += creditsAddedAdminTranslations.length;
+          results.skipped++;
+        } else {
+          await storage.createEmailTemplate({
+            emailType: "credits_added_admin" as any,
+            name: "Credits Added - Admin Notification",
+            description: "Email sent to admin when credits are added to customer",
+            variables: ["customerName", "customerEmail", "creditAmount", "newBalance", "reason", "adminName"],
+            defaultLanguage: "en",
+            isActive: true,
+          }, creditsAddedAdminTranslations);
+          results.created++;
+        }
+      } catch (err: any) {
+        results.errors.push(`credits_added_admin: ${err.message}`);
+      }
+
+      // Create or update credits_deducted template
+      try {
+        const existing = await storage.getEmailTemplateByType("credits_deducted");
+        if (existing) {
+          await storage.updateEmailTemplate(existing.id, {}, creditsDeductedCustomerTranslations);
+          results.translationsAdded += creditsDeductedCustomerTranslations.length;
+          results.skipped++;
+        } else {
+          await storage.createEmailTemplate({
+            emailType: "credits_deducted" as any,
+            name: "Credits Deducted by Admin",
+            description: "Email sent to customer when admin removes credits",
+            variables: ["customerName", "creditAmount", "newBalance", "reason"],
+            defaultLanguage: "en",
+            isActive: true,
+          }, creditsDeductedCustomerTranslations);
+          results.created++;
+        }
+      } catch (err: any) {
+        results.errors.push(`credits_deducted: ${err.message}`);
+      }
+
+      // Create or update credits_deducted_admin template
+      try {
+        const existing = await storage.getEmailTemplateByType("credits_deducted_admin");
+        if (existing) {
+          await storage.updateEmailTemplate(existing.id, {}, creditsDeductedAdminTranslations);
+          results.translationsAdded += creditsDeductedAdminTranslations.length;
+          results.skipped++;
+        } else {
+          await storage.createEmailTemplate({
+            emailType: "credits_deducted_admin" as any,
+            name: "Credits Deducted - Admin Notification",
+            description: "Email sent to admin when credits are deducted from customer",
+            variables: ["customerName", "customerEmail", "creditAmount", "newBalance", "reason", "adminName"],
+            defaultLanguage: "en",
+            isActive: true,
+          }, creditsDeductedAdminTranslations);
+          results.created++;
+        }
+      } catch (err: any) {
+        results.errors.push(`credits_deducted_admin: ${err.message}`);
+      }
+
+      res.json({
+        message: `Credit email templates seeded: ${results.created} created, ${results.skipped} already exist, ${results.translationsAdded} translations added`,
+        ...results,
+      });
+    } catch (error: any) {
+      console.error("Error seeding credit email templates:", error);
       res.status(500).json({ message: error.message });
     }
   });
