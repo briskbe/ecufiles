@@ -915,28 +915,66 @@ export default function NewFile() {
                 ) : (
                   <>
                     {/* Vehicle Type Selection */}
-                    <div className="space-y-2 mb-4">
-                      <Label>{t("vehicleType")} <span className="text-red-500">*</span></Label>
-                      <div className="flex flex-wrap gap-2">
+                    <div className="space-y-3 mb-6">
+                      <Label className="text-base font-medium">{t("vehicleType")} <span className="text-red-500">*</span></Label>
+                      <div className="grid grid-cols-3 gap-3">
                         {[
-                          { value: "car", label: t("car"), icon: "🚗" },
-                          { value: "truck", label: t("truck"), icon: "🚛" },
-                          { value: "agriculture", label: t("agriculture"), icon: "🚜" },
+                          { value: "car", label: t("car"), icon: (
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-10 h-10">
+                              <path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" />
+                              <circle cx="7" cy="17" r="2" />
+                              <circle cx="17" cy="17" r="2" />
+                            </svg>
+                          )},
+                          { value: "truck", label: t("truck"), icon: (
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-10 h-10">
+                              <path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z" />
+                              <circle cx="5.5" cy="18.5" r="2.5" />
+                              <circle cx="18.5" cy="18.5" r="2.5" />
+                            </svg>
+                          )},
+                          { value: "agriculture", label: t("agriculture"), icon: (
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="w-10 h-10">
+                              <circle cx="7" cy="15" r="4" />
+                              <circle cx="18" cy="17" r="2" />
+                              <path d="M3 15h4M11 15h2M20 17h1M6 6h8l4 9M7 11V6" />
+                            </svg>
+                          )},
                         ].map((type) => (
-                          <Button
+                          <button
                             key={type.value}
                             type="button"
-                            variant={vehicleType === type.value ? "default" : "outline"}
-                            className={cn(
-                              "flex items-center gap-2 px-4 py-2",
-                              vehicleType === type.value && "bg-primary text-primary-foreground"
-                            )}
                             onClick={() => setVehicleType(type.value)}
                             data-testid={`button-vehicle-type-${type.value}`}
+                            className={cn(
+                              "group relative flex flex-col items-center justify-center gap-2 p-4 rounded-xl transition-all duration-300 cursor-pointer",
+                              "border backdrop-blur-sm",
+                              vehicleType === type.value
+                                ? "bg-gradient-to-br from-primary/20 to-primary/5 border-primary/50 shadow-lg shadow-primary/20"
+                                : "bg-white/5 border-white/10 hover:bg-white/10 hover:border-white/20"
+                            )}
                           >
-                            <span className="text-lg">{type.icon}</span>
-                            <span>{type.label}</span>
-                          </Button>
+                            {vehicleType === type.value && (
+                              <div className="absolute inset-0 rounded-xl bg-gradient-to-br from-primary/30 via-transparent to-transparent opacity-50 animate-pulse" />
+                            )}
+                            <div className={cn(
+                              "relative transition-all duration-300",
+                              vehicleType === type.value 
+                                ? "text-primary scale-110 drop-shadow-[0_0_8px_rgba(212,175,55,0.5)]" 
+                                : "text-muted-foreground group-hover:text-foreground group-hover:scale-105"
+                            )}>
+                              {type.icon}
+                            </div>
+                            <span className={cn(
+                              "text-sm font-medium transition-colors duration-300 relative",
+                              vehicleType === type.value ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                            )}>
+                              {type.label}
+                            </span>
+                            {vehicleType === type.value && (
+                              <div className="absolute -bottom-px left-1/2 -translate-x-1/2 w-12 h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent" />
+                            )}
+                          </button>
                         ))}
                       </div>
                     </div>
