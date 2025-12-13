@@ -73,9 +73,7 @@ function FloatingCartBar({
   const itemCount = (selectedTuningGroup ? 1 : 0) + selectedOptions.length + (selectedCreditBundle ? 1 : 0);
   
   return (
-    <motion.div
-      initial={{ y: 100 }}
-      animate={{ y: 0 }}
+    <div
       className="fixed bottom-0 left-0 right-0 z-50 lg:hidden"
     >
       <div className="bg-black/95 backdrop-blur-xl border-t border-white/10 shadow-2xl shadow-black/50">
@@ -186,7 +184,7 @@ function FloatingCartBar({
         </div>
       </div>
       <div className="h-[env(safe-area-inset-bottom)]" />
-    </motion.div>
+    </div>
   );
 }
 
