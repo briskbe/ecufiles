@@ -109,6 +109,11 @@ export default function OrderDetail() {
   const [attachments, setAttachments] = useState<File[]>([]);
   const [linkedTicket, setLinkedTicket] = useState<LinkedTicket | null>(null);
 
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleOrderDetail");
+  }, [t]);
+
   const fetchLinkedTicket = useCallback(async () => {
     try {
       const res = await fetch(`/api/files/${id}/ticket`, { credentials: "include" });

@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -66,6 +66,11 @@ export default function Profile() {
   const { user, refreshUser } = useAuth();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleProfile");
+  }, [t]);
 
   const [formData, setFormData] = useState({
     firstName: user?.firstName || "",

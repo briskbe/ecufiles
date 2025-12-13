@@ -44,6 +44,10 @@ export default function AdminBilling() {
   });
 
   useEffect(() => {
+    document.title = t("pageTitleAdminBilling");
+  }, [t]);
+
+  useEffect(() => {
     if (settings) {
       setFormData({
         companyName: settings.companyName || "",

@@ -265,6 +265,10 @@ export default function AdminSubscriptions() {
     sortOrder: 0,
   });
 
+  useEffect(() => {
+    document.title = t("pageTitleAdminSubscriptions");
+  }, [t]);
+
   const { data: packages = [], isLoading } = useQuery<SubscriptionPackage[]>({
     queryKey: ["/api/admin/subscription-packages"],
     queryFn: async () => {

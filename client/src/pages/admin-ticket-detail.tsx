@@ -108,6 +108,10 @@ export default function AdminTicketDetail() {
   const [editingMessageId, setEditingMessageId] = useState<number | null>(null);
   const [editingMessageContent, setEditingMessageContent] = useState("");
 
+  useEffect(() => {
+    document.title = t("pageTitleAdminTicketDetail");
+  }, [t]);
+
   const { data: ticket, isLoading } = useQuery<TicketFull>({
     queryKey: [`/api/tickets/${id}/full`],
     queryFn: async () => {

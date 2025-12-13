@@ -67,6 +67,11 @@ export default function Dashboard() {
   const { t } = useI18n();
   const { resolveStage } = useTuningGroupResolver();
   const [recentFiles, setRecentFiles] = useState<FileOrder[]>([]);
+
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleDashboard");
+  }, [t]);
   const [systemUpdates, setSystemUpdates] = useState<SystemUpdate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedUpdate, setSelectedUpdate] = useState<SystemUpdate | null>(null);

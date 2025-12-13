@@ -28,6 +28,11 @@ export default function ResetPasswordPage() {
   const isPasswordValid = hasNumber && hasSpecialChar && hasUppercase;
   const isFormValid = isPasswordValid && passwordsMatch;
 
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleResetPassword");
+  }, [t]);
+
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     const tokenParam = urlParams.get("token");

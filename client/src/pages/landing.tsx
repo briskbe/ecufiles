@@ -67,6 +67,11 @@ interface DynoEngine {
 export default function LandingPage() {
   const { t, language } = useI18n();
   const [, setLocation] = useLocation();
+
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleHome");
+  }, [t]);
   
   const [vehicleType, setVehicleType] = useState("car");
   const [vehicleMake, setVehicleMake] = useState("");

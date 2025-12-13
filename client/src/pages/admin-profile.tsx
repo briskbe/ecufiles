@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,10 @@ export default function AdminProfile() {
     newPassword: "",
     confirmPassword: "",
   });
+
+  useEffect(() => {
+    document.title = t("pageTitleAdminProfile");
+  }, [t]);
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: any) => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -14,6 +14,10 @@ import LandingLayout from "@/components/layout/LandingLayout";
 export default function SubscriptionsLanding() {
   const { t, language } = useI18n();
   const [selectedCommitments, setSelectedCommitments] = useState<Record<number, number>>({});
+
+  useEffect(() => {
+    document.title = t("pageTitleSubscriptionsLanding");
+  }, [t]);
 
   const { data: packages = [], isLoading } = useQuery<SubscriptionPackage[]>({
     queryKey: ["/api/subscription-packages"],

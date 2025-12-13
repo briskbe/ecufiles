@@ -20,6 +20,11 @@ export default function BuyCredits() {
   const { user, refreshUser } = useAuth();
   const { t } = useI18n();
   const queryClient = useQueryClient();
+
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleCredits");
+  }, [t]);
   
   // Real-time updates for credit events - query invalidation is automatic via the hook
   useRealtimeUpdates(undefined, ["credits_added", "credits_deducted"]);

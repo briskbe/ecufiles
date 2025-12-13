@@ -146,6 +146,11 @@ export default function NewFile() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const additionalFilesInputRef = useRef<HTMLInputElement>(null);
 
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleNewFile");
+  }, [t]);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [selectedFile, setSelectedFile] = useState<File | null>(null);

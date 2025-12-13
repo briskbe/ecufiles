@@ -42,6 +42,10 @@ export default function AdminOpeningHours() {
   const [isSaving, setIsSaving] = useState<number | null>(null);
 
   useEffect(() => {
+    document.title = t("pageTitleAdminOpeningHours");
+  }, [t]);
+
+  useEffect(() => {
     const fetchHours = async () => {
       try {
         const res = await fetch("/api/admin/opening-hours", { credentials: "include" });

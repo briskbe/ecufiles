@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -36,6 +36,11 @@ const categoryLabels: Record<string, string> = {
 export default function Tickets() {
   const { user } = useAuth();
   const { t } = useI18n();
+
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleTickets");
+  }, [t]);
 
   // Real-time updates for ticket events - query invalidation is automatic via the hook
   // Just play notification chime on events, data refresh is handled by the hook

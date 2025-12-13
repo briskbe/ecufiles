@@ -128,6 +128,10 @@ export default function AdminOrders() {
   };
 
   useEffect(() => {
+    document.title = t("pageTitleAdminOrders");
+  }, [t]);
+
+  useEffect(() => {
     fetchOrders();
   }, []);
 

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -48,6 +48,10 @@ export default function AdminMemos() {
   const [title, setTitle] = useState("");
   const [content, setContent] = useState("");
   const [priority, setPriority] = useState<"high" | "normal" | "low">("normal");
+
+  useEffect(() => {
+    document.title = t("pageTitleAdminMemos");
+  }, [t]);
 
   const { data: memos = [], isLoading } = useQuery<Memo[]>({
     queryKey: ["/api/admin/memos"],

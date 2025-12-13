@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -145,6 +145,10 @@ export default function AdminTuningGroups() {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
+
+  useEffect(() => {
+    document.title = t("pageTitleAdminTuningGroups");
+  }, [t]);
 
   const { data: groups = [], isLoading } = useQuery<TuningGroup[]>({
     queryKey: ["/api/admin/tuning-groups"],

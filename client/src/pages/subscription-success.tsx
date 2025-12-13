@@ -18,6 +18,10 @@ export default function SubscriptionSuccess() {
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("checking");
+
+  useEffect(() => {
+    document.title = t("pageTitleSubscriptionSuccess");
+  }, [t]);
   const [isRetrying, setIsRetrying] = useState(false);
   const [retryError, setRetryError] = useState("");
 

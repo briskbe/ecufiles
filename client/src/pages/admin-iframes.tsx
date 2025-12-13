@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import DashboardLayout from "@/components/layout/DashboardLayout";
@@ -49,6 +49,10 @@ export default function AdminIframes() {
   const { t } = useI18n();
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
+
+  useEffect(() => {
+    document.title = t("pageTitleAdminIframes");
+  }, [t]);
 
   const { data: iframes = [], isLoading } = useQuery<IframeSubscription[]>({
     queryKey: ["/api/admin/iframes"],

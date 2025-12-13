@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -37,6 +37,11 @@ export default function Subscriptions() {
   const { t, language } = useI18n();
   const { toast } = useToast();
   const { user } = useAuth();
+
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleSubscriptions");
+  }, [t]);
 
   const isBelgian = user?.country?.toLowerCase() === "belgium" || user?.country?.toLowerCase() === "be";
   const hasVatNumber = !!user?.vatNumber && user.vatNumber.length > 0;

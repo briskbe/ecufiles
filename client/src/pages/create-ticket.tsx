@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useLocation } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -101,6 +101,11 @@ export default function CreateTicket() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleCreateTicket");
+  }, [t]);
 
   const [ticketType, setTicketType] = useState<"fileservice" | "general">("general");
   const [selectedFileOrder, setSelectedFileOrder] = useState<string>("");

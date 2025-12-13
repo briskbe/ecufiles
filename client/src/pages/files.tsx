@@ -12,6 +12,7 @@ import { getCarLogoUrl } from "@/lib/car-logos";
 import { formatDate } from "@/lib/date-utils";
 import confetti from "canvas-confetti";
 import { useFileOrderUpdates } from "@/hooks/useFileOrderUpdates";
+import { useI18n } from "@/lib/i18n";
 
 interface FileOrder {
   id: number;
@@ -36,12 +37,18 @@ interface TuningOption {
 
 export default function FileHistory() {
   const { resolveStage } = useTuningGroupResolver();
+  const { t } = useI18n();
   const [location, setLocation] = useLocation();
   const [files, setFiles] = useState<FileOrder[]>([]);
   const [tuningOptions, setTuningOptions] = useState<TuningOption[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [showPaymentSuccess, setShowPaymentSuccess] = useState(false);
+
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleOrders");
+  }, [t]);
 
   useEffect(() => {
     const fetchTuningOptions = async () => {

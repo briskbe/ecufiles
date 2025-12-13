@@ -112,6 +112,10 @@ export default function AdminOrderDetail() {
   const dynographFileRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
+    document.title = t("pageTitleAdminOrderDetail");
+  }, [t]);
+
+  useEffect(() => {
     const fetchData = async () => {
       try {
         const [orderRes, optionsRes, packagesRes] = await Promise.all([

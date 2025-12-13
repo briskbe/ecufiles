@@ -128,6 +128,10 @@ export default function AdminCompanies() {
   ];
 
   useEffect(() => {
+    document.title = t("pageTitleAdminCompanies");
+  }, [t]);
+
+  useEffect(() => {
     const fetchCompanies = async () => {
       try {
         const res = await fetch("/api/admin/companies", { credentials: "include" });

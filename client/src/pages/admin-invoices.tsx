@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import JSZip from "jszip";
 import { format } from "date-fns";
@@ -57,6 +57,10 @@ export default function AdminInvoices() {
   const [dateFilter, setDateFilter] = useState<string>("all");
   const [countryFilter, setCountryFilter] = useState<string>("all");
   const [statsDateRange, setStatsDateRange] = useState<DateRange | undefined>(undefined);
+
+  useEffect(() => {
+    document.title = t("pageTitleAdminInvoices");
+  }, [t]);
 
   const { data: invoices = [], isLoading } = useQuery<Invoice[]>({
     queryKey: ["/api/admin/invoices"],

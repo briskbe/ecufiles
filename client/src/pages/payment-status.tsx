@@ -27,6 +27,10 @@ export default function PaymentStatus() {
   const { refreshUser } = useAuth();
   const { t } = useI18n();
   const [paymentState, setPaymentState] = useState<PaymentState>("loading");
+
+  useEffect(() => {
+    document.title = t("pageTitlePaymentStatus");
+  }, [t]);
   const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null);
   const [isRetrying, setIsRetrying] = useState(false);
   const [retryError, setRetryError] = useState("");

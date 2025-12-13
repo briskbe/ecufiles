@@ -94,6 +94,10 @@ export default function AdminDashboard() {
   const { t } = useI18n();
   const { resolveStage } = useTuningGroupResolver();
   const [companies, setCompanies] = useState<Company[]>([]);
+
+  useEffect(() => {
+    document.title = t("pageTitleAdminDashboard");
+  }, [t]);
   const [orders, setOrders] = useState<FileOrder[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);

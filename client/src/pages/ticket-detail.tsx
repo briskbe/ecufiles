@@ -88,6 +88,11 @@ export default function TicketDetail() {
   const [attachments, setAttachments] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Set SEO page title
+  useEffect(() => {
+    document.title = t("pageTitleTicketDetail");
+  }, [t]);
+
   const { data: ticket, isLoading } = useQuery<TicketFull>({
     queryKey: [`/api/tickets/${id}/full`],
     queryFn: async () => {

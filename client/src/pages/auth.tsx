@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -221,6 +221,11 @@ export default function AuthPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [isRegister, setIsRegister] = useState(false);
   const [error, setError] = useState("");
+
+  // Set SEO page title based on login/register mode
+  useEffect(() => {
+    document.title = isRegister ? t("pageTitleRegister") : t("pageTitleLogin");
+  }, [t, isRegister]);
 
   // Login fields
   const [email, setEmail] = useState("");

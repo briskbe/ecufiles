@@ -336,6 +336,10 @@ export default function AdminCompanyDetail() {
   const [isEvcLoading, setIsEvcLoading] = useState(false);
 
   useEffect(() => {
+    document.title = t("pageTitleAdminCompanyDetail");
+  }, [t]);
+
+  useEffect(() => {
     const fetchData = async () => {
       try {
         const [companyRes, transactionsRes, ordersRes, ticketsRes, invoicesRes] = await Promise.all([

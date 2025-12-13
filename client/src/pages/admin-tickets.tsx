@@ -67,6 +67,10 @@ export default function AdminTickets() {
   const [isUpdating, setIsUpdating] = useState(false);
 
   useEffect(() => {
+    document.title = t("pageTitleAdminTickets");
+  }, [t]);
+
+  useEffect(() => {
     fetchTickets();
   }, []);
 

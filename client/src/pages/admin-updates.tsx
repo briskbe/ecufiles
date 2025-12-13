@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -54,6 +54,10 @@ export default function AdminUpdates() {
   const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+
+  useEffect(() => {
+    document.title = t("pageTitleAdminUpdates");
+  }, [t]);
 
   const { data: updates = [], isLoading } = useQuery<SystemUpdate[]>({
     queryKey: ["/api/admin/system-updates"],

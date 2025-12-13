@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -31,6 +31,10 @@ interface SentMailWithDetails extends SentMail {
 export default function AdminSentMails() {
   const { t } = useI18n();
   const [previewMail, setPreviewMail] = useState<SentMailWithDetails | null>(null);
+
+  useEffect(() => {
+    document.title = t("pageTitleAdminSentMails");
+  }, [t]);
 
   const { data: sentMails = [], isLoading } = useQuery<SentMailWithDetails[]>({
     queryKey: ["/api/admin/sent-mails"],

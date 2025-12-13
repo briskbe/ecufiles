@@ -196,6 +196,10 @@ export default function AdminTuningOptions() {
   };
 
   useEffect(() => {
+    document.title = t("pageTitleAdminTuningOptions");
+  }, [t]);
+
+  useEffect(() => {
     if (credits && creditPackages.length > 0) {
       const numCredits = parseFloat(credits);
       if (!isNaN(numCredits) && numCredits > 0) {

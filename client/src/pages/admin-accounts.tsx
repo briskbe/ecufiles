@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -89,6 +89,10 @@ export default function AdminAccounts() {
     name: "",
     preferredLanguage: "en",
   });
+
+  useEffect(() => {
+    document.title = t("pageTitleAdminAccounts");
+  }, [t]);
 
   const { data: admins, isLoading } = useQuery<AdminAccount[]>({
     queryKey: ["/api/admin/admin-accounts"],

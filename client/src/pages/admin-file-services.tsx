@@ -102,6 +102,10 @@ export default function AdminFileServices() {
   ];
 
   useEffect(() => {
+    document.title = t("pageTitleAdminFileServices");
+  }, [t]);
+
+  useEffect(() => {
     const fetchOrders = async () => {
       try {
         const res = await fetch("/api/admin/orders", { credentials: "include" });

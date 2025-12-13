@@ -1,4 +1,4 @@
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -172,6 +172,10 @@ export default function AdminEmailTemplates() {
   const [translations, setTranslations] = useState<Record<string, TranslationData>>({
     en: { subject: "", htmlContent: "" },
   });
+
+  useEffect(() => {
+    document.title = t("pageTitleAdminEmailTemplates");
+  }, [t]);
 
   const { data: templates = [], isLoading } = useQuery<EmailTemplateWithTranslations[]>({
     queryKey: ["/api/admin/email-templates"],
