@@ -250,7 +250,7 @@ export default function PricingPage() {
   
   usePageMeta({ titleKey: "pageTitlePricing", indexable: true });
   
-  const urlParams = new URLSearchParams(location.split("?")[1] || "");
+  const urlParams = new URLSearchParams(window.location.search);
   const initialStep = parseInt(urlParams.get("step") || "1");
   const returnCompanyId = urlParams.get("companyId");
   
