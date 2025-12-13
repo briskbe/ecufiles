@@ -276,6 +276,8 @@ export default function PricingPage() {
   const [houseNumber, setHouseNumber] = useState("");
   const [postalCode, setPostalCode] = useState("");
   const [city, setCity] = useState("");
+  const [phone, setPhone] = useState("");
+  const [evcCustomerNumber, setEvcCustomerNumber] = useState("");
   const [newsletter, setNewsletter] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   
@@ -437,6 +439,8 @@ export default function PricingPage() {
           houseNumber,
           postalCode,
           city,
+          phone: phone || undefined,
+          evcCustomerNumber: evcCustomerNumber || undefined,
         };
       }
       
@@ -1174,6 +1178,32 @@ export default function PricingPage() {
                             onChange={(e) => setCity(e.target.value)}
                             className="bg-muted/50"
                             data-testid="input-city"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="phone">Phone</Label>
+                          <Input
+                            id="phone"
+                            type="tel"
+                            placeholder="+32 123 456 789"
+                            value={phone}
+                            onChange={(e) => setPhone(e.target.value)}
+                            className="bg-muted/50"
+                            data-testid="input-phone"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="evcCustomerNumber">EVC Customer Number</Label>
+                          <Input
+                            id="evcCustomerNumber"
+                            placeholder="Optional"
+                            value={evcCustomerNumber}
+                            onChange={(e) => setEvcCustomerNumber(e.target.value)}
+                            className="bg-muted/50"
+                            data-testid="input-evc-customer-number"
                           />
                         </div>
                       </div>
