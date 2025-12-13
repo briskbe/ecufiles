@@ -459,16 +459,19 @@ export default function VehicleDetailsPage() {
       <main className="relative z-10">
         {/* Compact Branded Hero with Dynamic Car Background */}
         <section className="relative overflow-hidden">
-          {/* Dynamic Car Image Background */}
+          {/* Dynamic Background with Brand Logo */}
           <div className="absolute inset-0">
-            {selectedGeneration?.logo?.big ? (
-              <img 
-                src={selectedGeneration.logo.big} 
-                alt={`${make} ${model} ${generation}`}
-                className="w-full h-full object-cover object-center"
-              />
-            ) : (
-              <div className="w-full h-full bg-gradient-to-br from-gray-900 via-gray-800 to-black" />
+            {/* Background gradient */}
+            <div className="w-full h-full bg-gradient-to-br from-gray-900 via-gray-800 to-black" />
+            {/* Brand logo as decorative background element */}
+            {selectedMake?.logo?.big && (
+              <div className="absolute right-0 top-1/2 -translate-y-1/2 w-80 h-80 lg:w-[500px] lg:h-[500px] opacity-[0.08]">
+                <img 
+                  src={selectedMake.logo.big} 
+                  alt=""
+                  className="w-full h-full object-contain"
+                />
+              </div>
             )}
             {/* Dark overlay for text readability */}
             <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-black/50" />
