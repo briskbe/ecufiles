@@ -336,7 +336,7 @@ export default function LandingPage() {
         </div>
 
         {/* Content */}
-        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-24 pb-8 sm:pb-24">
+        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-24 pb-8 sm:pb-24 lg:pb-36">
           <div className="max-w-2xl text-left">
             {/* Rating */}
             <div className="flex items-center gap-2 mb-6">
