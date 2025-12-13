@@ -174,11 +174,11 @@ function FloatingCartBar({
             ) : currentStep === 3 ? (
               <>
                 <CreditCard className="w-4 h-4" />
-                <span>{t("payNow")}</span>
+                <span>{t("wizardStepPay")}</span>
               </>
             ) : (
               <>
-                <span>{t("next")}</span>
+                <span>{t("nextStep")}</span>
                 <ChevronRight className="w-4 h-4" />
               </>
             )}
