@@ -489,7 +489,7 @@ export default function PricingPage() {
   };
 
   if (currentStep === 4) {
-    if (paymentStatus === "checking") {
+    if (paymentStatus === null || paymentStatus === "checking") {
       return (
         <LandingLayout>
           <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
@@ -545,40 +545,51 @@ export default function PricingPage() {
       );
     }
 
+    if (paymentStatus === "success") {
+      return (
+        <LandingLayout>
+          <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
+            <div className="bg-green-500/10 border border-green-500/20 rounded-full w-24 h-24 mx-auto flex items-center justify-center mb-8">
+              <CheckCircle2 className="w-12 h-12 text-green-500" />
+            </div>
+            
+            <h1 className="text-3xl font-bold mb-4">Thank you for your order!</h1>
+            <p className="text-muted-foreground mb-8">
+              Your payment was successful. You will receive a confirmation email shortly.
+            </p>
+            
+            <div className="bg-muted/30 rounded-lg p-6 mb-8">
+              <p className="text-sm text-muted-foreground mb-2">Your credits have been added to your account</p>
+              <p className="text-lg font-medium">You can now upload your ECU file to get started!</p>
+            </div>
+            
+            <Button
+              size="lg"
+              className="gap-2"
+              onClick={() => setLocation("/files/new")}
+              data-testid="button-upload-file"
+            >
+              <Upload className="w-5 h-5" />
+              Upload your file
+            </Button>
+            
+            <div className="mt-8">
+              <Link href="/dashboard">
+                <a className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  Or go to your dashboard
+                </a>
+              </Link>
+            </div>
+          </div>
+        </LandingLayout>
+      );
+    }
+
     return (
       <LandingLayout>
         <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
-          <div className="bg-green-500/10 border border-green-500/20 rounded-full w-24 h-24 mx-auto flex items-center justify-center mb-8">
-            <CheckCircle2 className="w-12 h-12 text-green-500" />
-          </div>
-          
-          <h1 className="text-3xl font-bold mb-4">Thank you for your order!</h1>
-          <p className="text-muted-foreground mb-8">
-            Your payment was successful. You will receive a confirmation email shortly.
-          </p>
-          
-          <div className="bg-muted/30 rounded-lg p-6 mb-8">
-            <p className="text-sm text-muted-foreground mb-2">Your credits have been added to your account</p>
-            <p className="text-lg font-medium">You can now upload your ECU file to get started!</p>
-          </div>
-          
-          <Button
-            size="lg"
-            className="gap-2"
-            onClick={() => setLocation("/files/new")}
-            data-testid="button-upload-file"
-          >
-            <Upload className="w-5 h-5" />
-            Upload your file
-          </Button>
-          
-          <div className="mt-8">
-            <Link href="/dashboard">
-              <a className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                Or go to your dashboard
-              </a>
-            </Link>
-          </div>
+          <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-8" />
+          <h1 className="text-2xl font-bold mb-4">Processing...</h1>
         </div>
       </LandingLayout>
     );
