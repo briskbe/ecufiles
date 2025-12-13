@@ -14,11 +14,15 @@ import confetti from "canvas-confetti";
 import type { CreditPackage, CompanySubscription, EvcCreditPackage } from "@shared/schema";
 import { gtmBeginCheckout, gtmAddToCart } from "@/lib/gtm";
 import { toast } from "sonner";
+import { useRealtimeUpdates } from "@/hooks/useFileOrderUpdates";
 
 export default function BuyCredits() {
   const { user, refreshUser } = useAuth();
   const { t } = useI18n();
   const queryClient = useQueryClient();
+  
+  // Real-time updates for credit events - query invalidation is automatic via the hook
+  useRealtimeUpdates(undefined, ["credits_added", "credits_deducted"]);
   
   const isBelgian = user?.country?.toLowerCase() === "belgium" || user?.country?.toLowerCase() === "be";
   const hasVatNumber = !!user?.vatNumber && user.vatNumber.length > 0;

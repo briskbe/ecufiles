@@ -1,6 +1,7 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
 import { useLocation } from "wouter";
 import { gtmLogin, gtmSignUp, gtmGenerateLead } from "@/lib/gtm";
+import { setCredentialRefreshCallback } from "@/hooks/useFileOrderUpdates";
 
 interface User {
   id: number;
@@ -58,7 +59,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const [, setLocation] = useLocation();
 
-  const refreshUser = async () => {
+  const refreshUser = useCallback(async () => {
     try {
       const res = await fetch("/api/auth/me", { credentials: "include" });
       if (res.ok) {
@@ -70,11 +71,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     } catch {
       setUser(null);
     }
-  };
+  }, []);
+
+  // Register the credit refresh callback for real-time credit updates
+  useEffect(() => {
+    if (user && !user.isAdmin) {
+      setCredentialRefreshCallback(refreshUser);
+      return () => {
+        setCredentialRefreshCallback(null);
+      };
+    }
+  }, [user, refreshUser]);
 
   useEffect(() => {
     refreshUser().finally(() => setIsLoading(false));
-  }, []);
+  }, [refreshUser]);
 
   const login = async (email: string, password: string, rememberMe: boolean = false) => {
     const res = await fetch("/api/auth/login", {

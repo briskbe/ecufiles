@@ -10,6 +10,7 @@ import { useI18n } from "@/lib/i18n";
 import { useQuery } from "@tanstack/react-query";
 import type { SupportTicket } from "@shared/schema";
 import { formatDistanceToNow } from "date-fns";
+import { useRealtimeUpdates, playNotificationChime } from "@/hooks/useFileOrderUpdates";
 
 const statusColors: Record<string, string> = {
   open: "bg-blue-500",
@@ -35,6 +36,10 @@ const categoryLabels: Record<string, string> = {
 export default function Tickets() {
   const { user } = useAuth();
   const { t } = useI18n();
+
+  // Real-time updates for ticket events - query invalidation is automatic via the hook
+  // Just play notification chime on events, data refresh is handled by the hook
+  useRealtimeUpdates(playNotificationChime, ["ticket_reply", "ticket_status_changed"]);
 
   const { data: tickets = [], isLoading } = useQuery<SupportTicket[]>({
     queryKey: ["/api/tickets"],

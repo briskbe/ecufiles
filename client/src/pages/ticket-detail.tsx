@@ -1,7 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useParams, Link } from "wouter";
-import { io } from "socket.io-client";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { useRealtimeUpdates, playNotificationChime, type CustomerEvent } from "@/hooks/useFileOrderUpdates";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -124,28 +124,14 @@ export default function TicketDetail() {
     },
   });
 
-  useEffect(() => {
-    if (!user || !id) return;
-
-    const socket = io("/customer", {
-      transports: ["websocket", "polling"],
-      withCredentials: true,
-    });
-    
-    socket.on("connect", () => {
-      socket.emit("auth", { companyId: user.id });
-    });
-    
-    socket.on("notification", (data: any) => {
-      if (data.type === "ticket_reply" && data.ticketId === parseInt(id)) {
-        queryClient.invalidateQueries({ queryKey: [`/api/tickets/${id}/full`] });
-      }
-    });
-
-    return () => {
-      socket.disconnect();
-    };
-  }, [user?.id, id, queryClient]);
+  // Real-time updates for ticket events - query invalidation is automatic via the hook
+  const handleTicketEvent = useCallback((event: CustomerEvent) => {
+    if (event.ticketId === parseInt(id)) {
+      playNotificationChime();
+    }
+  }, [id]);
+  
+  useRealtimeUpdates(handleTicketEvent, ["ticket_reply", "ticket_status_changed"]);
 
   const handleSendMessage = () => {
     if (!newMessage.trim()) return;

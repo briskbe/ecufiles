@@ -1,6 +1,7 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useParams, Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { useRealtimeUpdates, playNotificationChime, type CustomerEvent } from "@/hooks/useFileOrderUpdates";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
@@ -108,7 +109,7 @@ export default function OrderDetail() {
   const [attachments, setAttachments] = useState<File[]>([]);
   const [linkedTicket, setLinkedTicket] = useState<LinkedTicket | null>(null);
 
-  const fetchLinkedTicket = async () => {
+  const fetchLinkedTicket = useCallback(async () => {
     try {
       const res = await fetch(`/api/files/${id}/ticket`, { credentials: "include" });
       if (res.ok) {
@@ -118,7 +119,30 @@ export default function OrderDetail() {
     } catch (error) {
       console.error("Failed to fetch linked ticket:", error);
     }
-  };
+  }, [id]);
+
+  const fetchOrderData = useCallback(async () => {
+    try {
+      const orderRes = await fetch(`/api/files/${id}`, { credentials: "include" });
+      if (orderRes.ok) {
+        const orderData = await orderRes.json();
+        setOrder(orderData);
+      }
+      await fetchLinkedTicket();
+    } catch (error) {
+      console.error("Failed to fetch order:", error);
+    }
+  }, [id, fetchLinkedTicket]);
+
+  // Real-time updates for order events
+  const handleOrderEvent = useCallback((event: CustomerEvent) => {
+    if (event.orderId === parseInt(id)) {
+      playNotificationChime();
+      fetchOrderData();
+    }
+  }, [id, fetchOrderData]);
+  
+  useRealtimeUpdates(handleOrderEvent, ["order_completed", "order_status_updated"]);
 
   useEffect(() => {
     const fetchData = async () => {
@@ -158,7 +182,7 @@ export default function OrderDetail() {
     if (id) {
       fetchData();
     }
-  }, [id]);
+  }, [id, fetchLinkedTicket]);
 
   const getStatusBadge = (status: string) => {
     switch (status) {
