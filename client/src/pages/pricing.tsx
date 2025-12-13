@@ -20,7 +20,8 @@ import {
   ChevronsUpDown,
   Eye,
   EyeOff,
-  X
+  X,
+  Info
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -1147,6 +1148,15 @@ export default function PricingPage() {
                   </div>
                 </CardContent>
               </Card>
+
+              {(currentStep === 1 || currentStep === 2) && (
+                <div className="mt-4 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg flex items-start gap-2">
+                  <Info className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-muted-foreground">
+                    <span className="text-blue-500 font-medium">VAT Notice:</span> If you provide a valid VAT number during checkout, VAT will be deducted from your order (reverse charge).
+                  </p>
+                </div>
+              )}
 
               <div className="mt-6 p-4 bg-muted/30 rounded-lg">
                 <h4 className="font-medium mb-2 text-sm">Bundle & Save</h4>
