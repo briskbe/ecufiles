@@ -2623,23 +2623,29 @@ export default function PricingPage() {
                 </div>
                 
                 <div className="flex flex-wrap items-center gap-2 mb-4">
-                  <div className="h-7 px-2 bg-white rounded flex items-center justify-center">
-                    <img src="https://cdn.brandfetch.io/idxAg10C0L/theme/dark/symbol.svg" alt="Visa" className="h-4" />
-                  </div>
-                  <div className="h-7 px-2 bg-white rounded flex items-center justify-center">
-                    <img src="https://cdn.brandfetch.io/id3KsjoSXN/theme/dark/symbol.svg" alt="Mastercard" className="h-5" />
+                  <div className="h-7 px-2 bg-[#005498] rounded flex items-center justify-center">
+                    <span className="text-white text-[10px] font-bold">Bancontact</span>
                   </div>
                   <div className="h-7 px-2 bg-[#CC0066] rounded flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">iDEAL</span>
+                    <span className="text-white text-[10px] font-bold">iDEAL</span>
+                  </div>
+                  <div className="h-7 px-2 bg-[#1A1F71] rounded flex items-center justify-center">
+                    <span className="text-white text-[10px] font-bold">VISA</span>
+                  </div>
+                  <div className="h-7 px-2 bg-[#EB001B] rounded flex items-center justify-center">
+                    <span className="text-white text-[10px] font-bold">MC</span>
+                  </div>
+                  <div className="h-7 px-2 bg-[#FFB3C7] rounded flex items-center justify-center">
+                    <span className="text-[#0A0B09] text-[10px] font-bold">Klarna</span>
                   </div>
                   <div className="h-7 px-2 bg-[#003087] rounded flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">PayPal</span>
+                    <span className="text-white text-[10px] font-bold">PayPal</span>
                   </div>
                   <div className="h-7 px-2 bg-black rounded flex items-center justify-center border border-white/20">
-                    <span className="text-white text-xs font-bold"> Pay</span>
+                    <span className="text-white text-[10px] font-bold"> Pay</span>
                   </div>
-                  <div className="h-7 px-2 bg-[#5F6368] rounded flex items-center justify-center">
-                    <span className="text-white text-xs font-bold">G Pay</span>
+                  <div className="h-7 px-2 bg-white rounded flex items-center justify-center">
+                    <span className="text-black text-[10px] font-bold">G Pay</span>
                   </div>
                 </div>
 
