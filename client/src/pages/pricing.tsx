@@ -40,6 +40,7 @@ import { Badge } from "@/components/ui/badge";
 import { Flame, Clock, TrendingUp, Gift, Sparkles, Car, Settings, FileCheck, Rocket } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronUp, ChevronDown } from "lucide-react";
+import { Visa, Mastercard, Paypal, Klarna, Applepay, Googlepay } from "react-pay-icons";
 
 function FloatingCartBar({
   currentStep,
@@ -2622,30 +2623,34 @@ export default function PricingPage() {
                   <h4 className="font-semibold text-white">{t("securePayment")}</h4>
                 </div>
                 
-                <div className="flex flex-wrap items-center gap-2 mb-4">
-                  <div className="h-7 px-2 bg-[#005498] rounded flex items-center justify-center">
-                    <span className="text-white text-[10px] font-bold">Bancontact</span>
+                <div className="flex flex-wrap items-center gap-1.5 mb-4">
+                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center overflow-hidden">
+                    <div className="h-7 px-1 bg-[#005498] rounded flex items-center justify-center">
+                      <span className="text-white text-[8px] font-bold">Bancontact</span>
+                    </div>
                   </div>
-                  <div className="h-7 px-2 bg-[#CC0066] rounded flex items-center justify-center">
-                    <span className="text-white text-[10px] font-bold">iDEAL</span>
+                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center overflow-hidden">
+                    <div className="h-7 px-1 bg-[#CC0066] rounded flex items-center justify-center">
+                      <span className="text-white text-[9px] font-bold">iDEAL</span>
+                    </div>
                   </div>
-                  <div className="h-7 px-2 bg-[#1A1F71] rounded flex items-center justify-center">
-                    <span className="text-white text-[10px] font-bold">VISA</span>
+                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center p-1">
+                    <Visa style={{ width: '100%', height: '100%' }} />
                   </div>
-                  <div className="h-7 px-2 bg-[#EB001B] rounded flex items-center justify-center">
-                    <span className="text-white text-[10px] font-bold">MC</span>
+                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center p-1">
+                    <Mastercard style={{ width: '100%', height: '100%' }} />
                   </div>
-                  <div className="h-7 px-2 bg-[#FFB3C7] rounded flex items-center justify-center">
-                    <span className="text-[#0A0B09] text-[10px] font-bold">Klarna</span>
+                  <div className="h-8 w-12 bg-[#FFB3C7] rounded flex items-center justify-center p-1">
+                    <Klarna style={{ width: '100%', height: '100%' }} />
                   </div>
-                  <div className="h-7 px-2 bg-[#003087] rounded flex items-center justify-center">
-                    <span className="text-white text-[10px] font-bold">PayPal</span>
+                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center p-1">
+                    <Paypal style={{ width: '100%', height: '100%' }} />
                   </div>
-                  <div className="h-7 px-2 bg-black rounded flex items-center justify-center border border-white/20">
-                    <span className="text-white text-[10px] font-bold"> Pay</span>
+                  <div className="h-8 w-12 bg-black rounded flex items-center justify-center p-1 border border-white/20">
+                    <Applepay style={{ width: '100%', height: '100%' }} />
                   </div>
-                  <div className="h-7 px-2 bg-white rounded flex items-center justify-center">
-                    <span className="text-black text-[10px] font-bold">G Pay</span>
+                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center p-1">
+                    <Googlepay style={{ width: '100%', height: '100%' }} />
                   </div>
                 </div>
 
