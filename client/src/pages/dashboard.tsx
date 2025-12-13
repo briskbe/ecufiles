@@ -490,7 +490,7 @@ export default function Dashboard() {
                   <h4 className="font-medium">{update.title}</h4>
                   {update.imageUrl && (
                     <img 
-                      src={update.imageUrl} 
+                      src={encodeURI(update.imageUrl)} 
                       alt={update.title} 
                       className="w-full h-32 object-cover rounded-lg"
                       data-testid={`dashboard-update-image-${update.id}`}
@@ -544,7 +544,7 @@ export default function Dashboard() {
           {selectedUpdate ? (
             <div className="space-y-4">
               {selectedUpdate.imageUrl && (
-                <img src={selectedUpdate.imageUrl} alt={selectedUpdate.title} className="w-full rounded-lg" />
+                <img src={encodeURI(selectedUpdate.imageUrl)} alt={selectedUpdate.title} className="w-full rounded-lg" />
               )}
               <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{selectedUpdate.description}</p>
               {selectedUpdate.ctaLabel && selectedUpdate.ctaUrl && (
@@ -590,7 +590,7 @@ export default function Dashboard() {
             <div className="space-y-4">
               {selectedUpdate.imageUrl && (
                 <img 
-                  src={selectedUpdate.imageUrl} 
+                  src={encodeURI(selectedUpdate.imageUrl)} 
                   alt={selectedUpdate.title} 
                   className="w-full rounded-lg"
                 />
