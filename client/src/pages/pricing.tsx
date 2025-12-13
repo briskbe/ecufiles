@@ -1541,7 +1541,7 @@ export default function PricingPage() {
                   <Sparkles className="w-4 h-4 text-primary" />
                   <h4 className="font-semibold text-sm">Bundle & Save</h4>
                   <Badge variant="secondary" className="text-[10px] bg-green-500/20 text-green-500 border-green-500/30">
-                    Up to 20% OFF
+                    Up to 30% OFF
                   </Badge>
                 </div>
                 <p className="text-xs text-muted-foreground mb-3">
@@ -1576,7 +1576,7 @@ export default function PricingPage() {
             <div className="flex items-center justify-center gap-2 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
               <Clock className="w-4 h-4 text-amber-500" />
               <p className="text-sm text-amber-600 font-medium">
-                Limited time offer! Add credits now and save up to 20%
+                Limited time offer! Add credits now and save up to 30%
               </p>
             </div>
 
