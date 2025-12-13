@@ -1344,6 +1344,17 @@ export default function PricingPage() {
                         </div>
                       </div>
                     )}
+                    
+                    {/* Continue button in sidebar */}
+                    {selectedTuningGroup && currentStep < 3 && (
+                      <Button 
+                        onClick={() => setCurrentStep(currentStep + 1)}
+                        className="w-full mt-4 gap-2 bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold shadow-lg shadow-primary/30"
+                        data-testid="button-continue-sidebar"
+                      >
+                        Continue to {currentStep === 1 ? "Options" : "Checkout"} <ChevronRight className="w-4 h-4" />
+                      </Button>
+                    )}
                   </div>
                 </CardContent>
               </Card>
