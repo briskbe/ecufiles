@@ -76,7 +76,7 @@ function FloatingCartBar({
     <div
       className="fixed bottom-0 left-0 right-0 z-50 lg:hidden"
     >
-      <div className="bg-black/95 backdrop-blur-xl border-t border-white/10 shadow-2xl shadow-black/50">
+      <div className="bg-black/95 backdrop-blur-xl border-t border-white/10 shadow-2xl shadow-black/50" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
         {isExpanded && selectedTuningGroup && (
           <div className="border-b border-white/10">
             <div className="p-4 space-y-3 max-h-[40vh] overflow-y-auto">
@@ -177,7 +177,6 @@ function FloatingCartBar({
           </Button>
         </div>
       </div>
-      <div className="h-[env(safe-area-inset-bottom)]" />
     </div>
   );
 }
