@@ -12,7 +12,7 @@ export const LANGUAGES: { code: Language; name: string; flag: string }[] = [
   { code: "sr", name: "Srpski", flag: "rs" },
 ];
 
-type TranslationKey = keyof typeof translations.en;
+export type TranslationKey = keyof typeof translations.en;
 
 const translations = {
   en: {
