@@ -323,7 +323,7 @@ export default function LandingPage() {
       />
 
       {/* Hero Section */}
-      <section className="relative min-h-fit lg:min-h-[calc(100vh-104px)] flex flex-col lg:flex-row lg:items-center">
+      <section className="relative min-h-fit lg:min-h-[calc(100vh-104px)] flex flex-col">
         {/* Background Image */}
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
@@ -336,7 +336,7 @@ export default function LandingPage() {
         </div>
 
         {/* Content */}
-        <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-24 pb-8 sm:pb-24 lg:pb-36">
+        <div className="relative flex-1 flex flex-col justify-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-12">
           <div className="max-w-2xl text-left">
             {/* Rating */}
             <div className="flex items-center gap-2 mb-6">
@@ -696,7 +696,7 @@ export default function LandingPage() {
         </div>
 
         {/* Feature Badges - Enhanced USP Section */}
-        <div className="w-full lg:absolute lg:bottom-0 lg:left-0 lg:right-0 bg-gradient-to-r from-black/80 via-black/70 to-black/80 backdrop-blur-md border-t border-primary/20">
+        <div className="relative w-full mt-auto bg-gradient-to-r from-black/80 via-black/70 to-black/80 backdrop-blur-md border-t border-primary/20">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col sm:flex-row sm:flex-wrap justify-center lg:justify-between gap-4 sm:gap-6 py-6 sm:py-5">
               {featureBadges.map((badge, index) => (
