@@ -8,6 +8,7 @@ import { Users, FileCode, Activity, Building2, ChevronRight, CalendarIcon } from
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
+import { useAdminDashboardRealtime } from "@/hooks/useAdminRealtimeUpdates";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -382,17 +383,17 @@ export default function AdminDashboard() {
     fetchInvoices();
   }, []);
 
-  // Listen for real-time new order events from WebSocket
+  // Real-time updates via unified admin WebSocket hook (for query invalidation)
+  useAdminDashboardRealtime();
+
+  // Listen for window events dispatched by DashboardLayout's socket
   useEffect(() => {
     const handleNewOrder = () => {
-      console.log("New order received via WebSocket, refreshing dashboard data...");
+      console.log("New order received via window event, refreshing dashboard data...");
       fetchOrders();
     };
-
     window.addEventListener("admin-new-order", handleNewOrder);
-    return () => {
-      window.removeEventListener("admin-new-order", handleNewOrder);
-    };
+    return () => window.removeEventListener("admin-new-order", handleNewOrder);
   }, []);
 
   const stats = {

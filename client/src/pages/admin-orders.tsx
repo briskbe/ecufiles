@@ -26,6 +26,7 @@ import {
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
+import { useAdminOrdersRealtime } from "@/hooks/useAdminRealtimeUpdates";
 import type { Company } from "@shared/schema";
 
 interface FileOrderWithCompany {
@@ -130,17 +131,17 @@ export default function AdminOrders() {
     fetchOrders();
   }, []);
 
-  // Listen for real-time new order events from WebSocket
+  // Real-time updates via unified admin WebSocket hook (for query invalidation)
+  useAdminOrdersRealtime();
+
+  // Listen for window events dispatched by DashboardLayout's socket
   useEffect(() => {
     const handleNewOrder = () => {
-      console.log("New order received via WebSocket, refreshing orders list...");
+      console.log("New order received via window event, refreshing orders list...");
       fetchOrders();
     };
-
     window.addEventListener("admin-new-order", handleNewOrder);
-    return () => {
-      window.removeEventListener("admin-new-order", handleNewOrder);
-    };
+    return () => window.removeEventListener("admin-new-order", handleNewOrder);
   }, []);
 
 

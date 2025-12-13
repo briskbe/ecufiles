@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useParams, Link } from "wouter";
-import { io } from "socket.io-client";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { useAdminTicketDetailRealtime } from "@/hooks/useAdminRealtimeUpdates";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -144,28 +144,10 @@ export default function AdminTicketDetail() {
     },
   });
 
-  useEffect(() => {
-    if (!user?.isAdmin || !id) return;
-
-    const socket = io("/admin", {
-      transports: ["websocket", "polling"],
-      withCredentials: true,
-    });
-    
-    socket.on("connect", () => {
-      console.log("[Admin Ticket] Socket connected");
-    });
-    
-    socket.on("notification", (data: any) => {
-      if (data.type === "ticket_reply" && data.ticketId === parseInt(id)) {
-        queryClient.invalidateQueries({ queryKey: [`/api/tickets/${id}/full`] });
-      }
-    });
-
-    return () => {
-      socket.disconnect();
-    };
-  }, [user?.isAdmin, id, queryClient]);
+  // Real-time updates via unified admin WebSocket hook
+  useAdminTicketDetailRealtime(parseInt(id || "0"), () => {
+    console.log("[Admin Ticket] Received ticket update via WebSocket");
+  });
 
   const updateStatusMutation = useMutation({
     mutationFn: async (status: string) => {

@@ -12,6 +12,7 @@ import { Users, Search, Eye, Building2, UserCircle, TrendingUp, TrendingDown, Mi
 import { useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/date-utils";
+import { useAdminCompaniesRealtime } from "@/hooks/useAdminRealtimeUpdates";
 import { 
   PieChart, Pie, Cell, ResponsiveContainer, 
   AreaChart, Area, XAxis, YAxis, Tooltip
@@ -144,6 +145,26 @@ export default function AdminCompanies() {
     fetchCompanies();
   }, []);
 
+  // Real-time updates via unified admin WebSocket hook (for query invalidation)
+  useAdminCompaniesRealtime();
+
+  // Listen for window events dispatched by DashboardLayout's socket
+  useEffect(() => {
+    const handlePaymentReceived = async () => {
+      console.log("Payment received via window event, refreshing companies...");
+      try {
+        const res = await fetch("/api/admin/companies", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          setCompanies(data);
+        }
+      } catch (error) {
+        console.error("Failed to refetch companies:", error);
+      }
+    };
+    window.addEventListener("admin-payment-received", handlePaymentReceived);
+    return () => window.removeEventListener("admin-payment-received", handlePaymentReceived);
+  }, []);
 
   const dateFilteredCompanies = useMemo(() => {
     const { start, end } = getDateRange(datePreset);

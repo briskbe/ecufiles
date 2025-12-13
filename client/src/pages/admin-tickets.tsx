@@ -25,6 +25,7 @@ import {
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/date-utils";
 import { useToast } from "@/hooks/use-toast";
+import { useAdminTicketsRealtime } from "@/hooks/useAdminRealtimeUpdates";
 
 interface SupportTicket {
   id: number;
@@ -67,6 +68,19 @@ export default function AdminTickets() {
 
   useEffect(() => {
     fetchTickets();
+  }, []);
+
+  // Real-time updates via unified admin WebSocket hook (for query invalidation)
+  useAdminTicketsRealtime();
+
+  // Listen for window events dispatched by DashboardLayout's socket
+  useEffect(() => {
+    const handleTicketUpdate = () => {
+      console.log("Ticket update received via window event, refreshing...");
+      fetchTickets();
+    };
+    window.addEventListener("admin-ticket-update", handleTicketUpdate);
+    return () => window.removeEventListener("admin-ticket-update", handleTicketUpdate);
   }, []);
 
   const fetchTickets = async () => {
