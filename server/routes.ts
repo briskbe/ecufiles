@@ -5230,6 +5230,11 @@ export async function registerRoutes(
           }
         }
       } else {
+        // Reopen ticket if it was resolved when customer replies
+        if (ticket.status === "resolved" || ticket.status === "closed") {
+          await storage.updateSupportTicketStatus(ticketId, "open");
+        }
+        
         await storage.createNotificationsForAdmins({
           title: "New Reply on Ticket",
           message: `Customer replied to ticket: ${ticket.subject}`,
