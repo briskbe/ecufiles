@@ -910,10 +910,6 @@ export default function PricingPage() {
                     transition={{ duration: 0.6, ease: "easeOut" }}
                   />
                 </div>
-                <div className="flex justify-between mt-2 text-xs text-white/40">
-                  <span>Step {currentStep} of {STEPS.length}</span>
-                  <span>{Math.round(((currentStep - 1) / (STEPS.length - 1)) * 100)}% Complete</span>
-                </div>
               </div>
             </motion.div>
           </div>
