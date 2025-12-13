@@ -111,80 +111,103 @@ async function importTemplates() {
 
     let inserted = 0;
     let updated = 0;
-    let skipped = 0;
+    let failed = 0;
+    const errors: string[] = [];
 
-    for (const template of templates) {
-      // Check if template exists by email_type
-      const existing = await pool.query(
-        "SELECT id FROM email_templates WHERE email_type = $1",
-        [template.emailType]
-      );
+    for (let i = 0; i < templates.length; i++) {
+      const template = templates[i];
+      
+      try {
+        if (!template.emailType || !template.emailType.trim()) {
+          throw new Error(`Template "${template.name}" has no emailType`);
+        }
 
-      let templateId: number;
+        // Check if template exists by email_type
+        const existing = await pool.query(
+          "SELECT id FROM email_templates WHERE email_type = $1",
+          [template.emailType]
+        );
 
-      if (existing.rows.length > 0) {
-        // Update existing template
-        templateId = existing.rows[0].id;
+        let templateId: number;
+
+        if (existing.rows.length > 0) {
+          // Update existing template
+          templateId = existing.rows[0].id;
+          await pool.query(
+            `UPDATE email_templates SET
+              name = $1,
+              description = $2,
+              variables = $3,
+              is_active = $4,
+              default_language = $5,
+              updated_at = NOW()
+            WHERE id = $6`,
+            [
+              template.name,
+              template.description,
+              JSON.stringify(template.variables),
+              template.isActive,
+              template.defaultLanguage,
+              templateId,
+            ]
+          );
+          updated++;
+          console.log(`[${i + 1}/${templates.length}] Updated: ${template.emailType}`);
+        } else {
+          // Insert new template
+          const result = await pool.query(
+            `INSERT INTO email_templates (name, description, variables, is_active, default_language, email_type, created_at, updated_at)
+            VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())
+            RETURNING id`,
+            [
+              template.name,
+              template.description,
+              JSON.stringify(template.variables),
+              template.isActive,
+              template.defaultLanguage,
+              template.emailType,
+            ]
+          );
+          templateId = result.rows[0].id;
+          inserted++;
+          console.log(`[${i + 1}/${templates.length}] Inserted: ${template.emailType}`);
+        }
+
+        // Delete existing translations for this template
         await pool.query(
-          `UPDATE email_templates SET
-            name = $1,
-            description = $2,
-            variables = $3,
-            is_active = $4,
-            default_language = $5,
-            updated_at = NOW()
-          WHERE id = $6`,
-          [
-            template.name,
-            template.description,
-            JSON.stringify(template.variables),
-            template.isActive,
-            template.defaultLanguage,
-            templateId,
-          ]
+          "DELETE FROM email_template_translations WHERE template_id = $1",
+          [templateId]
         );
-        updated++;
-        console.log(`Updated template: ${template.emailType}`);
-      } else {
-        // Insert new template
-        const result = await pool.query(
-          `INSERT INTO email_templates (name, description, variables, is_active, default_language, email_type, created_at, updated_at)
-          VALUES ($1, $2, $3, $4, $5, $6, NOW(), NOW())
-          RETURNING id`,
-          [
-            template.name,
-            template.description,
-            JSON.stringify(template.variables),
-            template.isActive,
-            template.defaultLanguage,
-            template.emailType,
-          ]
-        );
-        templateId = result.rows[0].id;
-        inserted++;
-        console.log(`Inserted template: ${template.emailType}`);
-      }
 
-      // Delete existing translations for this template
-      await pool.query(
-        "DELETE FROM email_template_translations WHERE template_id = $1",
-        [templateId]
-      );
-
-      // Insert translations
-      for (const translation of template.translations) {
-        await pool.query(
-          `INSERT INTO email_template_translations (template_id, language, subject, html_content, created_at, updated_at)
-          VALUES ($1, $2, $3, $4, NOW(), NOW())`,
-          [templateId, translation.language, translation.subject, translation.htmlContent]
-        );
+        // Insert translations
+        for (const translation of template.translations) {
+          await pool.query(
+            `INSERT INTO email_template_translations (template_id, language, subject, html_content, created_at, updated_at)
+            VALUES ($1, $2, $3, $4, NOW(), NOW())`,
+            [templateId, translation.language, translation.subject, translation.htmlContent]
+          );
+        }
+      } catch (error: any) {
+        failed++;
+        const errMsg = `[${i + 1}/${templates.length}] FAILED: ${template.emailType || template.name} - ${error.message}`;
+        console.error(errMsg);
+        errors.push(errMsg);
       }
     }
 
     console.log(`\nImport complete:`);
     console.log(`  - Inserted: ${inserted}`);
     console.log(`  - Updated: ${updated}`);
-    console.log(`  - Skipped: ${skipped}`);
+    console.log(`  - Failed: ${failed}`);
+    
+    if (errors.length > 0) {
+      console.log(`\nErrors:`);
+      errors.forEach(e => console.log(`  ${e}`));
+    }
+    
+    // Verify final count
+    const countResult = await pool.query("SELECT COUNT(*) as count FROM email_templates");
+    console.log(`\nTotal templates in database: ${countResult.rows[0].count}`);
   } finally {
     await pool.end();
   }
