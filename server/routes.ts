@@ -3281,6 +3281,7 @@ export async function registerRoutes(
       const { 
         tuningGroupId, 
         tuningOptionIds,
+        creditPackageId,
         isNewUser,
         registrationData,
         loginData
@@ -3298,14 +3299,27 @@ export async function registerRoutes(
         return res.status(400).json({ message: "No valid tuning service selected" });
       }
       
+      // Check for credit package (optional upsell)
+      let selectedCreditPackage = null;
+      let bundleCredits = 0;
+      let bundlePrice = 0;
+      if (creditPackageId) {
+        const creditPackages = await storage.getActiveCreditPackages();
+        selectedCreditPackage = creditPackages.find(p => p.id === parseInt(creditPackageId));
+        if (selectedCreditPackage) {
+          bundleCredits = selectedCreditPackage.credits;
+          bundlePrice = parseFloat(selectedCreditPackage.totalPrice);
+        }
+      }
+      
       // Calculate total credits and price
       const groupCredits = parseFloat(selectedGroup.credits);
       const optionCredits = selectedOptions.reduce((sum, o) => sum + parseFloat(o.credits), 0);
-      const totalCredits = groupCredits + optionCredits;
+      const totalCredits = groupCredits + optionCredits + bundleCredits;
       
       const groupPrice = parseFloat(selectedGroup.priceEuro);
       const optionPrice = selectedOptions.reduce((sum, o) => sum + parseFloat(o.priceEuro), 0);
-      const subtotal = groupPrice + optionPrice;
+      const subtotal = groupPrice + optionPrice + bundlePrice;
       
       let company;
       
@@ -3398,12 +3412,13 @@ export async function registerRoutes(
       
       console.log(`[Shopping Wizard] Creating payment for ${company.email}, amount: ${totalAmount.toFixed(2)} EUR`);
       
+      const bundleDescription = selectedCreditPackage ? ` + ${bundleCredits} credit bundle` : "";
       const payment = await mollieClient.payments.create({
         amount: {
           currency: "EUR",
           value: totalAmount.toFixed(2),
         },
-        description: `HP Chiptuningfiles - ${selectedGroup.name}${selectedOptions.length > 0 ? ` + ${selectedOptions.length} options` : ""}`,
+        description: `HP Chiptuningfiles - ${selectedGroup.name}${selectedOptions.length > 0 ? ` + ${selectedOptions.length} options` : ""}${bundleDescription}`,
         redirectUrl: `${baseUrl}/api/shopping/payment-return?companyId=${company.id}`,
         webhookUrl: `${baseUrl}/api/shopping/payment-webhook`,
         metadata: {
@@ -3412,6 +3427,8 @@ export async function registerRoutes(
           tuningGroupId: selectedGroup.id.toString(),
           tuningGroupName: selectedGroup.name,
           tuningOptionIds: parsedOptionIds.join(","),
+          creditPackageId: selectedCreditPackage ? selectedCreditPackage.id.toString() : "",
+          bundleCredits: bundleCredits.toString(),
           isNewUser: isNewUser ? "true" : "false",
         },
       });

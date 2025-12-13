@@ -34,7 +34,10 @@ import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { useAuth } from "@/lib/auth";
-import type { TuningGroup, TuningOption } from "@shared/schema";
+import type { TuningGroup, TuningOption, CreditPackage } from "@shared/schema";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Badge } from "@/components/ui/badge";
+import { Flame, Clock, TrendingUp, Gift, Sparkles } from "lucide-react";
 
 const COUNTRIES = [
   { name: "Afghanistan", code: "AF" },
@@ -289,6 +292,9 @@ export default function PricingPage() {
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [signedInUser, setSignedInUser] = useState<any>(null);
   const [paymentStatus, setPaymentStatus] = useState<"checking" | "success" | "failed" | null>(null);
+  
+  const [showBundleModal, setShowBundleModal] = useState(false);
+  const [selectedCreditBundle, setSelectedCreditBundle] = useState<CreditPackage | null>(null);
 
   const { data: tuningGroups = [], isLoading: groupsLoading } = useQuery<TuningGroup[]>({
     queryKey: ["/api/tuning-groups"],
@@ -308,8 +314,19 @@ export default function PricingPage() {
     },
   });
 
+  const { data: creditPackages = [] } = useQuery<CreditPackage[]>({
+    queryKey: ["/api/credit-packages"],
+    queryFn: async () => {
+      const res = await fetch("/api/credit-packages");
+      if (!res.ok) throw new Error("Failed to fetch credit packages");
+      return res.json();
+    },
+    enabled: showBundleModal,
+  });
+
   const sortedGroups = [...tuningGroups].sort((a, b) => a.sortOrder - b.sortOrder);
   const sortedOptions = [...tuningOptions].sort((a, b) => a.sortOrder - b.sortOrder);
+  const sortedCreditPackages = [...creditPackages].sort((a, b) => a.sortOrder - b.sortOrder);
 
   useEffect(() => {
     if (currentStep === 4 && returnCompanyId) {
@@ -331,8 +348,9 @@ export default function PricingPage() {
     }
   }, [currentStep, returnCompanyId]);
 
+  const bundlePrice = selectedCreditBundle ? parseFloat(selectedCreditBundle.totalPrice) : 0;
   const subtotal = (selectedTuningGroup ? parseFloat(selectedTuningGroup.priceEuro) : 0) + 
-    selectedOptions.reduce((sum, opt) => sum + parseFloat(opt.priceEuro), 0);
+    selectedOptions.reduce((sum, opt) => sum + parseFloat(opt.priceEuro), 0) + bundlePrice;
   const vatAmount = subtotal * 0.21;
   const total = subtotal + vatAmount;
 
@@ -441,6 +459,7 @@ export default function PricingPage() {
       const payload: any = {
         tuningGroupId: selectedTuningGroup?.id,
         tuningOptionIds: selectedOptions.map(o => o.id),
+        creditPackageId: selectedCreditBundle?.id || null,
       };
       
       if (emailExists === true && signedInUser) {
@@ -1442,6 +1461,33 @@ export default function PricingPage() {
                       </div>
                     )}
 
+                    {selectedCreditBundle && (
+                      <div className="pb-4 border-b">
+                        <div className="flex justify-between items-start">
+                          <div className="flex items-start gap-2">
+                            <Gift className="w-4 h-4 text-green-500 mt-0.5" />
+                            <div>
+                              <p className="text-sm font-medium text-green-500">Credit Bundle</p>
+                              <p className="text-xs text-muted-foreground">{selectedCreditBundle.credits} Extra Credits</p>
+                              {selectedCreditBundle.discountPercent > 0 && (
+                                <p className="text-xs text-green-500">Save {selectedCreditBundle.discountPercent}%</p>
+                              )}
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <p className="text-sm font-medium text-green-500">+{parseFloat(selectedCreditBundle.totalPrice).toFixed(2)} EUR</p>
+                            <button 
+                              onClick={() => setSelectedCreditBundle(null)}
+                              className="text-muted-foreground hover:text-foreground"
+                              data-testid="button-remove-bundle"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
                     {!selectedTuningGroup && selectedOptions.length === 0 && (
                       <p className="text-sm text-muted-foreground text-center py-4">
                         No items selected
@@ -1489,21 +1535,174 @@ export default function PricingPage() {
                 </div>
               )}
 
-              <div className="mt-6 p-4 bg-muted/30 rounded-lg">
-                <h4 className="font-medium mb-2 text-sm">Bundle & Save</h4>
-                <p className="text-xs text-muted-foreground">
-                  Buy more credits and save! Check our subscription plans for the best value.
+              <div className="mt-6 p-4 bg-gradient-to-br from-primary/10 via-amber-500/10 to-green-500/10 border border-primary/20 rounded-lg relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-primary/20 to-transparent rounded-bl-full" />
+                <div className="flex items-center gap-2 mb-2">
+                  <Sparkles className="w-4 h-4 text-primary" />
+                  <h4 className="font-semibold text-sm">Bundle & Save</h4>
+                  <Badge variant="secondary" className="text-[10px] bg-green-500/20 text-green-500 border-green-500/30">
+                    Up to 20% OFF
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground mb-3">
+                  Add extra credits to your order and save! The more you buy, the more you save.
                 </p>
-                <Link href="/subscriptions">
-                  <a className="text-xs text-primary hover:underline mt-2 inline-block">
-                    View subscription plans
-                  </a>
-                </Link>
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="w-full gap-2 border-primary/30 hover:bg-primary/10 hover:border-primary/50"
+                  onClick={() => setShowBundleModal(true)}
+                  data-testid="button-view-bundles"
+                >
+                  <Gift className="w-4 h-4" />
+                  {selectedCreditBundle ? "Change Bundle" : "View Credit Bundles"}
+                </Button>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <Dialog open={showBundleModal} onOpenChange={setShowBundleModal}>
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Gift className="w-5 h-5 text-primary" />
+              Add Extra Credits & Save
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4 mt-4">
+            <div className="flex items-center justify-center gap-2 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
+              <Clock className="w-4 h-4 text-amber-500" />
+              <p className="text-sm text-amber-600 font-medium">
+                Limited time offer! Add credits now and save up to 20%
+              </p>
+            </div>
+
+            <div className="grid gap-4">
+              {sortedCreditPackages.map((pkg, index) => {
+                const isSelected = selectedCreditBundle?.id === pkg.id;
+                const regularPrice = pkg.credits * 1.5;
+                const savings = regularPrice - parseFloat(pkg.totalPrice);
+                
+                return (
+                  <div 
+                    key={pkg.id}
+                    className={cn(
+                      "relative p-4 rounded-xl border-2 transition-all cursor-pointer hover:border-primary/50",
+                      isSelected ? "border-primary bg-primary/5" : "border-border",
+                      pkg.isPopular && "ring-2 ring-green-500/30"
+                    )}
+                    onClick={() => setSelectedCreditBundle(isSelected ? null : pkg)}
+                    data-testid={`bundle-option-${pkg.id}`}
+                  >
+                    {pkg.isPopular && (
+                      <div className="absolute -top-3 left-4 flex items-center gap-1 px-2 py-0.5 bg-green-500 text-white text-xs font-bold rounded-full">
+                        <Flame className="w-3 h-3" />
+                        MOST POPULAR
+                      </div>
+                    )}
+                    
+                    {pkg.discountPercent > 0 && (
+                      <div className="absolute -top-3 right-4 px-2 py-0.5 bg-red-500 text-white text-xs font-bold rounded-full">
+                        {pkg.discountPercent}% OFF
+                      </div>
+                    )}
+                    
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-4">
+                        <div className={cn(
+                          "w-12 h-12 rounded-full flex items-center justify-center",
+                          pkg.isPopular ? "bg-green-500/20" : "bg-muted"
+                        )}>
+                          <TrendingUp className={cn(
+                            "w-6 h-6",
+                            pkg.isPopular ? "text-green-500" : "text-muted-foreground"
+                          )} />
+                        </div>
+                        
+                        <div>
+                          <div className="flex items-center gap-2">
+                            <p className="font-bold text-lg">{pkg.credits} Credits</p>
+                            {index === 0 && (
+                              <Badge variant="outline" className="text-xs">Starter</Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground">
+                            €{pkg.pricePerCredit}/credit
+                            {pkg.discountPercent > 0 && (
+                              <span className="ml-2 line-through text-xs">
+                                €{(parseFloat(pkg.totalPrice) / (1 - pkg.discountPercent / 100) / pkg.credits).toFixed(2)}/credit
+                              </span>
+                            )}
+                          </p>
+                        </div>
+                      </div>
+                      
+                      <div className="text-right">
+                        <p className="font-bold text-xl text-primary">€{parseFloat(pkg.totalPrice).toFixed(2)}</p>
+                        {pkg.discountPercent > 0 && (
+                          <p className="text-xs text-green-500 font-medium">
+                            You save €{(parseFloat(pkg.totalPrice) / (1 - pkg.discountPercent / 100) - parseFloat(pkg.totalPrice)).toFixed(2)}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    
+                    {isSelected && (
+                      <div className="absolute top-1/2 right-4 -translate-y-1/2">
+                        <Check className="w-6 h-6 text-primary" />
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            {sortedCreditPackages.length === 0 && (
+              <div className="text-center py-8">
+                <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
+                <p className="text-muted-foreground">Loading credit bundles...</p>
+              </div>
+            )}
+
+            <div className="flex items-start gap-2 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
+              <Info className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
+              <div className="text-xs text-muted-foreground">
+                <p className="text-blue-500 font-medium mb-1">Why add extra credits?</p>
+                <ul className="space-y-1 list-disc list-inside">
+                  <li>Credits never expire - use them anytime</li>
+                  <li>Get better value with bulk pricing</li>
+                  <li>Skip checkout for future orders</li>
+                </ul>
+              </div>
+            </div>
+
+            <div className="flex gap-3 pt-2">
+              <Button 
+                variant="outline" 
+                className="flex-1"
+                onClick={() => setShowBundleModal(false)}
+                data-testid="button-skip-bundle"
+              >
+                Skip for now
+              </Button>
+              <Button 
+                className="flex-1 gap-2 bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold"
+                onClick={() => setShowBundleModal(false)}
+                disabled={!selectedCreditBundle}
+                data-testid="button-add-bundle"
+              >
+                <Gift className="w-4 h-4" />
+                {selectedCreditBundle 
+                  ? `Add ${selectedCreditBundle.credits} Credits` 
+                  : "Select a Bundle"}
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </LandingLayout>
   );
 }
