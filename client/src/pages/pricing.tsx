@@ -21,7 +21,10 @@ import {
   Eye,
   EyeOff,
   X,
-  Info
+  Info,
+  Zap,
+  Sliders,
+  ClipboardList
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -234,10 +237,10 @@ function getFlagUrl(code: string) {
 }
 
 const STEPS = [
-  { id: 1, name: "Tuning" },
-  { id: 2, name: "Tuning Options" },
-  { id: 3, name: "Order" },
-  { id: 4, name: "Upload File" },
+  { id: 1, name: "Tuning", icon: Zap },
+  { id: 2, name: "Tuning Options", icon: Sliders },
+  { id: 3, name: "Order", icon: ClipboardList },
+  { id: 4, name: "Upload File", icon: Upload },
 ];
 
 export default function PricingPage() {
@@ -502,33 +505,118 @@ export default function PricingPage() {
   return (
     <LandingLayout>
       <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center justify-center mb-12">
-          {STEPS.map((step, index) => (
-            <div key={step.id} className="flex items-center">
-              <div className={cn(
-                "flex items-center justify-center w-10 h-10 rounded-full border-2 font-semibold transition-colors",
-                currentStep === step.id 
-                  ? "bg-primary border-primary text-primary-foreground" 
-                  : currentStep > step.id 
-                    ? "bg-primary/20 border-primary text-primary"
-                    : "border-muted-foreground/30 text-muted-foreground"
-              )}>
-                {currentStep > step.id ? <Check className="w-5 h-5" /> : step.id}
-              </div>
-              <span className={cn(
-                "ml-2 text-sm font-medium hidden sm:block",
-                currentStep >= step.id ? "text-foreground" : "text-muted-foreground"
-              )}>
-                {step.name}
-              </span>
-              {index < STEPS.length - 1 && (
-                <div className={cn(
-                  "w-8 sm:w-16 h-0.5 mx-2",
-                  currentStep > step.id ? "bg-primary" : "bg-muted-foreground/30"
-                )} />
-              )}
+        {/* Premium Stepper */}
+        <div className="relative mb-16">
+          {/* Background glow effect */}
+          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+            <div className="w-full max-w-3xl h-24 bg-gradient-to-r from-transparent via-primary/10 to-transparent blur-3xl" />
+          </div>
+          
+          <div className="relative flex items-center justify-center">
+            <div className="flex items-center gap-0 sm:gap-2 bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-3 sm:p-4 shadow-2xl shadow-black/50">
+              {STEPS.map((step, index) => {
+                const StepIcon = step.icon;
+                const isCompleted = currentStep > step.id;
+                const isActive = currentStep === step.id;
+                const isPending = currentStep < step.id;
+                
+                return (
+                  <div key={step.id} className="flex items-center" data-testid={`step-${step.id}`}>
+                    {/* Step Item */}
+                    <div className={cn(
+                      "relative flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl transition-all duration-500",
+                      isActive && "bg-gradient-to-r from-primary/20 to-amber-500/20 border border-primary/30",
+                      isCompleted && "bg-white/5",
+                      isPending && "opacity-50"
+                    )}>
+                      {/* Glow effect for active step */}
+                      {isActive && (
+                        <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-primary/20 to-amber-500/20 blur-xl animate-pulse" />
+                      )}
+                      
+                      {/* Step Circle with Icon */}
+                      <div className={cn(
+                        "relative flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-500",
+                        isActive && "bg-gradient-to-br from-primary to-amber-500 shadow-lg shadow-primary/50",
+                        isCompleted && "bg-gradient-to-br from-green-500 to-emerald-600 shadow-lg shadow-green-500/30",
+                        isPending && "bg-white/10 border border-white/20"
+                      )}>
+                        {/* Animated ring for active */}
+                        {isActive && (
+                          <>
+                            <div className="absolute inset-0 rounded-full border-2 border-primary/50 animate-ping" />
+                            <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-primary to-amber-500 opacity-30 blur-sm animate-pulse" />
+                          </>
+                        )}
+                        
+                        {/* Icon or Check */}
+                        {isCompleted ? (
+                          <Check className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+                        ) : (
+                          <StepIcon className={cn(
+                            "w-5 h-5 sm:w-6 sm:h-6 transition-colors",
+                            isActive ? "text-black" : "text-white/60"
+                          )} />
+                        )}
+                      </div>
+                      
+                      {/* Step Text */}
+                      <div className="hidden sm:block">
+                        <div className={cn(
+                          "text-xs uppercase tracking-wider mb-0.5 transition-colors",
+                          isActive ? "text-primary" : isCompleted ? "text-green-400" : "text-white/40"
+                        )}>
+                          Step {step.id}
+                        </div>
+                        <div className={cn(
+                          "text-sm font-semibold transition-colors whitespace-nowrap",
+                          isActive ? "text-white" : isCompleted ? "text-white/80" : "text-white/50"
+                        )}>
+                          {step.name}
+                        </div>
+                      </div>
+                    </div>
+                    
+                    {/* Connector Line */}
+                    {index < STEPS.length - 1 && (
+                      <div className="relative w-6 sm:w-12 h-1 mx-1 sm:mx-2">
+                        {/* Background line */}
+                        <div className="absolute inset-0 bg-white/10 rounded-full" />
+                        {/* Progress line */}
+                        <div 
+                          className={cn(
+                            "absolute inset-y-0 left-0 rounded-full transition-all duration-700 ease-out",
+                            isCompleted 
+                              ? "w-full bg-gradient-to-r from-green-500 to-emerald-500 shadow-sm shadow-green-500/50" 
+                              : isActive 
+                                ? "w-1/2 bg-gradient-to-r from-primary to-amber-500/50"
+                                : "w-0"
+                          )}
+                        />
+                        {/* Glow dot at progress end */}
+                        {(isCompleted || isActive) && (
+                          <div 
+                            className={cn(
+                              "absolute top-1/2 -translate-y-1/2 w-2 h-2 rounded-full transition-all duration-700",
+                              isCompleted 
+                                ? "right-0 bg-green-400 shadow-lg shadow-green-500/50" 
+                                : "left-1/2 bg-primary shadow-lg shadow-primary/50 animate-pulse"
+                            )}
+                          />
+                        )}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
             </div>
-          ))}
+          </div>
+          
+          {/* Mobile step indicator */}
+          <div className="sm:hidden mt-4 text-center">
+            <span className="text-primary font-semibold">{STEPS[currentStep - 1]?.name}</span>
+            <span className="text-white/40 ml-2">({currentStep} of {STEPS.length})</span>
+          </div>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
