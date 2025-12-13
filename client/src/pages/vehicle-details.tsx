@@ -522,27 +522,121 @@ export default function VehicleDetailsPage() {
                   )}
                 </div>
 
-                {/* Original Power Display */}
+                {/* Performance Comparison - Original, Stage 1, Stage 2 */}
                 {originalHp && (
-                  <div className="relative mb-8">
-                    <div className="absolute -inset-1 bg-gradient-to-r from-primary/20 to-orange-500/20 rounded-2xl blur-xl" />
-                    <div className="relative bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-xl border border-white/20 rounded-2xl p-6">
-                      <p className="text-sm text-gray-400 mb-2">{t("originalPower")}</p>
-                      <div className="flex items-baseline gap-4">
-                        <div>
-                          <span className="text-5xl font-black text-white">
-                            <AnimatedNumber value={originalHp} />
-                          </span>
-                          <span className="text-xl text-gray-400 ml-2">HP</span>
-                        </div>
-                        {originalNm && (
-                          <div className="text-gray-500">
-                            <span className="text-3xl font-bold"><AnimatedNumber value={originalNm} /></span>
-                            <span className="text-lg ml-1">Nm</span>
+                  <div className="relative mb-8 space-y-3">
+                    {/* Original Power */}
+                    <div className="relative">
+                      <div className="relative bg-gradient-to-br from-white/5 to-white/[0.02] backdrop-blur-xl border border-white/10 rounded-xl p-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <p className="text-xs text-gray-500 uppercase tracking-wide mb-1">{t("originalPower")}</p>
+                            <div className="flex items-baseline gap-3">
+                              <span className="text-3xl font-black text-gray-400">
+                                <AnimatedNumber value={originalHp} />
+                              </span>
+                              <span className="text-sm text-gray-500">HP</span>
+                              {originalNm && (
+                                <>
+                                  <span className="text-xl font-bold text-gray-500">
+                                    <AnimatedNumber value={originalNm} />
+                                  </span>
+                                  <span className="text-sm text-gray-600">Nm</span>
+                                </>
+                              )}
+                            </div>
                           </div>
-                        )}
+                        </div>
                       </div>
                     </div>
+
+                    {/* Stage 1 Power */}
+                    {stage1Hp && (
+                      <div className="relative">
+                        <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/30 to-amber-500/30 rounded-xl blur-sm" />
+                        <div className="relative bg-gradient-to-br from-primary/10 to-amber-500/5 backdrop-blur-xl border border-primary/40 rounded-xl p-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="text-xs font-bold text-primary uppercase tracking-wide">Stage 1</span>
+                                <span className="px-2 py-0.5 text-[10px] font-semibold bg-primary/20 text-primary rounded-full">{t("popular") || "POPULAR"}</span>
+                              </div>
+                              <div className="flex items-baseline gap-3">
+                                <span className="text-3xl font-black text-white">
+                                  <AnimatedNumber value={stage1Hp} />
+                                </span>
+                                <span className="text-sm text-gray-400">HP</span>
+                                {stage1Nm && (
+                                  <>
+                                    <span className="text-xl font-bold text-primary">
+                                      <AnimatedNumber value={stage1Nm} />
+                                    </span>
+                                    <span className="text-sm text-gray-400">Nm</span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <div className="flex flex-col items-end gap-1">
+                                <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-500/20 text-green-400 text-sm font-bold rounded-lg">
+                                  <TrendingUp className="h-3 w-3" />
+                                  +{stage1Hp - originalHp} HP
+                                </span>
+                                {stage1Nm && originalNm && (
+                                  <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-500/10 text-green-400/80 text-xs font-medium rounded-lg">
+                                    +{stage1Nm - originalNm} Nm
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Stage 2 Power */}
+                    {stage2Hp && (
+                      <div className="relative">
+                        <div className="absolute -inset-0.5 bg-gradient-to-r from-orange-500/30 to-red-500/30 rounded-xl blur-sm" />
+                        <div className="relative bg-gradient-to-br from-orange-500/10 to-red-500/5 backdrop-blur-xl border border-orange-500/40 rounded-xl p-4">
+                          <div className="flex items-center justify-between">
+                            <div>
+                              <div className="flex items-center gap-2 mb-1">
+                                <span className="text-xs font-bold text-orange-400 uppercase tracking-wide">Stage 2</span>
+                                <span className="px-2 py-0.5 text-[10px] font-semibold bg-orange-500/20 text-orange-400 rounded-full">{t("maxPower") || "MAX POWER"}</span>
+                              </div>
+                              <div className="flex items-baseline gap-3">
+                                <span className="text-3xl font-black text-white">
+                                  <AnimatedNumber value={stage2Hp} />
+                                </span>
+                                <span className="text-sm text-gray-400">HP</span>
+                                {stage2Nm && (
+                                  <>
+                                    <span className="text-xl font-bold text-orange-400">
+                                      <AnimatedNumber value={stage2Nm} />
+                                    </span>
+                                    <span className="text-sm text-gray-400">Nm</span>
+                                  </>
+                                )}
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <div className="flex flex-col items-end gap-1">
+                                <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-500/20 text-green-400 text-sm font-bold rounded-lg">
+                                  <TrendingUp className="h-3 w-3" />
+                                  +{stage2Hp - originalHp} HP
+                                </span>
+                                {stage2Nm && originalNm && (
+                                  <span className="inline-flex items-center gap-1 px-2 py-1 bg-green-500/10 text-green-400/80 text-xs font-medium rounded-lg">
+                                    +{stage2Nm - originalNm} Nm
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
