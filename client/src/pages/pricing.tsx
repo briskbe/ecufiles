@@ -1,0 +1,1168 @@
+import { useState, useEffect } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { 
+  Check, 
+  ChevronRight, 
+  ArrowLeft, 
+  Loader2, 
+  ShoppingCart, 
+  CreditCard,
+  CheckCircle2,
+  Upload,
+  User,
+  Building2,
+  ChevronsUpDown,
+  Eye,
+  EyeOff,
+  X
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Link } from "wouter";
+import logoUrl from '@assets/logoo_1765022925784.png';
+import { useI18n } from "@/lib/i18n";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { useAuth } from "@/lib/auth";
+import type { TuningGroup, TuningOption } from "@shared/schema";
+
+const COUNTRIES = [
+  { name: "Afghanistan", code: "AF" },
+  { name: "Albania", code: "AL" },
+  { name: "Algeria", code: "DZ" },
+  { name: "Andorra", code: "AD" },
+  { name: "Angola", code: "AO" },
+  { name: "Argentina", code: "AR" },
+  { name: "Armenia", code: "AM" },
+  { name: "Australia", code: "AU" },
+  { name: "Austria", code: "AT" },
+  { name: "Azerbaijan", code: "AZ" },
+  { name: "Bahamas", code: "BS" },
+  { name: "Bahrain", code: "BH" },
+  { name: "Bangladesh", code: "BD" },
+  { name: "Barbados", code: "BB" },
+  { name: "Belarus", code: "BY" },
+  { name: "Belgium", code: "BE" },
+  { name: "Belize", code: "BZ" },
+  { name: "Benin", code: "BJ" },
+  { name: "Bhutan", code: "BT" },
+  { name: "Bolivia", code: "BO" },
+  { name: "Bosnia and Herzegovina", code: "BA" },
+  { name: "Botswana", code: "BW" },
+  { name: "Brazil", code: "BR" },
+  { name: "Brunei", code: "BN" },
+  { name: "Bulgaria", code: "BG" },
+  { name: "Burkina Faso", code: "BF" },
+  { name: "Burundi", code: "BI" },
+  { name: "Cambodia", code: "KH" },
+  { name: "Cameroon", code: "CM" },
+  { name: "Canada", code: "CA" },
+  { name: "Cape Verde", code: "CV" },
+  { name: "Central African Republic", code: "CF" },
+  { name: "Chad", code: "TD" },
+  { name: "Chile", code: "CL" },
+  { name: "China", code: "CN" },
+  { name: "Colombia", code: "CO" },
+  { name: "Comoros", code: "KM" },
+  { name: "Congo", code: "CG" },
+  { name: "Costa Rica", code: "CR" },
+  { name: "Croatia", code: "HR" },
+  { name: "Cuba", code: "CU" },
+  { name: "Cyprus", code: "CY" },
+  { name: "Czech Republic", code: "CZ" },
+  { name: "Denmark", code: "DK" },
+  { name: "Djibouti", code: "DJ" },
+  { name: "Dominican Republic", code: "DO" },
+  { name: "Ecuador", code: "EC" },
+  { name: "Egypt", code: "EG" },
+  { name: "El Salvador", code: "SV" },
+  { name: "Equatorial Guinea", code: "GQ" },
+  { name: "Eritrea", code: "ER" },
+  { name: "Estonia", code: "EE" },
+  { name: "Eswatini", code: "SZ" },
+  { name: "Ethiopia", code: "ET" },
+  { name: "Fiji", code: "FJ" },
+  { name: "Finland", code: "FI" },
+  { name: "France", code: "FR" },
+  { name: "Gabon", code: "GA" },
+  { name: "Gambia", code: "GM" },
+  { name: "Georgia", code: "GE" },
+  { name: "Germany", code: "DE" },
+  { name: "Ghana", code: "GH" },
+  { name: "Greece", code: "GR" },
+  { name: "Grenada", code: "GD" },
+  { name: "Guatemala", code: "GT" },
+  { name: "Guinea", code: "GN" },
+  { name: "Guinea-Bissau", code: "GW" },
+  { name: "Guyana", code: "GY" },
+  { name: "Haiti", code: "HT" },
+  { name: "Honduras", code: "HN" },
+  { name: "Hungary", code: "HU" },
+  { name: "Iceland", code: "IS" },
+  { name: "India", code: "IN" },
+  { name: "Indonesia", code: "ID" },
+  { name: "Iran", code: "IR" },
+  { name: "Iraq", code: "IQ" },
+  { name: "Ireland", code: "IE" },
+  { name: "Israel", code: "IL" },
+  { name: "Italy", code: "IT" },
+  { name: "Ivory Coast", code: "CI" },
+  { name: "Jamaica", code: "JM" },
+  { name: "Japan", code: "JP" },
+  { name: "Jordan", code: "JO" },
+  { name: "Kazakhstan", code: "KZ" },
+  { name: "Kenya", code: "KE" },
+  { name: "Kiribati", code: "KI" },
+  { name: "Kuwait", code: "KW" },
+  { name: "Kyrgyzstan", code: "KG" },
+  { name: "Laos", code: "LA" },
+  { name: "Latvia", code: "LV" },
+  { name: "Lebanon", code: "LB" },
+  { name: "Lesotho", code: "LS" },
+  { name: "Liberia", code: "LR" },
+  { name: "Libya", code: "LY" },
+  { name: "Liechtenstein", code: "LI" },
+  { name: "Lithuania", code: "LT" },
+  { name: "Luxembourg", code: "LU" },
+  { name: "Madagascar", code: "MG" },
+  { name: "Malawi", code: "MW" },
+  { name: "Malaysia", code: "MY" },
+  { name: "Maldives", code: "MV" },
+  { name: "Mali", code: "ML" },
+  { name: "Malta", code: "MT" },
+  { name: "Marshall Islands", code: "MH" },
+  { name: "Mauritania", code: "MR" },
+  { name: "Mauritius", code: "MU" },
+  { name: "Mexico", code: "MX" },
+  { name: "Micronesia", code: "FM" },
+  { name: "Moldova", code: "MD" },
+  { name: "Monaco", code: "MC" },
+  { name: "Mongolia", code: "MN" },
+  { name: "Montenegro", code: "ME" },
+  { name: "Morocco", code: "MA" },
+  { name: "Mozambique", code: "MZ" },
+  { name: "Myanmar", code: "MM" },
+  { name: "Namibia", code: "NA" },
+  { name: "Nauru", code: "NR" },
+  { name: "Nepal", code: "NP" },
+  { name: "Netherlands", code: "NL" },
+  { name: "New Zealand", code: "NZ" },
+  { name: "Nicaragua", code: "NI" },
+  { name: "Niger", code: "NE" },
+  { name: "Nigeria", code: "NG" },
+  { name: "North Korea", code: "KP" },
+  { name: "North Macedonia", code: "MK" },
+  { name: "Norway", code: "NO" },
+  { name: "Oman", code: "OM" },
+  { name: "Pakistan", code: "PK" },
+  { name: "Palau", code: "PW" },
+  { name: "Palestine", code: "PS" },
+  { name: "Panama", code: "PA" },
+  { name: "Papua New Guinea", code: "PG" },
+  { name: "Paraguay", code: "PY" },
+  { name: "Peru", code: "PE" },
+  { name: "Philippines", code: "PH" },
+  { name: "Poland", code: "PL" },
+  { name: "Portugal", code: "PT" },
+  { name: "Qatar", code: "QA" },
+  { name: "Romania", code: "RO" },
+  { name: "Russia", code: "RU" },
+  { name: "Rwanda", code: "RW" },
+  { name: "Saint Kitts and Nevis", code: "KN" },
+  { name: "Saint Lucia", code: "LC" },
+  { name: "Saint Vincent and the Grenadines", code: "VC" },
+  { name: "Samoa", code: "WS" },
+  { name: "San Marino", code: "SM" },
+  { name: "Sao Tome and Principe", code: "ST" },
+  { name: "Saudi Arabia", code: "SA" },
+  { name: "Senegal", code: "SN" },
+  { name: "Serbia", code: "RS" },
+  { name: "Seychelles", code: "SC" },
+  { name: "Sierra Leone", code: "SL" },
+  { name: "Singapore", code: "SG" },
+  { name: "Slovakia", code: "SK" },
+  { name: "Slovenia", code: "SI" },
+  { name: "Solomon Islands", code: "SB" },
+  { name: "Somalia", code: "SO" },
+  { name: "South Africa", code: "ZA" },
+  { name: "South Korea", code: "KR" },
+  { name: "South Sudan", code: "SS" },
+  { name: "Spain", code: "ES" },
+  { name: "Sri Lanka", code: "LK" },
+  { name: "Sudan", code: "SD" },
+  { name: "Suriname", code: "SR" },
+  { name: "Sweden", code: "SE" },
+  { name: "Switzerland", code: "CH" },
+  { name: "Syria", code: "SY" },
+  { name: "Taiwan", code: "TW" },
+  { name: "Tajikistan", code: "TJ" },
+  { name: "Tanzania", code: "TZ" },
+  { name: "Thailand", code: "TH" },
+  { name: "Timor-Leste", code: "TL" },
+  { name: "Togo", code: "TG" },
+  { name: "Tonga", code: "TO" },
+  { name: "Trinidad and Tobago", code: "TT" },
+  { name: "Tunisia", code: "TN" },
+  { name: "Turkey", code: "TR" },
+  { name: "Turkmenistan", code: "TM" },
+  { name: "Tuvalu", code: "TV" },
+  { name: "Uganda", code: "UG" },
+  { name: "Ukraine", code: "UA" },
+  { name: "United Arab Emirates", code: "AE" },
+  { name: "United Kingdom", code: "GB" },
+  { name: "United States", code: "US" },
+  { name: "Uruguay", code: "UY" },
+  { name: "Uzbekistan", code: "UZ" },
+  { name: "Vanuatu", code: "VU" },
+  { name: "Vatican City", code: "VA" },
+  { name: "Venezuela", code: "VE" },
+  { name: "Vietnam", code: "VN" },
+  { name: "Yemen", code: "YE" },
+  { name: "Zambia", code: "ZM" },
+  { name: "Zimbabwe", code: "ZW" },
+];
+
+function getFlagUrl(code: string) {
+  return `https://flagcdn.com/24x18/${code.toLowerCase()}.png`;
+}
+
+const STEPS = [
+  { id: 1, name: "Tuning" },
+  { id: 2, name: "Tuning Options" },
+  { id: 3, name: "Order" },
+  { id: 4, name: "Upload File" },
+];
+
+export default function PricingPage() {
+  const { t } = useI18n();
+  const { user, login } = useAuth();
+  const [location, setLocation] = useLocation();
+  
+  usePageMeta({ titleKey: "pageTitlePricing", indexable: true });
+  
+  const urlParams = new URLSearchParams(location.split("?")[1] || "");
+  const initialStep = parseInt(urlParams.get("step") || "1");
+  const returnCompanyId = urlParams.get("companyId");
+  
+  const [currentStep, setCurrentStep] = useState(initialStep);
+  const [selectedTuningGroup, setSelectedTuningGroup] = useState<TuningGroup | null>(null);
+  const [selectedOptions, setSelectedOptions] = useState<TuningOption[]>([]);
+  
+  const [email, setEmail] = useState("");
+  const [emailExists, setEmailExists] = useState<boolean | null>(null);
+  const [checkingEmail, setCheckingEmail] = useState(false);
+  
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [customerType, setCustomerType] = useState<"private" | "business">("private");
+  const [companyName, setCompanyName] = useState("");
+  const [vatNumber, setVatNumber] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [country, setCountry] = useState("");
+  const [countryOpen, setCountryOpen] = useState(false);
+  const [street, setStreet] = useState("");
+  const [houseNumber, setHouseNumber] = useState("");
+  const [postalCode, setPostalCode] = useState("");
+  const [city, setCity] = useState("");
+  const [newsletter, setNewsletter] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  
+  const [vatValidating, setVatValidating] = useState(false);
+  const [vatValid, setVatValid] = useState<boolean | null>(null);
+  
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [error, setError] = useState("");
+
+  const { data: tuningGroups = [], isLoading: groupsLoading } = useQuery<TuningGroup[]>({
+    queryKey: ["/api/tuning-groups"],
+    queryFn: async () => {
+      const res = await fetch("/api/tuning-groups");
+      if (!res.ok) throw new Error("Failed to fetch tuning groups");
+      return res.json();
+    },
+  });
+
+  const { data: tuningOptions = [], isLoading: optionsLoading } = useQuery<TuningOption[]>({
+    queryKey: ["/api/tuning-options"],
+    queryFn: async () => {
+      const res = await fetch("/api/tuning-options");
+      if (!res.ok) throw new Error("Failed to fetch tuning options");
+      return res.json();
+    },
+  });
+
+  const sortedGroups = [...tuningGroups].sort((a, b) => a.sortOrder - b.sortOrder);
+  const sortedOptions = [...tuningOptions].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const subtotal = (selectedTuningGroup ? parseFloat(selectedTuningGroup.priceEuro) : 0) + 
+    selectedOptions.reduce((sum, opt) => sum + parseFloat(opt.priceEuro), 0);
+  const vatAmount = subtotal * 0.21;
+  const total = subtotal + vatAmount;
+
+  const checkEmail = async () => {
+    if (!email || !email.includes("@")) return;
+    setCheckingEmail(true);
+    try {
+      const res = await fetch("/api/auth/check-email", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.toLowerCase().trim() }),
+      });
+      const data = await res.json();
+      setEmailExists(data.exists);
+    } catch (err) {
+      console.error("Email check failed:", err);
+    } finally {
+      setCheckingEmail(false);
+    }
+  };
+
+  const validateVat = async (vat: string) => {
+    if (vat.length < 4) {
+      setVatValid(null);
+      return;
+    }
+    setVatValidating(true);
+    try {
+      const response = await fetch('/api/validate-vat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vatNumber: vat }),
+      });
+      const data = await response.json();
+      setVatValid(data.valid);
+      if (data.valid && data.name) {
+        setCompanyName(data.name);
+      }
+      if (data.parsedAddress) {
+        if (data.parsedAddress.street) setStreet(data.parsedAddress.street);
+        if (data.parsedAddress.houseNumber) setHouseNumber(data.parsedAddress.houseNumber);
+        if (data.parsedAddress.postalCode) setPostalCode(data.parsedAddress.postalCode);
+        if (data.parsedAddress.city) setCity(data.parsedAddress.city);
+      }
+      if (data.countryCode) {
+        const countryMatch = COUNTRIES.find(c => c.code === data.countryCode);
+        if (countryMatch) setCountry(countryMatch.name);
+      }
+    } catch (error) {
+      setVatValid(null);
+    } finally {
+      setVatValidating(false);
+    }
+  };
+
+  const hasNumber = /\d/.test(password);
+  const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(password);
+  const hasUppercase = /[A-Z]/.test(password);
+  const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
+  const isPasswordValid = hasNumber && hasSpecialChar && hasUppercase && password.length >= 8;
+
+  const canProceedStep1 = selectedTuningGroup !== null;
+  const canProceedStep2 = true;
+  const canProceedStep3 = emailExists === true 
+    ? (password.length > 0) 
+    : (email.length > 0 && isPasswordValid && passwordsMatch && firstName.length > 0 && lastName.length > 0 && country.length > 0 && street.length > 0 && postalCode.length > 0 && city.length > 0 && termsAccepted && (customerType === "private" || (companyName.length > 0 && vatValid === true)));
+
+  const handleOptionToggle = (option: TuningOption) => {
+    setSelectedOptions(prev => {
+      const exists = prev.find(o => o.id === option.id);
+      if (exists) {
+        return prev.filter(o => o.id !== option.id);
+      }
+      return [...prev, option];
+    });
+  };
+
+  const handleCompletePayment = async () => {
+    setError("");
+    setIsProcessing(true);
+    
+    try {
+      const payload: any = {
+        tuningGroupId: selectedTuningGroup?.id,
+        tuningOptionIds: selectedOptions.map(o => o.id),
+      };
+      
+      if (emailExists === true) {
+        payload.loginData = {
+          email: email.toLowerCase().trim(),
+          password,
+        };
+      } else {
+        payload.isNewUser = true;
+        payload.registrationData = {
+          customerType,
+          name: customerType === "business" ? companyName : undefined,
+          vatNumber: customerType === "business" ? vatNumber : undefined,
+          email: email.toLowerCase().trim(),
+          password,
+          firstName,
+          lastName,
+          country,
+          street,
+          houseNumber,
+          postalCode,
+          city,
+        };
+      }
+      
+      const res = await fetch("/api/shopping/create-payment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
+      
+      const data = await res.json();
+      
+      if (!res.ok) {
+        throw new Error(data.message || "Failed to create payment");
+      }
+      
+      if (data.checkoutUrl) {
+        window.location.href = data.checkoutUrl;
+      }
+    } catch (err: any) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  if (currentStep === 4) {
+    return (
+      <div className="min-h-screen bg-background">
+        <header className="border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+          <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+            <Link href="/">
+              <img src={logoUrl} alt="HP Chiptuningfiles" className="h-8 w-auto" />
+            </Link>
+            <LanguageSwitcher />
+          </div>
+        </header>
+        
+        <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
+          <div className="bg-green-500/10 border border-green-500/20 rounded-full w-24 h-24 mx-auto flex items-center justify-center mb-8">
+            <CheckCircle2 className="w-12 h-12 text-green-500" />
+          </div>
+          
+          <h1 className="text-3xl font-bold mb-4">Thank you for your order!</h1>
+          <p className="text-muted-foreground mb-8">
+            Your payment was successful. You will receive a confirmation email shortly.
+          </p>
+          
+          <div className="bg-muted/30 rounded-lg p-6 mb-8">
+            <p className="text-sm text-muted-foreground mb-2">Your credits have been added to your account</p>
+            <p className="text-lg font-medium">You can now upload your ECU file to get started!</p>
+          </div>
+          
+          <Button
+            size="lg"
+            className="gap-2"
+            onClick={() => setLocation("/files/new")}
+            data-testid="button-upload-file"
+          >
+            <Upload className="w-5 h-5" />
+            Upload your file
+          </Button>
+          
+          <div className="mt-8">
+            <Link href="/dashboard">
+              <a className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                Or go to your dashboard
+              </a>
+            </Link>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
+          <Link href="/">
+            <img src={logoUrl} alt="HP Chiptuningfiles" className="h-8 w-auto" />
+          </Link>
+          <LanguageSwitcher />
+        </div>
+      </header>
+      
+      <div className="container mx-auto px-4 py-8">
+        <div className="flex items-center justify-center mb-12">
+          {STEPS.map((step, index) => (
+            <div key={step.id} className="flex items-center">
+              <div className={cn(
+                "flex items-center justify-center w-10 h-10 rounded-full border-2 font-semibold transition-colors",
+                currentStep === step.id 
+                  ? "bg-primary border-primary text-primary-foreground" 
+                  : currentStep > step.id 
+                    ? "bg-primary/20 border-primary text-primary"
+                    : "border-muted-foreground/30 text-muted-foreground"
+              )}>
+                {currentStep > step.id ? <Check className="w-5 h-5" /> : step.id}
+              </div>
+              <span className={cn(
+                "ml-2 text-sm font-medium hidden sm:block",
+                currentStep >= step.id ? "text-foreground" : "text-muted-foreground"
+              )}>
+                {step.name}
+              </span>
+              {index < STEPS.length - 1 && (
+                <div className={cn(
+                  "w-8 sm:w-16 h-0.5 mx-2",
+                  currentStep > step.id ? "bg-primary" : "bg-muted-foreground/30"
+                )} />
+              )}
+            </div>
+          ))}
+        </div>
+
+        <div className="grid lg:grid-cols-3 gap-8">
+          <div className="lg:col-span-2">
+            {currentStep === 1 && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">Select Your Tuning Service</h2>
+                  <p className="text-muted-foreground">Choose the tuning type that suits your needs</p>
+                </div>
+                
+                {groupsLoading ? (
+                  <div className="flex items-center justify-center py-12">
+                    <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {sortedGroups.map((group) => (
+                      <Card 
+                        key={group.id}
+                        className={cn(
+                          "cursor-pointer transition-all hover:shadow-md",
+                          selectedTuningGroup?.id === group.id && "ring-2 ring-primary"
+                        )}
+                        onClick={() => setSelectedTuningGroup(group)}
+                        data-testid={`card-tuning-group-${group.id}`}
+                      >
+                        <CardContent className="p-6">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-4">
+                              <div className={cn(
+                                "w-6 h-6 rounded-full border-2 flex items-center justify-center",
+                                selectedTuningGroup?.id === group.id 
+                                  ? "border-primary bg-primary" 
+                                  : "border-muted-foreground/40"
+                              )}>
+                                {selectedTuningGroup?.id === group.id && (
+                                  <Check className="w-4 h-4 text-primary-foreground" />
+                                )}
+                              </div>
+                              <div>
+                                <h3 className="font-semibold text-lg">{group.name}</h3>
+                                {group.description && (
+                                  <p className="text-sm text-muted-foreground">{group.description}</p>
+                                )}
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-lg font-bold">{parseFloat(group.credits).toFixed(0)} Credits</div>
+                              <div className="text-xl font-bold text-primary">{parseFloat(group.priceEuro).toFixed(2)} EUR</div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                )}
+                
+                <div className="flex justify-end pt-4">
+                  <Button 
+                    onClick={() => setCurrentStep(2)} 
+                    disabled={!canProceedStep1}
+                    className="gap-2"
+                    data-testid="button-next-step-1"
+                  >
+                    Continue <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {currentStep === 2 && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">Add Tuning Options</h2>
+                  <p className="text-muted-foreground">Select additional options for your tuning (optional)</p>
+                </div>
+                
+                {selectedTuningGroup && (
+                  <Card className="bg-primary/5 border-primary/20">
+                    <CardContent className="p-4 flex items-center justify-between">
+                      <div className="flex items-center gap-3">
+                        <Check className="w-5 h-5 text-primary" />
+                        <span className="font-medium">{selectedTuningGroup.name}</span>
+                      </div>
+                      <Button 
+                        variant="ghost" 
+                        size="sm" 
+                        onClick={() => setCurrentStep(1)}
+                        data-testid="button-change-tuning"
+                      >
+                        Change
+                      </Button>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {optionsLoading ? (
+                  <div className="flex items-center justify-center py-12">
+                    <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                  </div>
+                ) : sortedOptions.length === 0 ? (
+                  <div className="text-center py-12 text-muted-foreground">
+                    No additional options available
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {sortedOptions.map((option) => {
+                      const isSelected = selectedOptions.some(o => o.id === option.id);
+                      return (
+                        <Card 
+                          key={option.id}
+                          className={cn(
+                            "cursor-pointer transition-all hover:shadow-md",
+                            isSelected && "ring-2 ring-primary"
+                          )}
+                          onClick={() => handleOptionToggle(option)}
+                          data-testid={`card-tuning-option-${option.id}`}
+                        >
+                          <CardContent className="p-6">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-4">
+                                <Checkbox 
+                                  checked={isSelected}
+                                  className="w-5 h-5"
+                                />
+                                <div>
+                                  <h3 className="font-semibold">{option.name}</h3>
+                                  {option.description && (
+                                    <p className="text-sm text-muted-foreground">{option.description}</p>
+                                  )}
+                                </div>
+                              </div>
+                              <div className="text-right">
+                                <div className="text-sm text-muted-foreground">{parseFloat(option.credits).toFixed(0)} Credits</div>
+                                <div className="font-bold text-primary">+{parseFloat(option.priceEuro).toFixed(2)} EUR</div>
+                              </div>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
+                  </div>
+                )}
+
+                <div className="flex justify-between pt-4">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setCurrentStep(1)}
+                    className="gap-2"
+                    data-testid="button-back-step-2"
+                  >
+                    <ArrowLeft className="w-4 h-4" /> Back
+                  </Button>
+                  <Button 
+                    onClick={() => setCurrentStep(3)} 
+                    className="gap-2"
+                    data-testid="button-next-step-2"
+                  >
+                    Continue <ChevronRight className="w-4 h-4" />
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            {currentStep === 3 && (
+              <div className="space-y-6">
+                <div>
+                  <h2 className="text-2xl font-bold mb-2">Complete Your Order</h2>
+                  <p className="text-muted-foreground">Enter your details to proceed with payment</p>
+                </div>
+
+                {error && (
+                  <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-md text-sm">
+                    {error}
+                  </div>
+                )}
+
+                <div className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email Address *</Label>
+                    <Input
+                      id="email"
+                      type="email"
+                      placeholder="your@email.com"
+                      value={email}
+                      onChange={(e) => {
+                        setEmail(e.target.value);
+                        setEmailExists(null);
+                      }}
+                      onBlur={checkEmail}
+                      className="bg-muted/50"
+                      data-testid="input-email"
+                    />
+                    {checkingEmail && (
+                      <p className="text-sm text-muted-foreground flex items-center gap-2">
+                        <Loader2 className="w-4 h-4 animate-spin" /> Checking...
+                      </p>
+                    )}
+                  </div>
+
+                  {emailExists === true && (
+                    <div className="space-y-4 p-4 bg-muted/30 rounded-lg">
+                      <p className="text-sm">Welcome back! Enter your password to sign in.</p>
+                      <div className="space-y-2">
+                        <Label htmlFor="password">Password *</Label>
+                        <div className="relative">
+                          <Input
+                            id="password"
+                            type={showPassword ? "text" : "password"}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="bg-muted/50 pr-10"
+                            data-testid="input-password"
+                          />
+                          <button
+                            type="button"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                            onClick={() => setShowPassword(!showPassword)}
+                          >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                        </div>
+                      </div>
+                      <Link href="/forgot-password">
+                        <a className="text-sm text-primary hover:underline">Forgot password?</a>
+                      </Link>
+                    </div>
+                  )}
+
+                  {emailExists === false && (
+                    <div className="space-y-4">
+                      <div className="space-y-3">
+                        <Label>Account Type</Label>
+                        <div className="grid grid-cols-2 gap-3">
+                          <button
+                            type="button"
+                            onClick={() => setCustomerType("private")}
+                            className={cn(
+                              "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all",
+                              customerType === "private"
+                                ? "border-primary bg-primary/10"
+                                : "border-muted-foreground/20 hover:border-muted-foreground/40"
+                            )}
+                            data-testid="radio-private"
+                          >
+                            <User className={cn(
+                              "w-8 h-8",
+                              customerType === "private" ? "text-primary" : "text-muted-foreground"
+                            )} />
+                            <span className="font-medium text-sm">Private</span>
+                            {customerType === "private" && (
+                              <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                                <Check className="h-3 w-3 text-primary-foreground" />
+                              </div>
+                            )}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setCustomerType("business")}
+                            className={cn(
+                              "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all",
+                              customerType === "business"
+                                ? "border-primary bg-primary/10"
+                                : "border-muted-foreground/20 hover:border-muted-foreground/40"
+                            )}
+                            data-testid="radio-business"
+                          >
+                            <Building2 className={cn(
+                              "w-8 h-8",
+                              customerType === "business" ? "text-primary" : "text-muted-foreground"
+                            )} />
+                            <span className="font-medium text-sm">Company</span>
+                            {customerType === "business" && (
+                              <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
+                                <Check className="h-3 w-3 text-primary-foreground" />
+                              </div>
+                            )}
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="country">Country *</Label>
+                        <Popover open={countryOpen} onOpenChange={setCountryOpen}>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              className="w-full justify-between bg-muted/50"
+                              data-testid="select-country"
+                            >
+                              {country ? (
+                                <span className="flex items-center gap-2">
+                                  <img 
+                                    src={getFlagUrl(COUNTRIES.find(c => c.name === country)?.code || "")} 
+                                    alt="" 
+                                    className="w-5 h-4 object-cover rounded-sm"
+                                  />
+                                  {country}
+                                </span>
+                              ) : "Select country..."}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-full p-0">
+                            <Command>
+                              <CommandInput placeholder="Search country..." />
+                              <CommandList>
+                                <CommandEmpty>No country found.</CommandEmpty>
+                                <CommandGroup>
+                                  {COUNTRIES.map((c) => (
+                                    <CommandItem
+                                      key={c.code}
+                                      value={c.name}
+                                      onSelect={() => {
+                                        setCountry(c.name);
+                                        setCountryOpen(false);
+                                      }}
+                                    >
+                                      <img 
+                                        src={getFlagUrl(c.code)} 
+                                        alt="" 
+                                        className="w-5 h-4 object-cover rounded-sm mr-2"
+                                      />
+                                      {c.name}
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
+                      </div>
+
+                      {customerType === "business" && (
+                        <>
+                          <div className="space-y-2">
+                            <Label htmlFor="vatNumber">VAT Number *</Label>
+                            <div className="relative">
+                              <Input
+                                id="vatNumber"
+                                placeholder="BE0123456789"
+                                value={vatNumber}
+                                onChange={(e) => {
+                                  const newVat = e.target.value.replace(/[\s.,]/g, '').toUpperCase();
+                                  setVatNumber(newVat);
+                                  setVatValid(null);
+                                }}
+                                onBlur={() => vatNumber.length >= 4 && validateVat(vatNumber)}
+                                className={cn(
+                                  "bg-muted/50 pr-10",
+                                  vatValid === true && "border-green-500",
+                                  vatValid === false && "border-red-500"
+                                )}
+                                data-testid="input-vat-number"
+                              />
+                              {vatValidating && (
+                                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-muted-foreground" />
+                              )}
+                              {vatValid === true && !vatValidating && (
+                                <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-green-500" />
+                              )}
+                              {vatValid === false && !vatValidating && (
+                                <X className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-500" />
+                              )}
+                            </div>
+                          </div>
+                          <div className="space-y-2">
+                            <Label htmlFor="companyName">Company Name *</Label>
+                            <Input
+                              id="companyName"
+                              value={companyName}
+                              onChange={(e) => setCompanyName(e.target.value)}
+                              className="bg-muted/50"
+                              data-testid="input-company-name"
+                            />
+                          </div>
+                        </>
+                      )}
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="firstName">First Name *</Label>
+                          <Input
+                            id="firstName"
+                            value={firstName}
+                            onChange={(e) => setFirstName(e.target.value)}
+                            className="bg-muted/50"
+                            data-testid="input-first-name"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="lastName">Last Name *</Label>
+                          <Input
+                            id="lastName"
+                            value={lastName}
+                            onChange={(e) => setLastName(e.target.value)}
+                            className="bg-muted/50"
+                            data-testid="input-last-name"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="col-span-2 space-y-2">
+                          <Label htmlFor="street">Street *</Label>
+                          <Input
+                            id="street"
+                            value={street}
+                            onChange={(e) => setStreet(e.target.value)}
+                            className="bg-muted/50"
+                            data-testid="input-street"
+                          />
+                        </div>
+                        <div className="space-y-2">
+                          <Label htmlFor="houseNumber">Number</Label>
+                          <Input
+                            id="houseNumber"
+                            value={houseNumber}
+                            onChange={(e) => setHouseNumber(e.target.value)}
+                            className="bg-muted/50"
+                            data-testid="input-house-number"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-3 gap-4">
+                        <div className="space-y-2">
+                          <Label htmlFor="postalCode">Postal Code *</Label>
+                          <Input
+                            id="postalCode"
+                            value={postalCode}
+                            onChange={(e) => setPostalCode(e.target.value)}
+                            className="bg-muted/50"
+                            data-testid="input-postal-code"
+                          />
+                        </div>
+                        <div className="col-span-2 space-y-2">
+                          <Label htmlFor="city">City *</Label>
+                          <Input
+                            id="city"
+                            value={city}
+                            onChange={(e) => setCity(e.target.value)}
+                            className="bg-muted/50"
+                            data-testid="input-city"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="password">Password *</Label>
+                        <div className="relative">
+                          <Input
+                            id="password"
+                            type={showPassword ? "text" : "password"}
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className="bg-muted/50 pr-10"
+                            data-testid="input-password"
+                          />
+                          <button
+                            type="button"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                            onClick={() => setShowPassword(!showPassword)}
+                          >
+                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                        </div>
+                        <div className="flex flex-wrap gap-2 mt-2">
+                          <span className={cn(
+                            "text-xs px-2 py-1 rounded",
+                            hasUppercase ? "bg-green-500/10 text-green-500" : "bg-muted text-muted-foreground"
+                          )}>Uppercase</span>
+                          <span className={cn(
+                            "text-xs px-2 py-1 rounded",
+                            hasNumber ? "bg-green-500/10 text-green-500" : "bg-muted text-muted-foreground"
+                          )}>Number</span>
+                          <span className={cn(
+                            "text-xs px-2 py-1 rounded",
+                            hasSpecialChar ? "bg-green-500/10 text-green-500" : "bg-muted text-muted-foreground"
+                          )}>Special character</span>
+                          <span className={cn(
+                            "text-xs px-2 py-1 rounded",
+                            password.length >= 8 ? "bg-green-500/10 text-green-500" : "bg-muted text-muted-foreground"
+                          )}>8+ characters</span>
+                        </div>
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="confirmPassword">Confirm Password *</Label>
+                        <Input
+                          id="confirmPassword"
+                          type="password"
+                          value={confirmPassword}
+                          onChange={(e) => setConfirmPassword(e.target.value)}
+                          className={cn(
+                            "bg-muted/50",
+                            confirmPassword.length > 0 && (passwordsMatch ? "border-green-500" : "border-red-500")
+                          )}
+                          data-testid="input-confirm-password"
+                        />
+                      </div>
+
+                      <div className="flex items-center space-x-2">
+                        <Checkbox
+                          id="newsletter"
+                          checked={newsletter}
+                          onCheckedChange={(checked) => setNewsletter(checked === true)}
+                        />
+                        <Label htmlFor="newsletter" className="text-sm font-normal">
+                          Subscribe to newsletter for updates and offers
+                        </Label>
+                      </div>
+
+                      <div className="flex items-start space-x-2">
+                        <Checkbox
+                          id="terms"
+                          checked={termsAccepted}
+                          onCheckedChange={(checked) => setTermsAccepted(checked === true)}
+                          data-testid="checkbox-terms"
+                        />
+                        <Label htmlFor="terms" className="text-sm font-normal">
+                          I agree to the <a href="/terms" className="text-primary hover:underline" target="_blank">Terms & Conditions</a> and <a href="/privacy" className="text-primary hover:underline" target="_blank">Privacy Policy</a> *
+                        </Label>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex justify-between pt-4">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setCurrentStep(2)}
+                    className="gap-2"
+                    data-testid="button-back-step-3"
+                  >
+                    <ArrowLeft className="w-4 h-4" /> Back
+                  </Button>
+                  <Button 
+                    onClick={handleCompletePayment} 
+                    disabled={!canProceedStep3 || isProcessing}
+                    className="gap-2"
+                    data-testid="button-complete-payment"
+                  >
+                    {isProcessing ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                        Processing...
+                      </>
+                    ) : (
+                      <>
+                        <CreditCard className="w-4 h-4" />
+                        Complete Payment
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          <div className="lg:col-span-1">
+            <div className="sticky top-8">
+              <Card className="border-2">
+                <CardContent className="p-6">
+                  <div className="flex items-center gap-2 mb-6">
+                    <ShoppingCart className="w-5 h-5" />
+                    <h3 className="font-semibold text-lg">Order Summary</h3>
+                  </div>
+
+                  <div className="space-y-4">
+                    {selectedTuningGroup && (
+                      <div className="flex justify-between items-start pb-4 border-b">
+                        <div>
+                          <p className="font-medium">{selectedTuningGroup.name}</p>
+                          <p className="text-sm text-muted-foreground">{parseFloat(selectedTuningGroup.credits).toFixed(0)} Credits</p>
+                        </div>
+                        <p className="font-semibold">{parseFloat(selectedTuningGroup.priceEuro).toFixed(2)} EUR</p>
+                      </div>
+                    )}
+
+                    {selectedOptions.length > 0 && (
+                      <div className="space-y-2 pb-4 border-b">
+                        {selectedOptions.map((option) => (
+                          <div key={option.id} className="flex justify-between items-start">
+                            <div>
+                              <p className="text-sm">{option.name}</p>
+                              <p className="text-xs text-muted-foreground">{parseFloat(option.credits).toFixed(0)} Credits</p>
+                            </div>
+                            <p className="text-sm font-medium">+{parseFloat(option.priceEuro).toFixed(2)} EUR</p>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
+                    {!selectedTuningGroup && selectedOptions.length === 0 && (
+                      <p className="text-sm text-muted-foreground text-center py-4">
+                        No items selected
+                      </p>
+                    )}
+
+                    {(selectedTuningGroup || selectedOptions.length > 0) && (
+                      <div className="space-y-2 pt-2">
+                        <div className="flex justify-between text-sm">
+                          <span>Subtotal</span>
+                          <span>{subtotal.toFixed(2)} EUR</span>
+                        </div>
+                        <div className="flex justify-between text-sm text-muted-foreground">
+                          <span>VAT (21%)</span>
+                          <span>{vatAmount.toFixed(2)} EUR</span>
+                        </div>
+                        <div className="flex justify-between text-lg font-bold pt-2 border-t">
+                          <span>Total</span>
+                          <span className="text-primary">{total.toFixed(2)} EUR</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+
+              <div className="mt-6 p-4 bg-muted/30 rounded-lg">
+                <h4 className="font-medium mb-2 text-sm">Bundle & Save</h4>
+                <p className="text-xs text-muted-foreground">
+                  Buy more credits and save! Check our subscription plans for the best value.
+                </p>
+                <Link href="/subscriptions">
+                  <a className="text-xs text-primary hover:underline mt-2 inline-block">
+                    View subscription plans
+                  </a>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

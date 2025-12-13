@@ -363,6 +363,21 @@ export async function registerRoutes(
     }
   });
 
+  // Check if email exists (for shopping wizard)
+  app.post("/api/auth/check-email", async (req, res) => {
+    try {
+      const { email } = req.body;
+      if (!email || typeof email !== "string") {
+        return res.status(400).json({ message: "Email is required" });
+      }
+      const company = await storage.getCompanyByEmail(email.toLowerCase().trim());
+      res.json({ exists: !!company });
+    } catch (error: any) {
+      console.error("[AUTH] Check email error:", error);
+      res.status(500).json({ message: "Failed to check email" });
+    }
+  });
+
   app.post("/api/auth/register", async (req, res) => {
     try {
       const validatedData = insertCompanySchema.parse(req.body);
@@ -3254,6 +3269,261 @@ export async function registerRoutes(
 
   // Mollie Payment Routes
   const mollieApiKey = process.env.MOLLIE_API_KEY;
+  
+  // Shopping Wizard - Create payment with registration for new users
+  app.post("/api/shopping/create-payment", async (req, res) => {
+    try {
+      if (!mollieApiKey) {
+        return res.status(500).json({ message: "Payment system not configured" });
+      }
+      
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+      const { 
+        tuningGroupId, 
+        tuningOptionIds,
+        isNewUser,
+        registrationData,
+        loginData
+      } = req.body;
+      
+      // Server-side validation: calculate price from ACTIVE services only
+      const allGroups = await storage.getActiveTuningGroups();
+      const allOptions = await storage.getActiveTuningOptions();
+      
+      const selectedGroup = allGroups.find(g => g.id === parseInt(tuningGroupId));
+      const parsedOptionIds = Array.isArray(tuningOptionIds) ? tuningOptionIds.map((id: any) => parseInt(id)) : [];
+      const selectedOptions = allOptions.filter(o => parsedOptionIds.includes(o.id));
+      
+      if (!selectedGroup) {
+        return res.status(400).json({ message: "No valid tuning service selected" });
+      }
+      
+      // Calculate total credits and price
+      const groupCredits = parseFloat(selectedGroup.credits);
+      const optionCredits = selectedOptions.reduce((sum, o) => sum + parseFloat(o.credits), 0);
+      const totalCredits = groupCredits + optionCredits;
+      
+      const groupPrice = parseFloat(selectedGroup.priceEuro);
+      const optionPrice = selectedOptions.reduce((sum, o) => sum + parseFloat(o.priceEuro), 0);
+      const subtotal = groupPrice + optionPrice;
+      
+      let company;
+      
+      if (isNewUser && registrationData) {
+        // Validate and create new user
+        const validatedData = insertCompanySchema.parse(registrationData);
+        const existing = await storage.getCompanyByEmail(validatedData.email);
+        if (existing) {
+          return res.status(400).json({ message: "Email already registered" });
+        }
+        const hashedPassword = await bcrypt.hash(validatedData.password, 10);
+        company = await storage.createCompany({
+          ...validatedData,
+          password: hashedPassword,
+        });
+        
+        // Send welcome email
+        sendTemplatedEmail(
+          "welcome_customer",
+          company.email,
+          company.name || company.email,
+          {
+            customerName: company.name || company.firstName || "Customer",
+            customerEmail: company.email,
+          },
+          company.preferredLanguage || "en",
+          "Get Started",
+          undefined,
+          company.id
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send welcome email:", err));
+        
+        // Establish session for new user
+        await new Promise<void>((resolve, reject) => {
+          req.login(company!, (loginErr) => {
+            if (loginErr) return reject(loginErr);
+            req.session.save((saveErr) => {
+              if (saveErr) return reject(saveErr);
+              resolve();
+            });
+          });
+        });
+      } else if (loginData) {
+        // Login existing user
+        company = await storage.getCompanyByEmail(loginData.email);
+        if (!company) {
+          return res.status(401).json({ message: "Invalid email or password" });
+        }
+        if (company.status !== "active") {
+          return res.status(401).json({ message: "Account is suspended" });
+        }
+        const isValid = await bcrypt.compare(loginData.password, company.password);
+        if (!isValid) {
+          return res.status(401).json({ message: "Invalid email or password" });
+        }
+        // Establish session for the user
+        await new Promise<void>((resolve, reject) => {
+          req.login(company!, (loginErr) => {
+            if (loginErr) return reject(loginErr);
+            req.session.save((saveErr) => {
+              if (saveErr) return reject(saveErr);
+              resolve();
+            });
+          });
+        });
+      } else if (req.isAuthenticated() && req.user) {
+        // Already authenticated
+        company = req.user;
+      } else {
+        return res.status(400).json({ message: "Authentication required" });
+      }
+      
+      // Determine VAT status
+      const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+      const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+      const vatExempted = !isBelgian && hasValidVatNumber;
+      
+      const vatAmount = vatExempted ? 0 : subtotal * 0.21;
+      const totalAmount = subtotal + vatAmount;
+      
+      // Build redirect URL
+      let baseUrl = "http://localhost:5000";
+      const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+      
+      if (isProduction && process.env.REPLIT_DOMAINS) {
+        const primaryDomain = process.env.REPLIT_DOMAINS.split(",")[0];
+        baseUrl = `https://${primaryDomain}`;
+      } else if (process.env.REPLIT_DEV_DOMAIN) {
+        baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+      }
+      
+      console.log(`[Shopping Wizard] Creating payment for ${company.email}, amount: ${totalAmount.toFixed(2)} EUR`);
+      
+      const payment = await mollieClient.payments.create({
+        amount: {
+          currency: "EUR",
+          value: totalAmount.toFixed(2),
+        },
+        description: `HP Chiptuningfiles - ${selectedGroup.name}${selectedOptions.length > 0 ? ` + ${selectedOptions.length} options` : ""}`,
+        redirectUrl: `${baseUrl}/api/shopping/payment-return?companyId=${company.id}`,
+        webhookUrl: `${baseUrl}/api/shopping/payment-webhook`,
+        metadata: {
+          companyId: company.id.toString(),
+          credits: totalCredits.toFixed(2),
+          tuningGroupId: selectedGroup.id.toString(),
+          tuningGroupName: selectedGroup.name,
+          tuningOptionIds: parsedOptionIds.join(","),
+          isNewUser: isNewUser ? "true" : "false",
+        },
+      });
+      
+      // Store pending payment in database
+      await storage.createPendingPayment({
+        molliePaymentId: payment.id,
+        companyId: company.id,
+        credits: totalCredits.toFixed(2),
+        amountEuros: totalAmount.toFixed(2),
+        status: "pending",
+      });
+      
+      res.json({ 
+        checkoutUrl: payment.getCheckoutUrl(),
+        companyId: company.id,
+      });
+    } catch (error: any) {
+      console.error("Shopping wizard payment error:", error);
+      res.status(500).json({ message: error.message || "Failed to create payment" });
+    }
+  });
+
+  // Shopping Wizard - Payment webhook
+  app.post("/api/shopping/payment-webhook", async (req, res) => {
+    try {
+      if (!mollieApiKey) {
+        return res.status(500).json({ message: "Payment system not configured" });
+      }
+      
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+      const paymentId = req.body.id;
+      
+      if (!paymentId) {
+        return res.status(400).json({ message: "Missing payment ID" });
+      }
+      
+      const payment = await mollieClient.payments.get(paymentId);
+      const pendingPayment = await storage.getPendingPaymentByMollieId(paymentId);
+      
+      if (!pendingPayment) {
+        console.log(`[Shopping Webhook] Payment ${paymentId} not found in pending payments`);
+        return res.status(200).send("OK");
+      }
+      
+      if (payment.status === "paid" && pendingPayment.status === "pending") {
+        const company = await storage.getCompany(pendingPayment.companyId);
+        if (!company) {
+          console.error(`[Shopping Webhook] Company ${pendingPayment.companyId} not found`);
+          return res.status(200).send("OK");
+        }
+        
+        const credits = parseFloat(pendingPayment.credits);
+        const currentBalance = parseFloat(company.creditBalance || "0");
+        const newBalance = currentBalance + credits;
+        
+        // Update company balance
+        await storage.updateCompanyCreditBalance(company.id, newBalance.toFixed(2));
+        
+        // Create credit transaction
+        await storage.createCreditTransaction({
+          companyId: company.id,
+          amount: credits.toFixed(2),
+          type: "purchase",
+          description: `Credit purchase via shopping wizard`,
+          balanceAfter: newBalance.toFixed(2),
+        });
+        
+        // Mark payment as processed
+        await storage.updatePendingPaymentStatus(paymentId, "paid");
+        
+        // Send confirmation email
+        sendTemplatedEmail(
+          "credit_purchase_customer",
+          company.email,
+          company.name || company.email,
+          {
+            customerName: company.name || company.firstName || "Customer",
+            creditsAdded: credits.toFixed(2),
+            newBalance: newBalance.toFixed(2),
+          },
+          company.preferredLanguage || "en",
+          "Go to Dashboard",
+          undefined,
+          company.id
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send credit_purchase email:", err));
+        
+        console.log(`[Shopping Webhook] Payment ${paymentId} processed, ${credits} credits added to company ${company.id}`);
+      } else if (payment.status === "failed" || payment.status === "canceled" || payment.status === "expired") {
+        await storage.updatePendingPaymentStatus(paymentId, payment.status);
+      }
+      
+      res.status(200).send("OK");
+    } catch (error: any) {
+      console.error("[Shopping Webhook] Error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Shopping Wizard - Payment return (redirect after Mollie)
+  app.get("/api/shopping/payment-return", async (req, res) => {
+    const { companyId } = req.query;
+    
+    // Redirect to shopping wizard success page
+    const baseUrl = process.env.REPLIT_DEV_DOMAIN 
+      ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+      : (process.env.REPLIT_DOMAINS 
+        ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}` 
+        : "http://localhost:5000");
+    
+    res.redirect(`${baseUrl}/pricing?step=4&companyId=${companyId}`);
+  });
   
   app.post("/api/payments/create", isAuthenticated, async (req, res) => {
     try {
