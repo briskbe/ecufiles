@@ -285,6 +285,21 @@ export default function VehicleDetailsPage() {
     [selectedEngine]
   );
 
+  // Fetch AI-generated car hero image using Gemini 2.5 Flash Image
+  const { data: carImageData, isLoading: carImageLoading } = useQuery<{ imageUrl: string }>({
+    queryKey: ["/api/car-image", make, model, generation],
+    queryFn: async () => {
+      const res = await fetch(`/api/car-image/${encodeURIComponent(make)}/${encodeURIComponent(model)}/${encodeURIComponent(generation)}`, { 
+        credentials: "include" 
+      });
+      if (!res.ok) throw new Error("Failed to generate car image");
+      return res.json();
+    },
+    enabled: !!make && !!model && !!generation && !isLoading,
+    staleTime: 1000 * 60 * 60 * 24, // Cache for 24 hours
+    retry: 1,
+  });
+
   // SEO: Update page title and meta
   useEffect(() => {
     if (selectedEngine) {
@@ -459,18 +474,37 @@ export default function VehicleDetailsPage() {
       <main className="relative z-10">
         {/* Compact Branded Hero with Dynamic Car Background */}
         <section className="relative overflow-hidden">
-          {/* Dynamic Background with Brand Logo */}
+          {/* Dynamic Background with AI-Generated Car Image */}
           <div className="absolute inset-0">
             {/* Background gradient */}
             <div className="w-full h-full bg-gradient-to-br from-gray-900 via-gray-800 to-black" />
-            {/* Brand logo as decorative background element */}
-            {selectedMake?.logo?.big && (
+            {/* AI-generated car image or fallback to brand logo */}
+            {carImageData?.imageUrl ? (
+              <div className="absolute inset-0">
+                <img 
+                  src={carImageData.imageUrl} 
+                  alt={`${make} ${model} ${generation}`}
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
+            ) : selectedMake?.logo?.big && (
               <div className="absolute right-0 top-1/2 -translate-y-1/2 w-80 h-80 lg:w-[500px] lg:h-[500px] opacity-[0.08]">
                 <img 
                   src={selectedMake.logo.big} 
                   alt=""
                   className="w-full h-full object-contain"
                 />
+              </div>
+            )}
+            {/* Loading indicator for image generation */}
+            {carImageLoading && (
+              <div className="absolute right-8 top-1/2 -translate-y-1/2 flex items-center gap-2 text-primary/60">
+                <motion.div 
+                  className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                />
+                <span className="text-xs">Generating image...</span>
               </div>
             )}
             {/* Dark overlay for text readability */}
