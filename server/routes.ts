@@ -991,7 +991,6 @@ export async function registerRoutes(
         groupCredits = selectedGroups.reduce((sum, g) => sum + parseFloat(g.credits), 0);
         
         if (selectedGroups.length === 0) {
-          if (req.file) fs.unlinkSync(req.file.path);
           return res.status(400).json({ message: "At least one tuning group must be selected" });
         }
       }
@@ -2003,7 +2002,14 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid status" });
       }
 
-      const modifiedFileUrl = req.file ? req.file.path : undefined;
+      let modifiedFileUrl: string | undefined;
+      if (req.file) {
+        modifiedFileUrl = await objectStorageService.uploadBuffer(
+          req.file.buffer,
+          "modified-files",
+          req.file.originalname
+        );
+      }
       const order = await storage.updateFileOrderStatus(parseInt(req.params.id), status, modifiedFileUrl);
       
       if (!order) {
@@ -2026,6 +2032,7 @@ export async function registerRoutes(
   });
 
   app.post("/api/admin/orders/:id/upload-modified", isAdmin, upload.single("file"), async (req, res) => {
+    let uploadedFileUrl: string | null = null;
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
@@ -2035,22 +2042,29 @@ export async function registerRoutes(
       // Get existing order to check current status
       const existingOrder = await storage.getFileOrder(orderId);
       if (!existingOrder) {
-        fs.unlinkSync(req.file.path);
         return res.status(404).json({ message: "Order not found" });
       }
       
       const wasNotCompleted = existingOrder.status !== 'completed';
       
+      // Upload file to Object Storage
+      uploadedFileUrl = await objectStorageService.uploadBuffer(
+        req.file.buffer,
+        "modified-files",
+        req.file.originalname
+      );
+      
       // Update order with modified file
       const order = await storage.updateFileOrderAdminData(orderId, {
-        modifiedFileUrl: req.file.path,
+        modifiedFileUrl: uploadedFileUrl,
         modifiedFileName: req.file.originalname,
       });
       
-      // Mark order as completed (pass the file path to preserve it)
-      const completedOrder = await storage.updateFileOrderStatus(orderId, 'completed', req.file.path);
+      // Mark order as completed (pass the file URL to preserve it)
+      const completedOrder = await storage.updateFileOrderStatus(orderId, 'completed', uploadedFileUrl);
       if (!completedOrder) {
-        fs.unlinkSync(req.file.path);
+        // Cleanup uploaded file on failure
+        if (uploadedFileUrl) await objectStorageService.deleteFile(uploadedFileUrl).catch(() => {});
         return res.status(500).json({ message: "Failed to update order status" });
       }
       
@@ -2123,29 +2137,39 @@ export async function registerRoutes(
       
       res.json(completedOrder);
     } catch (error: any) {
-      if (req.file) fs.unlinkSync(req.file.path);
+      // Cleanup uploaded file on error
+      if (uploadedFileUrl) await objectStorageService.deleteFile(uploadedFileUrl).catch(() => {});
       res.status(500).json({ message: error.message });
     }
   });
 
   app.post("/api/admin/orders/:id/upload-extra", isAdmin, upload.single("file"), async (req, res) => {
+    let uploadedFileUrl: string | null = null;
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
       }
       const existingOrder = await storage.getFileOrder(parseInt(req.params.id));
       if (!existingOrder) {
-        fs.unlinkSync(req.file.path);
         return res.status(404).json({ message: "Order not found" });
       }
+      
+      // Upload file to Object Storage
+      uploadedFileUrl = await objectStorageService.uploadBuffer(
+        req.file.buffer,
+        "extra-files",
+        req.file.originalname
+      );
+      
       const existingFiles = (existingOrder.extraFiles as { name: string; url: string }[]) || [];
-      const newFile = { name: req.file.originalname, url: req.file.path };
+      const newFile = { name: req.file.originalname, url: uploadedFileUrl };
       const order = await storage.updateFileOrderAdminData(parseInt(req.params.id), {
         extraFiles: [...existingFiles, newFile],
       });
       res.json(order);
     } catch (error: any) {
-      if (req.file) fs.unlinkSync(req.file.path);
+      // Cleanup uploaded file on error
+      if (uploadedFileUrl) await objectStorageService.deleteFile(uploadedFileUrl).catch(() => {});
       res.status(500).json({ message: error.message });
     }
   });
@@ -2162,9 +2186,15 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid file index" });
       }
       const fileToDelete = existingFiles[index];
-      if (fileToDelete.url && fs.existsSync(fileToDelete.url)) {
+      
+      // Delete from Object Storage if it's an Object Storage path
+      if (fileToDelete.url && fileToDelete.url.startsWith("/objects/")) {
+        await objectStorageService.deleteFile(fileToDelete.url);
+      } else if (fileToDelete.url && fs.existsSync(fileToDelete.url)) {
+        // Legacy: delete from local filesystem
         fs.unlinkSync(fileToDelete.url);
       }
+      
       const newFiles = existingFiles.filter((_, i) => i !== index);
       const order = await storage.updateFileOrderAdminData(parseInt(req.params.id), {
         extraFiles: newFiles,
@@ -2187,28 +2217,51 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid file index" });
       }
       const file = extraFiles[index];
-      res.download(file.url, file.name);
+      
+      // Handle Object Storage paths
+      if (file.url.startsWith("/objects/")) {
+        res.setHeader("Content-Disposition", `attachment; filename="${file.name}"`);
+        const objectFile = await objectStorageService.getFile(file.url);
+        await objectStorageService.downloadObject(objectFile, res);
+      } else {
+        // Legacy: serve from local filesystem
+        res.download(file.url, file.name);
+      }
     } catch (error: any) {
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ message: "File not found" });
+      }
       res.status(500).json({ message: error.message });
     }
   });
 
   app.post("/api/admin/orders/:id/upload-dynograph", isAdmin, upload.single("file"), async (req, res) => {
+    let uploadedFileUrl: string | null = null;
     try {
       if (!req.file) {
         return res.status(400).json({ message: "No file uploaded" });
       }
+      
+      // Upload file to Object Storage
+      uploadedFileUrl = await objectStorageService.uploadBuffer(
+        req.file.buffer,
+        "dynographs",
+        req.file.originalname
+      );
+      
       const order = await storage.updateFileOrderAdminData(parseInt(req.params.id), {
-        dynographUrl: req.file.path,
+        dynographUrl: uploadedFileUrl,
         dynographName: req.file.originalname,
       });
       if (!order) {
-        fs.unlinkSync(req.file.path);
+        // Cleanup uploaded file on failure
+        if (uploadedFileUrl) await objectStorageService.deleteFile(uploadedFileUrl).catch(() => {});
         return res.status(404).json({ message: "Order not found" });
       }
       res.json(order);
     } catch (error: any) {
-      if (req.file) fs.unlinkSync(req.file.path);
+      // Cleanup uploaded file on error
+      if (uploadedFileUrl) await objectStorageService.deleteFile(uploadedFileUrl).catch(() => {});
       res.status(500).json({ message: error.message });
     }
   });
@@ -2223,8 +2276,20 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Dynograph not available" });
       }
       const filename = order.dynographName || "dynograph.png";
-      res.download(order.dynographUrl, filename);
+      
+      // Handle Object Storage paths
+      if (order.dynographUrl.startsWith("/objects/")) {
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        const objectFile = await objectStorageService.getFile(order.dynographUrl);
+        await objectStorageService.downloadObject(objectFile, res);
+      } else {
+        // Legacy: serve from local filesystem
+        res.download(order.dynographUrl, filename);
+      }
     } catch (error: any) {
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ message: "Dynograph not found" });
+      }
       res.status(500).json({ message: error.message });
     }
   });
@@ -3858,9 +3923,9 @@ export async function registerRoutes(
 
   // Create payment with file upload - auto-submits file order after payment
   app.post("/api/payments/create-with-file", isAuthenticated, upload.single("file"), async (req, res) => {
+    let originalFileUrl: string | null = null;
     try {
       if (!mollieApiKey) {
-        if (req.file) fs.unlinkSync(req.file.path);
         return res.status(500).json({ message: "Payment system not configured" });
       }
 
@@ -3897,7 +3962,6 @@ export async function registerRoutes(
 
       // Validate required fields
       if (!vehicleMake || !vehicleModel) {
-        fs.unlinkSync(req.file.path);
         return res.status(400).json({ message: "Vehicle make and model are required" });
       }
 
@@ -3916,7 +3980,6 @@ export async function registerRoutes(
           ? tuningGroupIds.map((id: any) => parseInt(id)) 
           : tuningGroupIds ? JSON.parse(tuningGroupIds).map((id: any) => parseInt(id)) : [];
       } catch (e) {
-        fs.unlinkSync(req.file.path);
         return res.status(400).json({ message: "Invalid tuning group selection" });
       }
       
@@ -3925,7 +3988,6 @@ export async function registerRoutes(
           ? tuningOptionIds.map((id: any) => parseInt(id)) 
           : tuningOptionIds ? JSON.parse(tuningOptionIds).map((id: any) => parseInt(id)) : [];
       } catch (e) {
-        fs.unlinkSync(req.file.path);
         return res.status(400).json({ message: "Invalid tuning option selection" });
       }
 
@@ -3933,7 +3995,6 @@ export async function registerRoutes(
       const selectedOptions = allOptions.filter(o => parsedOptionIds.includes(o.id));
 
       if (selectedGroups.length === 0 && selectedOptions.length === 0) {
-        fs.unlinkSync(req.file.path);
         return res.status(400).json({ message: "No valid services selected" });
       }
 
@@ -3945,7 +4006,6 @@ export async function registerRoutes(
       const creditsNeeded = Math.max(0, totalCredits - userBalance);
 
       if (creditsNeeded <= 0) {
-        fs.unlinkSync(req.file.path);
         return res.status(400).json({ message: "You already have enough credits for this order" });
       }
 
@@ -3957,13 +4017,11 @@ export async function registerRoutes(
       const subtotalNeeded = creditsNeeded * basePricePerCredit;
 
       if (subtotalNeeded <= 0) {
-        fs.unlinkSync(req.file.path);
         return res.status(400).json({ message: "Invalid payment amount" });
       }
 
       const company = await storage.getCompany(req.user!.id);
       if (!company) {
-        fs.unlinkSync(req.file.path);
         return res.status(404).json({ message: "Company not found" });
       }
 
@@ -3986,6 +4044,13 @@ export async function registerRoutes(
       }
 
       console.log(`[Mollie] Creating payment with file for baseUrl: ${baseUrl}`);
+
+      // Upload file to Object Storage before creating payment
+      originalFileUrl = await objectStorageService.uploadBuffer(
+        req.file.buffer,
+        "original-files",
+        req.file.originalname
+      );
 
       const payment = await mollieClient.payments.create({
         amount: {
@@ -4022,7 +4087,7 @@ export async function registerRoutes(
         options: parsedOptions2,
         additionalComments: additionalComments || null,
         originalFileName: req.file.originalname,
-        originalFileUrl: req.file.path,
+        originalFileUrl,
         engineHP: engineHP || null,
         engineKW: engineKW || null,
         vehicleYear: vehicleYear || null,
@@ -4050,9 +4115,8 @@ export async function registerRoutes(
 
       res.json({ checkoutUrl: payment.getCheckoutUrl() });
     } catch (error: any) {
-      if (req.file) {
-        try { fs.unlinkSync(req.file.path); } catch (e) {}
-      }
+      // Cleanup uploaded file on error
+      if (originalFileUrl) await objectStorageService.deleteFile(originalFileUrl).catch(() => {});
       console.error("Mollie payment with file creation error:", error);
       res.status(500).json({ message: error.message || "Failed to create payment" });
     }
