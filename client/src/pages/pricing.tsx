@@ -696,22 +696,62 @@ export default function PricingPage() {
                 </div>
                 
                 {selectedTuningGroup && (
-                  <Card className="bg-primary/5 border-primary/20">
-                    <CardContent className="p-4 flex items-center justify-between">
-                      <div className="flex items-center gap-3">
-                        <Check className="w-5 h-5 text-primary" />
-                        <span className="font-medium">{selectedTuningGroup.name}</span>
+                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-black/60 to-black/40 border border-primary/30 backdrop-blur-xl">
+                    {/* Background glow */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-amber-500/5 to-primary/10" />
+                    <div className="absolute top-0 left-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+                    <div className="absolute bottom-0 right-0 w-24 h-24 bg-amber-500/20 rounded-full blur-2xl translate-x-1/2 translate-y-1/2" />
+                    
+                    <div className="relative p-5 flex items-center justify-between gap-4">
+                      <div className="flex items-center gap-4">
+                        {/* Animated icon container */}
+                        <div className="relative">
+                          <div className="absolute inset-0 bg-gradient-to-br from-primary to-amber-500 rounded-xl blur-lg opacity-50 animate-pulse" />
+                          <div className="relative flex items-center justify-center w-14 h-14 bg-gradient-to-br from-primary to-amber-500 rounded-xl shadow-lg shadow-primary/30">
+                            <Zap className="w-7 h-7 text-black" />
+                          </div>
+                        </div>
+                        
+                        {/* Content */}
+                        <div>
+                          <div className="flex items-center gap-2 mb-1">
+                            <span className="text-xs uppercase tracking-wider text-primary font-medium">Selected Package</span>
+                            <div className="flex items-center gap-1 px-2 py-0.5 bg-green-500/20 rounded-full">
+                              <Check className="w-3 h-3 text-green-400" />
+                              <span className="text-xs text-green-400 font-medium">Active</span>
+                            </div>
+                          </div>
+                          <h3 className="text-lg font-bold text-white">{selectedTuningGroup.name}</h3>
+                          {selectedTuningGroup.description && (
+                            <p className="text-sm text-white/60 mt-0.5">{selectedTuningGroup.description}</p>
+                          )}
+                        </div>
                       </div>
-                      <Button 
-                        variant="ghost" 
-                        size="sm" 
-                        onClick={() => setCurrentStep(1)}
-                        data-testid="button-change-tuning"
-                      >
-                        Change
-                      </Button>
-                    </CardContent>
-                  </Card>
+                      
+                      {/* Price and Credits */}
+                      <div className="flex items-center gap-4">
+                        <div className="text-right">
+                          <div className="flex items-center justify-end gap-1.5 text-sm text-amber-400/80 mb-0.5">
+                            <CreditCard className="w-4 h-4" />
+                            <span className="font-semibold">{parseFloat(selectedTuningGroup.credits).toFixed(0)} Credits</span>
+                          </div>
+                          <div className="text-2xl font-bold bg-gradient-to-r from-primary to-amber-400 bg-clip-text text-transparent">
+                            {parseFloat(selectedTuningGroup.priceEuro).toFixed(2)} EUR
+                          </div>
+                        </div>
+                        
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => setCurrentStep(1)}
+                          className="border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30"
+                          data-testid="button-change-tuning"
+                        >
+                          Change
+                        </Button>
+                      </div>
+                    </div>
+                  </div>
                 )}
 
                 {optionsLoading ? (
