@@ -1185,9 +1185,20 @@ export default function PricingPage() {
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
+                  className="relative"
                 >
-                  <h2 className="text-2xl font-bold mb-2">Add Tuning Options</h2>
-                  <p className="text-muted-foreground">Select additional options for your tuning (optional)</p>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-xl blur-lg opacity-40" />
+                      <div className="relative flex items-center justify-center w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-xl shadow-lg">
+                        <Sliders className="w-6 h-6 text-black" />
+                      </div>
+                    </div>
+                    <div>
+                      <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">Add Tuning Options</h2>
+                      <p className="text-white/60 text-sm">Select additional features for your tuning (optional)</p>
+                    </div>
+                  </div>
                 </motion.div>
                 
                 {selectedTuningGroup && (
@@ -1252,14 +1263,17 @@ export default function PricingPage() {
 
                 {optionsLoading ? (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-full blur-xl opacity-30 animate-pulse" />
+                      <Loader2 className="w-10 h-10 animate-spin text-cyan-500 relative" />
+                    </div>
                   </div>
                 ) : sortedOptions.length === 0 ? (
                   <motion.div 
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     transition={{ delay: 0.2 }}
-                    className="text-center py-12 text-muted-foreground"
+                    className="text-center py-12 text-white/50"
                   >
                     No additional options available
                   </motion.div>
@@ -1267,49 +1281,159 @@ export default function PricingPage() {
                   <div className="space-y-4">
                     {sortedOptions.map((option, index) => {
                       const isSelected = selectedOptions.some(o => o.id === option.id);
+                      const gradients = [
+                        { from: "from-cyan-500", to: "to-blue-500", glow: "cyan" },
+                        { from: "from-violet-500", to: "to-purple-500", glow: "violet" },
+                        { from: "from-emerald-500", to: "to-green-500", glow: "emerald" },
+                        { from: "from-rose-500", to: "to-pink-500", glow: "rose" },
+                        { from: "from-orange-500", to: "to-amber-500", glow: "orange" },
+                      ];
+                      const gradient = gradients[index % gradients.length];
+                      
                       return (
                         <motion.div
                           key={option.id}
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: 0.2 + index * 0.06, duration: 0.3 }}
-                          whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
+                          whileHover={{ scale: 1.02, y: -2, transition: { duration: 0.2 } }}
                           whileTap={{ scale: 0.98 }}
+                          onClick={() => handleOptionToggle(option)}
+                          data-testid={`card-tuning-option-${option.id}`}
+                          className="relative cursor-pointer group"
                         >
-                          <Card 
-                            className={cn(
-                              "cursor-pointer transition-all hover:shadow-lg hover:shadow-cyan-500/10",
-                              isSelected && "ring-2 ring-primary shadow-lg shadow-primary/20"
-                            )}
-                            onClick={() => handleOptionToggle(option)}
-                            data-testid={`card-tuning-option-${option.id}`}
-                          >
-                            <CardContent className="p-6">
-                              <div className="flex items-center justify-between">
-                                <div className="flex items-center gap-4">
-                                  <motion.div
-                                    animate={isSelected ? { scale: [1, 1.15, 1] } : {}}
-                                    transition={{ duration: 0.3 }}
-                                  >
-                                    <Checkbox 
-                                      checked={isSelected}
-                                      className="w-5 h-5"
-                                    />
-                                  </motion.div>
-                                  <div>
-                                    <h3 className="font-semibold">{option.name}</h3>
-                                    {option.description && (
-                                      <p className="text-sm text-muted-foreground">{option.description}</p>
+                          {/* Outer glow on selection */}
+                          {isSelected && (
+                            <motion.div 
+                              className={`absolute -inset-1 bg-gradient-to-r ${gradient.from} ${gradient.to} rounded-2xl blur-lg opacity-40`}
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: [0.3, 0.5, 0.3] }}
+                              transition={{ duration: 2, repeat: Infinity }}
+                            />
+                          )}
+                          
+                          {/* Card */}
+                          <div className={cn(
+                            "relative overflow-hidden rounded-2xl transition-all duration-300",
+                            "bg-gradient-to-br from-black/70 via-black/50 to-black/70",
+                            "border backdrop-blur-xl",
+                            isSelected 
+                              ? `border-${gradient.glow}-500/50 shadow-xl shadow-${gradient.glow}-500/20` 
+                              : "border-white/10 hover:border-white/20"
+                          )}>
+                            {/* Background gradients */}
+                            <div className={cn(
+                              "absolute inset-0 opacity-0 transition-opacity duration-300",
+                              isSelected ? "opacity-100" : "group-hover:opacity-50"
+                            )}>
+                              <div className={`absolute top-0 right-0 w-40 h-40 bg-gradient-to-br ${gradient.from} ${gradient.to} rounded-full blur-3xl opacity-20 translate-x-1/2 -translate-y-1/2`} />
+                              <div className={`absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-br ${gradient.from} ${gradient.to} rounded-full blur-2xl opacity-10 -translate-x-1/2 translate-y-1/2`} />
+                            </div>
+                            
+                            {/* Shimmer effect on hover */}
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                              <motion.div 
+                                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent skew-x-12"
+                                initial={{ x: "-100%" }}
+                                whileHover={{ x: "200%" }}
+                                transition={{ duration: 0.8 }}
+                              />
+                            </div>
+                            
+                            {/* Content */}
+                            <div className="relative p-6 flex items-center justify-between gap-4">
+                              <div className="flex items-center gap-4">
+                                {/* Animated checkbox indicator */}
+                                <div className="relative">
+                                  <motion.div 
+                                    className={cn(
+                                      "w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300",
+                                      isSelected 
+                                        ? `bg-gradient-to-br ${gradient.from} ${gradient.to} shadow-lg` 
+                                        : "bg-white/5 border border-white/10 group-hover:border-white/20"
                                     )}
-                                  </div>
+                                    animate={isSelected ? { scale: [1, 1.05, 1] } : {}}
+                                    transition={{ duration: 1.5, repeat: Infinity }}
+                                  >
+                                    <AnimatePresence mode="wait">
+                                      {isSelected ? (
+                                        <motion.div
+                                          key="check"
+                                          initial={{ scale: 0, rotate: -180 }}
+                                          animate={{ scale: 1, rotate: 0 }}
+                                          exit={{ scale: 0, rotate: 180 }}
+                                          transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                                        >
+                                          <Check className="w-6 h-6 text-black" />
+                                        </motion.div>
+                                      ) : (
+                                        <motion.div
+                                          key="icon"
+                                          initial={{ opacity: 0 }}
+                                          animate={{ opacity: 1 }}
+                                          exit={{ opacity: 0 }}
+                                        >
+                                          <Settings className="w-5 h-5 text-white/40 group-hover:text-white/60 transition-colors" />
+                                        </motion.div>
+                                      )}
+                                    </AnimatePresence>
+                                  </motion.div>
+                                  
+                                  {/* Pulse ring on selection */}
+                                  {isSelected && (
+                                    <motion.div 
+                                      className={`absolute inset-0 rounded-xl border-2 border-${gradient.glow}-500`}
+                                      initial={{ scale: 1, opacity: 1 }}
+                                      animate={{ scale: 1.4, opacity: 0 }}
+                                      transition={{ duration: 1, repeat: Infinity }}
+                                    />
+                                  )}
                                 </div>
-                                <div className="text-right">
-                                  <div className="text-sm text-muted-foreground">{parseFloat(option.credits).toFixed(0)} Credits</div>
-                                  <div className="font-bold text-primary">+{parseFloat(option.priceEuro).toFixed(2)} EUR</div>
+                                
+                                <div className="flex-1">
+                                  <h3 className={cn(
+                                    "font-bold text-lg transition-colors",
+                                    isSelected ? "text-white" : "text-white/80 group-hover:text-white"
+                                  )}>{option.name}</h3>
+                                  {option.description && (
+                                    <p className="text-sm text-white/50 mt-0.5 line-clamp-2">{option.description}</p>
+                                  )}
                                 </div>
                               </div>
-                            </CardContent>
-                          </Card>
+                              
+                              {/* Price section */}
+                              <div className="text-right flex-shrink-0">
+                                <div className="flex items-center justify-end gap-1.5 mb-1">
+                                  <div className={cn(
+                                    "flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium",
+                                    isSelected 
+                                      ? `bg-gradient-to-r ${gradient.from} ${gradient.to} text-black` 
+                                      : "bg-white/10 text-white/60"
+                                  )}>
+                                    <CreditCard className="w-3 h-3" />
+                                    {parseFloat(option.credits).toFixed(0)} Credits
+                                  </div>
+                                </div>
+                                <div className={cn(
+                                  "text-2xl font-bold transition-all",
+                                  isSelected 
+                                    ? `bg-gradient-to-r ${gradient.from} ${gradient.to} bg-clip-text text-transparent` 
+                                    : "text-white"
+                                )}>
+                                  +€{parseFloat(option.priceEuro).toFixed(2)}
+                                </div>
+                              </div>
+                            </div>
+                            
+                            {/* Bottom accent line */}
+                            <motion.div 
+                              className={`h-1 bg-gradient-to-r ${gradient.from} ${gradient.to}`}
+                              initial={{ scaleX: 0 }}
+                              animate={{ scaleX: isSelected ? 1 : 0 }}
+                              transition={{ duration: 0.3 }}
+                              style={{ transformOrigin: "left" }}
+                            />
+                          </div>
                         </motion.div>
                       );
                     })}
@@ -1317,27 +1441,45 @@ export default function PricingPage() {
                 )}
 
                 <motion.div 
-                  className="flex justify-between pt-4"
+                  className="flex justify-between pt-6"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.4 }}
                 >
-                  <Button 
-                    variant="outline" 
-                    onClick={() => setCurrentStep(1)}
-                    className="gap-2"
-                    data-testid="button-back-step-2"
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                   >
-                    <ArrowLeft className="w-4 h-4" /> Back
-                  </Button>
-                  <Button 
-                    onClick={() => setCurrentStep(3)} 
-                    className="gap-2"
-                    data-testid="button-next-step-2"
-                    disabled={!canProceedStep2}
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setCurrentStep(1)}
+                      className="gap-2 px-6 py-5 text-base border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30 backdrop-blur-sm"
+                      data-testid="button-back-step-2"
+                    >
+                      <ArrowLeft className="w-5 h-5" /> Back
+                    </Button>
+                  </motion.div>
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                   >
-                    Continue <ChevronRight className="w-4 h-4" />
-                  </Button>
+                    <Button 
+                      onClick={() => setCurrentStep(3)} 
+                      disabled={!canProceedStep2}
+                      className="relative gap-2 px-8 py-6 text-lg font-semibold bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-black border-0 shadow-xl shadow-cyan-500/30 disabled:opacity-50 disabled:shadow-none"
+                      data-testid="button-next-step-2"
+                    >
+                      <span>Continue</span>
+                      <ChevronRight className="w-5 h-5" />
+                      {canProceedStep2 && (
+                        <motion.div 
+                          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-md"
+                          animate={{ x: ["-100%", "200%"] }}
+                          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                        />
+                      )}
+                    </Button>
+                  </motion.div>
                 </motion.div>
               </motion.div>
             )}
