@@ -2338,7 +2338,7 @@ export default function NewFile() {
                       ) : (
                         <>
                           <CreditCard className="mr-2 h-5 w-5" />
-                          {t("buyCreditsNow")} (€{totalWithVat.toFixed(2)})
+                          {t("buyCreditsAndSubmitFile")} (€{totalWithVat.toFixed(2)})
                         </>
                       )}
                     </Button>
