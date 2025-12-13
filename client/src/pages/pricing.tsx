@@ -1497,9 +1497,20 @@ export default function PricingPage() {
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
+                  className="relative"
                 >
-                  <h2 className="text-2xl font-bold mb-2">Complete Your Order</h2>
-                  <p className="text-muted-foreground">Enter your details to proceed with payment</p>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-gradient-to-br from-violet-500 to-purple-500 rounded-xl blur-lg opacity-40" />
+                      <div className="relative flex items-center justify-center w-12 h-12 bg-gradient-to-br from-violet-500 to-purple-500 rounded-xl shadow-lg">
+                        <CreditCard className="w-6 h-6 text-black" />
+                      </div>
+                    </div>
+                    <div>
+                      <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">Complete Your Order</h2>
+                      <p className="text-white/60 text-sm">Enter your details to proceed with payment</p>
+                    </div>
+                  </div>
                 </motion.div>
 
                 <AnimatePresence>
@@ -1508,199 +1519,344 @@ export default function PricingPage() {
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: "auto" }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-md text-sm"
+                      className="relative overflow-hidden rounded-xl bg-gradient-to-br from-red-500/20 via-red-500/10 to-red-500/20 border border-red-500/30 backdrop-blur-xl px-4 py-3"
                     >
-                      {error}
+                      <div className="absolute top-0 right-0 w-20 h-20 bg-red-500/20 rounded-full blur-2xl -translate-y-1/2 translate-x-1/2" />
+                      <p className="relative text-sm text-red-400">{error}</p>
                     </motion.div>
                   )}
                 </AnimatePresence>
 
                 <motion.div 
-                  className="space-y-4"
+                  className="space-y-5"
                   initial={{ opacity: 0, y: 15 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.15, duration: 0.4 }}
                 >
-                  <div className="space-y-2">
-                    <Label htmlFor="email">Email Address *</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      placeholder="your@email.com"
-                      value={email}
-                      onChange={(e) => {
-                        setEmail(e.target.value);
-                        setEmailExists(null);
-                      }}
-                      onBlur={checkEmail}
-                      className="bg-muted/50"
-                      data-testid="input-email"
-                    />
-                    {checkingEmail && (
-                      <p className="text-sm text-muted-foreground flex items-center gap-2">
-                        <Loader2 className="w-4 h-4 animate-spin" /> Checking...
-                      </p>
-                    )}
-                  </div>
+                  <motion.div 
+                    className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-black/70 via-black/50 to-black/70 border border-white/10 backdrop-blur-xl p-5"
+                    whileHover={{ borderColor: "rgba(255,255,255,0.2)" }}
+                    transition={{ duration: 0.2 }}
+                  >
+                    <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-violet-500/10 to-purple-500/10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
+                    
+                    <div className="relative space-y-3">
+                      <div className="flex items-center gap-2 mb-4">
+                        <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500/20 to-purple-500/20 flex items-center justify-center">
+                          <User className="w-4 h-4 text-violet-400" />
+                        </div>
+                        <span className="text-sm font-medium text-white/80">Account Details</span>
+                      </div>
+                      
+                      <Label htmlFor="email" className="text-white/70">Email Address *</Label>
+                      <div className="relative">
+                        <Input
+                          id="email"
+                          type="email"
+                          placeholder="your@email.com"
+                          value={email}
+                          onChange={(e) => {
+                            setEmail(e.target.value);
+                            setEmailExists(null);
+                          }}
+                          onBlur={checkEmail}
+                          className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-violet-500/50 focus:ring-violet-500/20"
+                          data-testid="input-email"
+                        />
+                        {checkingEmail && (
+                          <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                            <Loader2 className="w-4 h-4 animate-spin text-violet-400" />
+                          </div>
+                        )}
+                      </div>
+                      {checkingEmail && (
+                        <p className="text-sm text-violet-400/80 flex items-center gap-2">
+                          Checking account...
+                        </p>
+                      )}
+                    </div>
+                  </motion.div>
 
                   {emailExists === true && !signedInUser && (
-                    <div className="space-y-4 p-4 bg-muted/30 rounded-lg">
-                      <p className="text-sm">Welcome back! Enter your password to sign in.</p>
-                      <div className="space-y-2">
-                        <Label htmlFor="password">Password *</Label>
-                        <div className="relative">
-                          <Input
-                            id="password"
-                            type={showPassword ? "text" : "password"}
-                            value={password}
-                            onChange={(e) => setPassword(e.target.value)}
-                            className="bg-muted/50 pr-10"
-                            data-testid="input-password"
-                          />
-                          <button
-                            type="button"
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                            onClick={() => setShowPassword(!showPassword)}
-                          >
-                            {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
+                    <motion.div 
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-black/70 via-black/50 to-black/70 border border-cyan-500/30 backdrop-blur-xl p-5"
+                    >
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-cyan-500/20 to-blue-500/20 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
+                      <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 rounded-full blur-2xl -translate-x-1/2 translate-y-1/2" />
+                      
+                      <div className="relative space-y-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-blue-500 flex items-center justify-center shadow-lg shadow-cyan-500/30">
+                            <User className="w-5 h-5 text-black" />
+                          </div>
+                          <div>
+                            <p className="font-semibold text-white">Welcome back!</p>
+                            <p className="text-sm text-white/60">Enter your password to sign in</p>
+                          </div>
                         </div>
+                        
+                        <div className="space-y-2">
+                          <Label htmlFor="password" className="text-white/70">Password *</Label>
+                          <div className="relative">
+                            <Input
+                              id="password"
+                              type={showPassword ? "text" : "password"}
+                              value={password}
+                              onChange={(e) => setPassword(e.target.value)}
+                              className="bg-white/5 border-white/10 text-white placeholder:text-white/30 focus:border-cyan-500/50 focus:ring-cyan-500/20 pr-10"
+                              data-testid="input-password"
+                            />
+                            <button
+                              type="button"
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition-colors"
+                              onClick={() => setShowPassword(!showPassword)}
+                            >
+                              {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </button>
+                          </div>
+                        </div>
+                        
+                        <Link href="/forgot-password">
+                          <a className="text-sm text-cyan-400 hover:text-cyan-300 transition-colors">Forgot password?</a>
+                        </Link>
+                        
+                        <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
+                          <Button
+                            onClick={handleSignIn}
+                            disabled={!password || isSigningIn}
+                            className="w-full gap-2 bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-black font-semibold shadow-lg shadow-cyan-500/30 disabled:opacity-50 disabled:shadow-none"
+                            data-testid="button-sign-in"
+                          >
+                            {isSigningIn ? (
+                              <>
+                                <Loader2 className="w-4 h-4 animate-spin" />
+                                Signing in...
+                              </>
+                            ) : (
+                              "Sign In"
+                            )}
+                          </Button>
+                        </motion.div>
                       </div>
-                      <Link href="/forgot-password">
-                        <a className="text-sm text-primary hover:underline">Forgot password?</a>
-                      </Link>
-                      <Button
-                        onClick={handleSignIn}
-                        disabled={!password || isSigningIn}
-                        className="w-full gap-2"
-                        data-testid="button-sign-in"
-                      >
-                        {isSigningIn ? (
-                          <>
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                            Signing in...
-                          </>
-                        ) : (
-                          "Sign In"
-                        )}
-                      </Button>
-                    </div>
+                    </motion.div>
                   )}
 
                   {emailExists === true && signedInUser && (
-                    <div className="space-y-4 p-4 bg-green-500/10 border border-green-500/20 rounded-lg">
-                      <div className="flex items-center gap-2 text-green-500">
-                        <CheckCircle2 className="w-5 h-5" />
-                        <p className="font-medium">Signed in successfully!</p>
-                      </div>
-                      <div className="grid gap-3 text-sm">
-                        <div className="grid grid-cols-2 gap-2">
+                    <motion.div 
+                      initial={{ opacity: 0, scale: 0.95 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-black/70 via-black/50 to-black/70 border border-emerald-500/30 backdrop-blur-xl p-5"
+                    >
+                      <div className="absolute -inset-1 bg-gradient-to-r from-emerald-500 to-green-500 rounded-2xl blur-lg opacity-20" />
+                      <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/20 to-green-500/20 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
+                      
+                      <div className="relative space-y-4">
+                        <div className="flex items-center gap-3">
+                          <motion.div 
+                            className="w-12 h-12 rounded-xl bg-gradient-to-br from-emerald-500 to-green-500 flex items-center justify-center shadow-lg shadow-emerald-500/30"
+                            animate={{ scale: [1, 1.05, 1] }}
+                            transition={{ duration: 2, repeat: Infinity }}
+                          >
+                            <CheckCircle2 className="w-6 h-6 text-black" />
+                          </motion.div>
                           <div>
-                            <span className="text-muted-foreground">Name:</span>
-                            <p className="font-medium">{signedInUser.firstName} {signedInUser.lastName}</p>
-                          </div>
-                          <div>
-                            <span className="text-muted-foreground">Email:</span>
-                            <p className="font-medium">{signedInUser.email}</p>
-                          </div>
-                        </div>
-                        {signedInUser.name && (
-                          <div>
-                            <span className="text-muted-foreground">Company:</span>
-                            <p className="font-medium">{signedInUser.name}</p>
-                          </div>
-                        )}
-                        <div className="grid grid-cols-2 gap-2">
-                          <div>
-                            <span className="text-muted-foreground">Country:</span>
-                            <p className="font-medium">{signedInUser.country || "-"}</p>
-                          </div>
-                          <div>
-                            <span className="text-muted-foreground">City:</span>
-                            <p className="font-medium">{signedInUser.city || "-"}</p>
+                            <p className="font-bold text-white text-lg">Signed in successfully!</p>
+                            <p className="text-sm text-emerald-400/80">Your account is ready</p>
                           </div>
                         </div>
-                        {signedInUser.vatNumber && (
-                          <div>
-                            <span className="text-muted-foreground">VAT Number:</span>
-                            <p className="font-medium">{signedInUser.vatNumber}</p>
+                        
+                        <div className="grid gap-3 bg-white/5 rounded-xl p-4 border border-white/5">
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <span className="text-xs uppercase tracking-wider text-white/40">Name</span>
+                              <p className="font-medium text-white">{signedInUser.firstName} {signedInUser.lastName}</p>
+                            </div>
+                            <div>
+                              <span className="text-xs uppercase tracking-wider text-white/40">Email</span>
+                              <p className="font-medium text-white truncate">{signedInUser.email}</p>
+                            </div>
                           </div>
-                        )}
+                          {signedInUser.name && (
+                            <div>
+                              <span className="text-xs uppercase tracking-wider text-white/40">Company</span>
+                              <p className="font-medium text-white">{signedInUser.name}</p>
+                            </div>
+                          )}
+                          <div className="grid grid-cols-2 gap-3">
+                            <div>
+                              <span className="text-xs uppercase tracking-wider text-white/40">Country</span>
+                              <p className="font-medium text-white">{signedInUser.country || "-"}</p>
+                            </div>
+                            <div>
+                              <span className="text-xs uppercase tracking-wider text-white/40">City</span>
+                              <p className="font-medium text-white">{signedInUser.city || "-"}</p>
+                            </div>
+                          </div>
+                          {signedInUser.vatNumber && (
+                            <div>
+                              <span className="text-xs uppercase tracking-wider text-white/40">VAT Number</span>
+                              <p className="font-medium text-white">{signedInUser.vatNumber}</p>
+                            </div>
+                          )}
+                        </div>
+                        
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            setSignedInUser(null);
+                            setPassword("");
+                          }}
+                          className="text-white/50 hover:text-white/80 hover:bg-white/5"
+                        >
+                          Sign in with different account
+                        </Button>
                       </div>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => {
-                          setSignedInUser(null);
-                          setPassword("");
-                        }}
-                        className="text-muted-foreground"
-                      >
-                        Sign in with different account
-                      </Button>
-                    </div>
+                    </motion.div>
                   )}
 
                   {emailExists === false && (
-                    <div className="space-y-4">
-                      <div className="space-y-3">
-                        <Label>Account Type</Label>
-                        <div className="grid grid-cols-2 gap-3">
-                          <button
-                            type="button"
-                            onClick={() => setCustomerType("private")}
-                            className={cn(
-                              "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all",
-                              customerType === "private"
-                                ? "border-primary bg-primary/10"
-                                : "border-muted-foreground/20 hover:border-muted-foreground/40"
-                            )}
-                            data-testid="radio-private"
-                          >
-                            <User className={cn(
-                              "w-8 h-8",
-                              customerType === "private" ? "text-primary" : "text-muted-foreground"
-                            )} />
-                            <span className="font-medium text-sm">Private</span>
-                            {customerType === "private" && (
-                              <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                                <Check className="h-3 w-3 text-primary-foreground" />
+                    <motion.div 
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="space-y-5"
+                    >
+                      <motion.div 
+                        className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-black/70 via-black/50 to-black/70 border border-white/10 backdrop-blur-xl p-5"
+                        whileHover={{ borderColor: "rgba(255,255,255,0.2)" }}
+                      >
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-500/10 to-amber-500/10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
+                        
+                        <div className="relative space-y-4">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500/20 to-amber-500/20 flex items-center justify-center">
+                              <Building2 className="w-4 h-4 text-orange-400" />
+                            </div>
+                            <span className="text-sm font-medium text-white/80">Account Type</span>
+                          </div>
+                          
+                          <div className="grid grid-cols-2 gap-3">
+                            <motion.button
+                              type="button"
+                              onClick={() => setCustomerType("private")}
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.98 }}
+                              className={cn(
+                                "relative flex flex-col items-center gap-3 p-5 rounded-xl border-2 transition-all overflow-hidden",
+                                customerType === "private"
+                                  ? "border-orange-500/50 bg-gradient-to-br from-orange-500/10 to-amber-500/10"
+                                  : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10"
+                              )}
+                              data-testid="radio-private"
+                            >
+                              {customerType === "private" && (
+                                <motion.div 
+                                  className="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-amber-500/20"
+                                  initial={{ opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                />
+                              )}
+                              <div className={cn(
+                                "relative w-12 h-12 rounded-xl flex items-center justify-center transition-all",
+                                customerType === "private" 
+                                  ? "bg-gradient-to-br from-orange-500 to-amber-500 shadow-lg shadow-orange-500/30" 
+                                  : "bg-white/10"
+                              )}>
+                                <User className={cn(
+                                  "w-6 h-6 transition-colors",
+                                  customerType === "private" ? "text-black" : "text-white/60"
+                                )} />
                               </div>
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setCustomerType("business")}
-                            className={cn(
-                              "relative flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-all",
-                              customerType === "business"
-                                ? "border-primary bg-primary/10"
-                                : "border-muted-foreground/20 hover:border-muted-foreground/40"
-                            )}
-                            data-testid="radio-business"
-                          >
-                            <Building2 className={cn(
-                              "w-8 h-8",
-                              customerType === "business" ? "text-primary" : "text-muted-foreground"
-                            )} />
-                            <span className="font-medium text-sm">Company</span>
-                            {customerType === "business" && (
-                              <div className="absolute top-2 right-2 w-5 h-5 rounded-full bg-primary flex items-center justify-center">
-                                <Check className="h-3 w-3 text-primary-foreground" />
+                              <span className={cn(
+                                "font-semibold text-sm relative",
+                                customerType === "private" ? "text-white" : "text-white/70"
+                              )}>Private</span>
+                              {customerType === "private" && (
+                                <motion.div 
+                                  className="absolute top-2 right-2 w-6 h-6 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg"
+                                  initial={{ scale: 0 }}
+                                  animate={{ scale: 1 }}
+                                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                                >
+                                  <Check className="h-3.5 w-3.5 text-black" />
+                                </motion.div>
+                              )}
+                            </motion.button>
+                            
+                            <motion.button
+                              type="button"
+                              onClick={() => setCustomerType("business")}
+                              whileHover={{ scale: 1.02 }}
+                              whileTap={{ scale: 0.98 }}
+                              className={cn(
+                                "relative flex flex-col items-center gap-3 p-5 rounded-xl border-2 transition-all overflow-hidden",
+                                customerType === "business"
+                                  ? "border-violet-500/50 bg-gradient-to-br from-violet-500/10 to-purple-500/10"
+                                  : "border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10"
+                              )}
+                              data-testid="radio-business"
+                            >
+                              {customerType === "business" && (
+                                <motion.div 
+                                  className="absolute inset-0 bg-gradient-to-br from-violet-500/20 to-purple-500/20"
+                                  initial={{ opacity: 0 }}
+                                  animate={{ opacity: 1 }}
+                                />
+                              )}
+                              <div className={cn(
+                                "relative w-12 h-12 rounded-xl flex items-center justify-center transition-all",
+                                customerType === "business" 
+                                  ? "bg-gradient-to-br from-violet-500 to-purple-500 shadow-lg shadow-violet-500/30" 
+                                  : "bg-white/10"
+                              )}>
+                                <Building2 className={cn(
+                                  "w-6 h-6 transition-colors",
+                                  customerType === "business" ? "text-black" : "text-white/60"
+                                )} />
                               </div>
-                            )}
-                          </button>
+                              <span className={cn(
+                                "font-semibold text-sm relative",
+                                customerType === "business" ? "text-white" : "text-white/70"
+                              )}>Company</span>
+                              {customerType === "business" && (
+                                <motion.div 
+                                  className="absolute top-2 right-2 w-6 h-6 rounded-full bg-gradient-to-br from-violet-500 to-purple-500 flex items-center justify-center shadow-lg"
+                                  initial={{ scale: 0 }}
+                                  animate={{ scale: 1 }}
+                                  transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                                >
+                                  <Check className="h-3.5 w-3.5 text-black" />
+                                </motion.div>
+                              )}
+                            </motion.button>
+                          </div>
                         </div>
-                      </div>
+                      </motion.div>
+
+                      <motion.div 
+                        className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-black/70 via-black/50 to-black/70 border border-white/10 backdrop-blur-xl p-5"
+                        whileHover={{ borderColor: "rgba(255,255,255,0.2)" }}
+                      >
+                        <div className="absolute top-0 left-0 w-32 h-32 bg-gradient-to-br from-cyan-500/10 to-blue-500/10 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
+                        
+                        <div className="relative space-y-4">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center">
+                              <ClipboardList className="w-4 h-4 text-cyan-400" />
+                            </div>
+                            <span className="text-sm font-medium text-white/80">Personal Information</span>
+                          </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="country">Country *</Label>
+                        <Label htmlFor="country" className="text-white/70">Country *</Label>
                         <Popover open={countryOpen} onOpenChange={setCountryOpen}>
                           <PopoverTrigger asChild>
                             <Button
                               variant="outline"
                               role="combobox"
-                              className="w-full justify-between bg-muted/50"
+                              className="w-full justify-between bg-white/5 border-white/10 text-white hover:bg-white/10 hover:border-white/20"
                               data-testid="select-country"
                             >
                               {country ? (
@@ -1712,8 +1868,8 @@ export default function PricingPage() {
                                   />
                                   {country}
                                 </span>
-                              ) : "Select country..."}
-                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                              ) : <span className="text-white/40">Select country...</span>}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 text-white/40" />
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-full p-0">
@@ -1749,7 +1905,7 @@ export default function PricingPage() {
                       {customerType === "business" && (
                         <>
                           <div className="space-y-2">
-                            <Label htmlFor="vatNumber">VAT Number *</Label>
+                            <Label htmlFor="vatNumber" className="text-white/70">VAT Number *</Label>
                             <div className="relative">
                               <Input
                                 id="vatNumber"
@@ -1762,30 +1918,30 @@ export default function PricingPage() {
                                 }}
                                 onBlur={() => vatNumber.length >= 4 && validateVat(vatNumber)}
                                 className={cn(
-                                  "bg-muted/50 pr-10",
-                                  vatValid === true && "border-green-500",
-                                  vatValid === false && "border-red-500"
+                                  "bg-white/5 border-white/10 text-white placeholder:text-white/30 pr-10",
+                                  vatValid === true && "border-emerald-500/50",
+                                  vatValid === false && "border-red-500/50"
                                 )}
                                 data-testid="input-vat-number"
                               />
                               {vatValidating && (
-                                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-muted-foreground" />
+                                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 animate-spin text-violet-400" />
                               )}
                               {vatValid === true && !vatValidating && (
-                                <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-green-500" />
+                                <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-emerald-400" />
                               )}
                               {vatValid === false && !vatValidating && (
-                                <X className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-500" />
+                                <X className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-red-400" />
                               )}
                             </div>
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="companyName">Company Name *</Label>
+                            <Label htmlFor="companyName" className="text-white/70">Company Name *</Label>
                             <Input
                               id="companyName"
                               value={companyName}
                               onChange={(e) => setCompanyName(e.target.value)}
-                              className="bg-muted/50"
+                              className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
                               data-testid="input-company-name"
                             />
                           </div>
@@ -1794,22 +1950,22 @@ export default function PricingPage() {
 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="firstName">First Name *</Label>
+                          <Label htmlFor="firstName" className="text-white/70">First Name *</Label>
                           <Input
                             id="firstName"
                             value={firstName}
                             onChange={(e) => setFirstName(e.target.value)}
-                            className="bg-muted/50"
+                            className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
                             data-testid="input-first-name"
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="lastName">Last Name *</Label>
+                          <Label htmlFor="lastName" className="text-white/70">Last Name *</Label>
                           <Input
                             id="lastName"
                             value={lastName}
                             onChange={(e) => setLastName(e.target.value)}
-                            className="bg-muted/50"
+                            className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
                             data-testid="input-last-name"
                           />
                         </div>
@@ -1817,22 +1973,22 @@ export default function PricingPage() {
 
                       <div className="grid grid-cols-3 gap-4">
                         <div className="col-span-2 space-y-2">
-                          <Label htmlFor="street">Street *</Label>
+                          <Label htmlFor="street" className="text-white/70">Street *</Label>
                           <Input
                             id="street"
                             value={street}
                             onChange={(e) => setStreet(e.target.value)}
-                            className="bg-muted/50"
+                            className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
                             data-testid="input-street"
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="houseNumber">Number</Label>
+                          <Label htmlFor="houseNumber" className="text-white/70">Number</Label>
                           <Input
                             id="houseNumber"
                             value={houseNumber}
                             onChange={(e) => setHouseNumber(e.target.value)}
-                            className="bg-muted/50"
+                            className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
                             data-testid="input-house-number"
                           />
                         </div>
@@ -1840,22 +1996,22 @@ export default function PricingPage() {
 
                       <div className="grid grid-cols-3 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="postalCode">Postal Code *</Label>
+                          <Label htmlFor="postalCode" className="text-white/70">Postal Code *</Label>
                           <Input
                             id="postalCode"
                             value={postalCode}
                             onChange={(e) => setPostalCode(e.target.value)}
-                            className="bg-muted/50"
+                            className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
                             data-testid="input-postal-code"
                           />
                         </div>
                         <div className="col-span-2 space-y-2">
-                          <Label htmlFor="city">City *</Label>
+                          <Label htmlFor="city" className="text-white/70">City *</Label>
                           <Input
                             id="city"
                             value={city}
                             onChange={(e) => setCity(e.target.value)}
-                            className="bg-muted/50"
+                            className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
                             data-testid="input-city"
                           />
                         </div>
@@ -1863,142 +2019,179 @@ export default function PricingPage() {
 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="phone">Phone</Label>
+                          <Label htmlFor="phone" className="text-white/70">Phone</Label>
                           <Input
                             id="phone"
                             type="tel"
                             placeholder="+32 123 456 789"
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
-                            className="bg-muted/50"
+                            className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
                             data-testid="input-phone"
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="evcCustomerNumber">EVC Customer Number</Label>
+                          <Label htmlFor="evcCustomerNumber" className="text-white/70">EVC Customer Number</Label>
                           <Input
                             id="evcCustomerNumber"
                             placeholder="Optional"
                             value={evcCustomerNumber}
                             onChange={(e) => setEvcCustomerNumber(e.target.value)}
-                            className="bg-muted/50"
+                            className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
                             data-testid="input-evc-customer-number"
                           />
                         </div>
                       </div>
+                        </div>
+                      </motion.div>
+
+                      <motion.div 
+                        className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-black/70 via-black/50 to-black/70 border border-white/10 backdrop-blur-xl p-5"
+                        whileHover={{ borderColor: "rgba(255,255,255,0.2)" }}
+                      >
+                        <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-500/10 to-green-500/10 rounded-full blur-3xl translate-x-1/2 -translate-y-1/2" />
+                        
+                        <div className="relative space-y-4">
+                          <div className="flex items-center gap-2 mb-2">
+                            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/20 to-green-500/20 flex items-center justify-center">
+                              <Eye className="w-4 h-4 text-emerald-400" />
+                            </div>
+                            <span className="text-sm font-medium text-white/80">Security</span>
+                          </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="password">Password *</Label>
+                        <Label htmlFor="password" className="text-white/70">Password *</Label>
                         <div className="relative">
                           <Input
                             id="password"
                             type={showPassword ? "text" : "password"}
                             value={password}
                             onChange={(e) => setPassword(e.target.value)}
-                            className="bg-muted/50 pr-10"
+                            className="bg-white/5 border-white/10 text-white placeholder:text-white/30 pr-10"
                             data-testid="input-password"
                           />
                           <button
                             type="button"
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/70 transition-colors"
                             onClick={() => setShowPassword(!showPassword)}
                           >
                             {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                           </button>
                         </div>
-                        <div className="flex flex-wrap gap-2 mt-2">
+                        <div className="flex flex-wrap gap-2 mt-3">
                           <span className={cn(
-                            "text-xs px-2 py-1 rounded",
-                            hasUppercase ? "bg-green-500/10 text-green-500" : "bg-muted text-muted-foreground"
+                            "text-xs px-2.5 py-1 rounded-full transition-all",
+                            hasUppercase ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-white/5 text-white/40 border border-white/10"
                           )}>Uppercase</span>
                           <span className={cn(
-                            "text-xs px-2 py-1 rounded",
-                            hasNumber ? "bg-green-500/10 text-green-500" : "bg-muted text-muted-foreground"
+                            "text-xs px-2.5 py-1 rounded-full transition-all",
+                            hasNumber ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-white/5 text-white/40 border border-white/10"
                           )}>Number</span>
                           <span className={cn(
-                            "text-xs px-2 py-1 rounded",
-                            hasSpecialChar ? "bg-green-500/10 text-green-500" : "bg-muted text-muted-foreground"
+                            "text-xs px-2.5 py-1 rounded-full transition-all",
+                            hasSpecialChar ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-white/5 text-white/40 border border-white/10"
                           )}>Special character</span>
                           <span className={cn(
-                            "text-xs px-2 py-1 rounded",
-                            password.length >= 8 ? "bg-green-500/10 text-green-500" : "bg-muted text-muted-foreground"
+                            "text-xs px-2.5 py-1 rounded-full transition-all",
+                            password.length >= 8 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-white/5 text-white/40 border border-white/10"
                           )}>8+ characters</span>
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="confirmPassword">Confirm Password *</Label>
+                        <Label htmlFor="confirmPassword" className="text-white/70">Confirm Password *</Label>
                         <Input
                           id="confirmPassword"
                           type="password"
                           value={confirmPassword}
                           onChange={(e) => setConfirmPassword(e.target.value)}
                           className={cn(
-                            "bg-muted/50",
-                            confirmPassword.length > 0 && (passwordsMatch ? "border-green-500" : "border-red-500")
+                            "bg-white/5 border-white/10 text-white placeholder:text-white/30",
+                            confirmPassword.length > 0 && (passwordsMatch ? "border-emerald-500/50" : "border-red-500/50")
                           )}
                           data-testid="input-confirm-password"
                         />
                       </div>
 
-                      <div className="flex items-center space-x-2">
+                      <div className="flex items-center space-x-3 pt-2">
                         <Checkbox
                           id="newsletter"
                           checked={newsletter}
                           onCheckedChange={(checked) => setNewsletter(checked === true)}
+                          className="border-white/20 data-[state=checked]:bg-gradient-to-br data-[state=checked]:from-violet-500 data-[state=checked]:to-purple-500 data-[state=checked]:border-violet-500"
                         />
-                        <Label htmlFor="newsletter" className="text-sm font-normal">
+                        <Label htmlFor="newsletter" className="text-sm font-normal text-white/70">
                           Subscribe to newsletter for updates and offers
                         </Label>
                       </div>
 
-                      <div className="flex items-start space-x-2">
+                      <div className="flex items-start space-x-3">
                         <Checkbox
                           id="terms"
                           checked={termsAccepted}
                           onCheckedChange={(checked) => setTermsAccepted(checked === true)}
                           data-testid="checkbox-terms"
+                          className="border-white/20 data-[state=checked]:bg-gradient-to-br data-[state=checked]:from-violet-500 data-[state=checked]:to-purple-500 data-[state=checked]:border-violet-500 mt-0.5"
                         />
-                        <Label htmlFor="terms" className="text-sm font-normal">
-                          I agree to the <a href="/terms" className="text-primary hover:underline" target="_blank">Terms & Conditions</a> and <a href="/privacy" className="text-primary hover:underline" target="_blank">Privacy Policy</a> *
+                        <Label htmlFor="terms" className="text-sm font-normal text-white/70">
+                          I agree to the <a href="/terms" className="text-violet-400 hover:text-violet-300 transition-colors" target="_blank">Terms & Conditions</a> and <a href="/privacy" className="text-violet-400 hover:text-violet-300 transition-colors" target="_blank">Privacy Policy</a> *
                         </Label>
                       </div>
-                    </div>
+                        </div>
+                      </motion.div>
+                    </motion.div>
                   )}
                 </motion.div>
 
                 <motion.div 
-                  className="flex justify-between pt-4"
+                  className="flex justify-between pt-6"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.4 }}
                 >
-                  <Button 
-                    variant="outline" 
-                    onClick={() => setCurrentStep(2)}
-                    className="gap-2"
-                    data-testid="button-back-step-3"
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                   >
-                    <ArrowLeft className="w-4 h-4" /> Back
-                  </Button>
-                  <Button 
-                    onClick={handleCompletePayment} 
-                    disabled={!canProceedStep3 || isProcessing}
-                    className="gap-2"
-                    data-testid="button-complete-payment"
+                    <Button 
+                      variant="outline" 
+                      onClick={() => setCurrentStep(2)}
+                      className="gap-2 px-6 py-5 text-base border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30 backdrop-blur-sm"
+                      data-testid="button-back-step-3"
+                    >
+                      <ArrowLeft className="w-5 h-5" /> Back
+                    </Button>
+                  </motion.div>
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                   >
-                    {isProcessing ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        Processing...
-                      </>
-                    ) : (
-                      <>
-                        <CreditCard className="w-4 h-4" />
-                        Complete Payment
-                      </>
-                    )}
-                  </Button>
+                    <Button 
+                      onClick={handleCompletePayment} 
+                      disabled={!canProceedStep3 || isProcessing}
+                      className="relative gap-2 px-8 py-6 text-lg font-semibold bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white border-0 shadow-xl shadow-violet-500/30 disabled:opacity-50 disabled:shadow-none"
+                      data-testid="button-complete-payment"
+                    >
+                      {isProcessing ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin" />
+                          Processing...
+                        </>
+                      ) : (
+                        <>
+                          <CreditCard className="w-5 h-5" />
+                          Complete Payment
+                        </>
+                      )}
+                      {canProceedStep3 && !isProcessing && (
+                        <motion.div 
+                          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-md"
+                          animate={{ x: ["-100%", "200%"] }}
+                          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                        />
+                      )}
+                    </Button>
+                  </motion.div>
                 </motion.div>
               </motion.div>
             )}
@@ -2006,137 +2199,270 @@ export default function PricingPage() {
           </div>
 
           <div className="lg:col-span-1">
-            <div className="sticky top-8">
-              <Card className="border-2">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-2 mb-6">
-                    <ShoppingCart className="w-5 h-5" />
-                    <h3 className="font-semibold text-lg">Order Summary</h3>
+            <motion.div 
+              className="sticky top-8"
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.5 }}
+            >
+              <div className="relative rounded-2xl bg-gradient-to-br from-black/80 via-black/60 to-black/80 backdrop-blur-xl border border-white/10 overflow-hidden shadow-2xl">
+                <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-500/20 via-amber-500/10 to-transparent rounded-bl-full blur-xl" />
+                <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-violet-500/15 to-transparent rounded-tr-full blur-xl" />
+                
+                <div className="relative p-6">
+                  <div className="flex items-center gap-3 mb-6">
+                    <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500/20 to-amber-500/20 border border-orange-500/30 flex items-center justify-center">
+                      <ShoppingCart className="w-5 h-5 text-orange-400" />
+                    </div>
+                    <div>
+                      <h3 className="font-bold text-lg text-white">Order Summary</h3>
+                      <p className="text-xs text-white/50">Your selected services</p>
+                    </div>
                   </div>
 
                   <div className="space-y-4">
-                    {selectedTuningGroup && (
-                      <div className="flex justify-between items-start pb-4 border-b">
-                        <div>
-                          <p className="font-medium">{selectedTuningGroup.name}</p>
-                          <p className="text-sm text-muted-foreground">{parseFloat(selectedTuningGroup.credits).toFixed(0)} Credits</p>
-                        </div>
-                        <p className="font-semibold">{parseFloat(selectedTuningGroup.priceEuro).toFixed(2)} EUR</p>
-                      </div>
-                    )}
-
-                    {selectedOptions.length > 0 && (
-                      <div className="space-y-2 pb-4 border-b">
-                        {selectedOptions.map((option) => (
-                          <div key={option.id} className="flex justify-between items-start">
-                            <div>
-                              <p className="text-sm">{option.name}</p>
-                              <p className="text-xs text-muted-foreground">{parseFloat(option.credits).toFixed(0)} Credits</p>
+                    <AnimatePresence mode="popLayout">
+                      {selectedTuningGroup && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                          transition={{ duration: 0.2 }}
+                          className="p-4 rounded-xl bg-gradient-to-br from-orange-500/10 via-amber-500/5 to-transparent border border-orange-500/20"
+                        >
+                          <div className="flex justify-between items-start">
+                            <div className="flex items-start gap-3">
+                              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center flex-shrink-0">
+                                <Zap className="w-4 h-4 text-black" />
+                              </div>
+                              <div>
+                                <p className="font-semibold text-white">{selectedTuningGroup.name}</p>
+                                <div className="flex items-center gap-2 mt-1">
+                                  <span className="text-xs px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                                    {parseFloat(selectedTuningGroup.credits).toFixed(0)} Credits
+                                  </span>
+                                </div>
+                              </div>
                             </div>
-                            <p className="text-sm font-medium">+{parseFloat(option.priceEuro).toFixed(2)} EUR</p>
+                            <p className="font-bold text-white text-lg">{parseFloat(selectedTuningGroup.priceEuro).toFixed(2)} <span className="text-sm text-white/50">EUR</span></p>
                           </div>
-                        ))}
-                      </div>
-                    )}
+                        </motion.div>
+                      )}
 
-                    {selectedCreditBundle && (
-                      <div className="pb-4 border-b">
-                        <div className="flex justify-between items-start">
-                          <div className="flex items-start gap-2">
-                            <Gift className="w-4 h-4 text-green-500 mt-0.5" />
-                            <div>
-                              <p className="text-sm font-medium text-green-500">Credit Bundle</p>
-                              <p className="text-xs text-muted-foreground">{selectedCreditBundle.credits} Extra Credits</p>
-                              {selectedCreditBundle.discountPercent > 0 && (
-                                <p className="text-xs text-green-500">Save {selectedCreditBundle.discountPercent}%</p>
-                              )}
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2">
-                            <p className="text-sm font-medium text-green-500">+{parseFloat(selectedCreditBundle.totalPrice).toFixed(2)} EUR</p>
-                            <button 
-                              onClick={() => setSelectedCreditBundle(null)}
-                              className="text-muted-foreground hover:text-foreground"
-                              data-testid="button-remove-bundle"
+                      {selectedOptions.length > 0 && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          className="space-y-2"
+                        >
+                          {selectedOptions.map((option, index) => (
+                            <motion.div 
+                              key={option.id}
+                              initial={{ opacity: 0, x: -10 }}
+                              animate={{ opacity: 1, x: 0 }}
+                              exit={{ opacity: 0, x: -10 }}
+                              transition={{ delay: index * 0.05 }}
+                              className="p-3 rounded-lg bg-white/5 border border-white/10 hover:border-cyan-500/30 transition-all"
                             >
-                              <X className="w-3 h-3" />
-                            </button>
+                              <div className="flex justify-between items-center">
+                                <div className="flex items-center gap-2">
+                                  <Settings className="w-3.5 h-3.5 text-cyan-400" />
+                                  <div>
+                                    <p className="text-sm text-white">{option.name}</p>
+                                    <p className="text-[10px] text-white/40">{parseFloat(option.credits).toFixed(0)} Credits</p>
+                                  </div>
+                                </div>
+                                <p className="text-sm font-medium text-cyan-400">+{parseFloat(option.priceEuro).toFixed(2)} EUR</p>
+                              </div>
+                            </motion.div>
+                          ))}
+                        </motion.div>
+                      )}
+
+                      {selectedCreditBundle && (
+                        <motion.div
+                          initial={{ opacity: 0, y: -10, scale: 0.95 }}
+                          animate={{ opacity: 1, y: 0, scale: 1 }}
+                          exit={{ opacity: 0, y: -10, scale: 0.95 }}
+                          className="p-3 rounded-xl bg-gradient-to-br from-emerald-500/10 to-green-500/5 border border-emerald-500/30"
+                        >
+                          <div className="flex justify-between items-start">
+                            <div className="flex items-start gap-2">
+                              <div className="w-6 h-6 rounded-md bg-emerald-500/20 flex items-center justify-center">
+                                <Gift className="w-3.5 h-3.5 text-emerald-400" />
+                              </div>
+                              <div>
+                                <p className="text-sm font-medium text-emerald-400">Credit Bundle</p>
+                                <p className="text-[10px] text-white/50">{selectedCreditBundle.credits} Extra Credits</p>
+                                {selectedCreditBundle.discountPercent > 0 && (
+                                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 inline-block mt-1">
+                                    Save {selectedCreditBundle.discountPercent}%
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <p className="text-sm font-medium text-emerald-400">+{parseFloat(selectedCreditBundle.totalPrice).toFixed(2)} EUR</p>
+                              <motion.button 
+                                whileHover={{ scale: 1.1 }}
+                                whileTap={{ scale: 0.9 }}
+                                onClick={() => setSelectedCreditBundle(null)}
+                                className="w-5 h-5 rounded-full bg-white/10 hover:bg-red-500/20 text-white/50 hover:text-red-400 flex items-center justify-center transition-all"
+                                data-testid="button-remove-bundle"
+                              >
+                                <X className="w-3 h-3" />
+                              </motion.button>
+                            </div>
                           </div>
-                        </div>
-                      </div>
-                    )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
 
                     {!selectedTuningGroup && selectedOptions.length === 0 && (
-                      <p className="text-sm text-muted-foreground text-center py-4">
-                        No items selected
-                      </p>
+                      <motion.div 
+                        initial={{ opacity: 0 }}
+                        animate={{ opacity: 1 }}
+                        className="py-8 text-center"
+                      >
+                        <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3">
+                          <ShoppingCart className="w-8 h-8 text-white/20" />
+                        </div>
+                        <p className="text-sm text-white/40">No items selected</p>
+                        <p className="text-xs text-white/25 mt-1">Select a tuning service to get started</p>
+                      </motion.div>
                     )}
 
                     {(selectedTuningGroup || selectedOptions.length > 0) && (
-                      <div className="space-y-2 pt-2">
-                        <div className="flex justify-between text-sm">
-                          <span>Subtotal</span>
-                          <span>{subtotal.toFixed(2)} EUR</span>
+                      <motion.div 
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        className="pt-4 mt-2 border-t border-white/10"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-white/50">Subtotal</span>
+                            <motion.span 
+                              key={subtotal}
+                              initial={{ scale: 1.1, color: "#f97316" }}
+                              animate={{ scale: 1, color: "#ffffff" }}
+                              className="text-white font-medium"
+                            >
+                              {subtotal.toFixed(2)} EUR
+                            </motion.span>
+                          </div>
+                          <div className="flex justify-between text-sm">
+                            <span className="text-white/40">VAT (21%)</span>
+                            <span className="text-white/60">{vatAmount.toFixed(2)} EUR</span>
+                          </div>
+                          <div className="pt-3 mt-3 border-t border-dashed border-white/20">
+                            <div className="flex justify-between items-center">
+                              <span className="text-white font-semibold">Total</span>
+                              <motion.div
+                                key={total}
+                                initial={{ scale: 1.1 }}
+                                animate={{ scale: 1 }}
+                                className="text-right"
+                              >
+                                <span className="text-2xl font-bold bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 bg-clip-text text-transparent">
+                                  {total.toFixed(2)}
+                                </span>
+                                <span className="text-sm text-white/50 ml-1">EUR</span>
+                              </motion.div>
+                            </div>
+                          </div>
                         </div>
-                        <div className="flex justify-between text-sm text-muted-foreground">
-                          <span>VAT (21%)</span>
-                          <span>{vatAmount.toFixed(2)} EUR</span>
-                        </div>
-                        <div className="flex justify-between text-lg font-bold pt-2 border-t">
-                          <span>Total</span>
-                          <span className="text-primary">{total.toFixed(2)} EUR</span>
-                        </div>
-                      </div>
+                      </motion.div>
                     )}
                     
-                    {/* Continue button in sidebar */}
                     {selectedTuningGroup && currentStep < 3 && (
-                      <Button 
-                        onClick={() => setCurrentStep(currentStep + 1)}
-                        className="w-full mt-4 gap-2 bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold shadow-lg shadow-primary/30"
-                        data-testid="button-continue-sidebar"
-                        disabled={currentStep === 2 && !canProceedStep2}
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.2 }}
                       >
-                        Continue to {currentStep === 1 ? "Options" : "Checkout"} <ChevronRight className="w-4 h-4" />
-                      </Button>
+                        <motion.button
+                          whileHover={{ scale: 1.02 }}
+                          whileTap={{ scale: 0.98 }}
+                          onClick={() => setCurrentStep(currentStep + 1)}
+                          className={cn(
+                            "relative w-full mt-4 py-3.5 px-6 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 overflow-hidden transition-all",
+                            "bg-gradient-to-r from-orange-500 to-amber-500 text-black shadow-xl shadow-orange-500/30",
+                            "hover:shadow-orange-500/40 hover:from-orange-400 hover:to-amber-400",
+                            "disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed"
+                          )}
+                          disabled={currentStep === 2 && !canProceedStep2}
+                          data-testid="button-continue-sidebar"
+                        >
+                          <span className="relative z-10">Continue to {currentStep === 1 ? "Options" : "Checkout"}</span>
+                          <ChevronRight className="w-4 h-4 relative z-10" />
+                          <motion.div 
+                            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                            animate={{ x: ["-100%", "200%"] }}
+                            transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
+                          />
+                        </motion.button>
+                      </motion.div>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+              </div>
 
               {(currentStep === 1 || currentStep === 2) && (
-                <div className="mt-4 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg flex items-start gap-2">
-                  <Info className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
-                  <p className="text-xs text-muted-foreground">
-                    <span className="text-blue-500 font-medium">VAT Notice:</span> If you provide a valid VAT number during checkout, VAT will be deducted from your order (reverse charge).
-                  </p>
-                </div>
+                <motion.div 
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.3 }}
+                  className="mt-4 p-4 rounded-xl bg-gradient-to-br from-cyan-500/10 via-blue-500/5 to-transparent border border-cyan-500/20 backdrop-blur-sm"
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="w-7 h-7 rounded-lg bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center flex-shrink-0">
+                      <Info className="w-4 h-4 text-cyan-400" />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-cyan-400 mb-1">VAT Notice</p>
+                      <p className="text-xs text-white/50 leading-relaxed">
+                        If you provide a valid VAT number during checkout, VAT will be deducted from your order (reverse charge).
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
               )}
 
-              <div className="mt-6 p-4 bg-gradient-to-br from-primary/10 via-amber-500/10 to-green-500/10 border border-primary/20 rounded-lg relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-16 h-16 bg-gradient-to-br from-primary/20 to-transparent rounded-bl-full" />
-                <div className="flex items-center gap-2 mb-2">
-                  <Sparkles className="w-4 h-4 text-primary" />
-                  <h4 className="font-semibold text-sm">Bundle & Save</h4>
-                  <Badge variant="secondary" className="text-[10px] bg-green-500/20 text-green-500 border-green-500/30">
-                    Up to 30% OFF
-                  </Badge>
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.4 }}
+                className="mt-4 p-5 rounded-xl bg-gradient-to-br from-emerald-500/10 via-green-500/5 to-amber-500/5 border border-emerald-500/20 backdrop-blur-sm relative overflow-hidden"
+              >
+                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-transparent rounded-bl-full blur-xl" />
+                <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-tr from-amber-500/15 to-transparent rounded-tr-full blur-lg" />
+                
+                <div className="relative">
+                  <div className="flex items-center gap-2 mb-3">
+                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/20 to-green-500/20 border border-emerald-500/30 flex items-center justify-center">
+                      <Sparkles className="w-4 h-4 text-emerald-400" />
+                    </div>
+                    <h4 className="font-semibold text-white">Bundle & Save</h4>
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-medium">
+                      Up to 30% OFF
+                    </span>
+                  </div>
+                  <p className="text-xs text-white/50 mb-4 leading-relaxed">
+                    Add extra credits to your order and save! The more you buy, the more you save.
+                  </p>
+                  <motion.button
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
+                    onClick={() => setShowBundleModal(true)}
+                    className="w-full py-2.5 px-4 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-emerald-500/30 text-white text-sm font-medium flex items-center justify-center gap-2 transition-all"
+                    data-testid="button-view-bundles"
+                  >
+                    <Gift className="w-4 h-4 text-emerald-400" />
+                    {selectedCreditBundle ? "Change Bundle" : "View Credit Bundles"}
+                  </motion.button>
                 </div>
-                <p className="text-xs text-muted-foreground mb-3">
-                  Add extra credits to your order and save! The more you buy, the more you save.
-                </p>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  className="w-full gap-2 border-primary/30 hover:bg-primary/10 hover:border-primary/50"
-                  onClick={() => setShowBundleModal(true)}
-                  data-testid="button-view-bundles"
-                >
-                  <Gift className="w-4 h-4" />
-                  {selectedCreditBundle ? "Change Bundle" : "View Credit Bundles"}
-                </Button>
-              </div>
-            </div>
+              </motion.div>
+            </motion.div>
           </div>
         </div>
       </div>
