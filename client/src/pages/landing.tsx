@@ -1686,10 +1686,10 @@ export default function LandingPage() {
           </div>
 
           {/* CTA Buttons */}
-          <div className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-3">
+          <div className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto px-4 sm:px-0">
             <a
               href="/credits"
-              className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-yellow-500 text-black font-semibold text-base overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-orange-500/40"
+              className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-yellow-500 text-black font-semibold text-base overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-orange-500/40 w-full sm:w-auto"
             >
               <span className="relative z-10">Buy Tuning Credits</span>
               {/* Shine effect */}
@@ -1699,7 +1699,7 @@ export default function LandingPage() {
             </a>
             <a
               href="/auth"
-              className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-black/60 backdrop-blur-xl border-2 border-white/30 text-white font-semibold text-base overflow-hidden transition-all duration-500 hover:scale-105 hover:border-white/60 hover:shadow-xl hover:shadow-white/10"
+              className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-black/60 backdrop-blur-xl border-2 border-white/30 text-white font-semibold text-base overflow-hidden transition-all duration-500 hover:scale-105 hover:border-white/60 hover:shadow-xl hover:shadow-white/10 w-full sm:w-auto"
             >
               <span className="relative z-10">Register</span>
               {/* Shine effect */}
