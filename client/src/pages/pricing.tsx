@@ -372,7 +372,8 @@ export default function PricingPage() {
   const isPasswordValid = hasNumber && hasSpecialChar && hasUppercase && password.length >= 8;
 
   const canProceedStep1 = selectedTuningGroup !== null;
-  const canProceedStep2 = true;
+  const isStandaloneOptions = selectedTuningGroup?.name?.toLowerCase().includes("standalone");
+  const canProceedStep2 = isStandaloneOptions ? selectedOptions.length > 0 : true;
   const canProceedStep3 = emailExists === true 
     ? (signedInUser !== null) 
     : (email.length > 0 && isPasswordValid && passwordsMatch && firstName.length > 0 && lastName.length > 0 && country.length > 0 && street.length > 0 && postalCode.length > 0 && city.length > 0 && termsAccepted && (customerType === "private" || (companyName.length > 0 && vatValid === true)));
