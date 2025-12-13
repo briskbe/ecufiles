@@ -3661,12 +3661,16 @@ export async function registerRoutes(
   app.get("/api/shopping/payment-return", async (req, res) => {
     const { companyId } = req.query;
     
-    // Redirect to shopping wizard success page
-    const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-      ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-      : (process.env.REPLIT_DOMAINS 
-        ? `https://${process.env.REPLIT_DOMAINS.split(",")[0]}` 
-        : "http://localhost:5000");
+    // Redirect to shopping wizard success page - use same logic as create-payment
+    let baseUrl = "http://localhost:5000";
+    const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+    
+    if (isProduction && process.env.REPLIT_DOMAINS) {
+      const primaryDomain = process.env.REPLIT_DOMAINS.split(",")[0];
+      baseUrl = `https://${primaryDomain}`;
+    } else if (process.env.REPLIT_DEV_DOMAIN) {
+      baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+    }
     
     res.redirect(`${baseUrl}/pricing?step=4&companyId=${companyId}`);
   });
