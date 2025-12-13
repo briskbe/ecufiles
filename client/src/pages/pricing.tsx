@@ -902,7 +902,7 @@ export default function PricingPage() {
                           
                           <motion.div 
                             className={cn(
-                              "relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full transition-all duration-500 z-10",
+                              "relative flex items-center justify-center w-9 h-9 sm:w-14 sm:h-14 rounded-full transition-all duration-500 z-10",
                               isActive && `bg-gradient-to-br ${step.color} shadow-lg`,
                               isCompleted && "bg-gradient-to-br from-green-500 to-emerald-600 shadow-lg shadow-green-500/40",
                               isPending && "bg-white/5 border border-white/20 group-hover:border-white/40"
@@ -924,7 +924,7 @@ export default function PricingPage() {
                                   exit={{ scale: 0, rotate: 180 }}
                                   transition={{ duration: 0.4, type: "spring" }}
                                 >
-                                  <Check className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-lg" />
+                                  <Check className="w-4 h-4 sm:w-7 sm:h-7 text-white drop-shadow-lg" />
                                 </motion.div>
                               ) : (
                                 <motion.div
@@ -939,7 +939,7 @@ export default function PricingPage() {
                                   } : {}}
                                 >
                                   <StepIcon className={cn(
-                                    "w-6 h-6 sm:w-7 sm:h-7 transition-colors relative z-10",
+                                    "w-4 h-4 sm:w-7 sm:h-7 transition-colors relative z-10",
                                     isActive ? "text-white drop-shadow-lg" : "text-white/50 group-hover:text-white/70"
                                   )} />
                                 </motion.div>
@@ -1005,7 +1005,7 @@ export default function PricingPage() {
                       
                       {/* Animated Connector Line */}
                       {index < STEPS.length - 1 && (
-                        <div className="relative w-8 sm:w-16 h-1 mx-0 sm:mx-1">
+                        <div className="relative w-4 sm:w-16 h-0.5 sm:h-1 mx-0 sm:mx-1">
                           {/* Background line with gradient */}
                           <div className="absolute inset-0 bg-gradient-to-r from-white/10 via-white/5 to-white/10 rounded-full" />
                           
@@ -1368,37 +1368,34 @@ export default function PricingPage() {
                     <div className="absolute top-0 left-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
                     <div className="absolute bottom-0 right-0 w-24 h-24 bg-amber-500/20 rounded-full blur-2xl translate-x-1/2 translate-y-1/2" />
                     
-                    <div className="relative p-5 flex items-center justify-between gap-4">
-                      <div className="flex items-center gap-4">
-                        <div className="relative">
-                          <div className="absolute inset-0 bg-gradient-to-br from-primary to-amber-500 rounded-xl blur-lg opacity-50 animate-pulse" />
-                          <div className="relative flex items-center justify-center w-14 h-14 bg-gradient-to-br from-primary to-amber-500 rounded-xl shadow-lg shadow-primary/30">
-                            <Zap className="w-7 h-7 text-black" />
+                    <div className="relative p-3 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+                      <div className="flex items-center gap-3 sm:gap-4">
+                        <div className="relative flex-shrink-0">
+                          <div className="absolute inset-0 bg-gradient-to-br from-primary to-amber-500 rounded-lg sm:rounded-xl blur-lg opacity-50 animate-pulse" />
+                          <div className="relative flex items-center justify-center w-10 h-10 sm:w-14 sm:h-14 bg-gradient-to-br from-primary to-amber-500 rounded-lg sm:rounded-xl shadow-lg shadow-primary/30">
+                            <Zap className="w-5 h-5 sm:w-7 sm:h-7 text-black" />
                           </div>
                         </div>
                         
-                        <div>
-                          <div className="flex items-center gap-2 mb-1">
-                            <span className="text-xs uppercase tracking-wider text-primary font-medium">{t("selectedPackage")}</span>
-                            <div className="flex items-center gap-1 px-2 py-0.5 bg-green-500/20 rounded-full">
-                              <Check className="w-3 h-3 text-green-400" />
-                              <span className="text-xs text-green-400 font-medium">{t("activeStatus")}</span>
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center gap-1.5 sm:gap-2 mb-0.5 sm:mb-1 flex-wrap">
+                            <span className="text-[10px] sm:text-xs uppercase tracking-wider text-primary font-medium">{t("selectedPackage")}</span>
+                            <div className="flex items-center gap-1 px-1.5 sm:px-2 py-0.5 bg-green-500/20 rounded-full">
+                              <Check className="w-2.5 h-2.5 sm:w-3 sm:h-3 text-green-400" />
+                              <span className="text-[10px] sm:text-xs text-green-400 font-medium">{t("activeStatus")}</span>
                             </div>
                           </div>
-                          <h3 className="text-lg font-bold text-white">{selectedTuningGroup.name}</h3>
-                          {selectedTuningGroup.description && (
-                            <p className="text-sm text-white/60 mt-0.5">{selectedTuningGroup.description}</p>
-                          )}
+                          <h3 className="text-sm sm:text-lg font-bold text-white truncate">{selectedTuningGroup.name}</h3>
                         </div>
                       </div>
                       
-                      <div className="flex items-center gap-4">
-                        <div className="text-right">
-                          <div className="flex items-center justify-end gap-1.5 text-sm text-amber-400/80 mb-0.5">
-                            <CreditCard className="w-4 h-4" />
+                      <div className="flex items-center justify-between sm:justify-end gap-3 sm:gap-4">
+                        <div className="text-left sm:text-right">
+                          <div className="flex items-center gap-1 sm:gap-1.5 text-xs sm:text-sm text-amber-400/80 mb-0.5">
+                            <CreditCard className="w-3 h-3 sm:w-4 sm:h-4" />
                             <span className="font-semibold">{parseFloat(selectedTuningGroup.credits).toFixed(0)} Credits</span>
                           </div>
-                          <div className="text-2xl font-bold bg-gradient-to-r from-primary to-amber-400 bg-clip-text text-transparent">
+                          <div className="text-lg sm:text-2xl font-bold bg-gradient-to-r from-primary to-amber-400 bg-clip-text text-transparent">
                             {parseFloat(selectedTuningGroup.priceEuro).toFixed(2)} EUR
                           </div>
                         </div>
@@ -1407,7 +1404,7 @@ export default function PricingPage() {
                           variant="outline" 
                           size="sm" 
                           onClick={() => setCurrentStep(1)}
-                          className="border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30"
+                          className="border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30 text-xs sm:text-sm px-2 sm:px-3"
                           data-testid="button-change-tuning"
                         >
                           {t("changeButton")}
@@ -1452,8 +1449,6 @@ export default function PricingPage() {
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: 0.2 + index * 0.06, duration: 0.3 }}
-                          whileHover={{ scale: 1.02, y: -2, transition: { duration: 0.2 } }}
-                          whileTap={{ scale: 0.98 }}
                           onClick={() => handleOptionToggle(option)}
                           data-testid={`card-tuning-option-${option.id}`}
                           className="relative cursor-pointer group"
@@ -1497,13 +1492,13 @@ export default function PricingPage() {
                             </div>
                             
                             {/* Content */}
-                            <div className="relative p-6 flex items-center justify-between gap-4">
-                              <div className="flex items-center gap-4">
+                            <div className="relative p-3 sm:p-6 flex items-center justify-between gap-2 sm:gap-4">
+                              <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
                                 {/* Animated checkbox indicator */}
-                                <div className="relative">
+                                <div className="relative flex-shrink-0">
                                   <motion.div 
                                     className={cn(
-                                      "w-12 h-12 rounded-xl flex items-center justify-center transition-all duration-300",
+                                      "w-9 h-9 sm:w-12 sm:h-12 rounded-lg sm:rounded-xl flex items-center justify-center transition-all duration-300",
                                       isSelected 
                                         ? `bg-gradient-to-br ${gradient.from} ${gradient.to} shadow-lg` 
                                         : "bg-white/5 border border-white/10 group-hover:border-white/20"
@@ -1520,7 +1515,7 @@ export default function PricingPage() {
                                           exit={{ scale: 0, rotate: 180 }}
                                           transition={{ type: "spring", stiffness: 300, damping: 20 }}
                                         >
-                                          <Check className="w-6 h-6 text-black" />
+                                          <Check className="w-4 h-4 sm:w-6 sm:h-6 text-black" />
                                         </motion.div>
                                       ) : (
                                         <motion.div
@@ -1529,7 +1524,7 @@ export default function PricingPage() {
                                           animate={{ opacity: 1 }}
                                           exit={{ opacity: 0 }}
                                         >
-                                          <Settings className="w-5 h-5 text-white/40 group-hover:text-white/60 transition-colors" />
+                                          <Settings className="w-4 h-4 sm:w-5 sm:h-5 text-white/40 group-hover:text-white/60 transition-colors" />
                                         </motion.div>
                                       )}
                                     </AnimatePresence>
@@ -1538,7 +1533,7 @@ export default function PricingPage() {
                                   {/* Pulse ring on selection */}
                                   {isSelected && (
                                     <motion.div 
-                                      className={`absolute inset-0 rounded-xl border-2 border-${gradient.glow}-500`}
+                                      className={`absolute inset-0 rounded-lg sm:rounded-xl border-2 border-${gradient.glow}-500`}
                                       initial={{ scale: 1, opacity: 1 }}
                                       animate={{ scale: 1.4, opacity: 0 }}
                                       transition={{ duration: 1, repeat: Infinity }}
@@ -1546,20 +1541,20 @@ export default function PricingPage() {
                                   )}
                                 </div>
                                 
-                                <div className="flex-1">
+                                <div className="min-w-0 flex-1">
                                   <h3 className={cn(
-                                    "font-bold text-lg transition-colors",
+                                    "font-bold text-sm sm:text-lg transition-colors truncate",
                                     isSelected ? "text-white" : "text-white/80 group-hover:text-white"
                                   )}>{option.name}</h3>
                                   {option.description && (
-                                    <p className="text-sm text-white/50 mt-0.5 line-clamp-2">{option.description}</p>
+                                    <p className="text-xs sm:text-sm text-white/50 mt-0.5 line-clamp-1 sm:line-clamp-2">{option.description}</p>
                                   )}
                                 </div>
                               </div>
                               
                               {/* Price section */}
                               <div className="text-right flex-shrink-0">
-                                <div className="flex items-center justify-end gap-1.5 mb-1">
+                                <div className="hidden sm:flex items-center justify-end gap-1.5 mb-1">
                                   <div className={cn(
                                     "flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium",
                                     isSelected 
@@ -1571,7 +1566,7 @@ export default function PricingPage() {
                                   </div>
                                 </div>
                                 <div className={cn(
-                                  "text-2xl font-bold transition-all",
+                                  "text-base sm:text-2xl font-bold transition-all",
                                   isSelected 
                                     ? `bg-gradient-to-r ${gradient.from} ${gradient.to} bg-clip-text text-transparent` 
                                     : "text-white"
