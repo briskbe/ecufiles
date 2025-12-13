@@ -4465,8 +4465,8 @@ export async function registerRoutes(
                 console.log(`[WEBHOOK] File order created with ID: ${autoSubmittedFileOrder.id}`);
                 
                 // Update pending payment with file order ID
-                await storage.updatePendingPaymentFileOrderId(pendingPayment.id, autoSubmittedFileOrder.id);
-                console.log(`[WEBHOOK] Pending payment updated with file order ID`);
+                await storage.updatePendingPaymentFileOrderId(pendingPayment.molliePaymentId, autoSubmittedFileOrder.id);
+                console.log(`[WEBHOOK] Pending payment updated with file order ID: ${autoSubmittedFileOrder.id}`);
                 
                 // Create notification for file order
                 await storage.createNotification({

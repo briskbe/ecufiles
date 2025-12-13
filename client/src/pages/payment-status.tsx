@@ -187,15 +187,10 @@ export default function PaymentStatus() {
             <CardContent className="text-center pb-2">
               {pendingPayment && (
                 <div className="bg-muted/50 rounded-lg p-4 mb-4">
-                  <p className="text-sm text-muted-foreground mb-1">{t("creditsAdded")}</p>
-                  <p className="text-3xl font-bold text-primary">{pendingPayment.credits}</p>
-                </div>
-              )}
-              {hasFileOrder && (
-                <div className="bg-green-500/10 border border-green-500/30 rounded-lg p-4 mb-4">
-                  <p className="text-sm text-green-600 dark:text-green-400 font-medium">
-                    {t("fileAutoSubmitted") || "Your tuning file request has been automatically submitted!"}
+                  <p className="text-sm text-muted-foreground mb-1">
+                    {hasFileOrder ? t("creditsPurchasedForOrder") : t("creditsAdded")}
                   </p>
+                  <p className="text-3xl font-bold text-primary">{pendingPayment.credits}</p>
                 </div>
               )}
             </CardContent>
