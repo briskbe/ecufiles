@@ -3469,7 +3469,7 @@ export async function registerRoutes(
         const newBalance = currentBalance + credits;
         
         // Update company balance
-        await storage.updateCompanyCreditBalance(company.id, newBalance.toFixed(2));
+        await storage.updateCompanyCredits(company.id, parseFloat(newBalance.toFixed(2)));
         
         // Create credit transaction
         await storage.createCreditTransaction({
@@ -3483,7 +3483,13 @@ export async function registerRoutes(
         // Mark payment as processed
         await storage.updatePendingPaymentStatus(paymentId, "paid");
         
-        // Send confirmation email
+        // Check if this was a new user registration
+        const metadata = payment.metadata as Record<string, string> | null;
+        const isNewUser = metadata?.isNewUser === "true";
+        const tuningGroupName = metadata?.tuningGroupName || "Credits";
+        const amountPaid = pendingPayment.amountEuros;
+        
+        // Send confirmation email to customer
         sendTemplatedEmail(
           "credit_purchase_customer",
           company.email,
@@ -3492,6 +3498,8 @@ export async function registerRoutes(
             customerName: company.name || company.firstName || "Customer",
             creditsAdded: credits.toFixed(2),
             newBalance: newBalance.toFixed(2),
+            tuningGroupName,
+            amountPaid,
           },
           company.preferredLanguage || "en",
           "Go to Dashboard",
@@ -3499,7 +3507,33 @@ export async function registerRoutes(
           company.id
         ).catch(err => console.error("[EMAIL ERROR] Failed to send credit_purchase email:", err));
         
-        console.log(`[Shopping Webhook] Payment ${paymentId} processed, ${credits} credits added to company ${company.id}`);
+        // Send notification email to all admins
+        const allCompanies = await storage.getAllCompanies();
+        const adminUsers = allCompanies.filter((c: Company) => c.isAdmin && c.email);
+        
+        for (const admin of adminUsers) {
+          const adminEmailType = isNewUser ? "new_customer_credit_purchase_admin" : "credit_purchase_admin";
+          sendTemplatedEmail(
+            adminEmailType as any,
+            admin.email,
+            admin.name || admin.email,
+            {
+              customerName: company.name || company.firstName || "Customer",
+              customerEmail: company.email,
+              creditsAdded: credits.toFixed(2),
+              newBalance: newBalance.toFixed(2),
+              tuningGroupName,
+              amountPaid,
+              isNewUser: isNewUser ? "Yes" : "No",
+            },
+            admin.preferredLanguage || "en",
+            "View Customer",
+            undefined,
+            admin.id
+          ).catch(err => console.error(`[EMAIL ERROR] Failed to send admin notification:`, err));
+        }
+        
+        console.log(`[Shopping Webhook] Payment ${paymentId} processed, ${credits} credits added to company ${company.id}, isNewUser: ${isNewUser}`);
       } else if (payment.status === "failed" || payment.status === "canceled" || payment.status === "expired") {
         await storage.updatePendingPaymentStatus(paymentId, payment.status);
       }
