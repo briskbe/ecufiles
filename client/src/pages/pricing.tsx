@@ -816,6 +816,7 @@ export default function PricingPage() {
                     onClick={() => setCurrentStep(3)} 
                     className="gap-2"
                     data-testid="button-next-step-2"
+                    disabled={!canProceedStep2}
                   >
                     Continue <ChevronRight className="w-4 h-4" />
                   </Button>
@@ -1352,6 +1353,7 @@ export default function PricingPage() {
                         onClick={() => setCurrentStep(currentStep + 1)}
                         className="w-full mt-4 gap-2 bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold shadow-lg shadow-primary/30"
                         data-testid="button-continue-sidebar"
+                        disabled={currentStep === 2 && !canProceedStep2}
                       >
                         Continue to {currentStep === 1 ? "Options" : "Checkout"} <ChevronRight className="w-4 h-4" />
                       </Button>
