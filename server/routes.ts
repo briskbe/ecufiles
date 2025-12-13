@@ -4513,6 +4513,27 @@ export async function registerRoutes(
                   ).catch(err => console.error("[EMAIL ERROR] Failed to send new_file_order_admin email:", err));
                 }
                 
+                // Send email notification to customer about file order submission
+                const baseUrlForEmail = process.env.REPLIT_DEV_DOMAIN 
+                  ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
+                  : 'https://hp-chiptuningfiles.com';
+                sendTemplatedEmail(
+                  "new_file_order_customer",
+                  company.email,
+                  company.name || company.email,
+                  {
+                    customerName: company.name || company.firstName || "Customer",
+                    vehicleMake: fileData.vehicleMake,
+                    vehicleModel: fileData.vehicleModel,
+                    tuningStage: fileData.tuningStage,
+                    orderId: autoSubmittedFileOrder.id.toString(),
+                  },
+                  company.preferredLanguage || "en",
+                  "View Order",
+                  `${baseUrlForEmail}/order/${autoSubmittedFileOrder.id}`,
+                  company.id
+                ).catch(err => console.error("[EMAIL ERROR] Failed to send new_file_order_customer email:", err));
+                
                 console.log(`[WEBHOOK] Auto-submitted file order ${autoSubmittedFileOrder.id} for company ${companyId}`);
               } else {
                 console.error(`[WEBHOOK] Not enough credits after purchase. Balance: ${newBalance}, Required: ${creditsToDeduct}`);
