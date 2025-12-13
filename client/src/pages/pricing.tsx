@@ -39,6 +39,156 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Badge } from "@/components/ui/badge";
 import { Flame, Clock, TrendingUp, Gift, Sparkles, Car, Settings, FileCheck, Rocket } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+import { ChevronUp, ChevronDown } from "lucide-react";
+
+function FloatingCartBar({
+  currentStep,
+  selectedTuningGroup,
+  selectedOptions,
+  selectedCreditBundle,
+  subtotal,
+  total,
+  canProceed,
+  onContinue,
+  onBack,
+  isProcessing,
+  t,
+}: {
+  currentStep: number;
+  selectedTuningGroup: TuningGroup | null;
+  selectedOptions: TuningOption[];
+  selectedCreditBundle: CreditPackage | null;
+  subtotal: number;
+  total: number;
+  canProceed: boolean;
+  onContinue: () => void;
+  onBack: () => void;
+  isProcessing: boolean;
+  t: (key: any) => string;
+}) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  
+  if (currentStep >= 4) return null;
+  
+  const itemCount = (selectedTuningGroup ? 1 : 0) + selectedOptions.length + (selectedCreditBundle ? 1 : 0);
+  
+  return (
+    <motion.div
+      initial={{ y: 100 }}
+      animate={{ y: 0 }}
+      className="fixed bottom-0 left-0 right-0 z-50 lg:hidden"
+    >
+      <div className="bg-black/95 backdrop-blur-xl border-t border-white/10 shadow-2xl shadow-black/50">
+        <AnimatePresence>
+          {isExpanded && selectedTuningGroup && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: "auto", opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              className="overflow-hidden border-b border-white/10"
+            >
+              <div className="p-4 space-y-3 max-h-[40vh] overflow-y-auto">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-white/70">{selectedTuningGroup.name}</span>
+                  <span className="text-white font-medium">€{parseFloat(selectedTuningGroup.priceEuro).toFixed(2)}</span>
+                </div>
+                {selectedOptions.map((opt) => (
+                  <div key={opt.id} className="flex items-center justify-between text-sm">
+                    <span className="text-white/70">{opt.name}</span>
+                    <span className="text-white font-medium">€{parseFloat(opt.priceEuro).toFixed(2)}</span>
+                  </div>
+                ))}
+                {selectedCreditBundle && (
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-white/70">{selectedCreditBundle.credits} Credits</span>
+                    <span className="text-white font-medium">€{parseFloat(selectedCreditBundle.totalPrice).toFixed(2)}</span>
+                  </div>
+                )}
+                <div className="pt-2 border-t border-white/10">
+                  <div className="flex items-center justify-between text-xs text-white/50">
+                    <span>{t("subtotal")}</span>
+                    <span>€{subtotal.toFixed(2)}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-xs text-white/50">
+                    <span>{t("vat")} (21%)</span>
+                    <span>€{(subtotal * 0.21).toFixed(2)}</span>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+        
+        <div className="p-4 flex items-center gap-3">
+          {currentStep > 1 && (
+            <Button
+              variant="outline"
+              size="icon"
+              onClick={onBack}
+              className="shrink-0 bg-white/5 border-white/10 text-white hover:bg-white/10"
+              data-testid="button-mobile-back"
+            >
+              <ArrowLeft className="w-5 h-5" />
+            </Button>
+          )}
+          
+          <button
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="flex-1 flex items-center justify-between min-w-0"
+            data-testid="button-expand-cart"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="relative shrink-0">
+                <ShoppingCart className="w-5 h-5 text-white/70" />
+                {itemCount > 0 && (
+                  <span className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-r from-orange-500 to-amber-500 rounded-full text-[10px] font-bold text-black flex items-center justify-center">
+                    {itemCount}
+                  </span>
+                )}
+              </div>
+              <div className="text-left min-w-0">
+                <p className="text-xs text-white/50 truncate">
+                  {currentStep === 1 ? t("stepTuningShort") : currentStep === 2 ? t("stepOptionsShort") : t("stepCheckoutShort")}
+                </p>
+                <p className="font-bold text-white text-lg">€{total.toFixed(2)}</p>
+              </div>
+            </div>
+            {selectedTuningGroup && (
+              <motion.div
+                animate={{ rotate: isExpanded ? 180 : 0 }}
+                className="shrink-0 ml-2"
+              >
+                <ChevronUp className="w-5 h-5 text-white/50" />
+              </motion.div>
+            )}
+          </button>
+          
+          <Button
+            onClick={onContinue}
+            disabled={!canProceed || isProcessing}
+            className="shrink-0 gap-1.5 px-5 py-3 h-auto bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-black font-bold shadow-lg shadow-orange-500/30 disabled:opacity-50 disabled:shadow-none"
+            data-testid="button-mobile-continue"
+          >
+            {isProcessing ? (
+              <Loader2 className="w-4 h-4 animate-spin" />
+            ) : currentStep === 3 ? (
+              <>
+                <CreditCard className="w-4 h-4" />
+                <span>{t("payNow")}</span>
+              </>
+            ) : (
+              <>
+                <span>{t("next")}</span>
+                <ChevronRight className="w-4 h-4" />
+              </>
+            )}
+          </Button>
+        </div>
+      </div>
+      <div className="h-[env(safe-area-inset-bottom)]" />
+    </motion.div>
+  );
+}
 
 const COUNTRIES = [
   { name: "Afghanistan", code: "AF" },
@@ -943,7 +1093,7 @@ export default function PricingPage() {
           </motion.div>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-8">
+        <div className="grid lg:grid-cols-3 gap-8 pb-24 lg:pb-0">
           <div className="lg:col-span-2">
             <AnimatePresence mode="wait">
             {currentStep === 1 && (
@@ -2208,7 +2358,7 @@ export default function PricingPage() {
             </AnimatePresence>
           </div>
 
-          <div className="lg:col-span-1 order-first lg:order-none mb-6 lg:mb-0">
+          <div className="hidden lg:block lg:col-span-1">
             <motion.div 
               className="lg:sticky lg:top-8"
               initial={{ opacity: 0, x: 20 }}
@@ -2617,6 +2767,26 @@ export default function PricingPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <FloatingCartBar
+        currentStep={currentStep}
+        selectedTuningGroup={selectedTuningGroup}
+        selectedOptions={selectedOptions}
+        selectedCreditBundle={selectedCreditBundle}
+        subtotal={subtotal}
+        total={total}
+        canProceed={currentStep === 1 ? canProceedStep1 : currentStep === 2 ? canProceedStep2 : canProceedStep3}
+        onContinue={() => {
+          if (currentStep === 3) {
+            handleCompletePayment();
+          } else {
+            setCurrentStep(currentStep + 1);
+          }
+        }}
+        onBack={() => setCurrentStep(currentStep - 1)}
+        isProcessing={isProcessing}
+        t={t}
+      />
     </LandingLayout>
   );
 }
