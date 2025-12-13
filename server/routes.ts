@@ -3489,6 +3489,101 @@ export async function registerRoutes(
         const tuningGroupName = metadata?.tuningGroupName || "Credits";
         const amountPaid = pendingPayment.amountEuros;
         
+        // Create invoice for the purchase
+        try {
+          const invoiceNumber = await storage.getNextInvoiceNumber();
+          const totalAmountNum = parseFloat(amountPaid);
+          
+          const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+          const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+          const vatExempted = !isBelgian && hasValidVatNumber;
+          const vatPercentage = vatExempted ? "0" : "21";
+          
+          let subtotalAmount: number;
+          let vatAmount: number;
+          
+          if (vatExempted) {
+            subtotalAmount = totalAmountNum;
+            vatAmount = 0;
+          } else {
+            subtotalAmount = totalAmountNum / 1.21;
+            vatAmount = totalAmountNum - subtotalAmount;
+          }
+          
+          const customerAddress = [
+            company.street,
+            company.houseNumber ? company.street + " " + company.houseNumber : null,
+            company.postalCode + " " + company.city,
+          ].filter(Boolean).join("\n").replace(company.street + "\n" + company.street, company.street);
+          
+          const invoice = await storage.createInvoice({
+            invoiceNumber,
+            companyId: company.id,
+            molliePaymentId: paymentId,
+            credits: credits.toFixed(2),
+            subtotalAmount: subtotalAmount.toFixed(2),
+            vatPercentage,
+            vatAmount: vatAmount.toFixed(2),
+            totalAmount: totalAmountNum.toFixed(2),
+            vatExempted,
+            customerName: company.name || `${company.firstName} ${company.lastName}`,
+            customerEmail: company.email,
+            customerAddress,
+            customerVatNumber: company.vatNumber,
+            customerCountry: company.country,
+            status: "paid",
+            description: `${tuningGroupName} - Credits Purchase`,
+          });
+          
+          const pdfUrl = await generateInvoicePdf(invoice);
+          await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+          
+          // Generate invoice PDF buffer for email attachment
+          const pdfBuffer = await generateInvoicePdfBuffer(invoice);
+          const invoiceAttachment: EmailAttachment = {
+            filename: `invoice-${invoiceNumber}.pdf`,
+            content: pdfBuffer,
+            contentType: "application/pdf",
+          };
+          
+          // Send invoice email with PDF attachment
+          sendTemplatedEmail(
+            "invoice_email",
+            company.email,
+            company.name || company.email,
+            {
+              customerName: company.name || company.firstName || "Customer",
+              invoiceNumber: invoiceNumber,
+              amount: totalAmountNum.toFixed(2),
+              invoiceDate: new Date().toLocaleDateString("en-GB"),
+              dueDate: new Date().toLocaleDateString("en-GB"),
+            },
+            company.preferredLanguage || "en",
+            "View Invoice",
+            undefined,
+            company.id,
+            [invoiceAttachment]
+          ).catch(err => console.error("[EMAIL ERROR] Failed to send invoice_email:", err));
+          
+          console.log(`[Shopping Webhook] Invoice ${invoiceNumber} created for payment ${paymentId}`);
+        } catch (invoiceError) {
+          console.error("[Shopping Webhook] Failed to create invoice:", invoiceError);
+        }
+        
+        // Send customer notification
+        await storage.createNotification({
+          companyId: company.id,
+          title: "Credits Added",
+          message: `${credits.toFixed(2)} credits have been added to your account.`,
+          type: "credit_purchase",
+        });
+        
+        broadcastToCustomer(company.id, {
+          type: "credits_added",
+          credits: credits.toFixed(2),
+          newBalance: newBalance.toFixed(2),
+        });
+        
         // Send confirmation email to customer
         sendTemplatedEmail(
           "credit_purchase_customer",
