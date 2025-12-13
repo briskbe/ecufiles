@@ -14,6 +14,7 @@ import { getCarLogoUrl } from "@/lib/car-logos";
 import { CHIPTUNING_PATH_TRANSLATIONS } from "@/lib/url-helpers";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
+import { SEOHead, BreadcrumbSchema } from "@/components/SEOHead";
 
 interface DynoMake {
   id: number;
@@ -160,8 +161,30 @@ export default function TuningSpecsModel() {
   const makeName = selectedMake?.name || decodedMake;
   const modelName = selectedModel?.name || decodedModel;
 
+  const BASE_URL = "https://hp-chiptuningfiles.com";
+  const makeUrl = selectedMake?.urlname || decodedMake.toLowerCase();
+  const modelUrl = selectedModel?.urlname || decodedModel.toLowerCase();
+  const pathSegment = CHIPTUNING_PATH_TRANSLATIONS[language] || CHIPTUNING_PATH_TRANSLATIONS.en;
+  const langPrefix = language === "en" ? "" : `/${language}`;
+  const modelBreadcrumbs = [
+    { name: "Home", url: BASE_URL },
+    { name: `${makeName} Chiptuning`, url: `${BASE_URL}${langPrefix}/${pathSegment}/${makeUrl}` },
+    { name: modelName, url: `${BASE_URL}${langPrefix}/${pathSegment}/${makeUrl}/${modelUrl}` },
+  ];
+
   return (
     <LandingLayout showTopBar={true} onLanguageChange={handleLanguageChange}>
+      {/* SEO: Hreflang and Canonical tags */}
+      <SEOHead 
+        currentPath={`/${CHIPTUNING_PATH_TRANSLATIONS[language]}/${makeUrl}/${modelUrl}`}
+        currentLang={language}
+        makeSlug={makeUrl}
+        modelSlug={modelUrl}
+      />
+      
+      {/* SEO: Breadcrumb Schema */}
+      <BreadcrumbSchema items={modelBreadcrumbs} />
+      
       {/* SEO Structured Data */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{
         __html: JSON.stringify({

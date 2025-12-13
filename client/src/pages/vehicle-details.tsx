@@ -34,6 +34,7 @@ import {
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
+import { SEOHead, BreadcrumbSchema } from "@/components/SEOHead";
 
 interface DynoMake {
   id: number;
@@ -420,8 +421,32 @@ export default function VehicleDetailsPage() {
     { icon: Award, title: t("qualityGuarantee"), desc: t("testedFiles") },
   ];
 
+  const BASE_URL = "https://hp-chiptuningfiles.com";
+  const pathSegment = CHIPTUNING_PATH_TRANSLATIONS[language] || CHIPTUNING_PATH_TRANSLATIONS.en;
+  const langPrefix = language === "en" ? "" : `/${language}`;
+  const breadcrumbItems = [
+    { name: "Home", url: BASE_URL },
+    { name: make, url: `${BASE_URL}${langPrefix}/${pathSegment}/${makeSlug}` },
+    { name: model, url: `${BASE_URL}${langPrefix}/${pathSegment}/${makeSlug}/${modelSlug}` },
+    { name: generation, url: `${BASE_URL}${langPrefix}/${pathSegment}/${makeSlug}/${modelSlug}/${generationSlug}` },
+    { name: engineName, url: `${BASE_URL}${langPrefix}/${pathSegment}/${makeSlug}/${modelSlug}/${generationSlug}/${engineSlug}` },
+  ];
+
   return (
     <LandingLayout showTopBar={true} onLanguageChange={handleLanguageChange}>
+      {/* SEO: Hreflang and Canonical tags */}
+      <SEOHead 
+        currentPath={`/${CHIPTUNING_PATH_TRANSLATIONS[language]}/${makeSlug}/${modelSlug}/${generationSlug}/${engineSlug}`}
+        currentLang={language}
+        makeSlug={makeSlug}
+        modelSlug={modelSlug}
+        generationSlug={generationSlug}
+        engineSlug={engineSlug}
+      />
+      
+      {/* SEO: Breadcrumb Schema */}
+      <BreadcrumbSchema items={breadcrumbItems} />
+      
       {/* JSON-LD Structured Data */}
       {structuredData && (
         <script

@@ -7582,5 +7582,201 @@ Guidelines:
     }
   });
 
+  // SEO: Dynamic XML Sitemap with caching
+  const SITEMAP_LANGUAGES = ["en", "de", "nl", "fr", "tr", "bs", "sr"];
+  const CHIPTUNING_PATHS: Record<string, string> = {
+    en: "chiptuning-files",
+    de: "chiptuning-dateien",
+    nl: "chiptuning-bestanden",
+    fr: "fichiers-de-reglage",
+    tr: "cip-tuning-dosyalari",
+    bs: "chiptuning-datoteke",
+    sr: "chiptuning-datoteke",
+  };
+
+  let sitemapCache: { xml: string; generatedAt: Date } | null = null;
+  const SITEMAP_CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours in ms
+  let sitemapGenerationPromise: Promise<string> | null = null;
+
+  async function generateSitemap(): Promise<string> {
+    const baseUrl = "https://hp-chiptuningfiles.com";
+    const today = new Date().toISOString().split('T')[0];
+    
+    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
+
+    const staticPages = [
+      { path: "/", priority: "1.0", changefreq: "daily" },
+      { path: "/auth", priority: "0.8", changefreq: "monthly" },
+      { path: "/subscriptions", priority: "0.8", changefreq: "weekly" },
+    ];
+
+    for (const page of staticPages) {
+      xml += '  <url>\n';
+      xml += `    <loc>${baseUrl}${page.path}</loc>\n`;
+      xml += `    <lastmod>${today}</lastmod>\n`;
+      xml += `    <changefreq>${page.changefreq}</changefreq>\n`;
+      xml += `    <priority>${page.priority}</priority>\n`;
+      for (const lang of SITEMAP_LANGUAGES) {
+        const langPrefix = lang === "en" ? "" : `/${lang}`;
+        xml += `    <xhtml:link rel="alternate" hreflang="${lang}" href="${baseUrl}${langPrefix}${page.path}"/>\n`;
+      }
+      xml += '  </url>\n';
+    }
+
+    const makes = await dynoApi.getMakes();
+    
+    for (const make of makes) {
+      for (const lang of SITEMAP_LANGUAGES) {
+        const pathSegment = CHIPTUNING_PATHS[lang];
+        const langPrefix = lang === "en" ? "" : `/${lang}`;
+        const makePath = `${langPrefix}/${pathSegment}/${make.urlname}`;
+        
+        xml += '  <url>\n';
+        xml += `    <loc>${baseUrl}${makePath}</loc>\n`;
+        xml += `    <lastmod>${today}</lastmod>\n`;
+        xml += `    <changefreq>weekly</changefreq>\n`;
+        xml += `    <priority>0.8</priority>\n`;
+        for (const altLang of SITEMAP_LANGUAGES) {
+          const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+          const altPath = CHIPTUNING_PATHS[altLang];
+          xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}"/>\n`;
+        }
+        xml += '  </url>\n';
+      }
+
+      const models = await dynoApi.getModels(make.id);
+      
+      for (const model of models) {
+        for (const lang of SITEMAP_LANGUAGES) {
+          const pathSegment = CHIPTUNING_PATHS[lang];
+          const langPrefix = lang === "en" ? "" : `/${lang}`;
+          const modelPath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}`;
+          
+          xml += '  <url>\n';
+          xml += `    <loc>${baseUrl}${modelPath}</loc>\n`;
+          xml += `    <lastmod>${today}</lastmod>\n`;
+          xml += `    <changefreq>weekly</changefreq>\n`;
+          xml += `    <priority>0.7</priority>\n`;
+          for (const altLang of SITEMAP_LANGUAGES) {
+            const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+            const altPath = CHIPTUNING_PATHS[altLang];
+            xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}"/>\n`;
+          }
+          xml += '  </url>\n';
+        }
+
+        const generations = await dynoApi.getGenerations(model.id);
+        
+        for (const generation of generations) {
+          for (const lang of SITEMAP_LANGUAGES) {
+            const pathSegment = CHIPTUNING_PATHS[lang];
+            const langPrefix = lang === "en" ? "" : `/${lang}`;
+            const genPath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}/${generation.urlname}`;
+            
+            xml += '  <url>\n';
+            xml += `    <loc>${baseUrl}${genPath}</loc>\n`;
+            xml += `    <lastmod>${today}</lastmod>\n`;
+            xml += `    <changefreq>weekly</changefreq>\n`;
+            xml += `    <priority>0.7</priority>\n`;
+            for (const altLang of SITEMAP_LANGUAGES) {
+              const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+              const altPath = CHIPTUNING_PATHS[altLang];
+              xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}/${generation.urlname}"/>\n`;
+            }
+            xml += '  </url>\n';
+          }
+
+          const engines = await dynoApi.getEngines(generation.id);
+          
+          for (const engine of engines) {
+            for (const lang of SITEMAP_LANGUAGES) {
+              const pathSegment = CHIPTUNING_PATHS[lang];
+              const langPrefix = lang === "en" ? "" : `/${lang}`;
+              const enginePath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}/${generation.urlname}/${engine.urlname}`;
+              
+              xml += '  <url>\n';
+              xml += `    <loc>${baseUrl}${enginePath}</loc>\n`;
+              xml += `    <lastmod>${today}</lastmod>\n`;
+              xml += `    <changefreq>monthly</changefreq>\n`;
+              xml += `    <priority>0.9</priority>\n`;
+              for (const altLang of SITEMAP_LANGUAGES) {
+                const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+                const altPath = CHIPTUNING_PATHS[altLang];
+                xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}/${generation.urlname}/${engine.urlname}"/>\n`;
+              }
+              xml += '  </url>\n';
+            }
+          }
+        }
+      }
+    }
+
+    xml += '</urlset>';
+    return xml;
+  }
+
+  app.get("/sitemap.xml", async (req, res) => {
+    try {
+      const now = new Date();
+      
+      if (sitemapCache && (now.getTime() - sitemapCache.generatedAt.getTime()) < SITEMAP_CACHE_DURATION) {
+        res.set('Content-Type', 'application/xml');
+        res.set('Cache-Control', 'public, max-age=86400');
+        res.set('X-Sitemap-Cache', 'HIT');
+        return res.send(sitemapCache.xml);
+      }
+
+      if (sitemapGenerationPromise) {
+        const xml = await sitemapGenerationPromise;
+        res.set('Content-Type', 'application/xml');
+        res.set('Cache-Control', 'public, max-age=86400');
+        res.set('X-Sitemap-Cache', 'AWAITED');
+        return res.send(xml);
+      }
+
+      sitemapGenerationPromise = generateSitemap();
+      
+      try {
+        const xml = await sitemapGenerationPromise;
+        sitemapCache = { xml, generatedAt: now };
+        sitemapGenerationPromise = null;
+        
+        res.set('Content-Type', 'application/xml');
+        res.set('Cache-Control', 'public, max-age=86400');
+        res.set('X-Sitemap-Cache', 'MISS');
+        res.send(xml);
+      } catch (genError) {
+        sitemapGenerationPromise = null;
+        throw genError;
+      }
+    } catch (error) {
+      console.error("Error generating sitemap:", error);
+      res.status(500).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
+    }
+  });
+
+  // SEO: Robots.txt
+  app.get("/robots.txt", (req, res) => {
+    const baseUrl = "https://hp-chiptuningfiles.com";
+    const robotsTxt = `User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /admin
+Disallow: /api/
+Disallow: /new-file
+Disallow: /orders
+Disallow: /tickets
+Disallow: /credits
+Disallow: /profile
+Disallow: /billing
+Disallow: /files
+
+Sitemap: ${baseUrl}/sitemap.xml
+`;
+    res.set('Content-Type', 'text/plain');
+    res.send(robotsTxt);
+  });
+
   return httpServer;
 }

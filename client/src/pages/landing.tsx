@@ -22,6 +22,7 @@ import m4ImageUrl from "@assets/lo_1765455258509.jpg";
 import amgImageUrl from "@assets/car2_1765455466704.jpg";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { SEOHead, FAQSchema } from "@/components/SEOHead";
 import { useQuery } from "@tanstack/react-query";
 import { getCarLogoUrl } from "@/lib/car-logos";
 import {
@@ -309,6 +310,12 @@ export default function LandingPage() {
 
   return (
     <LandingLayout>
+      {/* SEO: Hreflang and Canonical tags */}
+      <SEOHead currentPath="/" currentLang={language} />
+      
+      {/* SEO: FAQ Schema for rich snippets */}
+      <FAQSchema />
+      
       {/* Google Rich Snippets JSON-LD */}
       <script
         type="application/ld+json"
