@@ -37,7 +37,8 @@ import { useAuth } from "@/lib/auth";
 import type { TuningGroup, TuningOption, CreditPackage } from "@shared/schema";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Badge } from "@/components/ui/badge";
-import { Flame, Clock, TrendingUp, Gift, Sparkles } from "lucide-react";
+import { Flame, Clock, TrendingUp, Gift, Sparkles, Car, Settings, FileCheck, Rocket } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 
 const COUNTRIES = [
   { name: "Afghanistan", code: "AF" },
@@ -240,10 +241,10 @@ function getFlagUrl(code: string) {
 }
 
 const STEPS = [
-  { id: 1, name: "Tuning", icon: Zap },
-  { id: 2, name: "Tuning Options", icon: Sliders },
-  { id: 3, name: "Order", icon: ClipboardList },
-  { id: 4, name: "Upload File", icon: Upload },
+  { id: 1, name: "Tuning", shortName: "Power", icon: Zap, description: "Select your tuning type", color: "from-orange-500 to-amber-500", glowColor: "orange" },
+  { id: 2, name: "Options", shortName: "Tune", icon: Settings, description: "Customize your tune", color: "from-cyan-500 to-blue-500", glowColor: "cyan" },
+  { id: 3, name: "Checkout", shortName: "Pay", icon: CreditCard, description: "Complete your order", color: "from-violet-500 to-purple-500", glowColor: "violet" },
+  { id: 4, name: "Complete", shortName: "Done", icon: Rocket, description: "Ready for upload", color: "from-green-500 to-emerald-500", glowColor: "green" },
 ];
 
 export default function PricingPage() {
@@ -617,118 +618,323 @@ export default function PricingPage() {
   return (
     <LandingLayout>
       <div className="container mx-auto px-4 py-8">
-        {/* Premium Stepper */}
+        {/* Ultra Premium Animated Stepper */}
         <div className="relative mb-16">
-          {/* Background glow effect */}
+          {/* Ambient background glow */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-full max-w-3xl h-24 bg-gradient-to-r from-transparent via-primary/10 to-transparent blur-3xl" />
+            <motion.div 
+              className="w-full max-w-4xl h-32 rounded-full blur-3xl"
+              animate={{
+                background: [
+                  "radial-gradient(ellipse, rgba(249,115,22,0.15) 0%, transparent 70%)",
+                  "radial-gradient(ellipse, rgba(6,182,212,0.15) 0%, transparent 70%)",
+                  "radial-gradient(ellipse, rgba(139,92,246,0.15) 0%, transparent 70%)",
+                  "radial-gradient(ellipse, rgba(249,115,22,0.15) 0%, transparent 70%)",
+                ]
+              }}
+              transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+            />
+          </div>
+
+          {/* Floating particles */}
+          <div className="absolute inset-0 overflow-hidden pointer-events-none">
+            {[...Array(6)].map((_, i) => (
+              <motion.div
+                key={i}
+                className="absolute w-1 h-1 bg-primary/40 rounded-full"
+                initial={{ 
+                  x: `${20 + i * 15}%`, 
+                  y: "100%",
+                  opacity: 0 
+                }}
+                animate={{ 
+                  y: "-100%",
+                  opacity: [0, 1, 1, 0],
+                }}
+                transition={{
+                  duration: 4 + i * 0.5,
+                  repeat: Infinity,
+                  delay: i * 0.8,
+                  ease: "linear"
+                }}
+              />
+            ))}
           </div>
           
           <div className="relative flex items-center justify-center">
-            <div className="flex items-center gap-0 sm:gap-2 bg-black/40 backdrop-blur-xl border border-white/10 rounded-2xl p-3 sm:p-4 shadow-2xl shadow-black/50">
-              {STEPS.map((step, index) => {
-                const StepIcon = step.icon;
-                const isCompleted = currentStep > step.id;
-                const isActive = currentStep === step.id;
-                const isPending = currentStep < step.id;
-                
-                return (
-                  <div key={step.id} className="flex items-center" data-testid={`step-${step.id}`}>
-                    {/* Step Item */}
-                    <div className={cn(
-                      "relative flex items-center gap-2 sm:gap-3 px-3 sm:px-5 py-2.5 sm:py-3 rounded-xl transition-all duration-500",
-                      isActive && "bg-gradient-to-r from-primary/20 to-amber-500/20 border border-primary/30",
-                      isCompleted && "bg-white/5",
-                      isPending && "opacity-50"
-                    )}>
-                      {/* Glow effect for active step */}
-                      {isActive && (
-                        <div className="absolute inset-0 rounded-xl bg-gradient-to-r from-primary/20 to-amber-500/20 blur-xl animate-pulse" />
-                      )}
-                      
-                      {/* Step Circle with Icon */}
-                      <div className={cn(
-                        "relative flex items-center justify-center w-10 h-10 sm:w-12 sm:h-12 rounded-full transition-all duration-500",
-                        isActive && "bg-gradient-to-br from-primary to-amber-500 shadow-lg shadow-primary/50",
-                        isCompleted && "bg-gradient-to-br from-green-500 to-emerald-600 shadow-lg shadow-green-500/30",
-                        isPending && "bg-white/10 border border-white/20"
-                      )}>
-                        {/* Animated ring for active */}
-                        {isActive && (
-                          <>
-                            <div className="absolute inset-0 rounded-full border-2 border-primary/50 animate-ping" />
-                            <div className="absolute -inset-1 rounded-full bg-gradient-to-r from-primary to-amber-500 opacity-30 blur-sm animate-pulse" />
-                          </>
+            <motion.div 
+              className="relative bg-black/60 backdrop-blur-2xl border border-white/10 rounded-3xl p-4 sm:p-6 shadow-2xl shadow-black/50"
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, ease: "easeOut" }}
+            >
+              {/* Inner glow border */}
+              <div className="absolute inset-0 rounded-3xl bg-gradient-to-r from-primary/20 via-transparent to-cyan-500/20 opacity-50" />
+              
+              <div className="relative flex items-center gap-1 sm:gap-3">
+                {STEPS.map((step, index) => {
+                  const StepIcon = step.icon;
+                  const isCompleted = currentStep > step.id;
+                  const isActive = currentStep === step.id;
+                  const isPending = currentStep < step.id;
+                  
+                  return (
+                    <div key={step.id} className="flex items-center" data-testid={`step-${step.id}`}>
+                      {/* Step Item */}
+                      <motion.div 
+                        className={cn(
+                          "relative flex flex-col sm:flex-row items-center gap-1 sm:gap-3 px-2 sm:px-4 py-2 sm:py-3 rounded-2xl transition-all duration-300 cursor-pointer group"
                         )}
-                        
-                        {/* Icon or Check */}
-                        {isCompleted ? (
-                          <Check className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
-                        ) : (
-                          <StepIcon className={cn(
-                            "w-5 h-5 sm:w-6 sm:h-6 transition-colors",
-                            isActive ? "text-black" : "text-white/60"
-                          )} />
-                        )}
-                      </div>
-                      
-                      {/* Step Text */}
-                      <div className="hidden sm:block">
-                        <div className={cn(
-                          "text-xs uppercase tracking-wider mb-0.5 transition-colors",
-                          isActive ? "text-primary" : isCompleted ? "text-green-400" : "text-white/40"
-                        )}>
-                          Step {step.id}
-                        </div>
-                        <div className={cn(
-                          "text-sm font-semibold transition-colors whitespace-nowrap",
-                          isActive ? "text-white" : isCompleted ? "text-white/80" : "text-white/50"
-                        )}>
-                          {step.name}
-                        </div>
-                      </div>
-                    </div>
-                    
-                    {/* Connector Line */}
-                    {index < STEPS.length - 1 && (
-                      <div className="relative w-6 sm:w-12 h-1 mx-1 sm:mx-2">
-                        {/* Background line */}
-                        <div className="absolute inset-0 bg-white/10 rounded-full" />
-                        {/* Progress line */}
-                        <div 
-                          className={cn(
-                            "absolute inset-y-0 left-0 rounded-full transition-all duration-700 ease-out",
-                            isCompleted 
-                              ? "w-full bg-gradient-to-r from-green-500 to-emerald-500 shadow-sm shadow-green-500/50" 
-                              : isActive 
-                                ? "w-1/2 bg-gradient-to-r from-primary to-amber-500/50"
-                                : "w-0"
+                        whileHover={{ scale: isPending ? 1 : 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        animate={isActive ? { y: [0, -2, 0] } : {}}
+                        transition={isActive ? { duration: 2, repeat: Infinity, ease: "easeInOut" } : {}}
+                      >
+                        {/* Active/Completed background */}
+                        <AnimatePresence>
+                          {(isActive || isCompleted) && (
+                            <motion.div 
+                              className={cn(
+                                "absolute inset-0 rounded-2xl",
+                                isActive && `bg-gradient-to-br ${step.color} opacity-20`,
+                                isCompleted && "bg-green-500/10"
+                              )}
+                              initial={{ opacity: 0, scale: 0.8 }}
+                              animate={{ opacity: 1, scale: 1 }}
+                              exit={{ opacity: 0, scale: 0.8 }}
+                              transition={{ duration: 0.3 }}
+                            />
                           )}
-                        />
-                        {/* Glow dot at progress end */}
-                        {(isCompleted || isActive) && (
-                          <div 
-                            className={cn(
-                              "absolute top-1/2 -translate-y-1/2 w-2 h-2 rounded-full transition-all duration-700",
-                              isCompleted 
-                                ? "right-0 bg-green-400 shadow-lg shadow-green-500/50" 
-                                : "left-1/2 bg-primary shadow-lg shadow-primary/50 animate-pulse"
-                            )}
+                        </AnimatePresence>
+
+                        {/* Pulsing glow ring for active */}
+                        {isActive && (
+                          <motion.div 
+                            className={`absolute inset-0 rounded-2xl bg-gradient-to-br ${step.color} blur-xl`}
+                            animate={{ opacity: [0.2, 0.4, 0.2] }}
+                            transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
                           />
                         )}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
+                        
+                        {/* Step Circle with Icon */}
+                        <div className="relative">
+                          {/* Outer ring animation for active */}
+                          {isActive && (
+                            <>
+                              <motion.div 
+                                className={`absolute -inset-2 rounded-full bg-gradient-to-br ${step.color}`}
+                                animate={{ rotate: 360 }}
+                                transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
+                                style={{ 
+                                  background: `conic-gradient(from 0deg, transparent 0%, ${step.glowColor === 'orange' ? '#f97316' : step.glowColor === 'cyan' ? '#06b6d4' : step.glowColor === 'violet' ? '#8b5cf6' : '#22c55e'} 25%, transparent 50%)` 
+                                }}
+                              />
+                              <motion.div 
+                                className="absolute -inset-2 rounded-full"
+                                style={{ 
+                                  background: `conic-gradient(from 180deg, transparent 0%, ${step.glowColor === 'orange' ? '#f97316' : step.glowColor === 'cyan' ? '#06b6d4' : step.glowColor === 'violet' ? '#8b5cf6' : '#22c55e'} 25%, transparent 50%)` 
+                                }}
+                                animate={{ rotate: -360 }}
+                                transition={{ duration: 6, repeat: Infinity, ease: "linear" }}
+                              />
+                            </>
+                          )}
+                          
+                          <motion.div 
+                            className={cn(
+                              "relative flex items-center justify-center w-12 h-12 sm:w-14 sm:h-14 rounded-full transition-all duration-500 z-10",
+                              isActive && `bg-gradient-to-br ${step.color} shadow-lg`,
+                              isCompleted && "bg-gradient-to-br from-green-500 to-emerald-600 shadow-lg shadow-green-500/40",
+                              isPending && "bg-white/5 border border-white/20 group-hover:border-white/40"
+                            )}
+                            whileHover={{ 
+                              boxShadow: isPending ? "0 0 20px rgba(255,255,255,0.1)" : undefined
+                            }}
+                          >
+                            {/* Inner highlight */}
+                            <div className="absolute inset-1 rounded-full bg-gradient-to-b from-white/20 to-transparent" />
+                            
+                            {/* Icon with animation */}
+                            <AnimatePresence mode="wait">
+                              {isCompleted ? (
+                                <motion.div
+                                  key="check"
+                                  initial={{ scale: 0, rotate: -180 }}
+                                  animate={{ scale: 1, rotate: 0 }}
+                                  exit={{ scale: 0, rotate: 180 }}
+                                  transition={{ duration: 0.4, type: "spring" }}
+                                >
+                                  <Check className="w-6 h-6 sm:w-7 sm:h-7 text-white drop-shadow-lg" />
+                                </motion.div>
+                              ) : (
+                                <motion.div
+                                  key="icon"
+                                  initial={{ scale: 0.8, opacity: 0 }}
+                                  animate={{ 
+                                    scale: isActive ? [1, 1.1, 1] : 1,
+                                    opacity: 1 
+                                  }}
+                                  transition={isActive ? { 
+                                    scale: { duration: 2, repeat: Infinity, ease: "easeInOut" }
+                                  } : {}}
+                                >
+                                  <StepIcon className={cn(
+                                    "w-6 h-6 sm:w-7 sm:h-7 transition-colors relative z-10",
+                                    isActive ? "text-white drop-shadow-lg" : "text-white/50 group-hover:text-white/70"
+                                  )} />
+                                </motion.div>
+                              )}
+                            </AnimatePresence>
+
+                            {/* Sparkle effects for active */}
+                            {isActive && (
+                              <>
+                                {[...Array(3)].map((_, i) => (
+                                  <motion.div
+                                    key={i}
+                                    className="absolute w-1 h-1 bg-white rounded-full"
+                                    initial={{ scale: 0, opacity: 1 }}
+                                    animate={{ 
+                                      scale: [0, 1, 0],
+                                      opacity: [1, 1, 0],
+                                      x: [0, (i - 1) * 20],
+                                      y: [0, -15 - i * 5]
+                                    }}
+                                    transition={{
+                                      duration: 1.5,
+                                      repeat: Infinity,
+                                      delay: i * 0.3,
+                                      ease: "easeOut"
+                                    }}
+                                  />
+                                ))}
+                              </>
+                            )}
+                          </motion.div>
+                        </div>
+                        
+                        {/* Step Text */}
+                        <div className="text-center sm:text-left relative z-10">
+                          <motion.div 
+                            className={cn(
+                              "text-[10px] sm:text-xs uppercase tracking-wider font-medium transition-colors",
+                              isActive ? "text-white" : isCompleted ? "text-green-400" : "text-white/40"
+                            )}
+                            animate={isActive ? { opacity: [0.7, 1, 0.7] } : {}}
+                            transition={{ duration: 2, repeat: Infinity }}
+                          >
+                            {step.shortName}
+                          </motion.div>
+                          <div className={cn(
+                            "hidden sm:block text-sm font-bold transition-colors whitespace-nowrap",
+                            isActive ? "text-white" : isCompleted ? "text-white/80" : "text-white/40"
+                          )}>
+                            {step.name}
+                          </div>
+                        </div>
+
+                        {/* Tooltip on hover for pending steps */}
+                        {isPending && (
+                          <div className="absolute -bottom-8 left-1/2 -translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                            <div className="bg-black/80 text-white/70 text-xs px-2 py-1 rounded whitespace-nowrap">
+                              {step.description}
+                            </div>
+                          </div>
+                        )}
+                      </motion.div>
+                      
+                      {/* Animated Connector Line */}
+                      {index < STEPS.length - 1 && (
+                        <div className="relative w-8 sm:w-16 h-1 mx-0 sm:mx-1">
+                          {/* Background line with gradient */}
+                          <div className="absolute inset-0 bg-gradient-to-r from-white/10 via-white/5 to-white/10 rounded-full" />
+                          
+                          {/* Progress line with glow */}
+                          <motion.div 
+                            className="absolute inset-y-0 left-0 rounded-full overflow-hidden"
+                            initial={{ width: "0%" }}
+                            animate={{ 
+                              width: isCompleted ? "100%" : isActive ? "50%" : "0%" 
+                            }}
+                            transition={{ duration: 0.6, ease: "easeOut" }}
+                          >
+                            <div className={cn(
+                              "h-full w-full",
+                              isCompleted 
+                                ? "bg-gradient-to-r from-green-500 via-emerald-400 to-green-500 shadow-sm shadow-green-500/50" 
+                                : `bg-gradient-to-r ${step.color}`
+                            )} />
+                            
+                            {/* Flowing light effect */}
+                            <motion.div 
+                              className="absolute inset-0 bg-gradient-to-r from-transparent via-white/40 to-transparent"
+                              animate={{ x: ["-100%", "200%"] }}
+                              transition={{ duration: 1.5, repeat: Infinity, ease: "linear", repeatDelay: 1 }}
+                            />
+                          </motion.div>
+                          
+                          {/* Animated dots along the line */}
+                          {(isCompleted || isActive) && (
+                            <motion.div 
+                              className={cn(
+                                "absolute top-1/2 -translate-y-1/2 w-2 h-2 rounded-full",
+                                isCompleted 
+                                  ? "bg-green-400 shadow-lg shadow-green-500/60" 
+                                  : `bg-white shadow-lg`
+                              )}
+                              initial={{ left: "0%" }}
+                              animate={{ 
+                                left: isCompleted ? "100%" : "50%",
+                                scale: [1, 1.2, 1]
+                              }}
+                              transition={{ 
+                                left: { duration: 0.6 },
+                                scale: { duration: 1, repeat: Infinity }
+                              }}
+                            />
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Progress bar at bottom */}
+              <div className="mt-4 sm:mt-6">
+                <div className="h-1 bg-white/10 rounded-full overflow-hidden">
+                  <motion.div 
+                    className="h-full bg-gradient-to-r from-orange-500 via-cyan-500 via-violet-500 to-green-500"
+                    initial={{ width: "0%" }}
+                    animate={{ width: `${((currentStep - 1) / (STEPS.length - 1)) * 100}%` }}
+                    transition={{ duration: 0.6, ease: "easeOut" }}
+                  />
+                </div>
+                <div className="flex justify-between mt-2 text-xs text-white/40">
+                  <span>Step {currentStep} of {STEPS.length}</span>
+                  <span>{Math.round(((currentStep - 1) / (STEPS.length - 1)) * 100)}% Complete</span>
+                </div>
+              </div>
+            </motion.div>
           </div>
           
-          {/* Mobile step indicator */}
-          <div className="sm:hidden mt-4 text-center">
-            <span className="text-primary font-semibold">{STEPS[currentStep - 1]?.name}</span>
-            <span className="text-white/40 ml-2">({currentStep} of {STEPS.length})</span>
-          </div>
+          {/* Mobile step indicator with animation */}
+          <motion.div 
+            className="sm:hidden mt-6 text-center"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+          >
+            <motion.div
+              key={currentStep}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="inline-flex items-center gap-2 px-4 py-2 bg-black/40 backdrop-blur-lg rounded-full border border-white/10"
+            >
+              <div className={`w-2 h-2 rounded-full bg-gradient-to-r ${STEPS[currentStep - 1]?.color} animate-pulse`} />
+              <span className="text-white font-semibold">{STEPS[currentStep - 1]?.name}</span>
+            </motion.div>
+          </motion.div>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-8">
