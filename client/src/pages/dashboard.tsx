@@ -184,15 +184,15 @@ export default function Dashboard() {
           <h1 className="text-2xl md:text-3xl font-bold" data-testid="dashboard-title">{t("dashboard")}</h1>
           <p className="text-muted-foreground mt-1 text-sm md:text-base">{t("overviewActivity")}</p>
         </div>
-        <div className="flex gap-3 w-full sm:w-auto xl:hidden">
-          <Link href="/files/new">
-            <Button className="gap-2 shadow-lg shadow-primary/20 w-full sm:w-auto" data-testid="button-new-file">
+        <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto xl:hidden">
+          <Link href="/files/new" className="w-full sm:w-auto">
+            <Button className="gap-2 shadow-lg shadow-primary/20 w-full" data-testid="button-new-file">
               <Plus className="h-4 w-4" />
               {t("newFileRequest")}
             </Button>
           </Link>
-          <Link href="/credits">
-            <Button variant="outline" className="gap-2 w-full sm:w-auto" data-testid="button-buy-credits">
+          <Link href="/credits" className="w-full sm:w-auto">
+            <Button variant="outline" className="gap-2 w-full" data-testid="button-buy-credits">
               <CreditCard className="h-4 w-4" />
               {t("buyCredits")}
             </Button>
