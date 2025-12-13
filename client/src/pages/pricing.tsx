@@ -27,10 +27,9 @@ import { cn } from "@/lib/utils";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Link } from "wouter";
-import logoUrl from '@assets/logoo_1765022925784.png';
 import { useI18n } from "@/lib/i18n";
-import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import LandingLayout from "@/components/layout/LandingLayout";
 import { useAuth } from "@/lib/auth";
 import type { TuningGroup, TuningOption } from "@shared/schema";
 
@@ -462,16 +461,7 @@ export default function PricingPage() {
 
   if (currentStep === 4) {
     return (
-      <div className="min-h-screen bg-background">
-        <header className="border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-          <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-            <Link href="/">
-              <img src={logoUrl} alt="HP Chiptuningfiles" className="h-8 w-auto" />
-            </Link>
-            <LanguageSwitcher />
-          </div>
-        </header>
-        
+      <LandingLayout>
         <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
           <div className="bg-green-500/10 border border-green-500/20 rounded-full w-24 h-24 mx-auto flex items-center justify-center mb-8">
             <CheckCircle2 className="w-12 h-12 text-green-500" />
@@ -505,21 +495,12 @@ export default function PricingPage() {
             </Link>
           </div>
         </div>
-      </div>
+      </LandingLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <Link href="/">
-            <img src={logoUrl} alt="HP Chiptuningfiles" className="h-8 w-auto" />
-          </Link>
-          <LanguageSwitcher />
-        </div>
-      </header>
-      
+    <LandingLayout>
       <div className="container mx-auto px-4 py-8">
         <div className="flex items-center justify-center mb-12">
           {STEPS.map((step, index) => (
@@ -1263,6 +1244,6 @@ export default function PricingPage() {
           </div>
         </div>
       </div>
-    </div>
+    </LandingLayout>
   );
 }
