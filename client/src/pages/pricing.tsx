@@ -2608,6 +2608,68 @@ export default function PricingPage() {
                   </motion.button>
                 </div>
               </motion.div>
+
+              <motion.div 
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.5 }}
+                className="mt-4 p-5 rounded-xl bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 backdrop-blur-sm"
+              >
+                <div className="flex items-center gap-2 mb-4">
+                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500/20 to-cyan-500/20 border border-blue-500/30 flex items-center justify-center">
+                    <CreditCard className="w-4 h-4 text-blue-400" />
+                  </div>
+                  <h4 className="font-semibold text-white">{t("securePayment")}</h4>
+                </div>
+                
+                <div className="flex flex-wrap items-center gap-2 mb-4">
+                  <div className="h-7 px-2 bg-white rounded flex items-center justify-center">
+                    <img src="https://cdn.brandfetch.io/idxAg10C0L/theme/dark/symbol.svg" alt="Visa" className="h-4" />
+                  </div>
+                  <div className="h-7 px-2 bg-white rounded flex items-center justify-center">
+                    <img src="https://cdn.brandfetch.io/id3KsjoSXN/theme/dark/symbol.svg" alt="Mastercard" className="h-5" />
+                  </div>
+                  <div className="h-7 px-2 bg-[#CC0066] rounded flex items-center justify-center">
+                    <span className="text-white text-xs font-bold">iDEAL</span>
+                  </div>
+                  <div className="h-7 px-2 bg-[#003087] rounded flex items-center justify-center">
+                    <span className="text-white text-xs font-bold">PayPal</span>
+                  </div>
+                  <div className="h-7 px-2 bg-black rounded flex items-center justify-center border border-white/20">
+                    <span className="text-white text-xs font-bold"> Pay</span>
+                  </div>
+                  <div className="h-7 px-2 bg-[#5F6368] rounded flex items-center justify-center">
+                    <span className="text-white text-xs font-bold">G Pay</span>
+                  </div>
+                </div>
+
+                <div className="space-y-2.5">
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                      <Check className="w-3 h-3 text-emerald-400" />
+                    </div>
+                    <span className="text-xs text-white/70">{t("uspFastDelivery")}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                      <Check className="w-3 h-3 text-emerald-400" />
+                    </div>
+                    <span className="text-xs text-white/70">{t("uspMoneyBack")}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                      <Check className="w-3 h-3 text-emerald-400" />
+                    </div>
+                    <span className="text-xs text-white/70">{t("uspWhatsappSupport")}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-5 h-5 rounded-full bg-emerald-500/20 flex items-center justify-center flex-shrink-0">
+                      <Check className="w-3 h-3 text-emerald-400" />
+                    </div>
+                    <span className="text-xs text-white/70">{t("uspSecureSSL")}</span>
+                  </div>
+                </div>
+              </motion.div>
             </motion.div>
           </div>
         </div>
