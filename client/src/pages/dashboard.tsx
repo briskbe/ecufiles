@@ -363,12 +363,12 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-7">
-        <Card className="lg:col-span-4 bg-card/50 backdrop-blur">
+      <div className="grid gap-4 lg:grid-cols-7 w-full overflow-hidden">
+        <Card className="lg:col-span-4 bg-card/50 backdrop-blur overflow-hidden w-full min-w-0">
           <CardHeader>
             <CardTitle>{t("recentFiles")}</CardTitle>
           </CardHeader>
-          <CardContent>
+          <CardContent className="overflow-hidden">
             {isLoading ? (
               <div className="flex items-center justify-center py-8">
                 <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -382,22 +382,22 @@ export default function Dashboard() {
                 </Link>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div className="space-y-3 overflow-hidden">
                 {recentFiles.map((file) => {
                   const isCompleted = file.status === "completed";
                   const isNewlyCompleted = recentlyCompletedIds.has(file.id);
                   
                   return (
-                  <Link key={file.id} href={`/files/${file.id}`} className="block">
+                  <Link key={file.id} href={`/files/${file.id}`} className="block overflow-hidden">
                     <div 
-                      className={`flex flex-col sm:flex-row sm:items-center justify-between p-3 md:p-4 rounded-lg transition-all duration-300 gap-3 cursor-pointer ${
+                      className={`flex flex-col sm:flex-row sm:items-center justify-between p-3 md:p-4 rounded-lg transition-all duration-300 gap-3 cursor-pointer overflow-hidden ${
                         isNewlyCompleted 
                           ? 'bg-green-500/10 border-2 border-green-500/40 hover:border-green-500/60 hover:bg-green-500/15 shadow-[0_0_15px_rgba(34,197,94,0.2)] animate-pulse-subtle' 
                           : 'bg-muted/40 hover:bg-muted/60 border border-transparent hover:border-border'
                       }`} 
                       data-testid={`file-row-${file.id}`}
                     >
-                      <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                      <div className="flex items-center gap-3 md:gap-4 min-w-0 flex-1 overflow-hidden">
                         <div className={`h-10 w-10 rounded-lg flex items-center justify-center shrink-0 overflow-hidden ${
                           isNewlyCompleted 
                             ? 'bg-green-500/20 border-2 border-green-500/50' 
