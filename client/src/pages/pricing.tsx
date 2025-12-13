@@ -2624,34 +2624,18 @@ export default function PricingPage() {
                 </div>
                 
                 <div className="flex flex-wrap items-center gap-1.5 mb-4">
-                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center overflow-hidden">
-                    <div className="h-7 px-1 bg-[#005498] rounded flex items-center justify-center">
-                      <span className="text-white text-[8px] font-bold">Bancontact</span>
-                    </div>
+                  <div className="h-6 px-1.5 bg-[#005498] rounded flex items-center justify-center">
+                    <span className="text-white text-[8px] font-bold">Bancontact</span>
                   </div>
-                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center overflow-hidden">
-                    <div className="h-7 px-1 bg-[#CC0066] rounded flex items-center justify-center">
-                      <span className="text-white text-[9px] font-bold">iDEAL</span>
-                    </div>
+                  <div className="h-6 px-1.5 bg-[#CC0066] rounded flex items-center justify-center">
+                    <span className="text-white text-[9px] font-bold">iDEAL</span>
                   </div>
-                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center p-1">
-                    <Visa style={{ width: '100%', height: '100%' }} />
-                  </div>
-                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center p-1">
-                    <Mastercard style={{ width: '100%', height: '100%' }} />
-                  </div>
-                  <div className="h-8 w-12 bg-[#FFB3C7] rounded flex items-center justify-center p-1">
-                    <Klarna style={{ width: '100%', height: '100%' }} />
-                  </div>
-                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center p-1">
-                    <Paypal style={{ width: '100%', height: '100%' }} />
-                  </div>
-                  <div className="h-8 w-12 bg-black rounded flex items-center justify-center p-1 border border-white/20">
-                    <Applepay style={{ width: '100%', height: '100%' }} />
-                  </div>
-                  <div className="h-8 w-12 bg-white rounded flex items-center justify-center p-1">
-                    <Googlepay style={{ width: '100%', height: '100%' }} />
-                  </div>
+                  <Visa style={{ width: 40, height: 24 }} />
+                  <Mastercard style={{ width: 40, height: 24 }} />
+                  <Klarna style={{ width: 40, height: 24 }} />
+                  <Paypal style={{ width: 40, height: 24 }} />
+                  <Applepay style={{ width: 40, height: 24 }} />
+                  <Googlepay style={{ width: 40, height: 24 }} />
                 </div>
 
                 <div className="space-y-2.5">
