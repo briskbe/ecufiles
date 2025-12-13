@@ -15,6 +15,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { ArrowLeft, Save, Plus, Minus, CheckCircle, XCircle, Building2, CreditCard, FileCode, History, Loader2, ChevronsUpDown, Check, Trash2, AlertTriangle, Calendar, ShoppingCart, Wallet, Clock, MessageSquare, Activity, FileText, Download, UserCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
 import { useToast } from "@/hooks/use-toast";
@@ -335,9 +336,7 @@ export default function AdminCompanyDetail() {
   const [evcCreditOperation, setEvcCreditOperation] = useState<"add" | "deduct">("add");
   const [isEvcLoading, setIsEvcLoading] = useState(false);
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminCompanyDetail");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminCompanyDetail", indexable: false });
 
   useEffect(() => {
     const fetchData = async () => {

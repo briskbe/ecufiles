@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Package, Plus, Edit2, Trash2, Star, GripVertical, CreditCard, CheckCircle, TrendingUp, TrendingDown, Users, DollarSign, BarChart3, PieChart, ArrowDownRight, ArrowUpRight, Calendar, XCircle, RefreshCw } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart as RechartsPieChart, Pie, Cell, Legend, AreaChart, Area } from "recharts";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useToast } from "@/hooks/use-toast";
 import {
   Dialog,
@@ -265,9 +266,7 @@ export default function AdminSubscriptions() {
     sortOrder: 0,
   });
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminSubscriptions");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminSubscriptions", indexable: false });
 
   const { data: packages = [], isLoading } = useQuery<SubscriptionPackage[]>({
     queryKey: ["/api/admin/subscription-packages"],

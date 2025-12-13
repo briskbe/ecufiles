@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +13,7 @@ import { formatDate } from "@/lib/date-utils";
 import confetti from "canvas-confetti";
 import { useFileOrderUpdates } from "@/hooks/useFileOrderUpdates";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 interface FileOrder {
   id: number;
@@ -45,10 +46,7 @@ export default function FileHistory() {
   const [searchTerm, setSearchTerm] = useState("");
   const [showPaymentSuccess, setShowPaymentSuccess] = useState(false);
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleOrders");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleOrders", indexable: false });
 
   useEffect(() => {
     const fetchTuningOptions = async () => {

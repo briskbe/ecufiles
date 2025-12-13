@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
 import { Package, Check, Star, AlertTriangle, AlertCircle, Calendar, CreditCard, Clock, ArrowUp, ArrowDown, ArrowDownCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { format } from "date-fns";
@@ -38,10 +39,7 @@ export default function Subscriptions() {
   const { toast } = useToast();
   const { user } = useAuth();
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleSubscriptions");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleSubscriptions", indexable: false });
 
   const isBelgian = user?.country?.toLowerCase() === "belgium" || user?.country?.toLowerCase() === "be";
   const hasVatNumber = !!user?.vatNumber && user.vatNumber.length > 0;

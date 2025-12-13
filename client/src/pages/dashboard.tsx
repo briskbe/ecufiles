@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from "react";
+import { useState, useCallback } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,7 @@ import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { getCarLogoUrl } from "@/lib/car-logos";
 import { formatDate } from "@/lib/date-utils";
 import { useFileOrderUpdates } from "@/hooks/useFileOrderUpdates";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { 
   FileCode, 
   Clock, 
@@ -68,10 +69,7 @@ export default function Dashboard() {
   const { resolveStage } = useTuningGroupResolver();
   const [recentFiles, setRecentFiles] = useState<FileOrder[]>([]);
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleDashboard");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleDashboard", indexable: false });
   const [systemUpdates, setSystemUpdates] = useState<SystemUpdate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedUpdate, setSelectedUpdate] = useState<SystemUpdate | null>(null);

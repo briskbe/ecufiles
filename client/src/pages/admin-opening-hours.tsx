@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Switch } from "@/components/ui/switch";
@@ -41,9 +42,7 @@ export default function AdminOpeningHours() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState<number | null>(null);
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminOpeningHours");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminOpeningHours", indexable: false });
 
   useEffect(() => {
     const fetchHours = async () => {

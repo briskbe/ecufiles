@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { CheckCircle, XCircle, Clock, RefreshCw, ArrowLeft, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { gtmCreditPurchaseComplete } from "@/lib/gtm";
 
 interface PendingPayment {
@@ -28,9 +29,7 @@ export default function PaymentStatus() {
   const { t } = useI18n();
   const [paymentState, setPaymentState] = useState<PaymentState>("loading");
 
-  useEffect(() => {
-    document.title = t("pageTitlePaymentStatus");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitlePaymentStatus", indexable: false });
   const [pendingPayment, setPendingPayment] = useState<PendingPayment | null>(null);
   const [isRetrying, setIsRetrying] = useState(false);
   const [retryError, setRetryError] = useState("");

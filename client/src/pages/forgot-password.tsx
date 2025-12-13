@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -6,6 +6,7 @@ import { ArrowLeft, Mail, CheckCircle } from "lucide-react";
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import generatedImage from "@assets/generated_images/dark_abstract_automotive_carbon_fiber_background_with_neon_accents.png";
 import logoUrl from '@assets/logoo_1765022925784.png';
 
@@ -16,10 +17,7 @@ export default function ForgotPasswordPage() {
   const [error, setError] = useState("");
   const [isSubmitted, setIsSubmitted] = useState(false);
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleForgotPassword");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleForgotPassword" });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

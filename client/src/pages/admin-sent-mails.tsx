@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -32,9 +33,7 @@ export default function AdminSentMails() {
   const { t } = useI18n();
   const [previewMail, setPreviewMail] = useState<SentMailWithDetails | null>(null);
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminSentMails");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminSentMails", indexable: false });
 
   const { data: sentMails = [], isLoading } = useQuery<SentMailWithDetails[]>({
     queryKey: ["/api/admin/sent-mails"],

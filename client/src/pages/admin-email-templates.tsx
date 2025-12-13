@@ -1,6 +1,7 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -173,9 +174,7 @@ export default function AdminEmailTemplates() {
     en: { subject: "", htmlContent: "" },
   });
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminEmailTemplates");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminEmailTemplates", indexable: false });
 
   const { data: templates = [], isLoading } = useQuery<EmailTemplateWithTranslations[]>({
     queryKey: ["/api/admin/email-templates"],

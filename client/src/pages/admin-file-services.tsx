@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -101,9 +102,7 @@ export default function AdminFileServices() {
     { value: "thisYear", label: t("thisYear") },
   ];
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminFileServices");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminFileServices", indexable: false });
 
   useEffect(() => {
     const fetchOrders = async () => {

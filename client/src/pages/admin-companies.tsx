@@ -11,6 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Users, Search, Eye, Building2, UserCircle, TrendingUp, TrendingDown, Minus, CreditCard, Calendar, X, CalendarDays, ChevronDown, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
 import { useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { formatDate } from "@/lib/date-utils";
 import { useAdminCompaniesRealtime } from "@/hooks/useAdminRealtimeUpdates";
 import { 
@@ -127,9 +128,7 @@ export default function AdminCompanies() {
     { value: "lastYear", label: t("lastYear") },
   ];
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminCompanies");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminCompanies", indexable: false });
 
   useEffect(() => {
     const fetchCompanies = async () => {

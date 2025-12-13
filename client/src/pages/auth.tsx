@@ -14,6 +14,7 @@ import generatedImage from "@assets/dd_1765380850718.jpg";
 import logoUrl from '@assets/logoo_1765022925784.png';
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const COUNTRIES = [
   { name: "Afghanistan", code: "AF" },

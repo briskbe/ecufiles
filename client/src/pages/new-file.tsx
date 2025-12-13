@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useMemo } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useLocation } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import { Upload, Download, AlertCircle, Loader2, Check, ChevronsUpDown, Zap, Gauge, Fuel, Cpu, Settings, Clock, X, Info, PartyPopper, CreditCard, Car } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@tanstack/react-query";
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
@@ -146,10 +147,7 @@ export default function NewFile() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const additionalFilesInputRef = useRef<HTMLInputElement>(null);
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleNewFile");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleNewFile", indexable: false });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");

@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useRef, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { LandingButton } from "@/components/ui/landing-button";
@@ -21,6 +21,7 @@ import rs6ImageUrl from "@assets/rs6_1765455075143.jpg";
 import m4ImageUrl from "@assets/lo_1765455258509.jpg";
 import amgImageUrl from "@assets/car2_1765455466704.jpg";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@tanstack/react-query";
 import { getCarLogoUrl } from "@/lib/car-logos";
 import {
@@ -68,10 +69,7 @@ export default function LandingPage() {
   const { t, language } = useI18n();
   const [, setLocation] = useLocation();
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleHome");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleHome" });
   
   const [vehicleType, setVehicleType] = useState("car");
   const [vehicleMake, setVehicleMake] = useState("");

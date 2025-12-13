@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -90,9 +91,7 @@ export default function AdminAccounts() {
     preferredLanguage: "en",
   });
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminAccounts");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminAccounts", indexable: false });
 
   const { data: admins, isLoading } = useQuery<AdminAccount[]>({
     queryKey: ["/api/admin/admin-accounts"],

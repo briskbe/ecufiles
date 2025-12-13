@@ -12,6 +12,7 @@ import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { getCarLogoUrl } from "@/lib/car-logos";
 import { formatDate } from "@/lib/date-utils";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 interface FileOrder {
   id: number;
@@ -51,6 +52,8 @@ export default function Orders() {
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
+  
+  usePageMeta({ titleKey: "pageTitleOrders", indexable: false });
 
   useEffect(() => {
     const fetchData = async () => {

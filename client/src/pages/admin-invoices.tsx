@@ -1,6 +1,7 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import JSZip from "jszip";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { format } from "date-fns";
 import { DateRange } from "react-day-picker";
 import DashboardLayout from "@/components/layout/DashboardLayout";
@@ -58,9 +59,7 @@ export default function AdminInvoices() {
   const [countryFilter, setCountryFilter] = useState<string>("all");
   const [statsDateRange, setStatsDateRange] = useState<DateRange | undefined>(undefined);
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminInvoices");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminInvoices", indexable: false });
 
   const { data: invoices = [], isLoading } = useQuery<Invoice[]>({
     queryKey: ["/api/admin/invoices"],

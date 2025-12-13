@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { SupportTicket } from "@shared/schema";
 import { formatDistanceToNow } from "date-fns";
 import { useRealtimeUpdates, playNotificationChime } from "@/hooks/useFileOrderUpdates";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 const statusColors: Record<string, string> = {
   open: "bg-blue-500",
@@ -37,10 +38,7 @@ export default function Tickets() {
   const { user } = useAuth();
   const { t } = useI18n();
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleTickets");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleTickets", indexable: false });
 
   // Real-time updates for ticket events - query invalidation is automatic via the hook
   // Just play notification chime on events, data refresh is handled by the hook

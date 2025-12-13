@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useCallback } from "react";
 import { useParams, Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { useRealtimeUpdates, playNotificationChime, type CustomerEvent } from "@/hooks/useFileOrderUpdates";
@@ -10,6 +10,7 @@ import { Separator } from "@/components/ui/separator";
 import { ArrowLeft, Clock, FileText, Paperclip, Send, Download, User, Shield, Loader2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { formatDate } from "@/lib/date-utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { formatDistanceToNow, format } from "date-fns";
@@ -88,10 +89,7 @@ export default function TicketDetail() {
   const [attachments, setAttachments] = useState<File[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleTicketDetail");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleTicketDetail", indexable: false });
 
   const { data: ticket, isLoading } = useQuery<TicketFull>({
     queryKey: [`/api/tickets/${id}/full`],

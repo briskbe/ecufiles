@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
 import { CheckCircle, Calendar, CreditCard, Clock, ArrowRight, Loader2, XCircle, RefreshCw } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { format } from "date-fns";
 import confetti from "canvas-confetti";
 import type { CompanySubscription } from "@shared/schema";
@@ -19,9 +20,7 @@ export default function SubscriptionSuccess() {
   const [, setLocation] = useLocation();
   const [paymentStatus, setPaymentStatus] = useState<PaymentStatus>("checking");
 
-  useEffect(() => {
-    document.title = t("pageTitleSubscriptionSuccess");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleSubscriptionSuccess", indexable: false });
   const [isRetrying, setIsRetrying] = useState(false);
   const [retryError, setRetryError] = useState("");
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Package, Check, Star } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import type { SubscriptionPackage } from "@shared/schema";
 import LandingLayout from "@/components/layout/LandingLayout";
 
@@ -15,9 +16,7 @@ export default function SubscriptionsLanding() {
   const { t, language } = useI18n();
   const [selectedCommitments, setSelectedCommitments] = useState<Record<number, number>>({});
 
-  useEffect(() => {
-    document.title = t("pageTitleSubscriptionsLanding");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleSubscriptionsLanding" });
 
   const { data: packages = [], isLoading } = useQuery<SubscriptionPackage[]>({
     queryKey: ["/api/subscription-packages"],

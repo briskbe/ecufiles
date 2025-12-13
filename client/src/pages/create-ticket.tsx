@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useLocation } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -11,6 +11,7 @@ import { Separator } from "@/components/ui/separator";
 import { Upload, FileText, Loader2, ArrowLeft, Car, Download, ExternalLink, X } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
@@ -102,10 +103,7 @@ export default function CreateTicket() {
   const queryClient = useQueryClient();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleCreateTicket");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleCreateTicket", indexable: false });
 
   const [ticketType, setTicketType] = useState<"fileservice" | "general">("general");
   const [selectedFileOrder, setSelectedFileOrder] = useState<string>("");

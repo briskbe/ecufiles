@@ -1,14 +1,12 @@
-import { useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 
 export default function NotFound() {
   const { t } = useI18n();
 
-  useEffect(() => {
-    document.title = t("pageTitleNotFound");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleNotFound", indexable: false });
 
   return (
     <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">

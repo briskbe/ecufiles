@@ -1,6 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useParams, Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useAdminTicketDetailRealtime } from "@/hooks/useAdminRealtimeUpdates";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -108,9 +109,7 @@ export default function AdminTicketDetail() {
   const [editingMessageId, setEditingMessageId] = useState<number | null>(null);
   const [editingMessageContent, setEditingMessageContent] = useState("");
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminTicketDetail");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminTicketDetail", indexable: false });
 
   const { data: ticket, isLoading } = useQuery<TicketFull>({
     queryKey: [`/api/tickets/${id}/full`],

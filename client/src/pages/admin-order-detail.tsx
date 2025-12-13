@@ -25,6 +25,7 @@ import {
   Activity
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
 import type { TuningOption } from "@shared/schema";
@@ -111,9 +112,7 @@ export default function AdminOrderDetail() {
   const extraFileRef = useRef<HTMLInputElement>(null);
   const dynographFileRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminOrderDetail");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminOrderDetail", indexable: false });
 
   useEffect(() => {
     const fetchData = async () => {

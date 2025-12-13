@@ -1,7 +1,8 @@
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -50,9 +51,7 @@ export default function AdminIframes() {
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminIframes");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminIframes", indexable: false });
 
   const { data: iframes = [], isLoading } = useQuery<IframeSubscription[]>({
     queryKey: ["/api/admin/iframes"],

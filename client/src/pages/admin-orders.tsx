@@ -24,6 +24,7 @@ import {
   Building2
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
 import { useAdminOrdersRealtime } from "@/hooks/useAdminRealtimeUpdates";
@@ -127,9 +128,7 @@ export default function AdminOrders() {
     }
   };
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminOrders");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminOrders", indexable: false });
 
   useEffect(() => {
     fetchOrders();

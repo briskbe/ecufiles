@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useState, useMemo } from "react";
 import { Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
 import { useAdminDashboardRealtime } from "@/hooks/useAdminRealtimeUpdates";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -95,9 +96,7 @@ export default function AdminDashboard() {
   const { resolveStage } = useTuningGroupResolver();
   const [companies, setCompanies] = useState<Company[]>([]);
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminDashboard");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminDashboard", indexable: false });
   const [orders, setOrders] = useState<FileOrder[]>([]);
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [tickets, setTickets] = useState<SupportTicket[]>([]);

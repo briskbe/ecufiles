@@ -23,6 +23,7 @@ import {
   AlertCircle
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { formatDate } from "@/lib/date-utils";
 import { useToast } from "@/hooks/use-toast";
 import { useAdminTicketsRealtime } from "@/hooks/useAdminRealtimeUpdates";
@@ -66,9 +67,7 @@ export default function AdminTickets() {
   const [newStatus, setNewStatus] = useState<string>("");
   const [isUpdating, setIsUpdating] = useState(false);
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminTickets");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminTickets", indexable: false });
 
   useEffect(() => {
     fetchTickets();

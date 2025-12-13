@@ -157,6 +157,21 @@ export default function IframeLanding() {
   const { user } = useAuth();
   const [location] = useLocation();
   const heroRef = useRef<HTMLDivElement>(null);
+  
+  useEffect(() => {
+    let metaRobots = document.querySelector('meta[name="robots"]') as HTMLMetaElement | null;
+    if (!metaRobots) {
+      metaRobots = document.createElement("meta");
+      metaRobots.name = "robots";
+      document.head.appendChild(metaRobots);
+    }
+    metaRobots.content = "noindex, nofollow";
+    return () => {
+      const existingMeta = document.querySelector('meta[name="robots"]');
+      if (existingMeta) existingMeta.remove();
+    };
+  }, []);
+  
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"]

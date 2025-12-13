@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Check, Zap, Loader2, Info, Shield, Clock, Flame, TrendingUp, Star, Users, Gift, Sparkles, Award, Coins, Package, ArrowRight, Cpu, Link2, Unlink, ExternalLink } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
 import type { CreditPackage, CompanySubscription, EvcCreditPackage } from "@shared/schema";
@@ -21,10 +22,7 @@ export default function BuyCredits() {
   const { t } = useI18n();
   const queryClient = useQueryClient();
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleCredits");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleCredits", indexable: false });
   
   // Real-time updates for credit events - query invalidation is automatic via the hook
   useRealtimeUpdates(undefined, ["credits_added", "credits_deducted"]);

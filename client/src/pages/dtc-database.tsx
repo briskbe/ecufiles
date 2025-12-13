@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -29,9 +30,7 @@ export default function DTCDatabase() {
   const [searchQuery, setSearchQuery] = useState("");
   const [debouncedQuery, setDebouncedQuery] = useState("");
 
-  useEffect(() => {
-    document.title = t("pageTitleDtcDatabase");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleDtcDatabase", indexable: false });
 
   const { data: stats } = useQuery<DTCStats>({
     queryKey: ["/api/dtc/stats"],

@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -146,9 +147,7 @@ export default function AdminTuningGroups() {
     })
   );
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminTuningGroups");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminTuningGroups", indexable: false });
 
   const { data: groups = [], isLoading } = useQuery<TuningGroup[]>({
     queryKey: ["/api/admin/tuning-groups"],

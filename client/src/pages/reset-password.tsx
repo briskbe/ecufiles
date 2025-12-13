@@ -6,6 +6,7 @@ import { ArrowLeft, Check, X, Eye, EyeOff, CheckCircle, AlertCircle } from "luci
 import { Link, useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import generatedImage from "@assets/generated_images/dark_abstract_automotive_carbon_fiber_background_with_neon_accents.png";
 import logoUrl from '@assets/logoo_1765022925784.png';
 
@@ -28,10 +29,7 @@ export default function ResetPasswordPage() {
   const isPasswordValid = hasNumber && hasSpecialChar && hasUppercase;
   const isFormValid = isPasswordValid && passwordsMatch;
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleResetPassword");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleResetPassword" });
 
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);

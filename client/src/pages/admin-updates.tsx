@@ -1,6 +1,7 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -55,9 +56,7 @@ export default function AdminUpdates() {
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isUploadingImage, setIsUploadingImage] = useState(false);
 
-  useEffect(() => {
-    document.title = t("pageTitleAdminUpdates");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleAdminUpdates", indexable: false });
 
   const { data: updates = [], isLoading } = useQuery<SystemUpdate[]>({
     queryKey: ["/api/admin/system-updates"],

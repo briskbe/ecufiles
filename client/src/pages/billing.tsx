@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import {
 } from "@/components/ui/table";
 import { Building2, FileText, Download, Save, Receipt, AlertCircle } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
@@ -41,10 +42,7 @@ export default function Billing() {
   const { user, refreshUser } = useAuth();
   const queryClient = useQueryClient();
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleBilling");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleBilling", indexable: false });
 
   const [formData, setFormData] = useState({
     customerType: user?.customerType || "private",

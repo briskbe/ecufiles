@@ -31,6 +31,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useI18n } from "@/lib/i18n";
+import { usePageMeta } from "@/hooks/usePageMeta";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
 import type { TuningOption } from "@shared/schema";
@@ -109,10 +110,7 @@ export default function OrderDetail() {
   const [attachments, setAttachments] = useState<File[]>([]);
   const [linkedTicket, setLinkedTicket] = useState<LinkedTicket | null>(null);
 
-  // Set SEO page title
-  useEffect(() => {
-    document.title = t("pageTitleOrderDetail");
-  }, [t]);
+  usePageMeta({ titleKey: "pageTitleOrderDetail", indexable: false });
 
   const fetchLinkedTicket = useCallback(async () => {
     try {
