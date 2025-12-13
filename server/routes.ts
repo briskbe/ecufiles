@@ -37,6 +37,7 @@ import { generateInvoicePdf, generateInvoicePdfBuffer } from "./invoice-pdf";
 import type { EmailAttachment } from "./gmail";
 import * as evcApi from "./evc-api";
 import { dynoApi } from "./dyno-api";
+import { objectStorageService, ObjectNotFoundError } from "./objectStorage";
 
 import { Socket } from "socket.io";
 
@@ -156,19 +157,7 @@ declare global {
 }
 
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: (req, file, cb) => {
-      const uploadDir = "./uploads";
-      if (!fs.existsSync(uploadDir)) {
-        fs.mkdirSync(uploadDir, { recursive: true });
-      }
-      cb(null, uploadDir);
-    },
-    filename: (req, file, cb) => {
-      const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
-      cb(null, uniqueSuffix + "-" + file.originalname);
-    },
-  }),
+  storage: multer.memoryStorage(),
   limits: { fileSize: 50 * 1024 * 1024 },
 });
 
@@ -1022,11 +1011,17 @@ export async function registerRoutes(
 
       const currentBalance = parseFloat(String(company.creditBalance)) || 0;
       if (currentBalance < creditsRequired) {
-        fs.unlinkSync(req.file.path);
         return res.status(400).json({ 
           message: `Insufficient credits. Required: ${creditsRequired}, Available: ${currentBalance}` 
         });
       }
+
+      // Upload file to Object Storage
+      const originalFileUrl = await objectStorageService.uploadBuffer(
+        req.file.buffer,
+        "original-files",
+        req.file.originalname
+      );
 
       // Use actual decimal credits (no rounding)
       const creditsToDeduct = creditsRequired;
@@ -1062,7 +1057,7 @@ export async function registerRoutes(
         options: parsedOptions,
         additionalComments: additionalComments || null,
         originalFileName: req.file.originalname,
-        originalFileUrl: req.file.path,
+        originalFileUrl,
         modifiedFileUrl: null,
         status: "pending",
         creditsUsed: creditsToDeduct,
@@ -1148,9 +1143,6 @@ export async function registerRoutes(
 
       res.status(201).json({ order, newBalance });
     } catch (error: any) {
-      if (req.file) {
-        fs.unlinkSync(req.file.path);
-      }
       res.status(500).json({ message: error.message });
     }
   });
@@ -1167,8 +1159,25 @@ export async function registerRoutes(
       if (order.status !== "completed" || !order.modifiedFileUrl) {
         return res.status(400).json({ message: "Modified file not available" });
       }
-      res.download(order.modifiedFileUrl);
+      
+      // Handle Object Storage paths vs legacy local paths
+      if (order.modifiedFileUrl.startsWith("/objects/")) {
+        const file = await objectStorageService.getFile(order.modifiedFileUrl);
+        const filename = order.modifiedFileName || order.originalFileName || "modified-file.bin";
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        await objectStorageService.downloadObject(file, res);
+      } else {
+        // Legacy local file path - check if file exists
+        if (fs.existsSync(order.modifiedFileUrl)) {
+          res.download(order.modifiedFileUrl);
+        } else {
+          return res.status(404).json({ message: "File not found on server" });
+        }
+      }
     } catch (error: any) {
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ message: "File not found" });
+      }
       res.status(500).json({ message: error.message });
     }
   });
@@ -1186,8 +1195,24 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Original file not available" });
       }
       const filename = order.originalFileName || "original-file.bin";
-      res.download(order.originalFileUrl, filename);
+      
+      // Handle Object Storage paths vs legacy local paths
+      if (order.originalFileUrl.startsWith("/objects/")) {
+        const file = await objectStorageService.getFile(order.originalFileUrl);
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        await objectStorageService.downloadObject(file, res);
+      } else {
+        // Legacy local file path - check if file exists
+        if (fs.existsSync(order.originalFileUrl)) {
+          res.download(order.originalFileUrl, filename);
+        } else {
+          return res.status(404).json({ message: "File not found on server" });
+        }
+      }
     } catch (error: any) {
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ message: "File not found" });
+      }
       res.status(500).json({ message: error.message });
     }
   });
