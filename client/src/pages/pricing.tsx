@@ -282,6 +282,8 @@ export default function PricingPage() {
   
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState("");
+  const [isSigningIn, setIsSigningIn] = useState(false);
+  const [signedInUser, setSignedInUser] = useState<any>(null);
 
   const { data: tuningGroups = [], isLoading: groupsLoading } = useQuery<TuningGroup[]>({
     queryKey: ["/api/tuning-groups"],
@@ -370,8 +372,30 @@ export default function PricingPage() {
   const canProceedStep1 = selectedTuningGroup !== null;
   const canProceedStep2 = true;
   const canProceedStep3 = emailExists === true 
-    ? (password.length > 0) 
+    ? (signedInUser !== null) 
     : (email.length > 0 && isPasswordValid && passwordsMatch && firstName.length > 0 && lastName.length > 0 && country.length > 0 && street.length > 0 && postalCode.length > 0 && city.length > 0 && termsAccepted && (customerType === "private" || (companyName.length > 0 && vatValid === true)));
+
+  const handleSignIn = async () => {
+    setError("");
+    setIsSigningIn(true);
+    try {
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email: email.toLowerCase().trim(), password }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Invalid email or password");
+      }
+      setSignedInUser(data);
+    } catch (err: any) {
+      setError(err.message || "Sign in failed");
+    } finally {
+      setIsSigningIn(false);
+    }
+  };
 
   const handleOptionToggle = (option: TuningOption) => {
     setSelectedOptions(prev => {
@@ -393,12 +417,9 @@ export default function PricingPage() {
         tuningOptionIds: selectedOptions.map(o => o.id),
       };
       
-      if (emailExists === true) {
-        payload.loginData = {
-          email: email.toLowerCase().trim(),
-          password,
-        };
-      } else {
+      if (emailExists === true && signedInUser) {
+        // User is already signed in via session, no need to send loginData
+      } else if (emailExists === false) {
         payload.isNewUser = true;
         payload.registrationData = {
           customerType,
@@ -728,7 +749,7 @@ export default function PricingPage() {
                     )}
                   </div>
 
-                  {emailExists === true && (
+                  {emailExists === true && !signedInUser && (
                     <div className="space-y-4 p-4 bg-muted/30 rounded-lg">
                       <p className="text-sm">Welcome back! Enter your password to sign in.</p>
                       <div className="space-y-2">
@@ -754,6 +775,75 @@ export default function PricingPage() {
                       <Link href="/forgot-password">
                         <a className="text-sm text-primary hover:underline">Forgot password?</a>
                       </Link>
+                      <Button
+                        onClick={handleSignIn}
+                        disabled={!password || isSigningIn}
+                        className="w-full gap-2"
+                        data-testid="button-sign-in"
+                      >
+                        {isSigningIn ? (
+                          <>
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                            Signing in...
+                          </>
+                        ) : (
+                          "Sign In"
+                        )}
+                      </Button>
+                    </div>
+                  )}
+
+                  {emailExists === true && signedInUser && (
+                    <div className="space-y-4 p-4 bg-green-500/10 border border-green-500/20 rounded-lg">
+                      <div className="flex items-center gap-2 text-green-500">
+                        <CheckCircle2 className="w-5 h-5" />
+                        <p className="font-medium">Signed in successfully!</p>
+                      </div>
+                      <div className="grid gap-3 text-sm">
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <span className="text-muted-foreground">Name:</span>
+                            <p className="font-medium">{signedInUser.firstName} {signedInUser.lastName}</p>
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">Email:</span>
+                            <p className="font-medium">{signedInUser.email}</p>
+                          </div>
+                        </div>
+                        {signedInUser.name && (
+                          <div>
+                            <span className="text-muted-foreground">Company:</span>
+                            <p className="font-medium">{signedInUser.name}</p>
+                          </div>
+                        )}
+                        <div className="grid grid-cols-2 gap-2">
+                          <div>
+                            <span className="text-muted-foreground">Country:</span>
+                            <p className="font-medium">{signedInUser.country || "-"}</p>
+                          </div>
+                          <div>
+                            <span className="text-muted-foreground">City:</span>
+                            <p className="font-medium">{signedInUser.city || "-"}</p>
+                          </div>
+                        </div>
+                        {signedInUser.vatNumber && (
+                          <div>
+                            <span className="text-muted-foreground">VAT Number:</span>
+                            <p className="font-medium">{signedInUser.vatNumber}</p>
+                          </div>
+                        )}
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setSignedInUser(null);
+                          setPassword("");
+                        }}
+                        className="text-muted-foreground"
+                      >
+                        Sign in with different account
+                      </Button>
                     </div>
                   )}
 
