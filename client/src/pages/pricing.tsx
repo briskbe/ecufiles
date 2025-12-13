@@ -777,7 +777,7 @@ export default function PricingPage() {
 
   return (
     <LandingLayout>
-      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 overflow-x-hidden">
         {/* Ultra Premium Animated Stepper */}
         <div className="relative mb-8 sm:mb-16">
           {/* Ambient background glow */}
