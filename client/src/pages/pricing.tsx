@@ -953,92 +953,221 @@ export default function PricingPage() {
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.1 }}
+                  className="relative"
                 >
-                  <h2 className="text-2xl font-bold mb-2">Select Your Tuning Service</h2>
-                  <p className="text-muted-foreground">Choose the tuning type that suits your needs</p>
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-gradient-to-br from-orange-500 to-amber-500 rounded-xl blur-lg opacity-40" />
+                      <div className="relative flex items-center justify-center w-12 h-12 bg-gradient-to-br from-orange-500 to-amber-500 rounded-xl shadow-lg">
+                        <Zap className="w-6 h-6 text-black" />
+                      </div>
+                    </div>
+                    <div>
+                      <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">Select Your Tuning Service</h2>
+                      <p className="text-white/60 text-sm">Choose the power upgrade that suits your vehicle</p>
+                    </div>
+                  </div>
                 </motion.div>
                 
                 {groupsLoading ? (
                   <div className="flex items-center justify-center py-12">
-                    <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-gradient-to-r from-primary to-amber-500 rounded-full blur-xl opacity-30 animate-pulse" />
+                      <Loader2 className="w-10 h-10 animate-spin text-primary relative" />
+                    </div>
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {sortedGroups.map((group, index) => (
-                      <motion.div
-                        key={group.id}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.15 + index * 0.08, duration: 0.3 }}
-                        whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
-                        whileTap={{ scale: 0.98 }}
-                      >
-                        <Card 
-                          className={cn(
-                            "cursor-pointer transition-all hover:shadow-lg hover:shadow-primary/10",
-                            selectedTuningGroup?.id === group.id && "ring-2 ring-primary shadow-lg shadow-primary/20"
-                          )}
+                    {sortedGroups.map((group, index) => {
+                      const isSelected = selectedTuningGroup?.id === group.id;
+                      const gradients = [
+                        { from: "from-orange-500", to: "to-amber-500", glow: "orange" },
+                        { from: "from-cyan-500", to: "to-blue-500", glow: "cyan" },
+                        { from: "from-violet-500", to: "to-purple-500", glow: "violet" },
+                        { from: "from-emerald-500", to: "to-green-500", glow: "emerald" },
+                        { from: "from-rose-500", to: "to-pink-500", glow: "rose" },
+                      ];
+                      const gradient = gradients[index % gradients.length];
+                      
+                      return (
+                        <motion.div
+                          key={group.id}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.15 + index * 0.08, duration: 0.3 }}
+                          whileHover={{ scale: 1.02, y: -2, transition: { duration: 0.2 } }}
+                          whileTap={{ scale: 0.98 }}
                           onClick={() => setSelectedTuningGroup(group)}
                           data-testid={`card-tuning-group-${group.id}`}
+                          className={cn(
+                            "relative cursor-pointer group",
+                          )}
                         >
-                          <CardContent className="p-6">
-                            <div className="flex items-center justify-between">
+                          {/* Outer glow on selection */}
+                          {isSelected && (
+                            <motion.div 
+                              className={`absolute -inset-1 bg-gradient-to-r ${gradient.from} ${gradient.to} rounded-2xl blur-lg opacity-40`}
+                              initial={{ opacity: 0 }}
+                              animate={{ opacity: [0.3, 0.5, 0.3] }}
+                              transition={{ duration: 2, repeat: Infinity }}
+                            />
+                          )}
+                          
+                          {/* Card */}
+                          <div className={cn(
+                            "relative overflow-hidden rounded-2xl transition-all duration-300",
+                            "bg-gradient-to-br from-black/70 via-black/50 to-black/70",
+                            "border backdrop-blur-xl",
+                            isSelected 
+                              ? `border-${gradient.glow}-500/50 shadow-xl shadow-${gradient.glow}-500/20` 
+                              : "border-white/10 hover:border-white/20"
+                          )}>
+                            {/* Background gradients */}
+                            <div className={cn(
+                              "absolute inset-0 opacity-0 transition-opacity duration-300",
+                              isSelected ? "opacity-100" : "group-hover:opacity-50"
+                            )}>
+                              <div className={`absolute top-0 right-0 w-40 h-40 bg-gradient-to-br ${gradient.from} ${gradient.to} rounded-full blur-3xl opacity-20 translate-x-1/2 -translate-y-1/2`} />
+                              <div className={`absolute bottom-0 left-0 w-32 h-32 bg-gradient-to-br ${gradient.from} ${gradient.to} rounded-full blur-2xl opacity-10 -translate-x-1/2 translate-y-1/2`} />
+                            </div>
+                            
+                            {/* Shimmer effect on hover */}
+                            <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500">
+                              <motion.div 
+                                className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent skew-x-12"
+                                initial={{ x: "-100%" }}
+                                whileHover={{ x: "200%" }}
+                                transition={{ duration: 0.8 }}
+                              />
+                            </div>
+                            
+                            {/* Content */}
+                            <div className="relative p-6 flex items-center justify-between gap-4">
                               <div className="flex items-center gap-4">
-                                <motion.div 
-                                  className={cn(
-                                    "w-6 h-6 rounded-full border-2 flex items-center justify-center",
-                                    selectedTuningGroup?.id === group.id 
-                                      ? "border-primary bg-primary" 
-                                      : "border-muted-foreground/40"
-                                  )}
-                                  animate={selectedTuningGroup?.id === group.id ? { scale: [1, 1.2, 1] } : {}}
-                                  transition={{ duration: 0.3 }}
-                                >
-                                  <AnimatePresence>
-                                    {selectedTuningGroup?.id === group.id && (
-                                      <motion.div
-                                        initial={{ scale: 0 }}
-                                        animate={{ scale: 1 }}
-                                        exit={{ scale: 0 }}
-                                      >
-                                        <Check className="w-4 h-4 text-primary-foreground" />
-                                      </motion.div>
+                                {/* Animated selection indicator */}
+                                <div className="relative">
+                                  <motion.div 
+                                    className={cn(
+                                      "w-14 h-14 rounded-xl flex items-center justify-center transition-all duration-300",
+                                      isSelected 
+                                        ? `bg-gradient-to-br ${gradient.from} ${gradient.to} shadow-lg` 
+                                        : "bg-white/5 border border-white/10 group-hover:border-white/20"
                                     )}
-                                  </AnimatePresence>
-                                </motion.div>
-                                <div>
-                                  <h3 className="font-semibold text-lg">{group.name}</h3>
+                                    animate={isSelected ? { scale: [1, 1.05, 1] } : {}}
+                                    transition={{ duration: 1.5, repeat: Infinity }}
+                                  >
+                                    <AnimatePresence mode="wait">
+                                      {isSelected ? (
+                                        <motion.div
+                                          key="check"
+                                          initial={{ scale: 0, rotate: -180 }}
+                                          animate={{ scale: 1, rotate: 0 }}
+                                          exit={{ scale: 0, rotate: 180 }}
+                                          transition={{ type: "spring", stiffness: 300, damping: 20 }}
+                                        >
+                                          <Check className="w-7 h-7 text-black" />
+                                        </motion.div>
+                                      ) : (
+                                        <motion.div
+                                          key="icon"
+                                          initial={{ opacity: 0 }}
+                                          animate={{ opacity: 1 }}
+                                          exit={{ opacity: 0 }}
+                                        >
+                                          <Zap className="w-6 h-6 text-white/40 group-hover:text-white/60 transition-colors" />
+                                        </motion.div>
+                                      )}
+                                    </AnimatePresence>
+                                  </motion.div>
+                                  
+                                  {/* Pulse ring on selection */}
+                                  {isSelected && (
+                                    <motion.div 
+                                      className={`absolute inset-0 rounded-xl border-2 border-${gradient.glow}-500`}
+                                      initial={{ scale: 1, opacity: 1 }}
+                                      animate={{ scale: 1.4, opacity: 0 }}
+                                      transition={{ duration: 1, repeat: Infinity }}
+                                    />
+                                  )}
+                                </div>
+                                
+                                <div className="flex-1">
+                                  <h3 className={cn(
+                                    "font-bold text-lg transition-colors",
+                                    isSelected ? "text-white" : "text-white/80 group-hover:text-white"
+                                  )}>{group.name}</h3>
                                   {group.description && (
-                                    <p className="text-sm text-muted-foreground">{group.description}</p>
+                                    <p className="text-sm text-white/50 mt-0.5 line-clamp-2">{group.description}</p>
                                   )}
                                 </div>
                               </div>
-                              <div className="text-right">
-                                <div className="text-lg font-bold">{parseFloat(group.credits).toFixed(0)} Credits</div>
-                                <div className="text-xl font-bold text-primary">{parseFloat(group.priceEuro).toFixed(2)} EUR</div>
+                              
+                              {/* Price section */}
+                              <div className="text-right flex-shrink-0">
+                                <div className="flex items-center justify-end gap-1.5 mb-1">
+                                  <div className={cn(
+                                    "flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium",
+                                    isSelected 
+                                      ? `bg-gradient-to-r ${gradient.from} ${gradient.to} text-black` 
+                                      : "bg-white/10 text-white/60"
+                                  )}>
+                                    <CreditCard className="w-3 h-3" />
+                                    {parseFloat(group.credits).toFixed(0)} Credits
+                                  </div>
+                                </div>
+                                <div className={cn(
+                                  "text-2xl font-bold transition-all",
+                                  isSelected 
+                                    ? `bg-gradient-to-r ${gradient.from} ${gradient.to} bg-clip-text text-transparent` 
+                                    : "text-white"
+                                )}>
+                                  €{parseFloat(group.priceEuro).toFixed(2)}
+                                </div>
                               </div>
                             </div>
-                          </CardContent>
-                        </Card>
-                      </motion.div>
-                    ))}
+                            
+                            {/* Bottom accent line */}
+                            <motion.div 
+                              className={`h-1 bg-gradient-to-r ${gradient.from} ${gradient.to}`}
+                              initial={{ scaleX: 0 }}
+                              animate={{ scaleX: isSelected ? 1 : 0 }}
+                              transition={{ duration: 0.3 }}
+                              style={{ transformOrigin: "left" }}
+                            />
+                          </div>
+                        </motion.div>
+                      );
+                    })}
                   </div>
                 )}
                 
                 <motion.div 
-                  className="flex justify-end pt-4"
+                  className="flex justify-end pt-6"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.4 }}
                 >
-                  <Button 
-                    onClick={() => setCurrentStep(2)} 
-                    disabled={!canProceedStep1}
-                    className="gap-2"
-                    data-testid="button-next-step-1"
+                  <motion.div
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                   >
-                    Continue <ChevronRight className="w-4 h-4" />
-                  </Button>
+                    <Button 
+                      onClick={() => setCurrentStep(2)} 
+                      disabled={!canProceedStep1}
+                      className="relative gap-2 px-8 py-6 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-black border-0 shadow-xl shadow-orange-500/30 disabled:opacity-50 disabled:shadow-none"
+                      data-testid="button-next-step-1"
+                    >
+                      <span>Continue</span>
+                      <ChevronRight className="w-5 h-5" />
+                      {canProceedStep1 && (
+                        <motion.div 
+                          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-md"
+                          animate={{ x: ["-100%", "200%"] }}
+                          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
+                        />
+                      )}
+                    </Button>
+                  </motion.div>
                 </motion.div>
               </motion.div>
             )}
