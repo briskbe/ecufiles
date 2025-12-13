@@ -54,6 +54,7 @@ interface DynoGeneration {
   id: number;
   name: string;
   urlname: string;
+  logo?: { thumb?: string; preview?: string; big?: string };
 }
 
 interface DynoEngine {
@@ -455,40 +456,54 @@ export default function VehicleDetailsPage() {
         />
       )}
 
-      {/* Animated Background */}
-      <div className="fixed inset-0 pointer-events-none -z-10">
-        <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-black" />
-        <div className="absolute top-0 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-[150px] animate-pulse" />
-        <div className="absolute bottom-0 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-[150px] animate-pulse" style={{ animationDelay: '1s' }} />
-        <FloatingParticles />
-      </div>
-
       <main className="relative z-10">
-        {/* Breadcrumb Navigation */}
-        <div className="relative z-10 py-4">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <TuningBreadcrumb items={[
-              { label: make, href: `/${language !== 'en' ? language + '/' : ''}${CHIPTUNING_PATH_TRANSLATIONS[language] || 'chiptuning-files'}/${makeSlug}` },
-              { label: model }
-            ]} />
+        {/* Compact Branded Hero with Dynamic Car Background */}
+        <section className="relative overflow-hidden">
+          {/* Dynamic Car Image Background */}
+          <div className="absolute inset-0">
+            {selectedGeneration?.logo?.big ? (
+              <img 
+                src={selectedGeneration.logo.big} 
+                alt={`${make} ${model} ${generation}`}
+                className="w-full h-full object-cover object-center"
+              />
+            ) : (
+              <div className="w-full h-full bg-gradient-to-br from-gray-900 via-gray-800 to-black" />
+            )}
+            {/* Dark overlay for text readability */}
+            <div className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/70 to-black/50" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-transparent" />
           </div>
-        </div>
-
-        {/* Hero Section */}
-        <section className="relative pt-4 pb-12">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid lg:grid-cols-2 gap-8 items-center">
+          
+          {/* Branding Elements */}
+          <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-primary to-transparent opacity-60" />
+          <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-orange-500 to-transparent opacity-40" />
+          
+          {/* Corner Accents */}
+          <div className="absolute top-4 left-4 w-12 h-12 border-l-2 border-t-2 border-primary/50 rounded-tl-xl" />
+          <div className="absolute top-4 right-4 w-12 h-12 border-r-2 border-t-2 border-primary/50 rounded-tr-xl" />
+          
+          <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            {/* Breadcrumb Navigation */}
+            <div className="mb-6">
+              <TuningBreadcrumb items={[
+                { label: make, href: `/${language !== 'en' ? language + '/' : ''}${CHIPTUNING_PATH_TRANSLATIONS[language] || 'chiptuning-files'}/${makeSlug}` },
+                { label: model }
+              ]} />
+            </div>
+            
+            <div className="grid lg:grid-cols-2 gap-8 items-start">
               {/* Left: Vehicle Info */}
               <motion.div 
                 initial={{ opacity: 0, x: -30 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 0.6 }}
               >
-                {/* Brand Logo */}
-                <div className="flex items-center gap-4 mb-6">
+                {/* Brand Logo & Title */}
+                <div className="flex items-center gap-4 mb-4">
                   <div className="relative">
-                    <div className="absolute -inset-2 bg-gradient-to-r from-primary/40 to-orange-500/40 rounded-xl blur-lg" />
-                    <div className="relative h-20 w-20 bg-white rounded-xl flex items-center justify-center p-3">
+                    <div className="absolute -inset-1 bg-gradient-to-r from-primary/40 to-orange-500/40 rounded-xl blur-md" />
+                    <div className="relative h-16 w-16 bg-white rounded-xl flex items-center justify-center p-2">
                       <img 
                         src={selectedMake?.logo?.thumb || getCarLogoUrl(make)} 
                         alt={`${make} logo`}
@@ -498,25 +513,25 @@ export default function VehicleDetailsPage() {
                   </div>
                   <div>
                     <span className="text-xs uppercase tracking-wider text-primary font-semibold">{t("chiptuning")}</span>
-                    <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white">
+                    <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white">
                       {make} <span className="text-primary">{model}</span>
                     </h1>
                   </div>
                 </div>
 
                 {/* Generation & Engine Badge */}
-                <div className="flex flex-wrap gap-3 mb-6">
-                  <span className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-sm">
-                    <Gauge className="h-4 w-4 text-primary" />
+                <div className="flex flex-wrap gap-2 mb-4">
+                  <span className="inline-flex items-center gap-2 px-3 py-1.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-sm">
+                    <Gauge className="h-3.5 w-3.5 text-primary" />
                     {generation}
                   </span>
-                  <span className="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-sm">
-                    <Zap className="h-4 w-4 text-primary" />
+                  <span className="inline-flex items-center gap-2 px-3 py-1.5 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full text-sm">
+                    <Zap className="h-3.5 w-3.5 text-primary" />
                     {engineName}
                   </span>
                   {isTurbo && (
-                    <span className="inline-flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-primary/20 to-orange-500/20 border border-primary/40 rounded-full text-sm text-primary font-medium">
-                      <Activity className="h-4 w-4" />
+                    <span className="inline-flex items-center gap-2 px-3 py-1.5 bg-gradient-to-r from-primary/20 to-orange-500/20 border border-primary/40 rounded-full text-sm text-primary font-medium">
+                      <Activity className="h-3.5 w-3.5" />
                       {t("turbocharged")}
                     </span>
                   )}
