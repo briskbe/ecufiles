@@ -939,12 +939,24 @@ export default function PricingPage() {
 
         <div className="grid lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2">
+            <AnimatePresence mode="wait">
             {currentStep === 1 && (
-              <div className="space-y-6">
-                <div>
+              <motion.div 
+                key="step-1"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="space-y-6"
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                >
                   <h2 className="text-2xl font-bold mb-2">Select Your Tuning Service</h2>
                   <p className="text-muted-foreground">Choose the tuning type that suits your needs</p>
-                </div>
+                </motion.div>
                 
                 {groupsLoading ? (
                   <div className="flex items-center justify-center py-12">
@@ -952,48 +964,73 @@ export default function PricingPage() {
                   </div>
                 ) : (
                   <div className="space-y-4">
-                    {sortedGroups.map((group) => (
-                      <Card 
+                    {sortedGroups.map((group, index) => (
+                      <motion.div
                         key={group.id}
-                        className={cn(
-                          "cursor-pointer transition-all hover:shadow-md",
-                          selectedTuningGroup?.id === group.id && "ring-2 ring-primary"
-                        )}
-                        onClick={() => setSelectedTuningGroup(group)}
-                        data-testid={`card-tuning-group-${group.id}`}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.15 + index * 0.08, duration: 0.3 }}
+                        whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
+                        whileTap={{ scale: 0.98 }}
                       >
-                        <CardContent className="p-6">
-                          <div className="flex items-center justify-between">
-                            <div className="flex items-center gap-4">
-                              <div className={cn(
-                                "w-6 h-6 rounded-full border-2 flex items-center justify-center",
-                                selectedTuningGroup?.id === group.id 
-                                  ? "border-primary bg-primary" 
-                                  : "border-muted-foreground/40"
-                              )}>
-                                {selectedTuningGroup?.id === group.id && (
-                                  <Check className="w-4 h-4 text-primary-foreground" />
-                                )}
+                        <Card 
+                          className={cn(
+                            "cursor-pointer transition-all hover:shadow-lg hover:shadow-primary/10",
+                            selectedTuningGroup?.id === group.id && "ring-2 ring-primary shadow-lg shadow-primary/20"
+                          )}
+                          onClick={() => setSelectedTuningGroup(group)}
+                          data-testid={`card-tuning-group-${group.id}`}
+                        >
+                          <CardContent className="p-6">
+                            <div className="flex items-center justify-between">
+                              <div className="flex items-center gap-4">
+                                <motion.div 
+                                  className={cn(
+                                    "w-6 h-6 rounded-full border-2 flex items-center justify-center",
+                                    selectedTuningGroup?.id === group.id 
+                                      ? "border-primary bg-primary" 
+                                      : "border-muted-foreground/40"
+                                  )}
+                                  animate={selectedTuningGroup?.id === group.id ? { scale: [1, 1.2, 1] } : {}}
+                                  transition={{ duration: 0.3 }}
+                                >
+                                  <AnimatePresence>
+                                    {selectedTuningGroup?.id === group.id && (
+                                      <motion.div
+                                        initial={{ scale: 0 }}
+                                        animate={{ scale: 1 }}
+                                        exit={{ scale: 0 }}
+                                      >
+                                        <Check className="w-4 h-4 text-primary-foreground" />
+                                      </motion.div>
+                                    )}
+                                  </AnimatePresence>
+                                </motion.div>
+                                <div>
+                                  <h3 className="font-semibold text-lg">{group.name}</h3>
+                                  {group.description && (
+                                    <p className="text-sm text-muted-foreground">{group.description}</p>
+                                  )}
+                                </div>
                               </div>
-                              <div>
-                                <h3 className="font-semibold text-lg">{group.name}</h3>
-                                {group.description && (
-                                  <p className="text-sm text-muted-foreground">{group.description}</p>
-                                )}
+                              <div className="text-right">
+                                <div className="text-lg font-bold">{parseFloat(group.credits).toFixed(0)} Credits</div>
+                                <div className="text-xl font-bold text-primary">{parseFloat(group.priceEuro).toFixed(2)} EUR</div>
                               </div>
                             </div>
-                            <div className="text-right">
-                              <div className="text-lg font-bold">{parseFloat(group.credits).toFixed(0)} Credits</div>
-                              <div className="text-xl font-bold text-primary">{parseFloat(group.priceEuro).toFixed(2)} EUR</div>
-                            </div>
-                          </div>
-                        </CardContent>
-                      </Card>
+                          </CardContent>
+                        </Card>
+                      </motion.div>
                     ))}
                   </div>
                 )}
                 
-                <div className="flex justify-end pt-4">
+                <motion.div 
+                  className="flex justify-end pt-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.4 }}
+                >
                   <Button 
                     onClick={() => setCurrentStep(2)} 
                     disabled={!canProceedStep1}
@@ -1002,27 +1039,41 @@ export default function PricingPage() {
                   >
                     Continue <ChevronRight className="w-4 h-4" />
                   </Button>
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             )}
 
             {currentStep === 2 && (
-              <div className="space-y-6">
-                <div>
+              <motion.div 
+                key="step-2"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="space-y-6"
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                >
                   <h2 className="text-2xl font-bold mb-2">Add Tuning Options</h2>
                   <p className="text-muted-foreground">Select additional options for your tuning (optional)</p>
-                </div>
+                </motion.div>
                 
                 {selectedTuningGroup && (
-                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-black/60 to-black/40 border border-primary/30 backdrop-blur-xl">
-                    {/* Background glow */}
+                  <motion.div 
+                    initial={{ opacity: 0, y: 15 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.15, duration: 0.4 }}
+                    className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-black/60 to-black/40 border border-primary/30 backdrop-blur-xl"
+                  >
                     <div className="absolute inset-0 bg-gradient-to-r from-primary/10 via-amber-500/5 to-primary/10" />
                     <div className="absolute top-0 left-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
                     <div className="absolute bottom-0 right-0 w-24 h-24 bg-amber-500/20 rounded-full blur-2xl translate-x-1/2 translate-y-1/2" />
                     
                     <div className="relative p-5 flex items-center justify-between gap-4">
                       <div className="flex items-center gap-4">
-                        {/* Animated icon container */}
                         <div className="relative">
                           <div className="absolute inset-0 bg-gradient-to-br from-primary to-amber-500 rounded-xl blur-lg opacity-50 animate-pulse" />
                           <div className="relative flex items-center justify-center w-14 h-14 bg-gradient-to-br from-primary to-amber-500 rounded-xl shadow-lg shadow-primary/30">
@@ -1030,7 +1081,6 @@ export default function PricingPage() {
                           </div>
                         </div>
                         
-                        {/* Content */}
                         <div>
                           <div className="flex items-center gap-2 mb-1">
                             <span className="text-xs uppercase tracking-wider text-primary font-medium">Selected Package</span>
@@ -1046,7 +1096,6 @@ export default function PricingPage() {
                         </div>
                       </div>
                       
-                      {/* Price and Credits */}
                       <div className="flex items-center gap-4">
                         <div className="text-right">
                           <div className="flex items-center justify-end gap-1.5 text-sm text-amber-400/80 mb-0.5">
@@ -1069,7 +1118,7 @@ export default function PricingPage() {
                         </Button>
                       </div>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
 
                 {optionsLoading ? (
@@ -1077,50 +1126,73 @@ export default function PricingPage() {
                     <Loader2 className="w-8 h-8 animate-spin text-muted-foreground" />
                   </div>
                 ) : sortedOptions.length === 0 ? (
-                  <div className="text-center py-12 text-muted-foreground">
+                  <motion.div 
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.2 }}
+                    className="text-center py-12 text-muted-foreground"
+                  >
                     No additional options available
-                  </div>
+                  </motion.div>
                 ) : (
                   <div className="space-y-4">
-                    {sortedOptions.map((option) => {
+                    {sortedOptions.map((option, index) => {
                       const isSelected = selectedOptions.some(o => o.id === option.id);
                       return (
-                        <Card 
+                        <motion.div
                           key={option.id}
-                          className={cn(
-                            "cursor-pointer transition-all hover:shadow-md",
-                            isSelected && "ring-2 ring-primary"
-                          )}
-                          onClick={() => handleOptionToggle(option)}
-                          data-testid={`card-tuning-option-${option.id}`}
+                          initial={{ opacity: 0, y: 20 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ delay: 0.2 + index * 0.06, duration: 0.3 }}
+                          whileHover={{ scale: 1.02, transition: { duration: 0.2 } }}
+                          whileTap={{ scale: 0.98 }}
                         >
-                          <CardContent className="p-6">
-                            <div className="flex items-center justify-between">
-                              <div className="flex items-center gap-4">
-                                <Checkbox 
-                                  checked={isSelected}
-                                  className="w-5 h-5"
-                                />
-                                <div>
-                                  <h3 className="font-semibold">{option.name}</h3>
-                                  {option.description && (
-                                    <p className="text-sm text-muted-foreground">{option.description}</p>
-                                  )}
+                          <Card 
+                            className={cn(
+                              "cursor-pointer transition-all hover:shadow-lg hover:shadow-cyan-500/10",
+                              isSelected && "ring-2 ring-primary shadow-lg shadow-primary/20"
+                            )}
+                            onClick={() => handleOptionToggle(option)}
+                            data-testid={`card-tuning-option-${option.id}`}
+                          >
+                            <CardContent className="p-6">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center gap-4">
+                                  <motion.div
+                                    animate={isSelected ? { scale: [1, 1.15, 1] } : {}}
+                                    transition={{ duration: 0.3 }}
+                                  >
+                                    <Checkbox 
+                                      checked={isSelected}
+                                      className="w-5 h-5"
+                                    />
+                                  </motion.div>
+                                  <div>
+                                    <h3 className="font-semibold">{option.name}</h3>
+                                    {option.description && (
+                                      <p className="text-sm text-muted-foreground">{option.description}</p>
+                                    )}
+                                  </div>
+                                </div>
+                                <div className="text-right">
+                                  <div className="text-sm text-muted-foreground">{parseFloat(option.credits).toFixed(0)} Credits</div>
+                                  <div className="font-bold text-primary">+{parseFloat(option.priceEuro).toFixed(2)} EUR</div>
                                 </div>
                               </div>
-                              <div className="text-right">
-                                <div className="text-sm text-muted-foreground">{parseFloat(option.credits).toFixed(0)} Credits</div>
-                                <div className="font-bold text-primary">+{parseFloat(option.priceEuro).toFixed(2)} EUR</div>
-                              </div>
-                            </div>
-                          </CardContent>
-                        </Card>
+                            </CardContent>
+                          </Card>
+                        </motion.div>
                       );
                     })}
                   </div>
                 )}
 
-                <div className="flex justify-between pt-4">
+                <motion.div 
+                  className="flex justify-between pt-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.4 }}
+                >
                   <Button 
                     variant="outline" 
                     onClick={() => setCurrentStep(1)}
@@ -1137,24 +1209,47 @@ export default function PricingPage() {
                   >
                     Continue <ChevronRight className="w-4 h-4" />
                   </Button>
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             )}
 
             {currentStep === 3 && (
-              <div className="space-y-6">
-                <div>
+              <motion.div 
+                key="step-3"
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: 20 }}
+                transition={{ duration: 0.3, ease: "easeOut" }}
+                className="space-y-6"
+              >
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.1 }}
+                >
                   <h2 className="text-2xl font-bold mb-2">Complete Your Order</h2>
                   <p className="text-muted-foreground">Enter your details to proceed with payment</p>
-                </div>
+                </motion.div>
 
-                {error && (
-                  <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-md text-sm">
-                    {error}
-                  </div>
-                )}
+                <AnimatePresence>
+                  {error && (
+                    <motion.div 
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: "auto" }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-md text-sm"
+                    >
+                      {error}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-                <div className="space-y-4">
+                <motion.div 
+                  className="space-y-4"
+                  initial={{ opacity: 0, y: 15 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15, duration: 0.4 }}
+                >
                   <div className="space-y-2">
                     <Label htmlFor="email">Email Address *</Label>
                     <Input
@@ -1599,9 +1694,14 @@ export default function PricingPage() {
                       </div>
                     </div>
                   )}
-                </div>
+                </motion.div>
 
-                <div className="flex justify-between pt-4">
+                <motion.div 
+                  className="flex justify-between pt-4"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.4 }}
+                >
                   <Button 
                     variant="outline" 
                     onClick={() => setCurrentStep(2)}
@@ -1628,9 +1728,10 @@ export default function PricingPage() {
                       </>
                     )}
                   </Button>
-                </div>
-              </div>
+                </motion.div>
+              </motion.div>
             )}
+            </AnimatePresence>
           </div>
 
           <div className="lg:col-span-1">
