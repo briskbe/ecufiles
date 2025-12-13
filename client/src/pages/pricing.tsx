@@ -1546,14 +1546,14 @@ export default function PricingPage() {
                               
                               {/* Price section */}
                               <div className="text-right flex-shrink-0 pl-1">
-                                <div className="hidden sm:flex items-center justify-end gap-1.5 mb-1">
+                                <div className="flex items-center justify-end gap-1.5 mb-1">
                                   <div className={cn(
-                                    "flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium",
+                                    "flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-medium",
                                     isSelected 
                                       ? `bg-gradient-to-r ${gradient.from} ${gradient.to} text-black` 
                                       : "bg-white/10 text-white/60"
                                   )}>
-                                    <CreditCard className="w-3 h-3" />
+                                    <CreditCard className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                                     {parseFloat(option.credits).toFixed(0)} Credits
                                   </div>
                                 </div>
