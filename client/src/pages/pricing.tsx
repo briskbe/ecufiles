@@ -240,12 +240,12 @@ function getFlagUrl(code: string) {
   return `https://flagcdn.com/24x18/${code.toLowerCase()}.png`;
 }
 
-const STEPS = [
-  { id: 1, name: "Tuning", shortName: "Power", icon: Zap, description: "Select your tuning type", color: "from-orange-500 to-amber-500", glowColor: "orange" },
-  { id: 2, name: "Options", shortName: "Tune", icon: Settings, description: "Customize your tune", color: "from-cyan-500 to-blue-500", glowColor: "cyan" },
-  { id: 3, name: "Checkout", shortName: "Pay", icon: CreditCard, description: "Complete your order", color: "from-violet-500 to-purple-500", glowColor: "violet" },
-  { id: 4, name: "Complete", shortName: "Done", icon: Rocket, description: "Ready for upload", color: "from-green-500 to-emerald-500", glowColor: "green" },
-];
+const STEP_CONFIG = [
+  { id: 1, nameKey: "stepTuning", shortNameKey: "stepTuningShort", icon: Zap, descKey: "stepTuningDesc", color: "from-orange-500 to-amber-500", glowColor: "orange" },
+  { id: 2, nameKey: "stepOptions", shortNameKey: "stepOptionsShort", icon: Settings, descKey: "stepOptionsDesc", color: "from-cyan-500 to-blue-500", glowColor: "cyan" },
+  { id: 3, nameKey: "stepCheckout", shortNameKey: "stepCheckoutShort", icon: CreditCard, descKey: "stepCheckoutDesc", color: "from-violet-500 to-purple-500", glowColor: "violet" },
+  { id: 4, nameKey: "stepComplete", shortNameKey: "stepCompleteShort", icon: Rocket, descKey: "stepCompleteDesc", color: "from-green-500 to-emerald-500", glowColor: "green" },
+] as const;
 
 export default function PricingPage() {
   const { t } = useI18n();
@@ -253,6 +253,16 @@ export default function PricingPage() {
   const [location, setLocation] = useLocation();
   
   usePageMeta({ titleKey: "pageTitlePricing", indexable: true });
+  
+  const STEPS = STEP_CONFIG.map(step => ({
+    id: step.id,
+    name: t(step.nameKey as any),
+    shortName: t(step.shortNameKey as any),
+    icon: step.icon,
+    description: t(step.descKey as any),
+    color: step.color,
+    glowColor: step.glowColor,
+  }));
   
   const urlParams = new URLSearchParams(window.location.search);
   const initialStep = parseInt(urlParams.get("step") || "1");
@@ -432,11 +442,11 @@ export default function PricingPage() {
       });
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || "Invalid email or password");
+        throw new Error(data.message || t("invalidEmailOrPassword"));
       }
       setSignedInUser(data);
     } catch (err: any) {
-      setError(err.message || "Sign in failed");
+      setError(err.message || t("signInFailed"));
     } finally {
       setIsSigningIn(false);
     }
@@ -495,14 +505,14 @@ export default function PricingPage() {
       const data = await res.json();
       
       if (!res.ok) {
-        throw new Error(data.message || "Failed to create payment");
+        throw new Error(data.message || t("failedToCreatePayment"));
       }
       
       if (data.checkoutUrl) {
         window.location.href = data.checkoutUrl;
       }
     } catch (err: any) {
-      setError(err.message || "Something went wrong");
+      setError(err.message || t("somethingWentWrong"));
     } finally {
       setIsProcessing(false);
     }
@@ -514,8 +524,8 @@ export default function PricingPage() {
         <LandingLayout>
           <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
             <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-8" />
-            <h1 className="text-2xl font-bold mb-4">Checking payment status...</h1>
-            <p className="text-muted-foreground">Please wait while we verify your payment.</p>
+            <h1 className="text-2xl font-bold mb-4">{t("checkingPaymentStatus")}</h1>
+            <p className="text-muted-foreground">{t("pleaseWaitVerifyPayment")}</p>
           </div>
         </LandingLayout>
       );
@@ -529,14 +539,14 @@ export default function PricingPage() {
               <X className="w-12 h-12 text-red-500" />
             </div>
             
-            <h1 className="text-3xl font-bold mb-4">Payment Cancelled</h1>
+            <h1 className="text-3xl font-bold mb-4">{t("paymentCancelled")}</h1>
             <p className="text-muted-foreground mb-8">
-              Your payment was not completed. No charges have been made to your account.
+              {t("paymentNotCompleted")}
             </p>
             
             <div className="bg-muted/30 rounded-lg p-6 mb-8">
-              <p className="text-sm text-muted-foreground mb-2">Would you like to try again?</p>
-              <p className="text-lg font-medium">You can restart the checkout process below.</p>
+              <p className="text-sm text-muted-foreground mb-2">{t("wouldYouLikeTryAgain")}</p>
+              <p className="text-lg font-medium">{t("canRestartCheckout")}</p>
             </div>
             
             <Button
@@ -550,13 +560,13 @@ export default function PricingPage() {
               data-testid="button-try-again"
             >
               <ArrowLeft className="w-5 h-5" />
-              Try Again
+              {t("tryAgainButton")}
             </Button>
             
             <div className="mt-8">
               <Link href="/">
                 <a className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                  Or return to homepage
+                  {t("orReturnToHomepage")}
                 </a>
               </Link>
             </div>
@@ -573,14 +583,14 @@ export default function PricingPage() {
               <CheckCircle2 className="w-12 h-12 text-green-500" />
             </div>
             
-            <h1 className="text-3xl font-bold mb-4">Thank you for your order!</h1>
+            <h1 className="text-3xl font-bold mb-4">{t("thankYouForOrder")}</h1>
             <p className="text-muted-foreground mb-8">
-              Your payment was successful. You will receive a confirmation email shortly.
+              {t("paymentSuccessful")}
             </p>
             
             <div className="bg-muted/30 rounded-lg p-6 mb-8">
-              <p className="text-sm text-muted-foreground mb-2">Your credits have been added to your account</p>
-              <p className="text-lg font-medium">You can now upload your ECU file to get started!</p>
+              <p className="text-sm text-muted-foreground mb-2">{t("creditsAddedToAccount")}</p>
+              <p className="text-lg font-medium">{t("canNowUploadEcu")}</p>
             </div>
             
             <Button
@@ -590,13 +600,13 @@ export default function PricingPage() {
               data-testid="button-upload-file"
             >
               <Upload className="w-5 h-5" />
-              Upload your file
+              {t("uploadYourFile")}
             </Button>
             
             <div className="mt-8">
               <Link href="/dashboard">
                 <a className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                  Or go to your dashboard
+                  {t("orGoToDashboard")}
                 </a>
               </Link>
             </div>
@@ -609,7 +619,7 @@ export default function PricingPage() {
       <LandingLayout>
         <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
           <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-8" />
-          <h1 className="text-2xl font-bold mb-4">Processing...</h1>
+          <h1 className="text-2xl font-bold mb-4">{t("processingPayment")}</h1>
         </div>
       </LandingLayout>
     );
@@ -959,8 +969,8 @@ export default function PricingPage() {
                       </div>
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">Select Your Tuning Service</h2>
-                      <p className="text-white/60 text-sm">Choose the power upgrade that suits your vehicle</p>
+                      <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">{t("selectYourTuningService")}</h2>
+                      <p className="text-white/60 text-sm">{t("choosePowerUpgrade")}</p>
                     </div>
                   </div>
                 </motion.div>
@@ -1153,7 +1163,7 @@ export default function PricingPage() {
                       className="relative gap-2 px-8 py-6 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-black border-0 shadow-xl shadow-orange-500/30 disabled:opacity-50 disabled:shadow-none"
                       data-testid="button-next-step-1"
                     >
-                      <span>Continue</span>
+                      <span>{t("continueButton")}</span>
                       <ChevronRight className="w-5 h-5" />
                       {canProceedStep1 && (
                         <motion.div 
@@ -1191,8 +1201,8 @@ export default function PricingPage() {
                       </div>
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">Add Tuning Options</h2>
-                      <p className="text-white/60 text-sm">Select additional features for your tuning (optional)</p>
+                      <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">{t("addTuningOptions")}</h2>
+                      <p className="text-white/60 text-sm">{t("selectAdditionalFeatures")}</p>
                     </div>
                   </div>
                 </motion.div>
@@ -1219,10 +1229,10 @@ export default function PricingPage() {
                         
                         <div>
                           <div className="flex items-center gap-2 mb-1">
-                            <span className="text-xs uppercase tracking-wider text-primary font-medium">Selected Package</span>
+                            <span className="text-xs uppercase tracking-wider text-primary font-medium">{t("selectedPackage")}</span>
                             <div className="flex items-center gap-1 px-2 py-0.5 bg-green-500/20 rounded-full">
                               <Check className="w-3 h-3 text-green-400" />
-                              <span className="text-xs text-green-400 font-medium">Active</span>
+                              <span className="text-xs text-green-400 font-medium">{t("activeStatus")}</span>
                             </div>
                           </div>
                           <h3 className="text-lg font-bold text-white">{selectedTuningGroup.name}</h3>
@@ -1250,7 +1260,7 @@ export default function PricingPage() {
                           className="border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30"
                           data-testid="button-change-tuning"
                         >
-                          Change
+                          {t("changeButton")}
                         </Button>
                       </div>
                     </div>
@@ -1271,7 +1281,7 @@ export default function PricingPage() {
                     transition={{ delay: 0.2 }}
                     className="text-center py-12 text-white/50"
                   >
-                    No additional options available
+                    {t("noAdditionalOptions")}
                   </motion.div>
                 ) : (
                   <div className="space-y-4">
@@ -1452,7 +1462,7 @@ export default function PricingPage() {
                       className="gap-2 px-6 py-5 text-base border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30 backdrop-blur-sm"
                       data-testid="button-back-step-2"
                     >
-                      <ArrowLeft className="w-5 h-5" /> Back
+                      <ArrowLeft className="w-5 h-5" /> {t("backButton")}
                     </Button>
                   </motion.div>
                   <motion.div
@@ -1465,7 +1475,7 @@ export default function PricingPage() {
                       className="relative gap-2 px-8 py-6 text-lg font-semibold bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-black border-0 shadow-xl shadow-cyan-500/30 disabled:opacity-50 disabled:shadow-none"
                       data-testid="button-next-step-2"
                     >
-                      <span>Continue</span>
+                      <span>{t("continueButton")}</span>
                       <ChevronRight className="w-5 h-5" />
                       {canProceedStep2 && (
                         <motion.div 
@@ -1503,8 +1513,8 @@ export default function PricingPage() {
                       </div>
                     </div>
                     <div>
-                      <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">Complete Your Order</h2>
-                      <p className="text-white/60 text-sm">Enter your details to proceed with payment</p>
+                      <h2 className="text-2xl font-bold bg-gradient-to-r from-white to-white/80 bg-clip-text text-transparent">{t("completeYourOrder")}</h2>
+                      <p className="text-white/60 text-sm">{t("enterDetailsToFinish")}</p>
                     </div>
                   </div>
                 </motion.div>
@@ -1541,10 +1551,10 @@ export default function PricingPage() {
                         <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-violet-500/20 to-purple-500/20 flex items-center justify-center">
                           <User className="w-4 h-4 text-violet-400" />
                         </div>
-                        <span className="text-sm font-medium text-white/80">Account Details</span>
+                        <span className="text-sm font-medium text-white/80">{t("accountDetails")}</span>
                       </div>
                       
-                      <Label htmlFor="email" className="text-white/70">Email Address *</Label>
+                      <Label htmlFor="email" className="text-white/70">{t("emailAddress")} *</Label>
                       <div className="relative">
                         <Input
                           id="email"
@@ -1567,7 +1577,7 @@ export default function PricingPage() {
                       </div>
                       {checkingEmail && (
                         <p className="text-sm text-violet-400/80 flex items-center gap-2">
-                          Checking account...
+                          {t("checkingAccount")}
                         </p>
                       )}
                     </div>
@@ -1588,13 +1598,13 @@ export default function PricingPage() {
                             <User className="w-5 h-5 text-black" />
                           </div>
                           <div>
-                            <p className="font-semibold text-white">Welcome back!</p>
-                            <p className="text-sm text-white/60">Enter your password to sign in</p>
+                            <p className="font-semibold text-white">{t("welcomeBackExclaim")}</p>
+                            <p className="text-sm text-white/60">{t("enterPasswordToSignIn")}</p>
                           </div>
                         </div>
                         
                         <div className="space-y-2">
-                          <Label htmlFor="password" className="text-white/70">Password *</Label>
+                          <Label htmlFor="password" className="text-white/70">{t("password")} *</Label>
                           <div className="relative">
                             <Input
                               id="password"
@@ -1615,7 +1625,7 @@ export default function PricingPage() {
                         </div>
                         
                         <Link href="/forgot-password">
-                          <a className="text-sm text-cyan-400 hover:text-cyan-300 transition-colors">Forgot password?</a>
+                          <a className="text-sm text-cyan-400 hover:text-cyan-300 transition-colors">{t("forgotPassword")}</a>
                         </Link>
                         
                         <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
@@ -1628,10 +1638,10 @@ export default function PricingPage() {
                             {isSigningIn ? (
                               <>
                                 <Loader2 className="w-4 h-4 animate-spin" />
-                                Signing in...
+                                {t("signingIn")}
                               </>
                             ) : (
-                              "Sign In"
+                              t("signIn")
                             )}
                           </Button>
                         </motion.div>
@@ -1658,41 +1668,41 @@ export default function PricingPage() {
                             <CheckCircle2 className="w-6 h-6 text-black" />
                           </motion.div>
                           <div>
-                            <p className="font-bold text-white text-lg">Signed in successfully!</p>
-                            <p className="text-sm text-emerald-400/80">Your account is ready</p>
+                            <p className="font-bold text-white text-lg">{t("signedInSuccessfully")}</p>
+                            <p className="text-sm text-emerald-400/80">{t("yourAccountIsReady")}</p>
                           </div>
                         </div>
                         
                         <div className="grid gap-3 bg-white/5 rounded-xl p-4 border border-white/5">
                           <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <span className="text-xs uppercase tracking-wider text-white/40">Name</span>
+                              <span className="text-xs uppercase tracking-wider text-white/40">{t("name")}</span>
                               <p className="font-medium text-white">{signedInUser.firstName} {signedInUser.lastName}</p>
                             </div>
                             <div>
-                              <span className="text-xs uppercase tracking-wider text-white/40">Email</span>
+                              <span className="text-xs uppercase tracking-wider text-white/40">{t("email")}</span>
                               <p className="font-medium text-white truncate">{signedInUser.email}</p>
                             </div>
                           </div>
                           {signedInUser.name && (
                             <div>
-                              <span className="text-xs uppercase tracking-wider text-white/40">Company</span>
+                              <span className="text-xs uppercase tracking-wider text-white/40">{t("company")}</span>
                               <p className="font-medium text-white">{signedInUser.name}</p>
                             </div>
                           )}
                           <div className="grid grid-cols-2 gap-3">
                             <div>
-                              <span className="text-xs uppercase tracking-wider text-white/40">Country</span>
+                              <span className="text-xs uppercase tracking-wider text-white/40">{t("country")}</span>
                               <p className="font-medium text-white">{signedInUser.country || "-"}</p>
                             </div>
                             <div>
-                              <span className="text-xs uppercase tracking-wider text-white/40">City</span>
+                              <span className="text-xs uppercase tracking-wider text-white/40">{t("city")}</span>
                               <p className="font-medium text-white">{signedInUser.city || "-"}</p>
                             </div>
                           </div>
                           {signedInUser.vatNumber && (
                             <div>
-                              <span className="text-xs uppercase tracking-wider text-white/40">VAT Number</span>
+                              <span className="text-xs uppercase tracking-wider text-white/40">{t("vatNumber")}</span>
                               <p className="font-medium text-white">{signedInUser.vatNumber}</p>
                             </div>
                           )}
@@ -1707,7 +1717,7 @@ export default function PricingPage() {
                           }}
                           className="text-white/50 hover:text-white/80 hover:bg-white/5"
                         >
-                          Sign in with different account
+                          {t("signInWithDifferentAccount")}
                         </Button>
                       </div>
                     </motion.div>
@@ -1730,7 +1740,7 @@ export default function PricingPage() {
                             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500/20 to-amber-500/20 flex items-center justify-center">
                               <Building2 className="w-4 h-4 text-orange-400" />
                             </div>
-                            <span className="text-sm font-medium text-white/80">Account Type</span>
+                            <span className="text-sm font-medium text-white/80">{t("accountType")}</span>
                           </div>
                           
                           <div className="grid grid-cols-2 gap-3">
@@ -1768,7 +1778,7 @@ export default function PricingPage() {
                               <span className={cn(
                                 "font-semibold text-sm relative",
                                 customerType === "private" ? "text-white" : "text-white/70"
-                              )}>Private</span>
+                              )}>{t("privateCustomer")}</span>
                               {customerType === "private" && (
                                 <motion.div 
                                   className="absolute top-2 right-2 w-6 h-6 rounded-full bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center shadow-lg"
@@ -1842,11 +1852,11 @@ export default function PricingPage() {
                             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-cyan-500/20 to-blue-500/20 flex items-center justify-center">
                               <ClipboardList className="w-4 h-4 text-cyan-400" />
                             </div>
-                            <span className="text-sm font-medium text-white/80">Personal Information</span>
+                            <span className="text-sm font-medium text-white/80">{t("personalInformation")}</span>
                           </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="country" className="text-white/70">Country *</Label>
+                        <Label htmlFor="country" className="text-white/70">{t("country")} *</Label>
                         <Popover open={countryOpen} onOpenChange={setCountryOpen}>
                           <PopoverTrigger asChild>
                             <Button
@@ -1864,15 +1874,15 @@ export default function PricingPage() {
                                   />
                                   {country}
                                 </span>
-                              ) : <span className="text-white/40">Select country...</span>}
+                              ) : <span className="text-white/40">{t("selectCountryPlaceholder")}</span>}
                               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 text-white/40" />
                             </Button>
                           </PopoverTrigger>
                           <PopoverContent className="w-full p-0">
                             <Command>
-                              <CommandInput placeholder="Search country..." />
+                              <CommandInput placeholder={t("searchCountry")} />
                               <CommandList>
-                                <CommandEmpty>No country found.</CommandEmpty>
+                                <CommandEmpty>{t("noCountryFound")}</CommandEmpty>
                                 <CommandGroup>
                                   {COUNTRIES.map((c) => (
                                     <CommandItem
@@ -1901,7 +1911,7 @@ export default function PricingPage() {
                       {customerType === "business" && (
                         <>
                           <div className="space-y-2">
-                            <Label htmlFor="vatNumber" className="text-white/70">VAT Number *</Label>
+                            <Label htmlFor="vatNumber" className="text-white/70">{t("vatNumber")} *</Label>
                             <div className="relative">
                               <Input
                                 id="vatNumber"
@@ -1932,7 +1942,7 @@ export default function PricingPage() {
                             </div>
                           </div>
                           <div className="space-y-2">
-                            <Label htmlFor="companyName" className="text-white/70">Company Name *</Label>
+                            <Label htmlFor="companyName" className="text-white/70">{t("companyName")} *</Label>
                             <Input
                               id="companyName"
                               value={companyName}
@@ -1946,7 +1956,7 @@ export default function PricingPage() {
 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="firstName" className="text-white/70">First Name *</Label>
+                          <Label htmlFor="firstName" className="text-white/70">{t("firstName")} *</Label>
                           <Input
                             id="firstName"
                             value={firstName}
@@ -1956,7 +1966,7 @@ export default function PricingPage() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="lastName" className="text-white/70">Last Name *</Label>
+                          <Label htmlFor="lastName" className="text-white/70">{t("lastName")} *</Label>
                           <Input
                             id="lastName"
                             value={lastName}
@@ -1969,7 +1979,7 @@ export default function PricingPage() {
 
                       <div className="grid grid-cols-3 gap-4">
                         <div className="col-span-2 space-y-2">
-                          <Label htmlFor="street" className="text-white/70">Street *</Label>
+                          <Label htmlFor="street" className="text-white/70">{t("street")} *</Label>
                           <Input
                             id="street"
                             value={street}
@@ -1979,7 +1989,7 @@ export default function PricingPage() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="houseNumber" className="text-white/70">Number</Label>
+                          <Label htmlFor="houseNumber" className="text-white/70">{t("houseNumber")}</Label>
                           <Input
                             id="houseNumber"
                             value={houseNumber}
@@ -1992,7 +2002,7 @@ export default function PricingPage() {
 
                       <div className="grid grid-cols-3 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="postalCode" className="text-white/70">Postal Code *</Label>
+                          <Label htmlFor="postalCode" className="text-white/70">{t("postalCode")} *</Label>
                           <Input
                             id="postalCode"
                             value={postalCode}
@@ -2002,7 +2012,7 @@ export default function PricingPage() {
                           />
                         </div>
                         <div className="col-span-2 space-y-2">
-                          <Label htmlFor="city" className="text-white/70">City *</Label>
+                          <Label htmlFor="city" className="text-white/70">{t("city")} *</Label>
                           <Input
                             id="city"
                             value={city}
@@ -2015,7 +2025,7 @@ export default function PricingPage() {
 
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <Label htmlFor="phone" className="text-white/70">Phone</Label>
+                          <Label htmlFor="phone" className="text-white/70">{t("phone")}</Label>
                           <Input
                             id="phone"
                             type="tel"
@@ -2027,10 +2037,10 @@ export default function PricingPage() {
                           />
                         </div>
                         <div className="space-y-2">
-                          <Label htmlFor="evcCustomerNumber" className="text-white/70">EVC Customer Number</Label>
+                          <Label htmlFor="evcCustomerNumber" className="text-white/70">{t("evcCustomerNumber")}</Label>
                           <Input
                             id="evcCustomerNumber"
-                            placeholder="Optional"
+                            placeholder={t("optional")}
                             value={evcCustomerNumber}
                             onChange={(e) => setEvcCustomerNumber(e.target.value)}
                             className="bg-white/5 border-white/10 text-white placeholder:text-white/30"
@@ -2052,11 +2062,11 @@ export default function PricingPage() {
                             <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/20 to-green-500/20 flex items-center justify-center">
                               <Eye className="w-4 h-4 text-emerald-400" />
                             </div>
-                            <span className="text-sm font-medium text-white/80">Security</span>
+                            <span className="text-sm font-medium text-white/80">{t("securitySection")}</span>
                           </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="password" className="text-white/70">Password *</Label>
+                        <Label htmlFor="password" className="text-white/70">{t("password")} *</Label>
                         <div className="relative">
                           <Input
                             id="password"
@@ -2078,24 +2088,24 @@ export default function PricingPage() {
                           <span className={cn(
                             "text-xs px-2.5 py-1 rounded-full transition-all",
                             hasUppercase ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-white/5 text-white/40 border border-white/10"
-                          )}>Uppercase</span>
+                          )}>{t("uppercaseReq")}</span>
                           <span className={cn(
                             "text-xs px-2.5 py-1 rounded-full transition-all",
                             hasNumber ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-white/5 text-white/40 border border-white/10"
-                          )}>Number</span>
+                          )}>{t("numberReq")}</span>
                           <span className={cn(
                             "text-xs px-2.5 py-1 rounded-full transition-all",
                             hasSpecialChar ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-white/5 text-white/40 border border-white/10"
-                          )}>Special character</span>
+                          )}>{t("specialCharReq")}</span>
                           <span className={cn(
                             "text-xs px-2.5 py-1 rounded-full transition-all",
                             password.length >= 8 ? "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30" : "bg-white/5 text-white/40 border border-white/10"
-                          )}>8+ characters</span>
+                          )}>{t("minCharsReq")}</span>
                         </div>
                       </div>
 
                       <div className="space-y-2">
-                        <Label htmlFor="confirmPassword" className="text-white/70">Confirm Password *</Label>
+                        <Label htmlFor="confirmPassword" className="text-white/70">{t("confirmPassword")} *</Label>
                         <Input
                           id="confirmPassword"
                           type="password"
@@ -2117,7 +2127,7 @@ export default function PricingPage() {
                           className="border-white/20 data-[state=checked]:bg-gradient-to-br data-[state=checked]:from-violet-500 data-[state=checked]:to-purple-500 data-[state=checked]:border-violet-500"
                         />
                         <Label htmlFor="newsletter" className="text-sm font-normal text-white/70">
-                          Subscribe to newsletter for updates and offers
+                          {t("subscribeNewsletter")}
                         </Label>
                       </div>
 
@@ -2130,7 +2140,7 @@ export default function PricingPage() {
                           className="border-white/20 data-[state=checked]:bg-gradient-to-br data-[state=checked]:from-violet-500 data-[state=checked]:to-purple-500 data-[state=checked]:border-violet-500 mt-0.5"
                         />
                         <Label htmlFor="terms" className="text-sm font-normal text-white/70">
-                          I agree to the <a href="/terms" className="text-violet-400 hover:text-violet-300 transition-colors" target="_blank">Terms & Conditions</a> and <a href="/privacy" className="text-violet-400 hover:text-violet-300 transition-colors" target="_blank">Privacy Policy</a> *
+                          {t("iAgreeToTerms")} <a href="/terms" className="text-violet-400 hover:text-violet-300 transition-colors" target="_blank">{t("termsAndConditionsLink")}</a> {t("andText")} <a href="/privacy" className="text-violet-400 hover:text-violet-300 transition-colors" target="_blank">{t("privacyPolicyLink")}</a> *
                         </Label>
                       </div>
                         </div>
@@ -2155,7 +2165,7 @@ export default function PricingPage() {
                       className="gap-2 px-6 py-5 text-base border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30 backdrop-blur-sm"
                       data-testid="button-back-step-3"
                     >
-                      <ArrowLeft className="w-5 h-5" /> Back
+                      <ArrowLeft className="w-5 h-5" /> {t("backButton")}
                     </Button>
                   </motion.div>
                   <motion.div
@@ -2171,12 +2181,12 @@ export default function PricingPage() {
                       {isProcessing ? (
                         <>
                           <Loader2 className="w-5 h-5 animate-spin" />
-                          Processing...
+                          {t("processingPayment")}
                         </>
                       ) : (
                         <>
                           <CreditCard className="w-5 h-5" />
-                          Complete Payment
+                          {t("completePayment")}
                         </>
                       )}
                       {canProceedStep3 && !isProcessing && (
@@ -2211,8 +2221,8 @@ export default function PricingPage() {
                       <ShoppingCart className="w-5 h-5 text-orange-400" />
                     </div>
                     <div>
-                      <h3 className="font-bold text-lg text-white">Order Summary</h3>
-                      <p className="text-xs text-white/50">Your selected services</p>
+                      <h3 className="font-bold text-lg text-white">{t("orderSummary")}</h3>
+                      <p className="text-xs text-white/50">{t("yourSelectedServices")}</p>
                     </div>
                   </div>
 
@@ -2288,11 +2298,11 @@ export default function PricingPage() {
                                 <Gift className="w-3.5 h-3.5 text-emerald-400" />
                               </div>
                               <div>
-                                <p className="text-sm font-medium text-emerald-400">Credit Bundle</p>
-                                <p className="text-[10px] text-white/50">{selectedCreditBundle.credits} Extra Credits</p>
+                                <p className="text-sm font-medium text-emerald-400">{t("creditBundle")}</p>
+                                <p className="text-[10px] text-white/50">{selectedCreditBundle.credits} {t("extraCredits")}</p>
                                 {selectedCreditBundle.discountPercent > 0 && (
                                   <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 inline-block mt-1">
-                                    Save {selectedCreditBundle.discountPercent}%
+                                    {t("save")} {selectedCreditBundle.discountPercent}%
                                   </span>
                                 )}
                               </div>
@@ -2323,8 +2333,8 @@ export default function PricingPage() {
                         <div className="w-16 h-16 rounded-2xl bg-white/5 border border-white/10 flex items-center justify-center mx-auto mb-3">
                           <ShoppingCart className="w-8 h-8 text-white/20" />
                         </div>
-                        <p className="text-sm text-white/40">No items selected</p>
-                        <p className="text-xs text-white/25 mt-1">Select a tuning service to get started</p>
+                        <p className="text-sm text-white/40">{t("noItemsSelected")}</p>
+                        <p className="text-xs text-white/25 mt-1">{t("selectTuningToStart")}</p>
                       </motion.div>
                     )}
 
@@ -2336,7 +2346,7 @@ export default function PricingPage() {
                       >
                         <div className="space-y-3">
                           <div className="flex justify-between text-sm">
-                            <span className="text-white/50">Subtotal</span>
+                            <span className="text-white/50">{t("subtotal")}</span>
                             <motion.span 
                               key={subtotal}
                               initial={{ scale: 1.1, color: "#f97316" }}
@@ -2347,12 +2357,12 @@ export default function PricingPage() {
                             </motion.span>
                           </div>
                           <div className="flex justify-between text-sm">
-                            <span className="text-white/40">VAT (21%)</span>
+                            <span className="text-white/40">{t("vatPercent")}</span>
                             <span className="text-white/60">{vatAmount.toFixed(2)} EUR</span>
                           </div>
                           <div className="pt-3 mt-3 border-t border-dashed border-white/20">
                             <div className="flex justify-between items-center">
-                              <span className="text-white font-semibold">Total</span>
+                              <span className="text-white font-semibold">{t("totalAmount")}</span>
                               <motion.div
                                 key={total}
                                 initial={{ scale: 1.1 }}
@@ -2389,7 +2399,7 @@ export default function PricingPage() {
                           disabled={currentStep === 2 && !canProceedStep2}
                           data-testid="button-continue-sidebar"
                         >
-                          <span className="relative z-10">Continue to {currentStep === 1 ? "Options" : "Checkout"}</span>
+                          <span className="relative z-10">{currentStep === 1 ? t("continueToOptions") : t("continueToCheckout")}</span>
                           <ChevronRight className="w-4 h-4 relative z-10" />
                           <motion.div 
                             className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
@@ -2415,9 +2425,9 @@ export default function PricingPage() {
                       <Info className="w-4 h-4 text-cyan-400" />
                     </div>
                     <div>
-                      <p className="text-sm font-medium text-cyan-400 mb-1">VAT Notice</p>
+                      <p className="text-sm font-medium text-cyan-400 mb-1">{t("vatNotice")}</p>
                       <p className="text-xs text-white/50 leading-relaxed">
-                        If you provide a valid VAT number during checkout, VAT will be deducted from your order (reverse charge).
+                        {t("vatNoticeDescription")}
                       </p>
                     </div>
                   </div>
@@ -2438,13 +2448,13 @@ export default function PricingPage() {
                     <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/20 to-green-500/20 border border-emerald-500/30 flex items-center justify-center">
                       <Sparkles className="w-4 h-4 text-emerald-400" />
                     </div>
-                    <h4 className="font-semibold text-white">Bundle & Save</h4>
+                    <h4 className="font-semibold text-white">{t("bundleAndSave")}</h4>
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-medium">
-                      Up to 30% OFF
+                      {t("upToOff")}
                     </span>
                   </div>
                   <p className="text-xs text-white/50 mb-4 leading-relaxed">
-                    Add extra credits to your order and save! The more you buy, the more you save.
+                    {t("bundleAndSaveDescription")}
                   </p>
                   <motion.button
                     whileHover={{ scale: 1.02 }}
@@ -2454,7 +2464,7 @@ export default function PricingPage() {
                     data-testid="button-view-bundles"
                   >
                     <Gift className="w-4 h-4 text-emerald-400" />
-                    {selectedCreditBundle ? "Change Bundle" : "View Credit Bundles"}
+                    {selectedCreditBundle ? t("changeBundleButton") : t("viewCreditBundles")}
                   </motion.button>
                 </div>
               </motion.div>
@@ -2468,7 +2478,7 @@ export default function PricingPage() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Gift className="w-5 h-5 text-primary" />
-              Add Extra Credits & Save
+              {t("addExtraCreditsAndSave")}
             </DialogTitle>
           </DialogHeader>
           
@@ -2476,7 +2486,7 @@ export default function PricingPage() {
             <div className="flex items-center justify-center gap-2 p-3 bg-amber-500/10 border border-amber-500/20 rounded-lg">
               <Clock className="w-4 h-4 text-amber-500" />
               <p className="text-sm text-amber-600 font-medium">
-                Limited time offer! Add credits now and save up to 30%
+                {t("limitedTimeOfferBundle")}
               </p>
             </div>
 
@@ -2500,13 +2510,13 @@ export default function PricingPage() {
                     {pkg.isPopular && (
                       <div className="absolute -top-3 left-4 flex items-center gap-1 px-2 py-0.5 bg-green-500 text-white text-xs font-bold rounded-full">
                         <Flame className="w-3 h-3" />
-                        MOST POPULAR
+                        {t("mostPopularLabel")}
                       </div>
                     )}
                     
                     {pkg.discountPercent > 0 && (
                       <div className="absolute -top-3 right-4 px-2 py-0.5 bg-red-500 text-white text-xs font-bold rounded-full">
-                        {pkg.discountPercent}% OFF
+                        {pkg.discountPercent}% {t("discountOff")}
                       </div>
                     )}
                     
@@ -2526,11 +2536,11 @@ export default function PricingPage() {
                           <div className="flex items-center gap-2">
                             <p className="font-bold text-lg">{pkg.credits} Credits</p>
                             {index === 0 && (
-                              <Badge variant="outline" className="text-xs">Starter</Badge>
+                              <Badge variant="outline" className="text-xs">{t("starter")}</Badge>
                             )}
                           </div>
                           <p className="text-sm text-muted-foreground">
-                            €{pkg.pricePerCredit}/credit
+                            €{pkg.pricePerCredit}{t("perCreditPrice")}
                             {pkg.discountPercent > 0 && (
                               <span className="ml-2 line-through text-xs">
                                 €{(parseFloat(pkg.totalPrice) / (1 - pkg.discountPercent / 100) / pkg.credits).toFixed(2)}/credit
@@ -2544,7 +2554,7 @@ export default function PricingPage() {
                         <p className="font-bold text-xl text-primary">€{parseFloat(pkg.totalPrice).toFixed(2)}</p>
                         {pkg.discountPercent > 0 && (
                           <p className="text-xs text-green-500 font-medium">
-                            You save €{(parseFloat(pkg.totalPrice) / (1 - pkg.discountPercent / 100) - parseFloat(pkg.totalPrice)).toFixed(2)}
+                            {t("youSaveAmount")} €{(parseFloat(pkg.totalPrice) / (1 - pkg.discountPercent / 100) - parseFloat(pkg.totalPrice)).toFixed(2)}
                           </p>
                         )}
                       </div>
@@ -2563,18 +2573,18 @@ export default function PricingPage() {
             {sortedCreditPackages.length === 0 && (
               <div className="text-center py-8">
                 <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto mb-4" />
-                <p className="text-muted-foreground">Loading credit bundles...</p>
+                <p className="text-muted-foreground">{t("loadingCreditBundles")}</p>
               </div>
             )}
 
             <div className="flex items-start gap-2 p-3 bg-blue-500/10 border border-blue-500/20 rounded-lg">
               <Info className="w-4 h-4 text-blue-500 mt-0.5 flex-shrink-0" />
               <div className="text-xs text-muted-foreground">
-                <p className="text-blue-500 font-medium mb-1">Why add extra credits?</p>
+                <p className="text-blue-500 font-medium mb-1">{t("whyAddExtraCredits")}</p>
                 <ul className="space-y-1 list-disc list-inside">
-                  <li>Credits never expire - use them anytime</li>
-                  <li>Get better value with bulk pricing</li>
-                  <li>Skip checkout for future orders</li>
+                  <li>{t("creditsNeverExpire")}</li>
+                  <li>{t("betterBulkPricing")}</li>
+                  <li>{t("skipCheckoutFuture")}</li>
                 </ul>
               </div>
             </div>
@@ -2586,7 +2596,7 @@ export default function PricingPage() {
                 onClick={() => setShowBundleModal(false)}
                 data-testid="button-skip-bundle"
               >
-                Skip for now
+                {t("skipForNow")}
               </Button>
               <Button 
                 className="flex-1 gap-2 bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold"
@@ -2596,8 +2606,8 @@ export default function PricingPage() {
               >
                 <Gift className="w-4 h-4" />
                 {selectedCreditBundle 
-                  ? `Add ${selectedCreditBundle.credits} Credits` 
-                  : "Select a Bundle"}
+                  ? `${t("addCreditsButton")} ${selectedCreditBundle.credits}` 
+                  : t("selectABundle")}
               </Button>
             </div>
           </div>
