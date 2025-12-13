@@ -288,6 +288,7 @@ export default function PricingPage() {
   const [error, setError] = useState("");
   const [isSigningIn, setIsSigningIn] = useState(false);
   const [signedInUser, setSignedInUser] = useState<any>(null);
+  const [paymentStatus, setPaymentStatus] = useState<"checking" | "success" | "failed" | null>(null);
 
   const { data: tuningGroups = [], isLoading: groupsLoading } = useQuery<TuningGroup[]>({
     queryKey: ["/api/tuning-groups"],
@@ -309,6 +310,26 @@ export default function PricingPage() {
 
   const sortedGroups = [...tuningGroups].sort((a, b) => a.sortOrder - b.sortOrder);
   const sortedOptions = [...tuningOptions].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  useEffect(() => {
+    if (currentStep === 4 && returnCompanyId) {
+      setPaymentStatus("checking");
+      fetch(`/api/shopping/check-payment-status?companyId=${returnCompanyId}`, {
+        credentials: "include",
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            setPaymentStatus("success");
+          } else {
+            setPaymentStatus("failed");
+          }
+        })
+        .catch(() => {
+          setPaymentStatus("failed");
+        });
+    }
+  }, [currentStep, returnCompanyId]);
 
   const subtotal = (selectedTuningGroup ? parseFloat(selectedTuningGroup.priceEuro) : 0) + 
     selectedOptions.reduce((sum, opt) => sum + parseFloat(opt.priceEuro), 0);
@@ -468,6 +489,62 @@ export default function PricingPage() {
   };
 
   if (currentStep === 4) {
+    if (paymentStatus === "checking") {
+      return (
+        <LandingLayout>
+          <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
+            <Loader2 className="w-12 h-12 animate-spin text-primary mx-auto mb-8" />
+            <h1 className="text-2xl font-bold mb-4">Checking payment status...</h1>
+            <p className="text-muted-foreground">Please wait while we verify your payment.</p>
+          </div>
+        </LandingLayout>
+      );
+    }
+
+    if (paymentStatus === "failed") {
+      return (
+        <LandingLayout>
+          <div className="container mx-auto px-4 py-16 max-w-2xl text-center">
+            <div className="bg-red-500/10 border border-red-500/20 rounded-full w-24 h-24 mx-auto flex items-center justify-center mb-8">
+              <X className="w-12 h-12 text-red-500" />
+            </div>
+            
+            <h1 className="text-3xl font-bold mb-4">Payment Cancelled</h1>
+            <p className="text-muted-foreground mb-8">
+              Your payment was not completed. No charges have been made to your account.
+            </p>
+            
+            <div className="bg-muted/30 rounded-lg p-6 mb-8">
+              <p className="text-sm text-muted-foreground mb-2">Would you like to try again?</p>
+              <p className="text-lg font-medium">You can restart the checkout process below.</p>
+            </div>
+            
+            <Button
+              size="lg"
+              className="gap-2"
+              onClick={() => {
+                setCurrentStep(1);
+                setPaymentStatus(null);
+                setLocation("/pricing");
+              }}
+              data-testid="button-try-again"
+            >
+              <ArrowLeft className="w-5 h-5" />
+              Try Again
+            </Button>
+            
+            <div className="mt-8">
+              <Link href="/">
+                <a className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                  Or return to homepage
+                </a>
+              </Link>
+            </div>
+          </div>
+        </LandingLayout>
+      );
+    }
+
     return (
       <LandingLayout>
         <div className="container mx-auto px-4 py-16 max-w-2xl text-center">

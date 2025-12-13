@@ -3653,6 +3653,49 @@ export async function registerRoutes(
     
     res.redirect(`${baseUrl}/pricing?step=4&companyId=${companyId}`);
   });
+
+  // Shopping Wizard - Check payment status
+  app.get("/api/shopping/check-payment-status", async (req, res) => {
+    try {
+      const { companyId } = req.query;
+      
+      if (!companyId) {
+        return res.json({ success: false, error: "Missing companyId" });
+      }
+      
+      const companyIdNum = parseInt(companyId as string, 10);
+      
+      // Check for recent successful payment for this company
+      const pendingPayments = await storage.getPendingPaymentsByCompanyId(companyIdNum);
+      
+      // Look for a recently paid payment (within last 10 minutes)
+      const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+      const successfulPayment = pendingPayments.find(
+        p => p.status === "paid" && new Date(p.createdAt) > tenMinutesAgo
+      );
+      
+      if (successfulPayment) {
+        return res.json({ success: true });
+      }
+      
+      // Check if there's a pending payment that's still being processed
+      const pendingPayment = pendingPayments.find(p => p.status === "pending");
+      if (pendingPayment && mollieApiKey) {
+        // Check actual Mollie status
+        const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+        const payment = await mollieClient.payments.get(pendingPayment.molliePaymentId);
+        
+        if (payment.status === "paid") {
+          return res.json({ success: true });
+        }
+      }
+      
+      return res.json({ success: false });
+    } catch (error: any) {
+      console.error("[Shopping] Check payment status error:", error);
+      return res.json({ success: false, error: error.message });
+    }
+  });
   
   app.post("/api/payments/create", isAuthenticated, async (req, res) => {
     try {
