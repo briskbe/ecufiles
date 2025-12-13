@@ -627,9 +627,9 @@ export default function PricingPage() {
 
   return (
     <LandingLayout>
-      <div className="container mx-auto px-4 py-8">
+      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8">
         {/* Ultra Premium Animated Stepper */}
-        <div className="relative mb-16">
+        <div className="relative mb-8 sm:mb-16">
           {/* Ambient background glow */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
             <motion.div 
@@ -1048,13 +1048,13 @@ export default function PricingPage() {
                             </div>
                             
                             {/* Content */}
-                            <div className="relative p-6 flex items-center justify-between gap-4">
-                              <div className="flex items-center gap-4">
+                            <div className="relative p-4 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4">
+                              <div className="flex items-center gap-3 sm:gap-4">
                                 {/* Animated selection indicator */}
                                 <div className="relative">
                                   <motion.div 
                                     className={cn(
-                                      "w-14 h-14 rounded-xl flex items-center justify-center transition-all duration-300",
+                                      "w-12 h-12 sm:w-14 sm:h-14 rounded-xl flex items-center justify-center transition-all duration-300",
                                       isSelected 
                                         ? `bg-gradient-to-br ${gradient.from} ${gradient.to} shadow-lg` 
                                         : "bg-white/5 border border-white/10 group-hover:border-white/20"
@@ -1160,7 +1160,7 @@ export default function PricingPage() {
                     <Button 
                       onClick={() => setCurrentStep(2)} 
                       disabled={!canProceedStep1}
-                      className="relative gap-2 px-8 py-6 text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-black border-0 shadow-xl shadow-orange-500/30 disabled:opacity-50 disabled:shadow-none"
+                      className="relative gap-2 px-5 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-black border-0 shadow-xl shadow-orange-500/30 disabled:opacity-50 disabled:shadow-none"
                       data-testid="button-next-step-1"
                     >
                       <span>{t("continueButton")}</span>
@@ -1447,7 +1447,7 @@ export default function PricingPage() {
                 )}
 
                 <motion.div 
-                  className="flex justify-between pt-6"
+                  className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-0 pt-6"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.4 }}
@@ -1455,11 +1455,12 @@ export default function PricingPage() {
                   <motion.div
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
+                    className="order-2 sm:order-1"
                   >
                     <Button 
                       variant="outline" 
                       onClick={() => setCurrentStep(1)}
-                      className="gap-2 px-6 py-5 text-base border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30 backdrop-blur-sm"
+                      className="w-full sm:w-auto gap-2 px-4 sm:px-6 py-4 sm:py-5 text-sm sm:text-base border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30 backdrop-blur-sm"
                       data-testid="button-back-step-2"
                     >
                       <ArrowLeft className="w-5 h-5" /> {t("backButton")}
@@ -1468,11 +1469,12 @@ export default function PricingPage() {
                   <motion.div
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
+                    className="order-1 sm:order-2"
                   >
                     <Button 
                       onClick={() => setCurrentStep(3)} 
                       disabled={!canProceedStep2}
-                      className="relative gap-2 px-8 py-6 text-lg font-semibold bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-black border-0 shadow-xl shadow-cyan-500/30 disabled:opacity-50 disabled:shadow-none"
+                      className="w-full sm:w-auto relative gap-2 px-5 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-semibold bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-black border-0 shadow-xl shadow-cyan-500/30 disabled:opacity-50 disabled:shadow-none"
                       data-testid="button-next-step-2"
                     >
                       <span>{t("continueButton")}</span>
@@ -1673,8 +1675,8 @@ export default function PricingPage() {
                           </div>
                         </div>
                         
-                        <div className="grid gap-3 bg-white/5 rounded-xl p-4 border border-white/5">
-                          <div className="grid grid-cols-2 gap-3">
+                        <div className="grid gap-3 bg-white/5 rounded-xl p-3 sm:p-4 border border-white/5">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                               <span className="text-xs uppercase tracking-wider text-white/40">{t("name")}</span>
                               <p className="font-medium text-white">{signedInUser.firstName} {signedInUser.lastName}</p>
@@ -1690,7 +1692,7 @@ export default function PricingPage() {
                               <p className="font-medium text-white">{signedInUser.name}</p>
                             </div>
                           )}
-                          <div className="grid grid-cols-2 gap-3">
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
                               <span className="text-xs uppercase tracking-wider text-white/40">{t("country")}</span>
                               <p className="font-medium text-white">{signedInUser.country || "-"}</p>
@@ -1954,7 +1956,7 @@ export default function PricingPage() {
                         </>
                       )}
 
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div className="space-y-2">
                           <Label htmlFor="firstName" className="text-white/70">{t("firstName")} *</Label>
                           <Input
@@ -1977,8 +1979,8 @@ export default function PricingPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-4">
-                        <div className="col-span-2 space-y-2">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
+                        <div className="sm:col-span-2 space-y-2">
                           <Label htmlFor="street" className="text-white/70">{t("street")} *</Label>
                           <Input
                             id="street"
@@ -2000,7 +2002,7 @@ export default function PricingPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-3 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                         <div className="space-y-2">
                           <Label htmlFor="postalCode" className="text-white/70">{t("postalCode")} *</Label>
                           <Input
@@ -2011,7 +2013,7 @@ export default function PricingPage() {
                             data-testid="input-postal-code"
                           />
                         </div>
-                        <div className="col-span-2 space-y-2">
+                        <div className="sm:col-span-2 space-y-2">
                           <Label htmlFor="city" className="text-white/70">{t("city")} *</Label>
                           <Input
                             id="city"
@@ -2023,7 +2025,7 @@ export default function PricingPage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                         <div className="space-y-2">
                           <Label htmlFor="phone" className="text-white/70">{t("phone")}</Label>
                           <Input
@@ -2150,7 +2152,7 @@ export default function PricingPage() {
                 </motion.div>
 
                 <motion.div 
-                  className="flex justify-between pt-6"
+                  className="flex flex-col sm:flex-row justify-between gap-3 sm:gap-0 pt-6"
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.4 }}
@@ -2158,11 +2160,12 @@ export default function PricingPage() {
                   <motion.div
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
+                    className="order-2 sm:order-1"
                   >
                     <Button 
                       variant="outline" 
                       onClick={() => setCurrentStep(2)}
-                      className="gap-2 px-6 py-5 text-base border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30 backdrop-blur-sm"
+                      className="w-full sm:w-auto gap-2 px-4 sm:px-6 py-4 sm:py-5 text-sm sm:text-base border-white/20 text-white/70 hover:text-white hover:bg-white/10 hover:border-white/30 backdrop-blur-sm"
                       data-testid="button-back-step-3"
                     >
                       <ArrowLeft className="w-5 h-5" /> {t("backButton")}
@@ -2171,11 +2174,12 @@ export default function PricingPage() {
                   <motion.div
                     whileHover={{ scale: 1.02 }}
                     whileTap={{ scale: 0.98 }}
+                    className="order-1 sm:order-2"
                   >
                     <Button 
                       onClick={handleCompletePayment} 
                       disabled={!canProceedStep3 || isProcessing}
-                      className="relative gap-2 px-8 py-6 text-lg font-semibold bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white border-0 shadow-xl shadow-violet-500/30 disabled:opacity-50 disabled:shadow-none"
+                      className="w-full sm:w-auto relative gap-2 px-5 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-semibold bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white border-0 shadow-xl shadow-violet-500/30 disabled:opacity-50 disabled:shadow-none"
                       data-testid="button-complete-payment"
                     >
                       {isProcessing ? (
@@ -2204,9 +2208,9 @@ export default function PricingPage() {
             </AnimatePresence>
           </div>
 
-          <div className="lg:col-span-1">
+          <div className="lg:col-span-1 order-first lg:order-none mb-6 lg:mb-0">
             <motion.div 
-              className="sticky top-8"
+              className="lg:sticky lg:top-8"
               initial={{ opacity: 0, x: 20 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ duration: 0.5 }}
