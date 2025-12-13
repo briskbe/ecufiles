@@ -77,45 +77,38 @@ function FloatingCartBar({
       className="fixed bottom-0 left-0 right-0 z-50 lg:hidden"
     >
       <div className="bg-black/95 backdrop-blur-xl border-t border-white/10 shadow-2xl shadow-black/50">
-        <AnimatePresence>
-          {isExpanded && selectedTuningGroup && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: "auto", opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              className="overflow-hidden border-b border-white/10"
-            >
-              <div className="p-4 space-y-3 max-h-[40vh] overflow-y-auto">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-white/70">{selectedTuningGroup.name}</span>
-                  <span className="text-white font-medium">€{parseFloat(selectedTuningGroup.priceEuro).toFixed(2)}</span>
+        {isExpanded && selectedTuningGroup && (
+          <div className="border-b border-white/10">
+            <div className="p-4 space-y-3 max-h-[40vh] overflow-y-auto">
+              <div className="flex items-center justify-between text-sm">
+                <span className="text-white/70">{selectedTuningGroup.name}</span>
+                <span className="text-white font-medium">€{parseFloat(selectedTuningGroup.priceEuro).toFixed(2)}</span>
+              </div>
+              {selectedOptions.map((opt) => (
+                <div key={opt.id} className="flex items-center justify-between text-sm">
+                  <span className="text-white/70">{opt.name}</span>
+                  <span className="text-white font-medium">€{parseFloat(opt.priceEuro).toFixed(2)}</span>
                 </div>
-                {selectedOptions.map((opt) => (
-                  <div key={opt.id} className="flex items-center justify-between text-sm">
-                    <span className="text-white/70">{opt.name}</span>
-                    <span className="text-white font-medium">€{parseFloat(opt.priceEuro).toFixed(2)}</span>
-                  </div>
-                ))}
-                {selectedCreditBundle && (
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-white/70">{selectedCreditBundle.credits} Credits</span>
-                    <span className="text-white font-medium">€{parseFloat(selectedCreditBundle.totalPrice).toFixed(2)}</span>
-                  </div>
-                )}
-                <div className="pt-2 border-t border-white/10">
-                  <div className="flex items-center justify-between text-xs text-white/50">
-                    <span>{t("subtotal")}</span>
-                    <span>€{subtotal.toFixed(2)}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs text-white/50">
-                    <span>{t("vat")} (21%)</span>
-                    <span>€{(subtotal * 0.21).toFixed(2)}</span>
-                  </div>
+              ))}
+              {selectedCreditBundle && (
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-white/70">{selectedCreditBundle.credits} Credits</span>
+                  <span className="text-white font-medium">€{parseFloat(selectedCreditBundle.totalPrice).toFixed(2)}</span>
+                </div>
+              )}
+              <div className="pt-2 border-t border-white/10">
+                <div className="flex items-center justify-between text-xs text-white/50">
+                  <span>{t("subtotal")}</span>
+                  <span>€{subtotal.toFixed(2)}</span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-white/50">
+                  <span>{t("vat")} (21%)</span>
+                  <span>€{(subtotal * 0.21).toFixed(2)}</span>
                 </div>
               </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+            </div>
+          </div>
+        )}
         
         <div className="p-4 flex items-center gap-3">
           {currentStep > 1 && (
@@ -152,12 +145,13 @@ function FloatingCartBar({
               </div>
             </div>
             {selectedTuningGroup && (
-              <motion.div
-                animate={{ rotate: isExpanded ? 180 : 0 }}
-                className="shrink-0 ml-2"
-              >
-                <ChevronUp className="w-5 h-5 text-white/50" />
-              </motion.div>
+              <div className="shrink-0 ml-2">
+                {isExpanded ? (
+                  <ChevronDown className="w-5 h-5 text-white/50" />
+                ) : (
+                  <ChevronUp className="w-5 h-5 text-white/50" />
+                )}
+              </div>
             )}
           </button>
           
