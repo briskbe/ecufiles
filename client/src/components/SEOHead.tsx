@@ -30,7 +30,8 @@ export function PageSEO({
   noindex = false
 }: PageSEOProps) {
   useEffect(() => {
-    document.title = title;
+    const fullTitle = title.startsWith("HP Chiptuningfiles") ? title : `HP Chiptuningfiles - ${title}`;
+    document.title = fullTitle;
 
     const updateMeta = (property: string, content: string, isName = false) => {
       const attr = isName ? "name" : "property";
@@ -44,13 +45,13 @@ export function PageSEO({
     };
 
     updateMeta("description", description, true);
-    updateMeta("og:title", title);
+    updateMeta("og:title", fullTitle);
     updateMeta("og:description", description);
     updateMeta("og:type", ogType);
     updateMeta("og:image", ogImage.startsWith("http") ? ogImage : `${BASE_URL}${ogImage}`);
     updateMeta("og:url", `${BASE_URL}${currentPath}`);
     updateMeta("og:locale", currentLang === "en" ? "en_US" : `${currentLang}_${currentLang.toUpperCase()}`);
-    updateMeta("twitter:title", title);
+    updateMeta("twitter:title", fullTitle);
     updateMeta("twitter:description", description);
     updateMeta("twitter:image", ogImage.startsWith("http") ? ogImage : `${BASE_URL}${ogImage}`);
 
