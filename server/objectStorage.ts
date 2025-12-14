@@ -125,18 +125,27 @@ export class ObjectStorageService {
     const fullPath = `${privateObjectDir}/${folder}/${objectId}.${extension}`;
     const { bucketName, objectName } = this.parseObjectPath(fullPath);
     
+    console.log(`[ObjectStorage] uploadBuffer - privateObjectDir: ${privateObjectDir}`);
+    console.log(`[ObjectStorage] uploadBuffer - fullPath: ${fullPath}`);
+    console.log(`[ObjectStorage] uploadBuffer - bucketName: "${bucketName}", objectName: "${objectName}"`);
+    
     const bucket = objectStorageClient.bucket(bucketName);
     const file = bucket.file(objectName);
     
-    await file.save(buffer, {
-      resumable: false,
-      metadata: {
-        contentType: this.getMimeType(originalName),
+    try {
+      await file.save(buffer, {
+        resumable: false,
         metadata: {
-          originalName: originalName,
+          contentType: this.getMimeType(originalName),
+          metadata: {
+            originalName: originalName,
+          },
         },
-      },
-    });
+      });
+    } catch (error: any) {
+      console.error(`[ObjectStorage] Upload failed:`, error?.message || error);
+      throw error;
+    }
     
     return `/objects/${folder}/${objectId}.${extension}`;
   }
