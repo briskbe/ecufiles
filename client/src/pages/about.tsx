@@ -195,7 +195,7 @@ export default function AboutPage() {
               variants={fadeInUp}
               className="flex flex-wrap justify-center gap-4"
             >
-              <Link href="/auth?register=true" asChild>
+              <Link href="/pricing" asChild>
                 <LandingButton 
                   variant="primary"
                   size="lg"
