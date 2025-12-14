@@ -34,7 +34,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
         <div className="bg-[#1a1a1a] border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-end gap-4 sm:gap-6 h-10 text-sm">
-              <span className="hidden sm:inline text-gray-400">{t("websiteForTuners")}</span>
+              <Link href="/tuner-websites" className="hidden sm:inline text-gray-400 hover:text-primary transition-colors" data-testid="link-tuner-websites-header">{t("websiteForTuners")}</Link>
               
               <div className="relative">
                 <button
@@ -277,7 +277,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
             <div>
               <h4 className="font-semibold text-white mb-5">{t("footerTools") || "Tools"}</h4>
               <ul className="space-y-3">
-                <li><span className="text-gray-400 text-sm">{t("websiteForTuners")}</span></li>
+                <li><Link href="/tuner-websites" className="text-gray-400 hover:text-primary transition-colors text-sm" data-testid="link-tuner-websites-footer">{t("websiteForTuners")}</Link></li>
                 <li><Link href="/pricing" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerBuyFiles") || "Buy chiptuning files"}</Link></li>
                 <li><Link href="/contact" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerContact") || "Contact us"}</Link></li>
                 <li><Link href="/about" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerAbout") || "About us"}</Link></li>
