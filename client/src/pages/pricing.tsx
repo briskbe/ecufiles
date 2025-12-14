@@ -159,7 +159,7 @@ function FloatingCartBar({
           <Button
             onClick={onContinue}
             disabled={!canProceed || isProcessing}
-            className="shrink-0 gap-1.5 px-5 py-3 h-auto bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-black font-bold shadow-lg shadow-orange-500/30 disabled:opacity-50 disabled:shadow-none"
+            className="shrink-0 gap-1.5 px-5 py-3 h-auto bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-black font-bold shadow-lg shadow-yellow-500/30 disabled:opacity-50 disabled:shadow-none"
             data-testid="button-mobile-continue"
           >
             {isProcessing ? (
@@ -1039,7 +1039,7 @@ export default function PricingPage() {
                     <Button 
                       onClick={() => setCurrentStep(2)} 
                       disabled={!canProceedStep1}
-                      className="relative gap-2 px-5 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-semibold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-black border-0 shadow-xl shadow-orange-500/30 disabled:opacity-50 disabled:shadow-none"
+                      className="relative gap-2 px-5 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-semibold bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-black border-0 shadow-xl shadow-yellow-500/30 disabled:opacity-50 disabled:shadow-none"
                       data-testid="button-next-step-1"
                     >
                       <span>{t("continueButton")}</span>
@@ -1348,7 +1348,7 @@ export default function PricingPage() {
                     <Button 
                       onClick={() => setCurrentStep(3)} 
                       disabled={!canProceedStep2}
-                      className="w-full sm:w-auto relative gap-2 px-5 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-semibold bg-gradient-to-r from-cyan-500 to-blue-500 hover:from-cyan-600 hover:to-blue-600 text-black border-0 shadow-xl shadow-cyan-500/30 disabled:opacity-50 disabled:shadow-none"
+                      className="w-full sm:w-auto relative gap-2 px-5 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-semibold bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-black border-0 shadow-xl shadow-yellow-500/30 disabled:opacity-50 disabled:shadow-none"
                       data-testid="button-next-step-2"
                     >
                       <span>{t("continueButton")}</span>
@@ -2053,7 +2053,7 @@ export default function PricingPage() {
                     <Button 
                       onClick={handleCompletePayment} 
                       disabled={!canProceedStep3 || isProcessing}
-                      className="w-full sm:w-auto relative gap-2 px-5 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-semibold bg-gradient-to-r from-violet-500 to-purple-500 hover:from-violet-600 hover:to-purple-600 text-white border-0 shadow-xl shadow-violet-500/30 disabled:opacity-50 disabled:shadow-none"
+                      className="w-full sm:w-auto relative gap-2 px-5 sm:px-8 py-4 sm:py-6 text-base sm:text-lg font-semibold bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-black border-0 shadow-xl shadow-yellow-500/30 disabled:opacity-50 disabled:shadow-none"
                       data-testid="button-complete-payment"
                     >
                       {isProcessing ? (
@@ -2270,8 +2270,8 @@ export default function PricingPage() {
                           onClick={() => setCurrentStep(currentStep + 1)}
                           className={cn(
                             "relative w-full mt-4 py-3.5 px-6 rounded-xl font-semibold text-sm flex items-center justify-center gap-2 overflow-hidden transition-all",
-                            "bg-gradient-to-r from-orange-500 to-amber-500 text-black shadow-xl shadow-orange-500/30",
-                            "hover:shadow-orange-500/40 hover:from-orange-400 hover:to-amber-400",
+                            "bg-gradient-to-r from-yellow-500 to-amber-500 text-black shadow-xl shadow-yellow-500/30",
+                            "hover:shadow-yellow-500/40 hover:from-yellow-400 hover:to-amber-400",
                             "disabled:opacity-50 disabled:shadow-none disabled:cursor-not-allowed"
                           )}
                           disabled={currentStep === 2 && !canProceedStep2}
