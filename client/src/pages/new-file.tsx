@@ -925,7 +925,14 @@ export default function NewFile() {
 
   return (
     <DashboardLayout>
-      <div className="max-w-5xl mx-auto">
+      <div className="fixed inset-0 z-0 pointer-events-none">
+        <div 
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-[0.08]"
+          style={{ backgroundImage: "url('/wizard-bg.jpg')" }}
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/95 to-background" />
+      </div>
+      <div className="max-w-5xl mx-auto relative z-10">
         <div className="mb-6 md:mb-8">
           <h1 className="text-2xl md:text-3xl font-bold" data-testid="page-title">{t("uploadNewFile")}</h1>
           <p className="text-muted-foreground mt-1 text-sm md:text-base">{t("submitYourEcu")}</p>
