@@ -1216,6 +1216,81 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/files/:id/download-extra/:index", isAuthenticated, async (req, res) => {
+    try {
+      const order = await storage.getFileOrder(parseInt(req.params.id));
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      if (order.companyId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      
+      const extraFiles = order.extraFiles as Array<{ url: string; name: string }> || [];
+      const index = parseInt(req.params.index);
+      
+      if (index < 0 || index >= extraFiles.length) {
+        return res.status(404).json({ message: "Extra file not found" });
+      }
+      
+      const extraFile = extraFiles[index];
+      const filename = extraFile.name || `extra-file-${index}.bin`;
+      
+      if (extraFile.url.startsWith("/objects/")) {
+        const file = await objectStorageService.getFile(extraFile.url);
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        await objectStorageService.downloadObject(file, res);
+      } else {
+        const filePath = extraFile.url.startsWith("/") ? extraFile.url.slice(1) : extraFile.url;
+        if (fs.existsSync(filePath)) {
+          res.download(filePath, filename);
+        } else {
+          return res.status(404).json({ message: "File not found on server" });
+        }
+      }
+    } catch (error: any) {
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ message: "File not found" });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/files/:id/download-dynograph", isAuthenticated, async (req, res) => {
+    try {
+      const order = await storage.getFileOrder(parseInt(req.params.id));
+      if (!order) {
+        return res.status(404).json({ message: "Order not found" });
+      }
+      if (order.companyId !== req.user!.id && !req.user!.isAdmin) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+      if (!order.dynographUrl) {
+        return res.status(400).json({ message: "Dynograph not available" });
+      }
+      
+      const filename = order.dynographName || "dynograph.png";
+      
+      if (order.dynographUrl.startsWith("/objects/")) {
+        const file = await objectStorageService.getFile(order.dynographUrl);
+        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+        await objectStorageService.downloadObject(file, res);
+      } else {
+        const filePath = order.dynographUrl.startsWith("/") ? order.dynographUrl.slice(1) : order.dynographUrl;
+        if (fs.existsSync(filePath)) {
+          res.download(filePath, filename);
+        } else {
+          return res.status(404).json({ message: "File not found on server" });
+        }
+      }
+    } catch (error: any) {
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ message: "File not found" });
+      }
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.post("/api/files/contact-admin", isAuthenticated, upload.array("attachments", 5), async (req, res) => {
     try {
       const { fileOrderId, message } = req.body;
