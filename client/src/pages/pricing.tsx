@@ -771,8 +771,9 @@ export default function PricingPage() {
     <LandingLayout>
       <div className="min-h-screen bg-zinc-900">
         {/* Compact Full-Width Stepper - Touching Header */}
-        <div className="w-full bg-white/5 backdrop-blur-sm border-b border-white/10 py-3 px-4 sm:px-6">
-            <div className="flex items-center justify-between max-w-4xl mx-auto">
+        <div className="w-full bg-white/5 backdrop-blur-sm border-b border-white/10 py-3">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center justify-between">
               {STEPS.map((step, index) => {
                 const isCompleted = currentStep > step.id;
                 const isActive = currentStep === step.id;
@@ -817,6 +818,7 @@ export default function PricingPage() {
                 );
               })}
             </div>
+          </div>
         </div>
 
         <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 overflow-x-hidden max-w-6xl">
