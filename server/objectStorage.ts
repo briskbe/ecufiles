@@ -44,14 +44,6 @@ export class ObjectStorageService {
     
     let dir = rawDir;
     
-    // Normalize: strip leading /objects/ prefix if present (common misconfiguration)
-    if (dir.startsWith("/objects/")) {
-      dir = dir.slice("/objects".length); // keeps the leading slash
-    }
-    // Also handle "objects/" without leading slash
-    if (dir.startsWith("objects/")) {
-      dir = "/" + dir.slice("objects/".length);
-    }
     // Ensure it starts with /
     if (!dir.startsWith("/")) {
       dir = "/" + dir;
@@ -59,9 +51,22 @@ export class ObjectStorageService {
     // Remove trailing slashes
     dir = dir.replace(/\/+$/, "");
     
-    // Log for debugging bucket issues
-    if (rawDir !== dir) {
-      console.log(`[ObjectStorage] Normalized PRIVATE_OBJECT_DIR: "${rawDir}" -> "${dir}"`);
+    // Validate the path has the correct structure: /bucket-name/folder
+    // Replit bucket names start with "replt-objstore-"
+    const parts = dir.split("/").filter(p => p.length > 0);
+    if (parts.length < 2) {
+      throw new Error(
+        `Invalid PRIVATE_OBJECT_DIR: "${rawDir}". Must be full path like ` +
+          `"/replt-objstore-<uuid>/folder-name". Check Object Storage panel for correct path.`
+      );
+    }
+    
+    const bucketName = parts[0];
+    if (!bucketName.startsWith("replt-objstore-")) {
+      console.warn(
+        `[ObjectStorage] Warning: bucket name "${bucketName}" doesn't match expected ` +
+          `Replit pattern "replt-objstore-*". This may cause issues in production.`
+      );
     }
     
     return dir;

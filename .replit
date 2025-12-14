@@ -49,4 +49,4 @@ defaultBucketID = "replit-objstore-97062cbd-e4d7-4c4c-b2be-5944d9ddd4a3"
 [userenv]
 
 [userenv.shared]
-PRIVATE_OBJECT_DIR = "/hptuning-files"
+PRIVATE_OBJECT_DIR = "/replt-objstore-97862cbd-e4d7-4c4c-b2be-5944d9ddd4a3/hptuning-files"
