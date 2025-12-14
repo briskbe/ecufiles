@@ -769,13 +769,7 @@ export default function PricingPage() {
 
   return (
     <LandingLayout>
-      <div className="fixed inset-0 z-0 pointer-events-none">
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-[0.06]"
-          style={{ backgroundImage: "url('/wizard-bg.jpg')" }}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-background via-background/98 to-background" />
-      </div>
+      <div className="fixed inset-0 z-0 pointer-events-none bg-zinc-900" />
       <div className="container mx-auto px-4 sm:px-6 py-4 sm:py-8 overflow-x-hidden max-w-6xl relative z-10">
         {/* Ultra Premium Animated Stepper */}
         <div className="relative mb-8 sm:mb-16">
