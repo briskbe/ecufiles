@@ -769,8 +769,8 @@ export default function PricingPage() {
 
   return (
     <LandingLayout>
-      <div className="fixed inset-0 z-0 pointer-events-none bg-zinc-900" />
-      <div className="container mx-auto px-4 sm:px-6 py-4 sm:py-8 overflow-x-hidden max-w-6xl relative z-10">
+      <div className="min-h-screen bg-zinc-900">
+      <div className="container mx-auto px-4 sm:px-6 py-4 sm:py-8 overflow-x-hidden max-w-6xl">
         {/* Ultra Premium Animated Stepper */}
         <div className="relative mb-8 sm:mb-16">
           {/* Ambient background glow */}
@@ -2831,6 +2831,7 @@ export default function PricingPage() {
         isProcessing={isProcessing}
         t={t}
       />
+      </div>
     </LandingLayout>
   );
 }
