@@ -1,5 +1,5 @@
 import { useRoute, Link } from "wouter";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { Calendar, Clock, ArrowLeft, Tag, Facebook, Linkedin, ChevronRight, Check, Copy } from "lucide-react";
 import { LandingButton } from "@/components/ui/landing-button";
@@ -80,6 +80,36 @@ function ShareButtons({ title }: { title: string }) {
           )}
         </button>
       </div>
+    </div>
+  );
+}
+
+function ReadingProgressBar() {
+  const [progress, setProgress] = useState(0);
+
+  useEffect(() => {
+    const updateProgress = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+      setProgress(Math.min(scrollPercent, 100));
+    };
+
+    window.addEventListener('scroll', updateProgress, { passive: true });
+    updateProgress();
+
+    return () => window.removeEventListener('scroll', updateProgress);
+  }, []);
+
+  return (
+    <div className="fixed bottom-0 left-0 right-0 z-50 h-1 bg-black/50 backdrop-blur-sm md:hidden">
+      <div 
+        className="h-full bg-gradient-to-r from-primary via-amber-500 to-primary transition-all duration-150 ease-out"
+        style={{ 
+          width: `${progress}%`,
+          boxShadow: '0 0 10px rgba(249, 115, 22, 0.5), 0 0 20px rgba(249, 115, 22, 0.3)'
+        }}
+      />
     </div>
   );
 }
@@ -558,6 +588,7 @@ export default function NewsArticlePage() {
   return (
     <LandingLayout>
       <ArticleSEO article={article} />
+      <ReadingProgressBar />
       <article className="relative">
         <div className="relative h-[50vh] min-h-[400px] overflow-hidden">
           <img
