@@ -2117,6 +2117,21 @@ const translations = {
     privacyContactDesc: "If you have any questions about this Privacy Policy or wish to exercise your data protection rights, please contact us:",
     privacyComplaint: "You also have the right to lodge a complaint with your local data protection authority if you believe your data protection rights have been violated.",
     privacyLegalNotice: "HP Chiptuningfiles is operated by ECU Group BV (BE1021559062), registered in Belgium. Last updated: December 2024.",
+    
+    // Cookie Consent
+    cookieTitle: "We Value Your Privacy",
+    cookieDescription: "We use cookies to enhance your browsing experience, provide personalized content, and analyze our traffic. By clicking \"Accept All\", you consent to our use of cookies.",
+    cookieNecessary: "Necessary Cookies",
+    cookieNecessaryDesc: "Required for the website to function. Cannot be disabled.",
+    cookieAnalytics: "Analytics Cookies",
+    cookieAnalyticsDesc: "Help us understand how visitors interact with our website.",
+    cookieMarketing: "Marketing Cookies",
+    cookieMarketingDesc: "Used to deliver personalized advertisements.",
+    cookieSettings: "Cookie Settings",
+    cookieDecline: "Decline Optional",
+    cookieSavePreferences: "Save Preferences",
+    cookieAcceptAll: "Accept All",
+    termsOfService: "Terms of Service",
   },
   de: {
     // Landing page
@@ -4200,6 +4215,21 @@ const translations = {
     privacyContactDesc: "Wenn Sie Fragen zu dieser Datenschutzrichtlinie haben oder Ihre Datenschutzrechte ausüben möchten, kontaktieren Sie uns bitte:",
     privacyComplaint: "Sie haben auch das Recht, eine Beschwerde bei Ihrer lokalen Datenschutzbehörde einzureichen, wenn Sie glauben, dass Ihre Datenschutzrechte verletzt wurden.",
     privacyLegalNotice: "HP Chiptuningfiles wird von ECU Group BV (BE1021559062) betrieben, registriert in Belgien. Letzte Aktualisierung: Dezember 2024.",
+    
+    // Cookie Consent
+    cookieTitle: "Wir schätzen Ihre Privatsphäre",
+    cookieDescription: "Wir verwenden Cookies, um Ihr Browsing-Erlebnis zu verbessern, personalisierte Inhalte bereitzustellen und unseren Datenverkehr zu analysieren. Durch Klicken auf \"Alle akzeptieren\" stimmen Sie der Verwendung von Cookies zu.",
+    cookieNecessary: "Notwendige Cookies",
+    cookieNecessaryDesc: "Erforderlich für die Funktionalität der Website. Kann nicht deaktiviert werden.",
+    cookieAnalytics: "Analyse-Cookies",
+    cookieAnalyticsDesc: "Helfen uns zu verstehen, wie Besucher mit unserer Website interagieren.",
+    cookieMarketing: "Marketing-Cookies",
+    cookieMarketingDesc: "Werden verwendet, um personalisierte Werbung zu liefern.",
+    cookieSettings: "Cookie-Einstellungen",
+    cookieDecline: "Optionale ablehnen",
+    cookieSavePreferences: "Einstellungen speichern",
+    cookieAcceptAll: "Alle akzeptieren",
+    termsOfService: "Nutzungsbedingungen",
   },
   nl: {
     // Landing page
@@ -6286,6 +6316,21 @@ const translations = {
     privacyContactDesc: "Als u vragen heeft over dit Privacybeleid of uw gegevensbeschermingsrechten wilt uitoefenen, neem dan contact met ons op:",
     privacyComplaint: "U heeft ook het recht om een klacht in te dienen bij uw lokale gegevensbeschermingsautoriteit als u van mening bent dat uw gegevensbeschermingsrechten zijn geschonden.",
     privacyLegalNotice: "HP Chiptuningfiles wordt beheerd door ECU Group BV (BE1021559062), geregistreerd in België. Laatst bijgewerkt: december 2024.",
+    
+    // Cookie Consent
+    cookieTitle: "Wij waarderen uw privacy",
+    cookieDescription: "Wij gebruiken cookies om uw browse-ervaring te verbeteren, gepersonaliseerde inhoud te bieden en ons verkeer te analyseren. Door op \"Alles accepteren\" te klikken, stemt u in met ons gebruik van cookies.",
+    cookieNecessary: "Noodzakelijke cookies",
+    cookieNecessaryDesc: "Vereist voor de werking van de website. Kan niet worden uitgeschakeld.",
+    cookieAnalytics: "Analytische cookies",
+    cookieAnalyticsDesc: "Helpen ons te begrijpen hoe bezoekers met onze website omgaan.",
+    cookieMarketing: "Marketing cookies",
+    cookieMarketingDesc: "Worden gebruikt om gepersonaliseerde advertenties te leveren.",
+    cookieSettings: "Cookie-instellingen",
+    cookieDecline: "Optionele weigeren",
+    cookieSavePreferences: "Voorkeuren opslaan",
+    cookieAcceptAll: "Alles accepteren",
+    termsOfService: "Servicevoorwaarden",
   },
   fr: {
     // Landing page
@@ -8372,6 +8417,21 @@ const translations = {
     privacyContactDesc: "Si vous avez des questions concernant cette Politique de Confidentialité ou souhaitez exercer vos droits en matière de protection des données, veuillez nous contacter:",
     privacyComplaint: "Vous avez également le droit de déposer une plainte auprès de votre autorité locale de protection des données si vous estimez que vos droits en matière de protection des données ont été violés.",
     privacyLegalNotice: "HP Chiptuningfiles est exploité par ECU Group BV (BE1021559062), enregistré en Belgique. Dernière mise à jour: décembre 2024.",
+    
+    // Cookie Consent
+    cookieTitle: "Nous valorisons votre vie privée",
+    cookieDescription: "Nous utilisons des cookies pour améliorer votre expérience de navigation, fournir un contenu personnalisé et analyser notre trafic. En cliquant sur \"Tout accepter\", vous consentez à notre utilisation des cookies.",
+    cookieNecessary: "Cookies nécessaires",
+    cookieNecessaryDesc: "Requis pour le fonctionnement du site. Ne peut pas être désactivé.",
+    cookieAnalytics: "Cookies analytiques",
+    cookieAnalyticsDesc: "Nous aident à comprendre comment les visiteurs interagissent avec notre site.",
+    cookieMarketing: "Cookies marketing",
+    cookieMarketingDesc: "Utilisés pour diffuser des publicités personnalisées.",
+    cookieSettings: "Paramètres des cookies",
+    cookieDecline: "Refuser les optionnels",
+    cookieSavePreferences: "Enregistrer les préférences",
+    cookieAcceptAll: "Tout accepter",
+    termsOfService: "Conditions d'utilisation",
   },
   tr: {
     // Landing page
@@ -10458,6 +10518,21 @@ const translations = {
     privacyContactDesc: "Bu Gizlilik Politikası hakkında sorularınız varsa veya veri koruma haklarınızı kullanmak istiyorsanız, lütfen bizimle iletişime geçin:",
     privacyComplaint: "Veri koruma haklarınızın ihlal edildiğine inanıyorsanız, yerel veri koruma otoritenize şikayette bulunma hakkına da sahipsiniz.",
     privacyLegalNotice: "HP Chiptuningfiles, Belçika'da kayıtlı ECU Group BV (BE1021559062) tarafından işletilmektedir. Son güncelleme: Aralık 2024.",
+    
+    // Cookie Consent
+    cookieTitle: "Gizliliğinize Değer Veriyoruz",
+    cookieDescription: "Tarama deneyiminizi geliştirmek, kişiselleştirilmiş içerik sunmak ve trafiğimizi analiz etmek için çerezler kullanıyoruz. \"Tümünü Kabul Et\" seçeneğine tıklayarak çerez kullanımımıza onay vermiş olursunuz.",
+    cookieNecessary: "Gerekli Çerezler",
+    cookieNecessaryDesc: "Web sitesinin çalışması için gereklidir. Devre dışı bırakılamaz.",
+    cookieAnalytics: "Analiz Çerezleri",
+    cookieAnalyticsDesc: "Ziyaretçilerin web sitemizle nasıl etkileşime girdiğini anlamamıza yardımcı olur.",
+    cookieMarketing: "Pazarlama Çerezleri",
+    cookieMarketingDesc: "Kişiselleştirilmiş reklamlar sunmak için kullanılır.",
+    cookieSettings: "Çerez Ayarları",
+    cookieDecline: "İsteğe Bağlıları Reddet",
+    cookieSavePreferences: "Tercihleri Kaydet",
+    cookieAcceptAll: "Tümünü Kabul Et",
+    termsOfService: "Hizmet Şartları",
   },
   bs: {
     // Landing page
@@ -12528,6 +12603,21 @@ const translations = {
     privacyContactDesc: "Ako imate bilo kakva pitanja o ovoj Politici Privatnosti ili želite ostvariti svoja prava zaštite podataka, molimo kontaktirajte nas:",
     privacyComplaint: "Također imate pravo podnijeti žalbu svojoj lokalnoj agenciji za zaštitu podataka ako vjerujete da su vaša prava zaštite podataka prekršena.",
     privacyLegalNotice: "HP Chiptuningfiles vodi ECU Group BV (BE1021559062), registriran u Belgiji. Posljednje ažuriranje: decembar 2024.",
+    
+    // Cookie Consent
+    cookieTitle: "Cijenimo vašu privatnost",
+    cookieDescription: "Koristimo kolačiće za poboljšanje vašeg iskustva pregledanja, pružanje personaliziranog sadržaja i analizu prometa. Klikom na \"Prihvati sve\" pristajete na korištenje kolačića.",
+    cookieNecessary: "Neophodni kolačići",
+    cookieNecessaryDesc: "Potrebni za funkcioniranje web stranice. Ne mogu se onemogućiti.",
+    cookieAnalytics: "Analitički kolačići",
+    cookieAnalyticsDesc: "Pomažu nam razumjeti kako posjetitelji koriste našu web stranicu.",
+    cookieMarketing: "Marketinški kolačići",
+    cookieMarketingDesc: "Koriste se za prikazivanje personaliziranih oglasa.",
+    cookieSettings: "Postavke kolačića",
+    cookieDecline: "Odbij opcionalne",
+    cookieSavePreferences: "Spremi postavke",
+    cookieAcceptAll: "Prihvati sve",
+    termsOfService: "Uslovi korištenja",
   },
   sr: {
     // Landing page
@@ -14597,6 +14687,21 @@ const translations = {
     privacyContactDesc: "Ако имате било каква питања о овој Политици Приватности или желите да остварите своја права заштите података, молимо контактирајте нас:",
     privacyComplaint: "Такође имате право поднети жалбу својој локалној агенцији за заштиту података ако верујете да су ваша права заштите података прекршена.",
     privacyLegalNotice: "HP Chiptuningfiles води ECU Group BV (BE1021559062), регистрован у Белгији. Последње ажурирање: децембар 2024.",
+    
+    // Cookie Consent
+    cookieTitle: "Ценимо вашу приватност",
+    cookieDescription: "Користимо колачиће за побољшање вашег искуства прегледања, пружање персонализованог садржаја и анализу саобраћаја. Кликом на \"Прихвати све\" пристајете на коришћење колачића.",
+    cookieNecessary: "Неопходни колачићи",
+    cookieNecessaryDesc: "Потребни за функционисање веб странице. Не могу се онемогућити.",
+    cookieAnalytics: "Аналитички колачићи",
+    cookieAnalyticsDesc: "Помажу нам да разумемо како посетиоци користе нашу веб страницу.",
+    cookieMarketing: "Маркетиншки колачићи",
+    cookieMarketingDesc: "Користе се за приказивање персонализованих огласа.",
+    cookieSettings: "Подешавања колачића",
+    cookieDecline: "Одбиј опционалне",
+    cookieSavePreferences: "Сачувај подешавања",
+    cookieAcceptAll: "Прихвати све",
+    termsOfService: "Услови коришћења",
   },
 };
 

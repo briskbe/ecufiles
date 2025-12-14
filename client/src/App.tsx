@@ -70,6 +70,7 @@ import TunerWebsitesPage from "@/pages/tuner-websites";
 import PaymentMethodsPage from "@/pages/payment-methods";
 import TermsPage from "@/pages/terms";
 import PrivacyPage from "@/pages/privacy";
+import { CookieConsentProvider } from "@/components/CookieConsent";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -447,11 +448,13 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
         <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <SonnerToaster position="top-center" richColors />
-            <Router />
-          </TooltipProvider>
+          <CookieConsentProvider>
+            <TooltipProvider>
+              <Toaster />
+              <SonnerToaster position="top-center" richColors />
+              <Router />
+            </TooltipProvider>
+          </CookieConsentProvider>
         </AuthProvider>
       </I18nProvider>
     </QueryClientProvider>
