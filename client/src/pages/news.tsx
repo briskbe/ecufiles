@@ -156,9 +156,10 @@ export default function NewsPage() {
 
             <div className="grid md:grid-cols-2 gap-6">
               {featuredArticles.map((article) => (
-                <article
+                <Link
                   key={article.id}
-                  className="group relative bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 rounded-2xl overflow-hidden hover:border-primary/40 transition-all duration-500"
+                  href={`/news/${article.id}`}
+                  className="group relative bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 rounded-2xl overflow-hidden hover:border-primary/40 transition-all duration-500 block"
                   data-testid={`featured-article-${article.id}`}
                 >
                   <div className="absolute top-4 left-4 z-10">
@@ -202,13 +203,13 @@ export default function NewsPage() {
                         <Clock className="h-3.5 w-3.5" />
                         {article.readTime}
                       </span>
-                      <button className="flex items-center gap-2 text-primary text-sm font-medium group-hover:gap-3 transition-all">
+                      <span className="flex items-center gap-2 text-primary text-sm font-medium group-hover:gap-3 transition-all">
                         Read More
                         <ArrowRight className="h-4 w-4" />
-                      </button>
+                      </span>
                     </div>
                   </div>
-                </article>
+                </Link>
               ))}
             </div>
           </div>
@@ -237,9 +238,10 @@ export default function NewsPage() {
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {(activeCategory === "All" ? regularArticles : filteredArticles).map((article, index) => (
-              <article
+              <Link
                 key={article.id}
-                className="group relative bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 rounded-xl overflow-hidden hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 transition-all duration-500"
+                href={`/news/${article.id}`}
+                className="group relative bg-gradient-to-br from-white/5 to-white/[0.02] border border-white/10 rounded-xl overflow-hidden hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 transition-all duration-500 block"
                 style={{ animationDelay: `${index * 100}ms` }}
                 data-testid={`article-${article.id}`}
               >
@@ -279,12 +281,12 @@ export default function NewsPage() {
                     {article.excerpt}
                   </p>
 
-                  <button className="flex items-center gap-1.5 text-primary text-sm font-medium hover:gap-2.5 transition-all">
+                  <span className="flex items-center gap-1.5 text-primary text-sm font-medium hover:gap-2.5 transition-all">
                     Read Article
                     <ChevronRight className="h-4 w-4" />
-                  </button>
+                  </span>
                 </div>
-              </article>
+              </Link>
             ))}
           </div>
 
