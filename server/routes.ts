@@ -6610,6 +6610,17 @@ Guidelines:
     }
   });
 
+  app.get("/api/public/subscription-packages", async (req, res) => {
+    try {
+      const packages = await storage.getAllSubscriptionPackages();
+      const activePackages = packages.filter(p => p.isActive);
+      res.json(activePackages);
+    } catch (error) {
+      console.error("Error fetching subscription packages:", error);
+      res.status(500).json({ message: "Failed to fetch subscription packages" });
+    }
+  });
+
   app.get("/api/subscription-packages", isAuthenticated, async (req, res) => {
     try {
       const packages = await storage.getAllSubscriptionPackages();

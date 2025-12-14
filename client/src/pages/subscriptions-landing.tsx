@@ -19,9 +19,9 @@ export default function SubscriptionsLanding() {
   usePageMeta({ titleKey: "pageTitleSubscriptionsLanding" });
 
   const { data: packages = [], isLoading } = useQuery<SubscriptionPackage[]>({
-    queryKey: ["/api/subscription-packages"],
+    queryKey: ["/api/public/subscription-packages"],
     queryFn: async () => {
-      const res = await fetch("/api/subscription-packages", { credentials: "include" });
+      const res = await fetch("/api/public/subscription-packages");
       if (!res.ok) throw new Error("Failed to fetch packages");
       return res.json();
     },
