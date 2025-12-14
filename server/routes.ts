@@ -8481,6 +8481,248 @@ Guidelines:
     return xml;
   }
 
+  // ==================== NEWS ARTICLES API ====================
+  
+  // Public routes - Get active categories
+  app.get("/api/news/categories", async (req, res) => {
+    try {
+      const categories = await storage.getActiveNewsCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching news categories:", error);
+      res.status(500).json({ message: "Failed to fetch categories" });
+    }
+  });
+
+  // Public routes - Get published articles
+  app.get("/api/news/articles", async (req, res) => {
+    try {
+      const articles = await storage.getPublishedNewsArticles();
+      res.json(articles);
+    } catch (error) {
+      console.error("Error fetching news articles:", error);
+      res.status(500).json({ message: "Failed to fetch articles" });
+    }
+  });
+
+  // Public routes - Get single article by slug
+  app.get("/api/news/articles/:slug", async (req, res) => {
+    try {
+      const article = await storage.getNewsArticleBySlug(req.params.slug);
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      if (!article.isPublished) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      res.json(article);
+    } catch (error) {
+      console.error("Error fetching news article:", error);
+      res.status(500).json({ message: "Failed to fetch article" });
+    }
+  });
+
+  // Admin routes - Get all categories
+  app.get("/api/admin/news/categories", isAdmin, async (req, res) => {
+    try {
+      const categories = await storage.getAllNewsCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error("Error fetching all news categories:", error);
+      res.status(500).json({ message: "Failed to fetch categories" });
+    }
+  });
+
+  // Admin routes - Create category
+  app.post("/api/admin/news/categories", isAdmin, async (req, res) => {
+    try {
+      const { name, slug, description, color, isActive, sortOrder } = req.body;
+      if (!name || !slug) {
+        return res.status(400).json({ message: "Name and slug are required" });
+      }
+      const existing = await storage.getNewsCategoryBySlug(slug);
+      if (existing) {
+        return res.status(400).json({ message: "A category with this slug already exists" });
+      }
+      const category = await storage.createNewsCategory({
+        name,
+        slug,
+        description: description || null,
+        color: color || "#3b82f6",
+        isActive: isActive !== false,
+        sortOrder: sortOrder || 0,
+      });
+      res.status(201).json(category);
+    } catch (error) {
+      console.error("Error creating news category:", error);
+      res.status(500).json({ message: "Failed to create category" });
+    }
+  });
+
+  // Admin routes - Update category
+  app.put("/api/admin/news/categories/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const { name, slug, description, color, isActive, sortOrder } = req.body;
+      if (slug) {
+        const existing = await storage.getNewsCategoryBySlug(slug);
+        if (existing && existing.id !== id) {
+          return res.status(400).json({ message: "A category with this slug already exists" });
+        }
+      }
+      const updated = await storage.updateNewsCategory(id, {
+        name,
+        slug,
+        description,
+        color,
+        isActive,
+        sortOrder,
+      });
+      if (!updated) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating news category:", error);
+      res.status(500).json({ message: "Failed to update category" });
+    }
+  });
+
+  // Admin routes - Delete category
+  app.delete("/api/admin/news/categories/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const deleted = await storage.deleteNewsCategory(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Category not found" });
+      }
+      res.json({ message: "Category deleted" });
+    } catch (error) {
+      console.error("Error deleting news category:", error);
+      res.status(500).json({ message: "Failed to delete category" });
+    }
+  });
+
+  // Admin routes - Get all articles
+  app.get("/api/admin/news/articles", isAdmin, async (req, res) => {
+    try {
+      const articles = await storage.getAllNewsArticles();
+      res.json(articles);
+    } catch (error) {
+      console.error("Error fetching all news articles:", error);
+      res.status(500).json({ message: "Failed to fetch articles" });
+    }
+  });
+
+  // Admin routes - Create article
+  app.post("/api/admin/news/articles", isAdmin, async (req, res) => {
+    try {
+      const {
+        title, slug, excerpt, content, categoryId, imageUrl,
+        author, authorRole, readTime, isFeatured, isPublished,
+        metaTitle, metaDescription, relatedArticleIds
+      } = req.body;
+      
+      if (!title || !slug || !content) {
+        return res.status(400).json({ message: "Title, slug, and content are required" });
+      }
+      
+      const existing = await storage.getNewsArticleBySlug(slug);
+      if (existing) {
+        return res.status(400).json({ message: "An article with this slug already exists" });
+      }
+      
+      const article = await storage.createNewsArticle({
+        title,
+        slug,
+        excerpt: excerpt || null,
+        content,
+        categoryId: categoryId || null,
+        imageUrl: imageUrl || null,
+        author: author || null,
+        authorRole: authorRole || null,
+        readTime: readTime || null,
+        isFeatured: isFeatured || false,
+        isPublished: isPublished || false,
+        publishedAt: isPublished ? new Date() : null,
+        metaTitle: metaTitle || null,
+        metaDescription: metaDescription || null,
+        relatedArticleIds: relatedArticleIds || [],
+      });
+      res.status(201).json(article);
+    } catch (error) {
+      console.error("Error creating news article:", error);
+      res.status(500).json({ message: "Failed to create article" });
+    }
+  });
+
+  // Admin routes - Update article
+  app.put("/api/admin/news/articles/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const {
+        title, slug, excerpt, content, categoryId, imageUrl,
+        author, authorRole, readTime, isFeatured, isPublished,
+        metaTitle, metaDescription, relatedArticleIds
+      } = req.body;
+      
+      if (slug) {
+        const existing = await storage.getNewsArticleBySlug(slug);
+        if (existing && existing.id !== id) {
+          return res.status(400).json({ message: "An article with this slug already exists" });
+        }
+      }
+      
+      const currentArticle = await storage.getNewsArticle(id);
+      const wasPublished = currentArticle?.isPublished;
+      
+      const updateData: any = {
+        title,
+        slug,
+        excerpt,
+        content,
+        categoryId,
+        imageUrl,
+        author,
+        authorRole,
+        readTime,
+        isFeatured,
+        isPublished,
+        metaTitle,
+        metaDescription,
+        relatedArticleIds,
+      };
+      
+      if (isPublished && !wasPublished) {
+        updateData.publishedAt = new Date();
+      }
+      
+      const updated = await storage.updateNewsArticle(id, updateData);
+      if (!updated) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      res.json(updated);
+    } catch (error) {
+      console.error("Error updating news article:", error);
+      res.status(500).json({ message: "Failed to update article" });
+    }
+  });
+
+  // Admin routes - Delete article
+  app.delete("/api/admin/news/articles/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const deleted = await storage.deleteNewsArticle(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      res.json({ message: "Article deleted" });
+    } catch (error) {
+      console.error("Error deleting news article:", error);
+      res.status(500).json({ message: "Failed to delete article" });
+    }
+  });
+
   app.get("/sitemap.xml", async (req, res) => {
     try {
       const now = new Date();
