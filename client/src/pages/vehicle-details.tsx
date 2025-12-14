@@ -693,7 +693,7 @@ export default function VehicleDetailsPage() {
                 )}
 
                 {/* CTA Button */}
-                <Link href="/auth?register=true">
+                <Link href="/pricing">
                   <Button 
                     size="lg"
                     className="bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-bold text-lg px-8 py-6"
@@ -804,7 +804,7 @@ export default function VehicleDetailsPage() {
                         <p className="text-center text-sm text-green-400 mb-6">+{stage.nmGain} Nm</p>
                       )}
 
-                      <Link href="/auth?register=true">
+                      <Link href="/pricing">
                         <Button 
                           className="w-full"
                           style={{ 
@@ -919,7 +919,7 @@ export default function VehicleDetailsPage() {
                 <p className="text-gray-400 mb-8 max-w-xl mx-auto">
                   {t("registerAndOrderDesc")}
                 </p>
-                <Link href="/auth?register=true">
+                <Link href="/pricing">
                   <Button 
                     size="lg"
                     className="bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-bold text-lg px-10 py-6"
