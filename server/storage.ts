@@ -23,6 +23,8 @@ import {
   companySubscriptions,
   subscriptionInvoices,
   passwordResetTokens,
+  newsCategories,
+  newsArticles,
   type Company, 
   type InsertCompany,
   type PasswordResetToken,
@@ -73,7 +75,12 @@ import {
   type CompanySubscription,
   type InsertCompanySubscription,
   type SubscriptionInvoice,
-  type InsertSubscriptionInvoice
+  type InsertSubscriptionInvoice,
+  type NewsCategory,
+  type InsertNewsCategory,
+  type NewsArticle,
+  type InsertNewsArticle,
+  type NewsArticleWithCategory
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, gt, isNull } from "drizzle-orm";
@@ -237,6 +244,22 @@ export interface IStorage {
   updateSubscriptionInvoice(id: number, data: Partial<InsertSubscriptionInvoice>): Promise<SubscriptionInvoice | undefined>;
   
   updateCompanyMollieCustomerId(companyId: number, mollieCustomerId: string): Promise<Company | undefined>;
+  
+  getAllNewsCategories(): Promise<NewsCategory[]>;
+  getActiveNewsCategories(): Promise<NewsCategory[]>;
+  getNewsCategory(id: number): Promise<NewsCategory | undefined>;
+  getNewsCategoryBySlug(slug: string): Promise<NewsCategory | undefined>;
+  createNewsCategory(category: InsertNewsCategory): Promise<NewsCategory>;
+  updateNewsCategory(id: number, data: Partial<InsertNewsCategory>): Promise<NewsCategory | undefined>;
+  deleteNewsCategory(id: number): Promise<boolean>;
+  
+  getAllNewsArticles(): Promise<NewsArticleWithCategory[]>;
+  getPublishedNewsArticles(): Promise<NewsArticleWithCategory[]>;
+  getNewsArticle(id: number): Promise<NewsArticleWithCategory | undefined>;
+  getNewsArticleBySlug(slug: string): Promise<NewsArticleWithCategory | undefined>;
+  createNewsArticle(article: InsertNewsArticle): Promise<NewsArticle>;
+  updateNewsArticle(id: number, data: Partial<InsertNewsArticle>): Promise<NewsArticle | undefined>;
+  deleteNewsArticle(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1282,6 +1305,109 @@ export class DatabaseStorage implements IStorage {
       .where(eq(companies.id, companyId))
       .returning();
     return updated || undefined;
+  }
+
+  async getAllNewsCategories(): Promise<NewsCategory[]> {
+    return db.select().from(newsCategories).orderBy(newsCategories.sortOrder);
+  }
+
+  async getActiveNewsCategories(): Promise<NewsCategory[]> {
+    return db.select().from(newsCategories).where(eq(newsCategories.isActive, true)).orderBy(newsCategories.sortOrder);
+  }
+
+  async getNewsCategory(id: number): Promise<NewsCategory | undefined> {
+    const [category] = await db.select().from(newsCategories).where(eq(newsCategories.id, id));
+    return category;
+  }
+
+  async getNewsCategoryBySlug(slug: string): Promise<NewsCategory | undefined> {
+    const [category] = await db.select().from(newsCategories).where(eq(newsCategories.slug, slug));
+    return category;
+  }
+
+  async createNewsCategory(category: InsertNewsCategory): Promise<NewsCategory> {
+    const [created] = await db.insert(newsCategories).values(category).returning();
+    return created;
+  }
+
+  async updateNewsCategory(id: number, data: Partial<InsertNewsCategory>): Promise<NewsCategory | undefined> {
+    const [updated] = await db.update(newsCategories).set(data).where(eq(newsCategories.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteNewsCategory(id: number): Promise<boolean> {
+    const result = await db.delete(newsCategories).where(eq(newsCategories.id, id));
+    return true;
+  }
+
+  async getAllNewsArticles(): Promise<NewsArticleWithCategory[]> {
+    const articles = await db
+      .select({
+        article: newsArticles,
+        category: newsCategories,
+      })
+      .from(newsArticles)
+      .leftJoin(newsCategories, eq(newsArticles.categoryId, newsCategories.id))
+      .orderBy(desc(newsArticles.createdAt));
+    return articles.map(({ article, category }) => ({ ...article, category }));
+  }
+
+  async getPublishedNewsArticles(): Promise<NewsArticleWithCategory[]> {
+    const articles = await db
+      .select({
+        article: newsArticles,
+        category: newsCategories,
+      })
+      .from(newsArticles)
+      .leftJoin(newsCategories, eq(newsArticles.categoryId, newsCategories.id))
+      .where(eq(newsArticles.isPublished, true))
+      .orderBy(desc(newsArticles.publishedAt));
+    return articles.map(({ article, category }) => ({ ...article, category }));
+  }
+
+  async getNewsArticle(id: number): Promise<NewsArticleWithCategory | undefined> {
+    const [result] = await db
+      .select({
+        article: newsArticles,
+        category: newsCategories,
+      })
+      .from(newsArticles)
+      .leftJoin(newsCategories, eq(newsArticles.categoryId, newsCategories.id))
+      .where(eq(newsArticles.id, id));
+    if (!result) return undefined;
+    return { ...result.article, category: result.category };
+  }
+
+  async getNewsArticleBySlug(slug: string): Promise<NewsArticleWithCategory | undefined> {
+    const [result] = await db
+      .select({
+        article: newsArticles,
+        category: newsCategories,
+      })
+      .from(newsArticles)
+      .leftJoin(newsCategories, eq(newsArticles.categoryId, newsCategories.id))
+      .where(eq(newsArticles.slug, slug));
+    if (!result) return undefined;
+    return { ...result.article, category: result.category };
+  }
+
+  async createNewsArticle(article: InsertNewsArticle): Promise<NewsArticle> {
+    const [created] = await db.insert(newsArticles).values(article).returning();
+    return created;
+  }
+
+  async updateNewsArticle(id: number, data: Partial<InsertNewsArticle>): Promise<NewsArticle | undefined> {
+    const [updated] = await db
+      .update(newsArticles)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(newsArticles.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteNewsArticle(id: number): Promise<boolean> {
+    await db.delete(newsArticles).where(eq(newsArticles.id, id));
+    return true;
   }
 }
 
