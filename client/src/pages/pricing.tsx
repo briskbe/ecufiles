@@ -770,52 +770,8 @@ export default function PricingPage() {
   return (
     <LandingLayout>
       <div className="min-h-screen bg-zinc-900">
-      <div className="container mx-auto px-4 sm:px-6 py-4 sm:py-8 overflow-x-hidden max-w-6xl">
-        {/* Ultra Premium Animated Stepper */}
-        <div className="relative mb-8 sm:mb-16">
-          {/* Ambient background glow */}
-          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <motion.div 
-              className="w-full max-w-4xl h-32 rounded-full blur-3xl"
-              animate={{
-                background: [
-                  "radial-gradient(ellipse, rgba(249,115,22,0.15) 0%, transparent 70%)",
-                  "radial-gradient(ellipse, rgba(6,182,212,0.15) 0%, transparent 70%)",
-                  "radial-gradient(ellipse, rgba(139,92,246,0.15) 0%, transparent 70%)",
-                  "radial-gradient(ellipse, rgba(249,115,22,0.15) 0%, transparent 70%)",
-                ]
-              }}
-              transition={{ duration: 8, repeat: Infinity, ease: "linear" }}
-            />
-          </div>
-
-          {/* Floating particles */}
-          <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            {[...Array(6)].map((_, i) => (
-              <motion.div
-                key={i}
-                className="absolute w-1 h-1 bg-primary/40 rounded-full"
-                initial={{ 
-                  x: `${20 + i * 15}%`, 
-                  y: "100%",
-                  opacity: 0 
-                }}
-                animate={{ 
-                  y: "-100%",
-                  opacity: [0, 1, 1, 0],
-                }}
-                transition={{
-                  duration: 4 + i * 0.5,
-                  repeat: Infinity,
-                  delay: i * 0.8,
-                  ease: "linear"
-                }}
-              />
-            ))}
-          </div>
-          
-          {/* Compact Full-Width Stepper */}
-          <div className="w-full bg-white/5 backdrop-blur-sm rounded-xl py-4 px-6">
+        {/* Compact Full-Width Stepper - Touching Header */}
+        <div className="w-full bg-white/5 backdrop-blur-sm border-b border-white/10 py-3 px-4 sm:px-6">
             <div className="flex items-center justify-between max-w-4xl mx-auto">
               {STEPS.map((step, index) => {
                 const isCompleted = currentStep > step.id;
@@ -861,9 +817,9 @@ export default function PricingPage() {
                 );
               })}
             </div>
-          </div>
         </div>
 
+        <div className="container mx-auto px-4 sm:px-6 py-6 sm:py-8 overflow-x-hidden max-w-6xl">
         <div className="grid lg:grid-cols-3 gap-8 pb-24 lg:pb-0">
           <div className="lg:col-span-2">
             <AnimatePresence mode="wait">
