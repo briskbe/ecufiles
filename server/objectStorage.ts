@@ -34,13 +34,36 @@ export class ObjectStorageService {
   constructor() {}
 
   getPrivateObjectDir(): string {
-    const dir = process.env.PRIVATE_OBJECT_DIR || "";
-    if (!dir) {
+    const rawDir = process.env.PRIVATE_OBJECT_DIR || "";
+    if (!rawDir) {
       throw new Error(
         "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
           "tool and set PRIVATE_OBJECT_DIR env var."
       );
     }
+    
+    let dir = rawDir;
+    
+    // Normalize: strip leading /objects/ prefix if present (common misconfiguration)
+    if (dir.startsWith("/objects/")) {
+      dir = dir.slice("/objects".length); // keeps the leading slash
+    }
+    // Also handle "objects/" without leading slash
+    if (dir.startsWith("objects/")) {
+      dir = "/" + dir.slice("objects/".length);
+    }
+    // Ensure it starts with /
+    if (!dir.startsWith("/")) {
+      dir = "/" + dir;
+    }
+    // Remove trailing slashes
+    dir = dir.replace(/\/+$/, "");
+    
+    // Log for debugging bucket issues
+    if (rawDir !== dir) {
+      console.log(`[ObjectStorage] Normalized PRIVATE_OBJECT_DIR: "${rawDir}" -> "${dir}"`);
+    }
+    
     return dir;
   }
 
