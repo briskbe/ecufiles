@@ -1,12 +1,13 @@
 import { Switch, Route, Redirect, useLocation } from "wouter";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { queryClient } from "./lib/queryClient";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as SonnerToaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, RequireAuth } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
+import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
 import NotFound from "@/pages/not-found";
 
 import LandingPage from "@/pages/landing";
@@ -406,18 +407,41 @@ function Router() {
   );
 }
 
+function ReCaptchaWrapper({ children }: { children: React.ReactNode }) {
+  const { data: recaptchaData } = useQuery({
+    queryKey: ["/api/public/recaptcha-key"],
+    queryFn: async () => {
+      const res = await fetch("/api/public/recaptcha-key");
+      return res.json();
+    },
+    staleTime: Infinity,
+  });
+
+  if (!recaptchaData?.siteKey) {
+    return <>{children}</>;
+  }
+
+  return (
+    <GoogleReCaptchaProvider reCaptchaKey={recaptchaData.siteKey}>
+      {children}
+    </GoogleReCaptchaProvider>
+  );
+}
+
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
-        <AuthProvider>
-          <TooltipProvider>
-            <Toaster />
-            <SonnerToaster position="top-center" richColors />
-            <Router />
-          </TooltipProvider>
-        </AuthProvider>
-      </I18nProvider>
+      <ReCaptchaWrapper>
+        <I18nProvider>
+          <AuthProvider>
+            <TooltipProvider>
+              <Toaster />
+              <SonnerToaster position="top-center" richColors />
+              <Router />
+            </TooltipProvider>
+          </AuthProvider>
+        </I18nProvider>
+      </ReCaptchaWrapper>
     </QueryClientProvider>
   );
 }

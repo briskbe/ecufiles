@@ -1,8 +1,9 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
+import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -39,6 +40,7 @@ export default function ContactPage() {
   const { t } = useI18n();
   const { toast } = useToast();
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const { executeRecaptcha } = useGoogleReCaptcha();
 
   usePageMeta({ titleKey: "pageTitleContact" });
 
@@ -66,10 +68,16 @@ export default function ContactPage() {
 
   const submitMutation = useMutation({
     mutationFn: async (data: ContactFormData) => {
+      if (!executeRecaptcha) {
+        throw new Error(t("contactRecaptchaNotReady") || "reCAPTCHA is loading. Please wait a moment and try again.");
+      }
+      
+      const recaptchaToken = await executeRecaptcha("contact_form");
+      
       const res = await fetch("/api/public/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
+        body: JSON.stringify({ ...data, recaptchaToken }),
       });
       if (!res.ok) {
         const error = await res.json();
