@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Cookie, Check, Settings, Shield, ChevronDown, ChevronUp } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
-import { Link, useLocation } from "wouter";
+import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
 
 interface CookiePreferences {
@@ -41,10 +41,7 @@ interface CookieConsentProviderProps {
 
 export function CookieConsentProvider({ children }: CookieConsentProviderProps) {
   const { t } = useI18n();
-  const [location] = useLocation();
   const [isVisible, setIsVisible] = useState(false);
-  
-  const isPricingPage = location.includes('/pricing');
   const [showSettings, setShowSettings] = useState(false);
   const [hasConsent, setHasConsent] = useState(false);
   const [preferences, setPreferences] = useState<CookiePreferences>({
@@ -118,7 +115,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 100 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className={`fixed bottom-0 left-0 right-0 z-[100] p-4 md:p-6 ${isPricingPage ? 'hidden lg:block' : ''}`}
+            className="fixed bottom-0 left-0 right-0 z-[100] p-4 md:p-6 hidden lg:block"
             data-testid="cookie-consent-popup"
           >
             <div className="max-w-4xl mx-auto">
