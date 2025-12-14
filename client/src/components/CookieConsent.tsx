@@ -44,11 +44,19 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
   const [isVisible, setIsVisible] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
   const [hasConsent, setHasConsent] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
   const [preferences, setPreferences] = useState<CookiePreferences>({
     necessary: true,
     analytics: false,
     marketing: false,
   });
+
+  useEffect(() => {
+    const checkMobile = () => setIsMobile(window.innerWidth < 1024);
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   useEffect(() => {
     const consent = localStorage.getItem(COOKIE_CONSENT_KEY);
@@ -109,13 +117,13 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
       {children}
       
       <AnimatePresence>
-        {isVisible && (
+        {isVisible && !isMobile && (
           <motion.div
             initial={{ opacity: 0, y: 100 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 100 }}
             transition={{ type: "spring", damping: 25, stiffness: 300 }}
-            className="fixed bottom-0 left-0 right-0 z-[100] p-4 md:p-6 hidden lg:block"
+            className="fixed bottom-0 left-0 right-0 z-[100] p-4 md:p-6"
             data-testid="cookie-consent-popup"
           >
             <div className="max-w-4xl mx-auto">
