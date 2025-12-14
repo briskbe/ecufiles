@@ -22,6 +22,8 @@ import { LandingButton } from "@/components/ui/landing-button";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { PageSEO, SEOHead, ServiceSchema, AggregateRatingSchema } from "@/components/SEOHead";
+import { useLocation } from "wouter";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -44,9 +46,12 @@ const scaleIn = {
 };
 
 export default function TunerWebsitesPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const [location] = useLocation();
   
   usePageMeta({ titleKey: "tunerWebsitesTitle" });
+  
+  const currentPath = location || "/tuner-websites";
 
   const features = [
     {

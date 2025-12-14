@@ -24,6 +24,8 @@ import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { useToast } from "@/hooks/use-toast";
+import { PageSEO, SEOHead, WebPageSchema } from "@/components/SEOHead";
+import { useLocation } from "wouter";
 
 type ContactFormData = {
   name: string;
@@ -36,12 +38,15 @@ type ContactFormData = {
 };
 
 export default function ContactPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { toast } = useToast();
   const [isSubmitted, setIsSubmitted] = useState(false);
   const formLoadTime = useRef(Date.now());
+  const [location] = useLocation();
 
   usePageMeta({ titleKey: "pageTitleContact" });
+  
+  const currentPath = location || "/contact";
 
   const contactFormSchema = useMemo(() => z.object({
     name: z.string().min(2, t("contactValidationNameMin") || "Name must be at least 2 characters"),
@@ -106,6 +111,20 @@ export default function ContactPage() {
 
   return (
     <LandingLayout>
+      <PageSEO
+        title="Contact HP Chiptuningfiles - 24/7 Chiptuning Support"
+        description="Get in touch with HP Chiptuningfiles. 24/7 customer support via WhatsApp, email or phone. Fast response times for all your ECU tuning questions."
+        currentPath={currentPath}
+        currentLang={language}
+      />
+      <SEOHead currentPath={currentPath} currentLang={language} />
+      <WebPageSchema
+        name="Contact HP Chiptuningfiles"
+        description="Contact our 24/7 support team for chiptuning file services."
+        url={`https://hp-chiptuningfiles.com${currentPath}`}
+        pageType="ContactPage"
+      />
+      
       {/* Hero Section */}
       <section className="py-16 md:py-24 relative overflow-hidden">
         <div className="absolute inset-0 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: "url('/contact-hero-bg.jpg')" }}></div>

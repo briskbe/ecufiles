@@ -14,6 +14,8 @@ import {
 import LandingLayout from "@/components/layout/LandingLayout";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { PageSEO, SEOHead, WebPageSchema } from "@/components/SEOHead";
+import { useLocation } from "wouter";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 20 },

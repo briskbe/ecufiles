@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { useI18n } from "@/lib/i18n";
 import { Calendar, Clock, ArrowRight, Tag, ChevronRight, Newspaper, TrendingUp, Zap, Loader2 } from "lucide-react";
+import { PageSEO, SEOHead, WebPageSchema } from "@/components/SEOHead";
 import { LandingButton } from "@/components/ui/landing-button";
 import type { NewsArticleWithCategory, NewsCategory } from "@shared/schema";
 import { format } from "date-fns";

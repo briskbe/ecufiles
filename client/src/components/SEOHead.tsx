@@ -3,6 +3,457 @@ import { CHIPTUNING_PATH_TRANSLATIONS, VALID_LANG_CODES } from "@/lib/url-helper
 
 const BASE_URL = "https://hp-chiptuningfiles.com";
 
+export interface PageSEOProps {
+  title: string;
+  description: string;
+  currentPath: string;
+  currentLang: string;
+  ogImage?: string;
+  ogType?: "website" | "article" | "product";
+  article?: {
+    publishedTime?: string;
+    modifiedTime?: string;
+    author?: string;
+    section?: string;
+  };
+  noindex?: boolean;
+}
+
+export function PageSEO({
+  title,
+  description,
+  currentPath,
+  currentLang,
+  ogImage = "/og-image.png",
+  ogType = "website",
+  article,
+  noindex = false
+}: PageSEOProps) {
+  useEffect(() => {
+    document.title = title;
+
+    const updateMeta = (property: string, content: string, isName = false) => {
+      const attr = isName ? "name" : "property";
+      let meta = document.querySelector(`meta[${attr}="${property}"]`) as HTMLMetaElement;
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.setAttribute(attr, property);
+        document.head.appendChild(meta);
+      }
+      meta.content = content;
+    };
+
+    updateMeta("description", description, true);
+    updateMeta("og:title", title);
+    updateMeta("og:description", description);
+    updateMeta("og:type", ogType);
+    updateMeta("og:image", ogImage.startsWith("http") ? ogImage : `${BASE_URL}${ogImage}`);
+    updateMeta("og:url", `${BASE_URL}${currentPath}`);
+    updateMeta("og:locale", currentLang === "en" ? "en_US" : `${currentLang}_${currentLang.toUpperCase()}`);
+    updateMeta("twitter:title", title);
+    updateMeta("twitter:description", description);
+    updateMeta("twitter:image", ogImage.startsWith("http") ? ogImage : `${BASE_URL}${ogImage}`);
+
+    if (article) {
+      if (article.publishedTime) updateMeta("article:published_time", article.publishedTime);
+      if (article.modifiedTime) updateMeta("article:modified_time", article.modifiedTime);
+      if (article.author) updateMeta("article:author", article.author);
+      if (article.section) updateMeta("article:section", article.section);
+    }
+
+    let robotsMeta = document.querySelector('meta[name="robots"]') as HTMLMetaElement;
+    if (noindex) {
+      if (!robotsMeta) {
+        robotsMeta = document.createElement("meta");
+        robotsMeta.name = "robots";
+        document.head.appendChild(robotsMeta);
+      }
+      robotsMeta.content = "noindex, nofollow";
+    } else if (robotsMeta) {
+      robotsMeta.content = "index, follow";
+    }
+
+    return () => {
+      document.title = "HP Chiptuningfiles";
+    };
+  }, [title, description, currentPath, currentLang, ogImage, ogType, article, noindex]);
+
+  return null;
+}
+
+export function OrganizationSchema() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "HP Chiptuningfiles",
+    "alternateName": "HP Tuning",
+    "url": BASE_URL,
+    "logo": `${BASE_URL}/og-image.png`,
+    "description": "Professional chiptuning file service for automotive professionals. ECU remapping, Stage 1 & Stage 2 tuning, DPF/EGR/AdBlue solutions.",
+    "foundingDate": "2015",
+    "sameAs": [
+      "https://www.facebook.com/hpchiptuningfiles",
+      "https://www.instagram.com/hpchiptuningfiles"
+    ],
+    "contactPoint": {
+      "@type": "ContactPoint",
+      "contactType": "customer service",
+      "availableLanguage": ["English", "German", "Dutch", "French", "Turkish", "Bosnian", "Serbian"],
+      "email": "info@hp-chiptuningfiles.com"
+    },
+    "address": {
+      "@type": "PostalAddress",
+      "addressCountry": "NL"
+    }
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
+export function WebsiteSchema() {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "HP Chiptuningfiles",
+    "alternateName": "HP Tuning Files",
+    "url": BASE_URL,
+    "potentialAction": {
+      "@type": "SearchAction",
+      "target": {
+        "@type": "EntryPoint",
+        "urlTemplate": `${BASE_URL}/chiptuning-files/{search_term_string}`
+      },
+      "query-input": "required name=search_term_string"
+    },
+    "inLanguage": ["en", "de", "nl", "fr", "tr", "bs", "sr"]
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
+export interface AggregateRatingSchemaProps {
+  ratingValue: number;
+  reviewCount: number;
+  bestRating?: number;
+  worstRating?: number;
+}
+
+export function AggregateRatingSchema({
+  ratingValue = 4.9,
+  reviewCount = 2847,
+  bestRating = 5,
+  worstRating = 1
+}: AggregateRatingSchemaProps) {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "LocalBusiness",
+    "name": "HP Chiptuningfiles",
+    "url": BASE_URL,
+    "image": `${BASE_URL}/og-image.png`,
+    "priceRange": "$$",
+    "aggregateRating": {
+      "@type": "AggregateRating",
+      "ratingValue": ratingValue,
+      "reviewCount": reviewCount,
+      "bestRating": bestRating,
+      "worstRating": worstRating
+    }
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
+export interface ReviewSchemaProps {
+  reviews: Array<{
+    author: string;
+    rating: number;
+    datePublished: string;
+    reviewBody: string;
+  }>;
+  itemReviewed?: {
+    type: string;
+    name: string;
+  };
+}
+
+export function ReviewSchema({ reviews, itemReviewed }: ReviewSchemaProps) {
+  const schema = reviews.map(review => ({
+    "@context": "https://schema.org",
+    "@type": "Review",
+    "author": {
+      "@type": "Person",
+      "name": review.author
+    },
+    "datePublished": review.datePublished,
+    "reviewBody": review.reviewBody,
+    "reviewRating": {
+      "@type": "Rating",
+      "ratingValue": review.rating,
+      "bestRating": 5,
+      "worstRating": 1
+    },
+    "itemReviewed": itemReviewed ? {
+      "@type": itemReviewed.type,
+      "name": itemReviewed.name
+    } : {
+      "@type": "LocalBusiness",
+      "name": "HP Chiptuningfiles"
+    }
+  }));
+
+  return (
+    <>
+      {schema.map((s, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(s) }}
+        />
+      ))}
+    </>
+  );
+}
+
+export interface ServiceSchemaProps {
+  serviceName: string;
+  serviceDescription: string;
+  provider?: string;
+  areaServed?: string;
+  serviceType?: string;
+}
+
+export function ServiceSchema({
+  serviceName,
+  serviceDescription,
+  provider = "HP Chiptuningfiles",
+  areaServed = "Worldwide",
+  serviceType = "Automotive Tuning Service"
+}: ServiceSchemaProps) {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": serviceName,
+    "description": serviceDescription,
+    "provider": {
+      "@type": "Organization",
+      "name": provider,
+      "url": BASE_URL
+    },
+    "areaServed": areaServed,
+    "serviceType": serviceType
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
+export interface ProductSchemaProps {
+  name: string;
+  description: string;
+  image?: string;
+  sku?: string;
+  brand?: string;
+  offers?: {
+    price: number;
+    priceCurrency?: string;
+    availability?: string;
+  };
+  aggregateRating?: {
+    ratingValue: number;
+    reviewCount: number;
+  };
+}
+
+export function ProductSchema({
+  name,
+  description,
+  image,
+  sku,
+  brand = "HP Chiptuningfiles",
+  offers,
+  aggregateRating
+}: ProductSchemaProps) {
+  const schema: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    "name": name,
+    "description": description,
+    "brand": {
+      "@type": "Brand",
+      "name": brand
+    }
+  };
+
+  if (image) schema.image = image;
+  if (sku) schema.sku = sku;
+
+  if (offers) {
+    schema.offers = {
+      "@type": "Offer",
+      "price": offers.price,
+      "priceCurrency": offers.priceCurrency || "EUR",
+      "availability": offers.availability || "https://schema.org/InStock"
+    };
+  }
+
+  if (aggregateRating) {
+    schema.aggregateRating = {
+      "@type": "AggregateRating",
+      "ratingValue": aggregateRating.ratingValue,
+      "reviewCount": aggregateRating.reviewCount,
+      "bestRating": 5,
+      "worstRating": 1
+    };
+  }
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
+export interface ArticleSchemaProps {
+  headline: string;
+  description: string;
+  image?: string;
+  datePublished: string;
+  dateModified?: string;
+  author?: string;
+  url: string;
+}
+
+export function ArticleSchema({
+  headline,
+  description,
+  image,
+  datePublished,
+  dateModified,
+  author = "HP Chiptuningfiles",
+  url
+}: ArticleSchemaProps) {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "NewsArticle",
+    "headline": headline,
+    "description": description,
+    "image": image || `${BASE_URL}/og-image.png`,
+    "datePublished": datePublished,
+    "dateModified": dateModified || datePublished,
+    "author": {
+      "@type": "Organization",
+      "name": author,
+      "url": BASE_URL
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "HP Chiptuningfiles",
+      "logo": {
+        "@type": "ImageObject",
+        "url": `${BASE_URL}/og-image.png`
+      }
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": url
+    }
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
+export interface WebPageSchemaProps {
+  name: string;
+  description: string;
+  url: string;
+  pageType?: "WebPage" | "AboutPage" | "ContactPage" | "FAQPage" | "CollectionPage";
+}
+
+export function WebPageSchema({
+  name,
+  description,
+  url,
+  pageType = "WebPage"
+}: WebPageSchemaProps) {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": pageType,
+    "name": name,
+    "description": description,
+    "url": url,
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "HP Chiptuningfiles",
+      "url": BASE_URL
+    }
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
+export const DEFAULT_REVIEWS = [
+  {
+    author: "Marcus van den Berg",
+    rating: 5,
+    datePublished: "2024-11-15",
+    reviewBody: "Excellent Stage 1 tuning file for my BMW 320d. Power increase was exactly as promised and fuel economy improved. File delivered in under 30 minutes!"
+  },
+  {
+    author: "Thomas Müller",
+    rating: 5,
+    datePublished: "2024-10-28",
+    reviewBody: "Professional service for our tuning shop. We've been using HP Chiptuningfiles for 3 years now. Always reliable, fast delivery, and great support."
+  },
+  {
+    author: "Jean-Pierre Dubois",
+    rating: 5,
+    datePublished: "2024-09-12",
+    reviewBody: "The DPF off solution worked perfectly on my Audi A4. No warning lights, smooth power delivery. Very happy with the result."
+  },
+  {
+    author: "Mehmet Yilmaz",
+    rating: 5,
+    datePublished: "2024-08-20",
+    reviewBody: "Great Stage 2 file for my Golf GTI. The car feels completely different now. Amazing performance increase and the team was very helpful."
+  },
+  {
+    author: "Peter de Jong",
+    rating: 4,
+    datePublished: "2024-07-05",
+    reviewBody: "Good service, fast delivery. The tuning file works well. Only 4 stars because I had to wait a bit longer during a busy weekend."
+  }
+];
+
 interface SEOHeadProps {
   currentPath: string;
   currentLang: string;

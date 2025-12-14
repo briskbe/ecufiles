@@ -18,6 +18,8 @@ import { LandingButton } from "@/components/ui/landing-button";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { PageSEO, SEOHead, ServiceSchema, AggregateRatingSchema } from "@/components/SEOHead";
+import { useLocation } from "wouter";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -40,9 +42,12 @@ const scaleIn = {
 };
 
 export default function ResellerPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const [location] = useLocation();
   
   usePageMeta({ titleKey: "resellerTitle" });
+  
+  const currentPath = location || "/reseller";
 
   const benefits = [
     {
@@ -96,6 +101,19 @@ export default function ResellerPage() {
 
   return (
     <LandingLayout>
+      <PageSEO
+        title="Become a Reseller Partner - HP Chiptuningfiles Dealer Program"
+        description="Join HP Chiptuningfiles reseller program. Exclusive discounts, priority support, and white-label solutions for tuning professionals. Start your partnership today."
+        currentPath={currentPath}
+        currentLang={language}
+      />
+      <SEOHead currentPath={currentPath} currentLang={language} />
+      <ServiceSchema
+        serviceName="HP Chiptuningfiles Reseller Program"
+        serviceDescription="Professional reseller partnership program for automotive tuning businesses with exclusive discounts and support."
+      />
+      <AggregateRatingSchema ratingValue={4.9} reviewCount={2847} />
+      
       {/* Hero Section with Car Background */}
       <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
         <div 

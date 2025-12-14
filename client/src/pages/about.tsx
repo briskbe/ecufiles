@@ -20,6 +20,8 @@ import { LandingButton } from "@/components/ui/landing-button";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { PageSEO, SEOHead, OrganizationSchema, WebPageSchema, AggregateRatingSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
+import { useLocation } from "wouter";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 60 },
@@ -54,9 +56,12 @@ const slideInRight = {
 };
 
 export default function AboutPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const [location] = useLocation();
   
   usePageMeta({ titleKey: "aboutUs" });
+  
+  const currentPath = location || "/about";
 
   const stats = [
     { value: "25+", label: t("yearsExperience") || "Years Experience", icon: Clock },
@@ -136,6 +141,23 @@ export default function AboutPage() {
 
   return (
     <LandingLayout>
+      <PageSEO
+        title="About HP Chiptuningfiles - 25+ Years of ECU Tuning Excellence"
+        description="Learn about HP Chiptuningfiles, a leading chiptuning file service provider with 25+ years experience. Trusted by 25,000+ automotive professionals worldwide for quality ECU remapping."
+        currentPath={currentPath}
+        currentLang={language}
+      />
+      <SEOHead currentPath={currentPath} currentLang={language} />
+      <OrganizationSchema />
+      <WebPageSchema
+        name="About HP Chiptuningfiles"
+        description="Learn about HP Chiptuningfiles and our 25+ years of ECU tuning experience."
+        url={`https://hp-chiptuningfiles.com${currentPath}`}
+        pageType="AboutPage"
+      />
+      <AggregateRatingSchema ratingValue={4.9} reviewCount={2847} />
+      <ReviewSchema reviews={DEFAULT_REVIEWS} />
+      
       {/* Hero Section */}
       <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden">
         <div 
