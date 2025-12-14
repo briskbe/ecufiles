@@ -318,7 +318,7 @@ export default function NewsPage() {
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
-            <Link href="/auth?register=true" asChild>
+            <Link href="/pricing" asChild>
               <LandingButton variant="primary" glow data-testid="button-signup-news">
                 Buy tuning files
               </LandingButton>
