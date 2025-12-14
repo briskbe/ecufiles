@@ -329,6 +329,17 @@ export default function ContactPage() {
                         </>
                       )}
                     </Button>
+                    <p className="text-xs text-gray-500 text-center mt-3">
+                      {t("contactRecaptchaProtected") || "This site is protected by reCAPTCHA and the Google"}{" "}
+                      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                        {t("contactPrivacyPolicy") || "Privacy Policy"}
+                      </a>{" "}
+                      {t("contactAnd") || "and"}{" "}
+                      <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                        {t("contactTermsOfService") || "Terms of Service"}
+                      </a>{" "}
+                      {t("contactApply") || "apply."}
+                    </p>
                   </form>
                 )}
               </CardContent>
