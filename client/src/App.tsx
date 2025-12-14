@@ -67,6 +67,7 @@ import NewsArticlePage from "@/pages/news-article";
 import AboutPage from "@/pages/about";
 import ResellerPage from "@/pages/reseller";
 import TunerWebsitesPage from "@/pages/tuner-websites";
+import PaymentMethodsPage from "@/pages/payment-methods";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -181,6 +182,7 @@ function Router() {
       <Route path="/subscriptions" component={SubscriptionsLanding} />
       <Route path="/contact" component={ContactPage} />
       <Route path="/about" component={AboutPage} />
+      <Route path="/payment-methods" component={PaymentMethodsPage} />
       <Route path="/reseller" component={ResellerPage} />
       <Route path="/tuner-websites" component={TunerWebsitesPage} />
       
