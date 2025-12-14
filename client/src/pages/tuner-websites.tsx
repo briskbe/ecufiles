@@ -261,7 +261,7 @@ export default function TunerWebsitesPage() {
                   <ChevronRight className="ml-2 h-5 w-5" />
                 </LandingButton>
               </Link>
-              <Link href="#features" asChild>
+              <a href="#pricing">
                 <LandingButton 
                   variant="secondary"
                   size="lg"
@@ -269,7 +269,7 @@ export default function TunerWebsitesPage() {
                 >
                   {t("tunerWebsitesExplore") || "Explore Features"}
                 </LandingButton>
-              </Link>
+              </a>
             </motion.div>
           </motion.div>
         </div>
@@ -465,7 +465,7 @@ export default function TunerWebsitesPage() {
       </section>
 
       {/* Pricing Section */}
-      <section className="py-20 md:py-24 bg-gradient-to-b from-gray-900 to-black">
+      <section id="pricing" className="py-20 md:py-24 bg-gradient-to-b from-gray-900 to-black">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div 
             className="text-center mb-12 md:mb-16"
