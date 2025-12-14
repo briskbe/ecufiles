@@ -11,7 +11,8 @@ export type AdminEventType =
   | "ticket_reply"
   | "payment_received"
   | "order_status_changed"
-  | "credits_updated";
+  | "credits_updated"
+  | "online_users_updated";
 
 export interface AdminEvent {
   type: AdminEventType;
@@ -25,6 +26,9 @@ export interface AdminEvent {
   amount?: number;
   status?: string;
   message?: string;
+  totalConnections?: number;
+  uniqueCompanies?: number;
+  companyIds?: number[];
 }
 
 type AdminEventCallback = (event: AdminEvent) => void;
@@ -160,6 +164,11 @@ export function useAdminRealtimeUpdates(
         if (data.companyId) {
           queryClient.invalidateQueries({ queryKey: [`/api/admin/companies/${data.companyId}`] });
         }
+      }
+      
+      // Online users events - invalidate online users query
+      if (data.type === "online_users_updated") {
+        queryClient.invalidateQueries({ queryKey: ["/api/admin/online-users"] });
       }
       
       // Call external callback if provided

@@ -4,7 +4,7 @@ import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Users, FileCode, Activity, Building2, ChevronRight, CalendarIcon } from "lucide-react";
+import { Users, FileCode, Activity, Building2, ChevronRight, CalendarIcon, Wifi } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
@@ -104,6 +104,7 @@ export default function AdminDashboard() {
   const [isLoadingOrders, setIsLoadingOrders] = useState(true);
   const [isLoadingInvoices, setIsLoadingInvoices] = useState(true);
   const [isLoadingTickets, setIsLoadingTickets] = useState(true);
+  const [onlineUsers, setOnlineUsers] = useState({ totalConnections: 0, uniqueCompanies: 0 });
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 30),
     to: new Date(),
@@ -380,14 +381,34 @@ export default function AdminDashboard() {
       }
     };
 
+    const fetchOnlineUsers = async () => {
+      try {
+        const res = await fetch("/api/admin/online-users", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          setOnlineUsers(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch online users:", error);
+      }
+    };
+
     fetchCompanies();
     fetchOrders();
     fetchTickets();
     fetchInvoices();
+    fetchOnlineUsers();
   }, []);
 
   // Real-time updates via unified admin WebSocket hook (for query invalidation)
-  useAdminDashboardRealtime();
+  useAdminDashboardRealtime((event) => {
+    if (event.type === "online_users_updated" && event.totalConnections !== undefined) {
+      setOnlineUsers({
+        totalConnections: event.totalConnections,
+        uniqueCompanies: event.uniqueCompanies || 0
+      });
+    }
+  });
 
   // Listen for window events dispatched by DashboardLayout's socket
   useEffect(() => {
@@ -471,7 +492,22 @@ export default function AdminDashboard() {
         </Popover>
       </div>
 
-      <div className="grid gap-3 md:gap-4 grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 md:gap-4 grid-cols-2 lg:grid-cols-5">
+        <Card className="bg-gradient-to-br from-emerald-500/20 to-green-500/10 border-emerald-500/30 min-w-0" data-testid="stat-online-users">
+          <CardHeader className="flex flex-row items-center justify-between pb-2 gap-2">
+            <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground truncate">{t("onlineNow") || "Online Now"}</CardTitle>
+            <div className="relative">
+              <Wifi className="h-4 w-4 text-emerald-500 shrink-0" />
+              {onlineUsers.uniqueCompanies > 0 && (
+                <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+              )}
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-xl md:text-2xl font-bold text-emerald-500">{onlineUsers.uniqueCompanies}</div>
+            <p className="text-xs text-muted-foreground truncate">{onlineUsers.totalConnections} {t("connections") || "connections"}</p>
+          </CardContent>
+        </Card>
         <Card className="bg-card/50 backdrop-blur min-w-0" data-testid="stat-companies">
           <CardHeader className="flex flex-row items-center justify-between pb-2 gap-2">
             <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground truncate">{t("totalCompanies")}</CardTitle>

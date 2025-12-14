@@ -46,6 +46,32 @@ const customerSocketClients = new Map<number, Set<Socket>>();
 
 let io: SocketIOServer | null = null;
 
+function getOnlineUsersCount(): { totalConnections: number; uniqueCompanies: number; companyIds: number[] } {
+  let totalConnections = 0;
+  const companyIds: number[] = [];
+  customerSocketClients.forEach((sockets, companyId) => {
+    totalConnections += sockets.size;
+    companyIds.push(companyId);
+  });
+  return {
+    totalConnections,
+    uniqueCompanies: customerSocketClients.size,
+    companyIds
+  };
+}
+
+function broadcastOnlineUsersUpdate() {
+  const onlineData = getOnlineUsersCount();
+  const message = {
+    type: "online_users_updated",
+    ...onlineData
+  };
+  console.log("[Socket.IO] Broadcasting online users update to admins:", message);
+  adminSocketClients.forEach((socket) => {
+    socket.emit("notification", message);
+  });
+}
+
 function broadcastToCustomer(companyId: number, message: object) {
   const clients = customerSocketClients.get(companyId);
   if (clients) {
@@ -2065,6 +2091,15 @@ export async function registerRoutes(
       const orders = await storage.getAllFileOrders();
       const pendingCount = orders.filter(o => o.status === "pending").length;
       res.json({ count: pendingCount });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/online-users", isAdmin, async (req, res) => {
+    try {
+      const onlineData = getOnlineUsersCount();
+      res.json(onlineData);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -6364,6 +6399,7 @@ export async function registerRoutes(
         customerSocketClients.get(companyId)!.add(socket);
         console.log(`[Socket.IO] Customer authenticated for company ${companyId}`);
         socket.emit("connected", { companyId });
+        broadcastOnlineUsersUpdate();
       }
     });
     
@@ -6377,6 +6413,7 @@ export async function registerRoutes(
           }
         }
         console.log(`[Socket.IO] Customer disconnected for company ${companyId}`);
+        broadcastOnlineUsersUpdate();
       }
     });
     
@@ -6390,6 +6427,7 @@ export async function registerRoutes(
             customerSocketClients.delete(companyId);
           }
         }
+        broadcastOnlineUsersUpdate();
       }
     });
   });
