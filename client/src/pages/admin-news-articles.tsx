@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link, useLocation } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,23 +75,7 @@ export default function AdminNewsArticles() {
   const [categoryIsActive, setCategoryIsActive] = useState(true);
   const [categorySortOrder, setCategorySortOrder] = useState("0");
 
-  const [isArticleDialogOpen, setIsArticleDialogOpen] = useState(false);
-  const [editingArticle, setEditingArticle] = useState<NewsArticleWithCategory | null>(null);
   const [deleteArticleId, setDeleteArticleId] = useState<number | null>(null);
-  const [articleTitle, setArticleTitle] = useState("");
-  const [articleSlug, setArticleSlug] = useState("");
-  const [articleExcerpt, setArticleExcerpt] = useState("");
-  const [articleContent, setArticleContent] = useState("");
-  const [articleCategoryId, setArticleCategoryId] = useState<string>("none");
-  const [articleImageUrl, setArticleImageUrl] = useState("");
-  const [articleAuthor, setArticleAuthor] = useState("");
-  const [articleAuthorRole, setArticleAuthorRole] = useState("");
-  const [articleReadTime, setArticleReadTime] = useState("");
-  const [articleIsFeatured, setArticleIsFeatured] = useState(false);
-  const [articleIsPublished, setArticleIsPublished] = useState(false);
-  const [articleMetaTitle, setArticleMetaTitle] = useState("");
-  const [articleMetaDescription, setArticleMetaDescription] = useState("");
-  const [articleRelatedIds, setArticleRelatedIds] = useState<number[]>([]);
 
   const { data: categories = [], isLoading: categoriesLoading } = useQuery<NewsCategory[]>({
     queryKey: ["/api/admin/news/categories"],
@@ -177,54 +162,6 @@ export default function AdminNewsArticles() {
     },
   });
 
-  const createArticleMutation = useMutation({
-    mutationFn: async (data: any) => {
-      const res = await fetch("/api/admin/news/articles", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(data),
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to create article");
-      }
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/news/articles"] });
-      toast({ title: "Article created successfully" });
-      closeArticleDialog();
-    },
-    onError: (err: Error) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
-    },
-  });
-
-  const updateArticleMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: any }) => {
-      const res = await fetch(`/api/admin/news/articles/${id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        credentials: "include",
-        body: JSON.stringify(data),
-      });
-      if (!res.ok) {
-        const err = await res.json();
-        throw new Error(err.message || "Failed to update article");
-      }
-      return res.json();
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/admin/news/articles"] });
-      toast({ title: "Article updated successfully" });
-      closeArticleDialog();
-    },
-    onError: (err: Error) => {
-      toast({ title: "Error", description: err.message, variant: "destructive" });
-    },
-  });
-
   const deleteArticleMutation = useMutation({
     mutationFn: async (id: number) => {
       const res = await fetch(`/api/admin/news/articles/${id}`, {
@@ -292,74 +229,7 @@ export default function AdminNewsArticles() {
     }
   }
 
-  function openArticleDialog(article?: NewsArticleWithCategory) {
-    if (article) {
-      setEditingArticle(article);
-      setArticleTitle(article.title);
-      setArticleSlug(article.slug);
-      setArticleExcerpt(article.excerpt || "");
-      setArticleContent(article.content);
-      setArticleCategoryId(article.categoryId ? String(article.categoryId) : "none");
-      setArticleImageUrl(article.imageUrl || "");
-      setArticleAuthor(article.author || "");
-      setArticleAuthorRole(article.authorRole || "");
-      setArticleReadTime(article.readTime || "");
-      setArticleIsFeatured(article.isFeatured);
-      setArticleIsPublished(article.isPublished);
-      setArticleMetaTitle(article.metaTitle || "");
-      setArticleMetaDescription(article.metaDescription || "");
-      setArticleRelatedIds((article.relatedArticleIds as number[]) || []);
-    } else {
-      setEditingArticle(null);
-      setArticleTitle("");
-      setArticleSlug("");
-      setArticleExcerpt("");
-      setArticleContent("");
-      setArticleCategoryId("none");
-      setArticleImageUrl("");
-      setArticleAuthor("");
-      setArticleAuthorRole("");
-      setArticleReadTime("");
-      setArticleIsFeatured(false);
-      setArticleIsPublished(false);
-      setArticleMetaTitle("");
-      setArticleMetaDescription("");
-      setArticleRelatedIds([]);
-    }
-    setIsArticleDialogOpen(true);
-  }
-
-  function closeArticleDialog() {
-    setIsArticleDialogOpen(false);
-    setEditingArticle(null);
-  }
-
-  function handleArticleSubmit() {
-    const data = {
-      title: articleTitle,
-      slug: articleSlug || slugify(articleTitle),
-      excerpt: articleExcerpt || null,
-      content: articleContent,
-      categoryId: articleCategoryId && articleCategoryId !== "none" ? parseInt(articleCategoryId) : null,
-      imageUrl: articleImageUrl || null,
-      author: articleAuthor || null,
-      authorRole: articleAuthorRole || null,
-      readTime: articleReadTime || null,
-      isFeatured: articleIsFeatured,
-      isPublished: articleIsPublished,
-      metaTitle: articleMetaTitle || null,
-      metaDescription: articleMetaDescription || null,
-      relatedArticleIds: articleRelatedIds,
-    };
-    if (editingArticle) {
-      updateArticleMutation.mutate({ id: editingArticle.id, data });
-    } else {
-      createArticleMutation.mutate(data);
-    }
-  }
-
   const isSubmittingCategory = createCategoryMutation.isPending || updateCategoryMutation.isPending;
-  const isSubmittingArticle = createArticleMutation.isPending || updateArticleMutation.isPending;
 
   return (
     <DashboardLayout>
@@ -467,10 +337,12 @@ export default function AdminNewsArticles() {
             <Card>
               <CardHeader className="flex flex-row items-center justify-between">
                 <CardTitle>Articles</CardTitle>
-                <Button onClick={() => openArticleDialog()} data-testid="button-add-article">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Article
-                </Button>
+                <Link href="/admin/news-articles/new">
+                  <Button data-testid="button-add-article">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Article
+                  </Button>
+                </Link>
               </CardHeader>
               <CardContent>
                 {articlesLoading ? (
@@ -529,14 +401,15 @@ export default function AdminNewsArticles() {
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex justify-end gap-2">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => openArticleDialog(article)}
-                                data-testid={`button-edit-article-${article.id}`}
-                              >
-                                <Edit2 className="h-4 w-4" />
-                              </Button>
+                              <Link href={`/admin/news-articles/${article.id}/edit`}>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  data-testid={`button-edit-article-${article.id}`}
+                                >
+                                  <Edit2 className="h-4 w-4" />
+                                </Button>
+                              </Link>
                               <Button
                                 variant="ghost"
                                 size="icon"
@@ -653,188 +526,6 @@ export default function AdminNewsArticles() {
               data-testid="button-save-category"
             >
               {isSubmittingCategory ? "Saving..." : "Save"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-
-      {/* Article Dialog */}
-      <Dialog open={isArticleDialogOpen} onOpenChange={setIsArticleDialogOpen}>
-        <DialogContent className="max-w-3xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
-              {editingArticle ? "Edit Article" : "Add Article"}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4 py-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="articleTitle">Title *</Label>
-                <Input
-                  id="articleTitle"
-                  value={articleTitle}
-                  onChange={(e) => {
-                    setArticleTitle(e.target.value);
-                    if (!editingArticle) {
-                      setArticleSlug(slugify(e.target.value));
-                    }
-                  }}
-                  placeholder="Article title"
-                  data-testid="input-article-title"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="articleSlug">Slug *</Label>
-                <Input
-                  id="articleSlug"
-                  value={articleSlug}
-                  onChange={(e) => setArticleSlug(e.target.value)}
-                  placeholder="article-slug"
-                  data-testid="input-article-slug"
-                />
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="articleExcerpt">Excerpt</Label>
-              <Textarea
-                id="articleExcerpt"
-                value={articleExcerpt}
-                onChange={(e) => setArticleExcerpt(e.target.value)}
-                placeholder="Short description for listings"
-                rows={2}
-                data-testid="input-article-excerpt"
-              />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="articleContent">Content *</Label>
-              <Textarea
-                id="articleContent"
-                value={articleContent}
-                onChange={(e) => setArticleContent(e.target.value)}
-                placeholder="Article content (HTML supported)"
-                rows={8}
-                data-testid="input-article-content"
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="articleCategory">Category</Label>
-                <Select value={articleCategoryId} onValueChange={setArticleCategoryId}>
-                  <SelectTrigger data-testid="select-article-category">
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">No category</SelectItem>
-                    {categories.map((cat) => (
-                      <SelectItem key={cat.id} value={String(cat.id)}>
-                        {cat.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="articleImageUrl">Image URL</Label>
-                <Input
-                  id="articleImageUrl"
-                  value={articleImageUrl}
-                  onChange={(e) => setArticleImageUrl(e.target.value)}
-                  placeholder="https://..."
-                  data-testid="input-article-image"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="articleAuthor">Author</Label>
-                <Input
-                  id="articleAuthor"
-                  value={articleAuthor}
-                  onChange={(e) => setArticleAuthor(e.target.value)}
-                  placeholder="Author name"
-                  data-testid="input-article-author"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="articleAuthorRole">Author Role</Label>
-                <Input
-                  id="articleAuthorRole"
-                  value={articleAuthorRole}
-                  onChange={(e) => setArticleAuthorRole(e.target.value)}
-                  placeholder="e.g. Technical Editor"
-                  data-testid="input-article-author-role"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="articleReadTime">Read Time</Label>
-                <Input
-                  id="articleReadTime"
-                  value={articleReadTime}
-                  onChange={(e) => setArticleReadTime(e.target.value)}
-                  placeholder="e.g. 5 min read"
-                  data-testid="input-article-read-time"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="articleMetaTitle">Meta Title (SEO)</Label>
-                <Input
-                  id="articleMetaTitle"
-                  value={articleMetaTitle}
-                  onChange={(e) => setArticleMetaTitle(e.target.value)}
-                  placeholder="SEO title"
-                  data-testid="input-article-meta-title"
-                />
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="articleMetaDescription">Meta Description (SEO)</Label>
-                <Input
-                  id="articleMetaDescription"
-                  value={articleMetaDescription}
-                  onChange={(e) => setArticleMetaDescription(e.target.value)}
-                  placeholder="SEO description"
-                  data-testid="input-article-meta-description"
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center gap-6">
-              <div className="flex items-center gap-2">
-                <Switch
-                  id="articleIsFeatured"
-                  checked={articleIsFeatured}
-                  onCheckedChange={setArticleIsFeatured}
-                  data-testid="switch-article-featured"
-                />
-                <Label htmlFor="articleIsFeatured">Featured</Label>
-              </div>
-              <div className="flex items-center gap-2">
-                <Switch
-                  id="articleIsPublished"
-                  checked={articleIsPublished}
-                  onCheckedChange={setArticleIsPublished}
-                  data-testid="switch-article-published"
-                />
-                <Label htmlFor="articleIsPublished">Published</Label>
-              </div>
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={closeArticleDialog}>
-              Cancel
-            </Button>
-            <Button
-              onClick={handleArticleSubmit}
-              disabled={!articleTitle || !articleContent || isSubmittingArticle}
-              data-testid="button-save-article"
-            >
-              {isSubmittingArticle ? "Saving..." : "Save"}
             </Button>
           </DialogFooter>
         </DialogContent>

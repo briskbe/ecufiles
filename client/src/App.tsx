@@ -59,6 +59,7 @@ import TuningSpecsModel from "@/pages/tuning-specs-model";
 import TuningSpecsGeneration from "@/pages/tuning-specs-generation";
 import AdminAccounts from "@/pages/admin-accounts";
 import AdminNewsArticles from "@/pages/admin-news-articles";
+import AdminArticleEditor from "@/pages/admin-article-editor";
 import PricingPage from "@/pages/pricing";
 import ContactPage from "@/pages/contact";
 import NewsPage from "@/pages/news";
@@ -384,6 +385,18 @@ function Router() {
       <Route path="/admin/news-articles">
         <RequireAuth adminOnly>
           <AdminNewsArticles />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/news-articles/new">
+        <RequireAuth adminOnly>
+          <AdminArticleEditor />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/news-articles/:id/edit">
+        <RequireAuth adminOnly>
+          <AdminArticleEditor />
         </RequireAuth>
       </Route>
 

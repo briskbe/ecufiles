@@ -8614,6 +8614,21 @@ Guidelines:
     }
   });
 
+  // Admin routes - Get single article by ID
+  app.get("/api/admin/news/articles/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id, 10);
+      const article = await storage.getNewsArticle(id);
+      if (!article) {
+        return res.status(404).json({ message: "Article not found" });
+      }
+      res.json(article);
+    } catch (error) {
+      console.error("Error fetching news article:", error);
+      res.status(500).json({ message: "Failed to fetch article" });
+    }
+  });
+
   // Admin routes - Create article
   app.post("/api/admin/news/articles", isAdmin, async (req, res) => {
     try {
@@ -8720,6 +8735,26 @@ Guidelines:
     } catch (error) {
       console.error("Error deleting news article:", error);
       res.status(500).json({ message: "Failed to delete article" });
+    }
+  });
+
+  // Admin routes - Upload image for news articles
+  app.post("/api/admin/news/upload-image", isAdmin, upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+      
+      const imageUrl = await objectStorageService.uploadBuffer(
+        req.file.buffer,
+        "news-images",
+        req.file.originalname
+      );
+      
+      res.json({ url: imageUrl });
+    } catch (error) {
+      console.error("Error uploading news image:", error);
+      res.status(500).json({ message: "Failed to upload image" });
     }
   });
 
