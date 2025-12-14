@@ -1261,7 +1261,7 @@ export default function PricingPage() {
                                       : "bg-white/10 text-white/60"
                                   )}>
                                     <CreditCard className="w-3 h-3" />
-                                    {parseFloat(group.credits).toFixed(0)} Credits
+                                    {parseFloat(group.credits).toFixed(2)} Credits
                                   </div>
                                 </div>
                                 <div className={cn(
@@ -1386,7 +1386,7 @@ export default function PricingPage() {
                         <div className="text-right">
                           <div className="hidden sm:flex items-center justify-end gap-1.5 text-sm text-amber-400/80 mb-0.5">
                             <CreditCard className="w-4 h-4" />
-                            <span className="font-semibold">{parseFloat(selectedTuningGroup.credits).toFixed(0)} Credits</span>
+                            <span className="font-semibold">{parseFloat(selectedTuningGroup.credits).toFixed(2)} Credits</span>
                           </div>
                           <div className="text-sm sm:text-2xl font-bold bg-gradient-to-r from-primary to-amber-400 bg-clip-text text-transparent whitespace-nowrap">
                             {parseFloat(selectedTuningGroup.priceEuro).toFixed(2)} EUR
@@ -1555,7 +1555,7 @@ export default function PricingPage() {
                                       : "bg-white/10 text-white/60"
                                   )}>
                                     <CreditCard className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                                    {parseFloat(option.credits).toFixed(0)} Credits
+                                    {parseFloat(option.credits).toFixed(2)} Credits
                                   </div>
                                 </div>
                                 <div className={cn(
@@ -2387,7 +2387,7 @@ export default function PricingPage() {
                                 <p className="font-semibold text-white">{selectedTuningGroup.name}</p>
                                 <div className="flex items-center gap-2 mt-1">
                                   <span className="text-xs px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
-                                    {parseFloat(selectedTuningGroup.credits).toFixed(0)} Credits
+                                    {parseFloat(selectedTuningGroup.credits).toFixed(2)} Credits
                                   </span>
                                 </div>
                               </div>
@@ -2417,7 +2417,7 @@ export default function PricingPage() {
                                   <Settings className="w-3.5 h-3.5 text-cyan-400" />
                                   <div>
                                     <p className="text-sm text-white">{option.name}</p>
-                                    <p className="text-[10px] text-white/40">{parseFloat(option.credits).toFixed(0)} Credits</p>
+                                    <p className="text-[10px] text-white/40">{parseFloat(option.credits).toFixed(2)} Credits</p>
                                   </div>
                                 </div>
                                 <p className="text-sm font-medium text-cyan-400">+{parseFloat(option.priceEuro).toFixed(2)} EUR</p>
