@@ -1,8 +1,136 @@
 import { useRoute, Link } from "wouter";
+import { useState } from "react";
 import LandingLayout from "@/components/layout/LandingLayout";
-import { Calendar, Clock, ArrowLeft, Tag, Share2, Facebook, Twitter, Linkedin, ChevronRight } from "lucide-react";
+import { Calendar, Clock, ArrowLeft, Tag, Facebook, Linkedin, ChevronRight, Check, Copy } from "lucide-react";
 import { LandingButton } from "@/components/ui/landing-button";
 import authorAvatarUrl from "@assets/Frame_157_1765716993309.jpg";
+
+const XIcon = ({ className }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" className={className} fill="currentColor">
+    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+  </svg>
+);
+
+function ShareButtons({ title }: { title: string }) {
+  const [copied, setCopied] = useState(false);
+  const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const encodedUrl = encodeURIComponent(currentUrl);
+  const encodedTitle = encodeURIComponent(title);
+
+  const shareOnFacebook = () => {
+    window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}`, '_blank', 'width=600,height=400');
+  };
+
+  const shareOnX = () => {
+    window.open(`https://twitter.com/intent/tweet?url=${encodedUrl}&text=${encodedTitle}`, '_blank', 'width=600,height=400');
+  };
+
+  const shareOnLinkedIn = () => {
+    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodedUrl}`, '_blank', 'width=600,height=400');
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(currentUrl);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error('Failed to copy:', err);
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-3 mb-8 pb-8 border-b border-white/10">
+      <span className="text-sm text-gray-400">Share this article:</span>
+      <div className="flex items-center gap-2">
+        <button 
+          onClick={shareOnFacebook}
+          className="p-2 rounded-full bg-white/5 border border-white/10 hover:bg-blue-600/20 hover:border-blue-500/30 transition-colors group" 
+          data-testid="share-facebook"
+          title="Share on Facebook"
+        >
+          <Facebook className="h-4 w-4 text-gray-400 group-hover:text-blue-500 transition-colors" />
+        </button>
+        <button 
+          onClick={shareOnX}
+          className="p-2 rounded-full bg-white/5 border border-white/10 hover:bg-white/20 hover:border-white/30 transition-colors group" 
+          data-testid="share-x"
+          title="Share on X"
+        >
+          <XIcon className="h-4 w-4 text-gray-400 group-hover:text-white transition-colors" />
+        </button>
+        <button 
+          onClick={shareOnLinkedIn}
+          className="p-2 rounded-full bg-white/5 border border-white/10 hover:bg-blue-700/20 hover:border-blue-600/30 transition-colors group" 
+          data-testid="share-linkedin"
+          title="Share on LinkedIn"
+        >
+          <Linkedin className="h-4 w-4 text-gray-400 group-hover:text-blue-600 transition-colors" />
+        </button>
+        <button 
+          onClick={copyLink}
+          className="p-2 rounded-full bg-white/5 border border-white/10 hover:bg-primary/20 hover:border-primary/30 transition-colors group" 
+          data-testid="share-copy"
+          title={copied ? "Copied!" : "Copy link"}
+        >
+          {copied ? (
+            <Check className="h-4 w-4 text-green-500" />
+          ) : (
+            <Copy className="h-4 w-4 text-gray-400 group-hover:text-primary transition-colors" />
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function ArticleSEO({ article }: { article: NewsArticle }) {
+  const currentUrl = typeof window !== 'undefined' ? window.location.href : `https://hp-chiptuningfiles.com/news/${article.id}`;
+  
+  return (
+    <>
+      <title>{article.title} | HP Chiptuningfiles News</title>
+      <meta name="description" content={article.excerpt} />
+      <meta property="og:type" content="article" />
+      <meta property="og:title" content={article.title} />
+      <meta property="og:description" content={article.excerpt} />
+      <meta property="og:image" content={article.image} />
+      <meta property="og:url" content={currentUrl} />
+      <meta property="og:site_name" content="HP Chiptuningfiles" />
+      <meta property="article:published_time" content={article.date} />
+      <meta property="article:author" content="HP Chiptuningfiles" />
+      <meta property="article:section" content={article.category} />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:title" content={article.title} />
+      <meta name="twitter:description" content={article.excerpt} />
+      <meta name="twitter:image" content={article.image} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "headline": article.title,
+        "description": article.excerpt,
+        "image": article.image,
+        "author": {
+          "@type": "Organization",
+          "name": "HP Chiptuningfiles"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "HP Chiptuningfiles",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://hp-chiptuningfiles.com/logo.png"
+          }
+        },
+        "datePublished": article.date,
+        "mainEntityOfPage": {
+          "@type": "WebPage",
+          "@id": currentUrl
+        }
+      })}} />
+    </>
+  );
+}
 
 interface NewsArticle {
   id: string;
@@ -429,6 +557,7 @@ export default function NewsArticlePage() {
 
   return (
     <LandingLayout>
+      <ArticleSEO article={article} />
       <article className="relative">
         <div className="relative h-[50vh] min-h-[400px] overflow-hidden">
           <img
@@ -484,23 +613,7 @@ export default function NewsArticlePage() {
 
         <div className="relative bg-gradient-to-b from-black to-gray-900">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div className="flex items-center gap-3 mb-8 pb-8 border-b border-white/10">
-              <span className="text-sm text-gray-400">Share this article:</span>
-              <div className="flex items-center gap-2">
-                <button className="p-2 rounded-full bg-white/5 border border-white/10 hover:bg-blue-600/20 hover:border-blue-500/30 transition-colors" data-testid="share-facebook">
-                  <Facebook className="h-4 w-4 text-gray-400 hover:text-blue-500" />
-                </button>
-                <button className="p-2 rounded-full bg-white/5 border border-white/10 hover:bg-sky-500/20 hover:border-sky-500/30 transition-colors" data-testid="share-twitter">
-                  <Twitter className="h-4 w-4 text-gray-400 hover:text-sky-500" />
-                </button>
-                <button className="p-2 rounded-full bg-white/5 border border-white/10 hover:bg-blue-700/20 hover:border-blue-600/30 transition-colors" data-testid="share-linkedin">
-                  <Linkedin className="h-4 w-4 text-gray-400 hover:text-blue-600" />
-                </button>
-                <button className="p-2 rounded-full bg-white/5 border border-white/10 hover:bg-primary/20 hover:border-primary/30 transition-colors" data-testid="share-copy">
-                  <Share2 className="h-4 w-4 text-gray-400 hover:text-primary" />
-                </button>
-              </div>
-            </div>
+            <ShareButtons title={article.title} />
 
             <div className="prose prose-invert prose-lg max-w-none
               prose-headings:text-white prose-headings:font-bold
