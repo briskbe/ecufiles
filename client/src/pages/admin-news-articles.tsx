@@ -81,7 +81,7 @@ export default function AdminNewsArticles() {
   const [articleSlug, setArticleSlug] = useState("");
   const [articleExcerpt, setArticleExcerpt] = useState("");
   const [articleContent, setArticleContent] = useState("");
-  const [articleCategoryId, setArticleCategoryId] = useState<string>("");
+  const [articleCategoryId, setArticleCategoryId] = useState<string>("none");
   const [articleImageUrl, setArticleImageUrl] = useState("");
   const [articleAuthor, setArticleAuthor] = useState("");
   const [articleAuthorRole, setArticleAuthorRole] = useState("");
@@ -299,7 +299,7 @@ export default function AdminNewsArticles() {
       setArticleSlug(article.slug);
       setArticleExcerpt(article.excerpt || "");
       setArticleContent(article.content);
-      setArticleCategoryId(article.categoryId ? String(article.categoryId) : "");
+      setArticleCategoryId(article.categoryId ? String(article.categoryId) : "none");
       setArticleImageUrl(article.imageUrl || "");
       setArticleAuthor(article.author || "");
       setArticleAuthorRole(article.authorRole || "");
@@ -315,7 +315,7 @@ export default function AdminNewsArticles() {
       setArticleSlug("");
       setArticleExcerpt("");
       setArticleContent("");
-      setArticleCategoryId("");
+      setArticleCategoryId("none");
       setArticleImageUrl("");
       setArticleAuthor("");
       setArticleAuthorRole("");
@@ -340,7 +340,7 @@ export default function AdminNewsArticles() {
       slug: articleSlug || slugify(articleTitle),
       excerpt: articleExcerpt || null,
       content: articleContent,
-      categoryId: articleCategoryId ? parseInt(articleCategoryId) : null,
+      categoryId: articleCategoryId && articleCategoryId !== "none" ? parseInt(articleCategoryId) : null,
       imageUrl: articleImageUrl || null,
       author: articleAuthor || null,
       authorRole: articleAuthorRole || null,
@@ -727,7 +727,7 @@ export default function AdminNewsArticles() {
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="">No category</SelectItem>
+                    <SelectItem value="none">No category</SelectItem>
                     {categories.map((cat) => (
                       <SelectItem key={cat.id} value={String(cat.id)}>
                         {cat.name}
