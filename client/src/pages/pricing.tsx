@@ -842,8 +842,8 @@ export default function PricingPage() {
                 >
                   <div className="flex items-center gap-3 mb-3">
                     <div className="relative">
-                      <div className="absolute inset-0 bg-gradient-to-br from-orange-500 to-amber-500 rounded-xl blur-lg opacity-40" />
-                      <div className="relative flex items-center justify-center w-12 h-12 bg-gradient-to-br from-orange-500 to-amber-500 rounded-xl shadow-lg">
+                      <div className="absolute inset-0 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-xl blur-lg opacity-40" />
+                      <div className="relative flex items-center justify-center w-12 h-12 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-xl shadow-lg">
                         <Zap className="w-6 h-6 text-black" />
                       </div>
                     </div>
@@ -1074,8 +1074,8 @@ export default function PricingPage() {
                 >
                   <div className="flex items-center gap-3 mb-3">
                     <div className="relative">
-                      <div className="absolute inset-0 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-xl blur-lg opacity-40" />
-                      <div className="relative flex items-center justify-center w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-xl shadow-lg">
+                      <div className="absolute inset-0 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-xl blur-lg opacity-40" />
+                      <div className="relative flex items-center justify-center w-12 h-12 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-xl shadow-lg">
                         <Sliders className="w-6 h-6 text-black" />
                       </div>
                     </div>
@@ -1383,8 +1383,8 @@ export default function PricingPage() {
                 >
                   <div className="flex items-center gap-3 mb-3">
                     <div className="relative">
-                      <div className="absolute inset-0 bg-gradient-to-br from-violet-500 to-purple-500 rounded-xl blur-lg opacity-40" />
-                      <div className="relative flex items-center justify-center w-12 h-12 bg-gradient-to-br from-violet-500 to-purple-500 rounded-xl shadow-lg">
+                      <div className="absolute inset-0 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-xl blur-lg opacity-40" />
+                      <div className="relative flex items-center justify-center w-12 h-12 bg-gradient-to-br from-yellow-500 to-amber-500 rounded-xl shadow-lg">
                         <CreditCard className="w-6 h-6 text-black" />
                       </div>
                     </div>
