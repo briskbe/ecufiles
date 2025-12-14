@@ -24,12 +24,27 @@ const fadeInUp = {
 };
 
 export default function TermsPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const [location] = useLocation();
+  const currentPath = location || "/terms";
   
   usePageMeta({ titleKey: "termsTitle" });
 
   return (
     <LandingLayout>
+      <PageSEO
+        title="Terms and Conditions | HP Chiptuningfiles"
+        description="Read the terms and conditions for using HP Chiptuningfiles services. Professional chiptuning file service terms, account registration, payment, and intellectual property rights."
+        currentPath={currentPath}
+        currentLang={language}
+      />
+      <SEOHead currentPath={currentPath} currentLang={language} />
+      <WebPageSchema
+        name="Terms and Conditions"
+        description="Terms and conditions governing the use of HP Chiptuningfiles platform and professional chiptuning file services."
+        url={`https://hp-chiptuningfiles.com${currentPath}`}
+        pageType="WebPage"
+      />
       <div className="min-h-screen bg-gradient-to-b from-black to-gray-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
           <motion.div

@@ -26,12 +26,27 @@ const fadeInUp = {
 };
 
 export default function PrivacyPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const [location] = useLocation();
+  const currentPath = location || "/privacy";
   
   usePageMeta({ titleKey: "privacyTitle" });
 
   return (
     <LandingLayout>
+      <PageSEO
+        title="Privacy Policy | HP Chiptuningfiles"
+        description="Learn how HP Chiptuningfiles collects, uses, and protects your personal data. GDPR compliant privacy policy for our chiptuning file services."
+        currentPath={currentPath}
+        currentLang={language}
+      />
+      <SEOHead currentPath={currentPath} currentLang={language} />
+      <WebPageSchema
+        name="Privacy Policy"
+        description="Privacy policy explaining how HP Chiptuningfiles handles personal data in compliance with GDPR regulations."
+        url={`https://hp-chiptuningfiles.com${currentPath}`}
+        pageType="WebPage"
+      />
       <div className="min-h-screen bg-gradient-to-b from-black to-gray-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
           <motion.div

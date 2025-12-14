@@ -16,8 +16,10 @@ function formatDate(date: Date | string | null): string {
 }
 
 export default function NewsPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const [location] = useLocation();
   const [activeCategory, setActiveCategory] = useState("All");
+  const currentPath = location || "/news";
 
   const { data: articles = [], isLoading: articlesLoading, error: articlesError } = useQuery<NewsArticleWithCategory[]>({
     queryKey: ["/api/news/articles"],
@@ -41,6 +43,19 @@ export default function NewsPage() {
 
   return (
     <LandingLayout>
+      <PageSEO
+        title="News & Updates | HP Chiptuningfiles"
+        description="Stay informed with the latest chiptuning innovations, product updates, platform features, and industry insights from HP Chiptuningfiles."
+        currentPath={currentPath}
+        currentLang={language}
+      />
+      <SEOHead currentPath={currentPath} currentLang={language} />
+      <WebPageSchema
+        name="News & Updates"
+        description="Latest news, updates, and industry insights from HP Chiptuningfiles - professional chiptuning file service."
+        url={`https://hp-chiptuningfiles.com${currentPath}`}
+        pageType="CollectionPage"
+      />
       <section className="relative min-h-[50vh] flex items-center overflow-hidden">
         <div className="absolute inset-0 bg-gradient-to-br from-black via-gray-900 to-black">
           <div className="absolute inset-0 opacity-30" style={{

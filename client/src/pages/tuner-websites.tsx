@@ -195,6 +195,19 @@ export default function TunerWebsitesPage() {
 
   return (
     <LandingLayout>
+      <PageSEO
+        title="Custom Tuner Websites | HP Chiptuningfiles"
+        description="Professional website development for chiptuning businesses. Car database integration, SEO optimization, responsive design, and admin portal included. Starting at €999."
+        currentPath={currentPath}
+        currentLang={language}
+      />
+      <SEOHead currentPath={currentPath} currentLang={language} />
+      <ServiceSchema
+        serviceName="Custom Tuner Website Development"
+        serviceDescription="Professional website development services for chiptuning and automotive tuning businesses. Includes car database integration, SEO optimization, responsive design, admin portal, and 24/7 support."
+        serviceType="Web Development Service"
+      />
+      <AggregateRatingSchema ratingValue={4.9} reviewCount={156} />
       {/* Hero Section with Car Background */}
       <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
         <div 

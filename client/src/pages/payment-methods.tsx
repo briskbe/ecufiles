@@ -22,7 +22,9 @@ const fadeInUp = {
 };
 
 export default function PaymentMethodsPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const [location] = useLocation();
+  const currentPath = location || "/payment-methods";
   
   usePageMeta({ titleKey: "paymentMethods" });
 
@@ -39,6 +41,19 @@ export default function PaymentMethodsPage() {
 
   return (
     <LandingLayout>
+      <PageSEO
+        title="Payment Methods | HP Chiptuningfiles"
+        description="Secure payment options for chiptuning files. Accept iDEAL, Bancontact, credit cards, PayPal, SEPA transfers. Processed by Mollie with SSL encryption."
+        currentPath={currentPath}
+        currentLang={language}
+      />
+      <SEOHead currentPath={currentPath} currentLang={language} />
+      <WebPageSchema
+        name="Payment Methods"
+        description="Accepted payment methods and secure payment processing information for HP Chiptuningfiles chiptuning file service."
+        url={`https://hp-chiptuningfiles.com${currentPath}`}
+        pageType="WebPage"
+      />
       <div className="min-h-screen bg-gradient-to-b from-black to-gray-900">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
           <motion.div
