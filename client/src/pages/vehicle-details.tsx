@@ -34,7 +34,7 @@ import {
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
-import { SEOHead, BreadcrumbSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
+import { PageSEO, SEOHead, BreadcrumbSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
 
 interface DynoMake {
   id: number;
@@ -448,8 +448,19 @@ export default function VehicleDetailsPage() {
     { name: engineName, url: `${BASE_URL}${langPrefix}/${pathSegment}/${makeSlug}/${modelSlug}/${generationSlug}/${engineSlug}` },
   ];
 
+  const brandLogoUrl = selectedMake?.logo?.big || selectedMake?.logo?.preview || "/og-image.png";
+  
   return (
     <LandingLayout showTopBar={true} onLanguageChange={handleLanguageChange}>
+      {/* SEO: PageSEO with brand logo */}
+      <PageSEO
+        title={`${make} ${model} ${generation} ${engineName} Chiptuning | HP Chiptuningfiles`}
+        description={`Professional ${make} ${model} ${generation} ${engineName} chiptuning. ${stage1HpGain > 0 ? `+${stage1HpGain} HP Stage 1` : ''} ECU remapping. Fast delivery, expert support.`}
+        currentPath={`/${CHIPTUNING_PATH_TRANSLATIONS[language]}/${makeSlug}/${modelSlug}/${generationSlug}/${engineSlug}`}
+        currentLang={language}
+        ogImage={brandLogoUrl}
+        ogType="product"
+      />
       {/* SEO: Hreflang and Canonical tags */}
       <SEOHead 
         currentPath={`/${CHIPTUNING_PATH_TRANSLATIONS[language]}/${makeSlug}/${modelSlug}/${generationSlug}/${engineSlug}`}

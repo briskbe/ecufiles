@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
 import { CHIPTUNING_PATH_TRANSLATIONS } from "@/lib/url-helpers";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
-import { SEOHead, BreadcrumbSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
+import { PageSEO, SEOHead, BreadcrumbSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
 
 // ModelCard component that fetches generations count for each model
 function ModelCard({ model, makeUrlname, language }: { model: DynoModel; makeUrlname: string; language: string }) {
@@ -295,8 +295,19 @@ export default function TuningSpecsBrand() {
     { name: `${decodedMake} Chiptuning`, url: `${BASE_URL}${langPrefix}/${pathSegment}/${selectedMake?.urlname || decodedMake.toLowerCase()}` },
   ];
 
+  const brandLogoUrl = selectedMake?.logo?.big || selectedMake?.logo?.preview || "/og-image.png";
+  
   return (
     <LandingLayout showTopBar={true} onLanguageChange={handleLanguageChange}>
+      {/* SEO: PageSEO with brand logo */}
+      <PageSEO
+        title={`${decodedMake} Chiptuning | Stage 1 & Stage 2 ECU Tuning | HP Chiptuningfiles`}
+        description={`Professional ${decodedMake} chiptuning files. Stage 1 & Stage 2 ECU remapping for ${totalModels} models. Fast delivery, expert support, 30-day guarantee.`}
+        currentPath={`/${CHIPTUNING_PATH_TRANSLATIONS[language]}/${selectedMake?.urlname || decodedMake.toLowerCase()}`}
+        currentLang={language}
+        ogImage={brandLogoUrl}
+        ogType="product"
+      />
       {/* SEO: Hreflang and Canonical tags */}
       <SEOHead 
         currentPath={`/${CHIPTUNING_PATH_TRANSLATIONS[language]}/${selectedMake?.urlname || decodedMake.toLowerCase()}`}

@@ -14,7 +14,7 @@ import { getCarLogoUrl } from "@/lib/car-logos";
 import { CHIPTUNING_PATH_TRANSLATIONS } from "@/lib/url-helpers";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
-import { SEOHead, BreadcrumbSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
+import { PageSEO, SEOHead, BreadcrumbSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
 
 interface DynoMake {
   id: number;
@@ -172,8 +172,19 @@ export default function TuningSpecsModel() {
     { name: modelName, url: `${BASE_URL}${langPrefix}/${pathSegment}/${makeUrl}/${modelUrl}` },
   ];
 
+  const brandLogoUrl = selectedMake?.logo?.big || selectedMake?.logo?.preview || "/og-image.png";
+  
   return (
     <LandingLayout showTopBar={true} onLanguageChange={handleLanguageChange}>
+      {/* SEO: PageSEO with brand logo */}
+      <PageSEO
+        title={`${makeName} ${modelName} Chiptuning | Stage 1 & Stage 2 ECU Tuning | HP Chiptuningfiles`}
+        description={`Professional ${makeName} ${modelName} chiptuning files. Stage 1 & Stage 2 ECU remapping for ${generations.length} generations. Fast delivery, expert support.`}
+        currentPath={`/${CHIPTUNING_PATH_TRANSLATIONS[language]}/${makeUrl}/${modelUrl}`}
+        currentLang={language}
+        ogImage={brandLogoUrl}
+        ogType="product"
+      />
       {/* SEO: Hreflang and Canonical tags */}
       <SEOHead 
         currentPath={`/${CHIPTUNING_PATH_TRANSLATIONS[language]}/${makeUrl}/${modelUrl}`}
