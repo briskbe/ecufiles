@@ -786,7 +786,7 @@ export default function PricingPage() {
                         className={cn(
                           "flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded text-sm font-bold transition-all",
                           isCompleted && "bg-green-500 text-white",
-                          isActive && "bg-gradient-to-r from-orange-500 to-amber-500 text-black",
+                          isActive && "bg-yellow-500 text-black",
                           !isCompleted && !isActive && "bg-transparent text-white/40"
                         )}
                       >
