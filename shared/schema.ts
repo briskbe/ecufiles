@@ -776,3 +776,64 @@ export const insertSubscriptionInvoiceSchema = createInsertSchema(subscriptionIn
 
 export type InsertSubscriptionInvoice = z.infer<typeof insertSubscriptionInvoiceSchema>;
 export type SubscriptionInvoice = typeof subscriptionInvoices.$inferSelect;
+
+export const newsCategories = pgTable("news_categories", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  slug: text("slug").notNull().unique(),
+  description: text("description"),
+  color: text("color").default("#f97316"),
+  isActive: boolean("is_active").default(true).notNull(),
+  sortOrder: integer("sort_order").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertNewsCategorySchema = createInsertSchema(newsCategories).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertNewsCategory = z.infer<typeof insertNewsCategorySchema>;
+export type NewsCategory = typeof newsCategories.$inferSelect;
+
+export const newsArticles = pgTable("news_articles", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  slug: text("slug").notNull().unique(),
+  excerpt: text("excerpt").notNull(),
+  content: text("content").notNull(),
+  categoryId: integer("category_id").references(() => newsCategories.id),
+  imageUrl: text("image_url"),
+  author: text("author").default("HP Chiptuningfiles"),
+  authorRole: text("author_role").default("Team"),
+  readTime: text("read_time"),
+  isFeatured: boolean("is_featured").default(false).notNull(),
+  isPublished: boolean("is_published").default(false).notNull(),
+  publishedAt: timestamp("published_at"),
+  metaTitle: text("meta_title"),
+  metaDescription: text("meta_description"),
+  relatedArticleIds: jsonb("related_article_ids").$type<number[]>().default([]),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const newsArticlesRelations = relations(newsArticles, ({ one }) => ({
+  category: one(newsCategories, {
+    fields: [newsArticles.categoryId],
+    references: [newsCategories.id],
+  }),
+}));
+
+export const newsCategoriesRelations = relations(newsCategories, ({ many }) => ({
+  articles: many(newsArticles),
+}));
+
+export const insertNewsArticleSchema = createInsertSchema(newsArticles).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertNewsArticle = z.infer<typeof insertNewsArticleSchema>;
+export type NewsArticle = typeof newsArticles.$inferSelect;
+export type NewsArticleWithCategory = NewsArticle & { category: NewsCategory | null };
