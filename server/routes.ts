@@ -6621,6 +6621,73 @@ Guidelines:
     }
   });
 
+  app.post("/api/public/contact", async (req, res) => {
+    try {
+      const { name, email, company, phone, subject, message, honeypot } = req.body;
+      
+      if (honeypot) {
+        return res.status(400).json({ message: "Invalid submission" });
+      }
+      
+      if (!name || !email || !subject || !message) {
+        return res.status(400).json({ message: "Required fields missing" });
+      }
+      
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailRegex.test(email)) {
+        return res.status(400).json({ message: "Invalid email address" });
+      }
+      
+      const htmlContent = `
+        <h2 style="color: #f59e0b; margin-bottom: 20px;">New Contact Form Submission</h2>
+        <table style="width: 100%; border-collapse: collapse;">
+          <tr>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #999; width: 120px;">Name:</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;">${name}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #999;">Email:</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;"><a href="mailto:${email}" style="color: #f59e0b;">${email}</a></td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #999;">Company:</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;">${company || 'Not provided'}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #999;">Phone:</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;">${phone || 'Not provided'}</td>
+          </tr>
+          <tr>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #999;">Subject:</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff; font-weight: bold;">${subject}</td>
+          </tr>
+        </table>
+        <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+          <p style="color: #999; margin-bottom: 10px;">Message:</p>
+          <p style="color: #fff; white-space: pre-wrap;">${message.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+        </div>
+      `;
+      
+      const { sendEmail, wrapEmailContent } = await import("./gmail");
+      const wrappedContent = wrapEmailContent(htmlContent, "Reply to Customer", `mailto:${email}`);
+      
+      const result = await sendEmail({
+        to: "info@hp-chiptuningfiles.com",
+        subject: `[Contact Form] ${subject}`,
+        htmlContent: wrappedContent,
+      });
+      
+      if (!result.success) {
+        throw new Error(result.error || "Failed to send email");
+      }
+      
+      res.json({ success: true, message: "Message sent successfully" });
+    } catch (error: any) {
+      console.error("Error processing contact form:", error);
+      res.status(500).json({ message: "Failed to send message. Please try again later." });
+    }
+  });
+
   app.get("/api/subscription-packages", isAuthenticated, async (req, res) => {
     try {
       const packages = await storage.getAllSubscriptionPackages();

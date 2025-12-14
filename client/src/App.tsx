@@ -59,6 +59,7 @@ import TuningSpecsModel from "@/pages/tuning-specs-model";
 import TuningSpecsGeneration from "@/pages/tuning-specs-generation";
 import AdminAccounts from "@/pages/admin-accounts";
 import PricingPage from "@/pages/pricing";
+import ContactPage from "@/pages/contact";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -169,6 +170,7 @@ function Router() {
       <Route path="/pricing" component={PricingPage} />
       
       <Route path="/subscriptions" component={SubscriptionsLanding} />
+      <Route path="/contact" component={ContactPage} />
       
       <Route path="/dashboard/subscriptions">
         <RequireAuth>
