@@ -1044,13 +1044,6 @@ export default function PricingPage() {
                     >
                       <span>{t("continueButton")}</span>
                       <ChevronRight className="w-5 h-5" />
-                      {canProceedStep1 && (
-                        <motion.div 
-                          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-md"
-                          animate={{ x: ["-100%", "200%"] }}
-                          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                        />
-                      )}
                     </Button>
                   </motion.div>
                 </motion.div>
@@ -1353,13 +1346,6 @@ export default function PricingPage() {
                     >
                       <span>{t("continueButton")}</span>
                       <ChevronRight className="w-5 h-5" />
-                      {canProceedStep2 && (
-                        <motion.div 
-                          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-md"
-                          animate={{ x: ["-100%", "200%"] }}
-                          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                        />
-                      )}
                     </Button>
                   </motion.div>
                 </motion.div>
@@ -2067,13 +2053,6 @@ export default function PricingPage() {
                           {t("completePayment")}
                         </>
                       )}
-                      {canProceedStep3 && !isProcessing && (
-                        <motion.div 
-                          className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent rounded-md"
-                          animate={{ x: ["-100%", "200%"] }}
-                          transition={{ duration: 2, repeat: Infinity, ease: "linear" }}
-                        />
-                      )}
                     </Button>
                   </motion.div>
                 </motion.div>
@@ -2277,13 +2256,8 @@ export default function PricingPage() {
                           disabled={currentStep === 2 && !canProceedStep2}
                           data-testid="button-continue-sidebar"
                         >
-                          <span className="relative z-10">{currentStep === 1 ? t("continueToOptions") : t("continueToCheckout")}</span>
-                          <ChevronRight className="w-4 h-4 relative z-10" />
-                          <motion.div 
-                            className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-                            animate={{ x: ["-100%", "200%"] }}
-                            transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
-                          />
+                          <span>{currentStep === 1 ? t("continueToOptions") : t("continueToCheckout")}</span>
+                          <ChevronRight className="w-4 h-4" />
                         </motion.button>
                       </motion.div>
                     )}
