@@ -682,13 +682,14 @@ export default function AboutPage() {
 
       {/* Timeline Section */}
       <section className="py-24 bg-black relative overflow-hidden">
-        <div className="absolute inset-0">
+        {/* Center line - hidden on mobile */}
+        <div className="absolute inset-0 hidden md:block">
           <div className="absolute left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-primary/50 to-transparent" />
         </div>
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           <motion.div 
-            className="text-center mb-20"
+            className="text-center mb-12 md:mb-20"
             initial="initial"
             whileInView="animate"
             viewport={{ once: true }}
@@ -704,7 +705,43 @@ export default function AboutPage() {
             </p>
           </motion.div>
 
-          <div className="space-y-12">
+          {/* Mobile Timeline - vertical stack with left line */}
+          <div className="md:hidden relative pl-8">
+            {/* Left vertical line for mobile */}
+            <div className="absolute left-3 top-0 bottom-0 w-px bg-gradient-to-b from-transparent via-primary/50 to-transparent" />
+            
+            <div className="space-y-8">
+              {timeline.map((item, index) => (
+                <motion.div
+                  key={index}
+                  className="relative"
+                  initial={{ opacity: 0, x: -30 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                >
+                  {/* Dot on the left line */}
+                  <motion.div 
+                    className="absolute -left-5 top-6 w-4 h-4 rounded-full bg-primary border-2 border-black"
+                    whileInView={{ scale: [0, 1.2, 1] }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                  />
+                  
+                  <div className="p-5 bg-white/5 rounded-2xl border border-white/10 hover:border-primary/50 transition-all duration-300">
+                    <span className="text-2xl font-bold bg-gradient-to-r from-primary to-amber-400 bg-clip-text text-transparent">
+                      {item.year}
+                    </span>
+                    <h3 className="text-lg font-semibold text-white mt-2 mb-2">{item.title}</h3>
+                    <p className="text-gray-400 text-sm">{item.description}</p>
+                  </div>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+
+          {/* Desktop Timeline - alternating left/right */}
+          <div className="hidden md:block space-y-12">
             {timeline.map((item, index) => (
               <motion.div
                 key={index}
@@ -733,7 +770,7 @@ export default function AboutPage() {
                   />
                 </div>
 
-                <div className="flex-1 hidden md:block" />
+                <div className="flex-1" />
               </motion.div>
             ))}
           </div>
