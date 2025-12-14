@@ -166,15 +166,6 @@ export default function ResellerPage() {
                   <ChevronRight className="ml-2 h-5 w-5" />
                 </LandingButton>
               </Link>
-              <Link href="/pricing" asChild>
-                <LandingButton 
-                  variant="secondary"
-                  size="lg"
-                  data-testid="button-view-pricing-reseller"
-                >
-                  {t("viewPricing") || "View Pricing"}
-                </LandingButton>
-              </Link>
             </motion.div>
           </motion.div>
         </div>
