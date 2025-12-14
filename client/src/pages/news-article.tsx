@@ -2,6 +2,7 @@ import { useRoute, Link } from "wouter";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { Calendar, Clock, ArrowLeft, Tag, Share2, Facebook, Twitter, Linkedin, ChevronRight } from "lucide-react";
 import { LandingButton } from "@/components/ui/landing-button";
+import authorAvatarUrl from "@assets/Frame_157_1765716993309.jpg";
 
 interface NewsArticle {
   id: string;
@@ -456,12 +457,14 @@ export default function NewsArticlePage() {
               
               <div className="flex flex-wrap items-center gap-4 text-sm text-gray-300">
                 <div className="flex items-center gap-2">
-                  <div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary/30 to-amber-500/20 flex items-center justify-center border border-primary/30">
-                    <span className="text-primary font-bold">{article.author.charAt(0)}</span>
-                  </div>
+                  <img 
+                    src={authorAvatarUrl} 
+                    alt="HP Chiptuningfiles" 
+                    className="w-10 h-10 rounded-full object-cover border border-primary/30"
+                  />
                   <div>
-                    <div className="font-medium text-white">{article.author}</div>
-                    <div className="text-xs text-gray-400">{article.authorRole}</div>
+                    <div className="font-medium text-white">HP Chiptuningfiles</div>
+                    <div className="text-xs text-gray-400">Engineering Team</div>
                   </div>
                 </div>
                 <span className="w-1 h-1 rounded-full bg-gray-600" />
