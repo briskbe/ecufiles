@@ -800,10 +800,10 @@ export default function PricingPage() {
                       {/* Step Label */}
                       <span 
                         className={cn(
-                          "text-sm sm:text-base font-medium whitespace-nowrap transition-colors",
-                          isCompleted && "text-white/80",
+                          "text-sm font-medium whitespace-nowrap transition-colors",
+                          isCompleted && "text-gray-300",
                           isActive && "text-white",
-                          !isCompleted && !isActive && "text-white/40"
+                          !isCompleted && !isActive && "text-gray-300"
                         )}
                       >
                         {step.name}
