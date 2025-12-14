@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter }
 import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
-import { Package, Check, Star } from "lucide-react";
+import { Package, Check, Star, Clock, TrendingUp, Zap, FileText, Award, Sparkles, ArrowRight, Shield, RefreshCw } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import type { SubscriptionPackage } from "@shared/schema";
@@ -64,18 +64,164 @@ export default function SubscriptionsLanding() {
 
   return (
     <LandingLayout>
-      <section className="py-20 bg-gradient-to-b from-black via-gray-900 to-black">
+      {/* Hero Section with FOMO */}
+      <section className="py-16 md:py-24 bg-gradient-to-b from-black via-gray-900 to-black relative overflow-hidden">
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent opacity-50"></div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div className="text-center mb-8">
+            <Badge variant="outline" className="mb-4 border-green-500/50 text-green-400 bg-green-500/10 animate-pulse">
+              <Sparkles className="h-3 w-3 mr-1" />
+              {t("subscriptionExclusive") || "Exclusive Offer - Limited Availability"}
+            </Badge>
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-white via-primary to-white bg-clip-text text-transparent leading-tight" data-testid="page-title">
+              {t("subscriptionsHeroTitle") || "Stop Overpaying for Credits"}
+            </h1>
+            <p className="text-xl md:text-2xl text-gray-300 max-w-3xl mx-auto mb-6">
+              {t("subscriptionsHeroSubtitle") || "Join the smartest tuning professionals who save up to 40% with our subscription plans"}
+            </p>
+            <p className="text-lg text-primary font-semibold">
+              {t("subscriptionsPioneer") || "We are one of the first file service companies in Europe offering subscriptions - be among the early adopters!"}
+            </p>
+          </div>
+
+          {/* FOMO Stats */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto mb-12">
+            <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+              <p className="text-3xl font-bold text-primary">500+</p>
+              <p className="text-sm text-gray-400">{t("subscriptionsActiveUsers") || "Active Subscribers"}</p>
+            </div>
+            <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+              <p className="text-3xl font-bold text-green-400">40%</p>
+              <p className="text-sm text-gray-400">{t("subscriptionsSavingsAvg") || "Average Savings"}</p>
+            </div>
+            <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+              <p className="text-3xl font-bold text-yellow-400">25+</p>
+              <p className="text-sm text-gray-400">{t("subscriptionsYearsExp") || "Years Experience"}</p>
+            </div>
+            <div className="text-center p-4 bg-white/5 rounded-xl border border-white/10">
+              <p className="text-3xl font-bold text-blue-400">24/7</p>
+              <p className="text-sm text-gray-400">{t("subscriptionsSupport") || "Priority Support"}</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Why Subscribe Section - Before Pricing */}
+      <section className="py-16 bg-gradient-to-b from-gray-900 to-black">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-12">
+            <Badge variant="outline" className="mb-4 border-primary/50 text-primary bg-primary/10">
+              <TrendingUp className="h-3 w-3 mr-1" />
+              {t("subscriptionsBenefits") || "Why Subscriptions?"}
+            </Badge>
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
+              {t("subscriptionsWhyTitle") || "Why Smart Tuners Choose Subscriptions"}
+            </h2>
+            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
+              {t("subscriptionsWhyDesc") || "Calculate it yourself: individual credits cost more. With a subscription, you get guaranteed monthly savings and peace of mind."}
+            </p>
+          </div>
+
+          {/* Benefits Grid */}
+          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            <div className="p-6 bg-gradient-to-br from-white/5 to-white/0 rounded-2xl border border-white/10 hover:border-primary/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-primary/20 to-amber-500/20 flex items-center justify-center mb-4 border border-primary/30">
+                <RefreshCw className="h-6 w-6 text-primary" />
+              </div>
+              <h3 className="font-semibold mb-2 text-white text-lg">{t("subscriptionBenefitRefill") || "Monthly Credit Refill"}</h3>
+              <p className="text-sm text-gray-400">{t("subscriptionBenefitRefillDesc") || "Your credits are automatically topped up every month. No manual purchases, no interruptions to your workflow."}</p>
+            </div>
+
+            <div className="p-6 bg-gradient-to-br from-white/5 to-white/0 rounded-2xl border border-white/10 hover:border-green-500/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-green-500/20 to-emerald-500/20 flex items-center justify-center mb-4 border border-green-500/30">
+                <TrendingUp className="h-6 w-6 text-green-500" />
+              </div>
+              <h3 className="font-semibold mb-2 text-white text-lg">{t("subscriptionBenefitSavings") || "Significant Savings"}</h3>
+              <p className="text-sm text-gray-400">{t("subscriptionBenefitSavingsDesc") || "Save up to 40% compared to buying individual credits. The more you tune, the more you save."}</p>
+            </div>
+
+            <div className="p-6 bg-gradient-to-br from-white/5 to-white/0 rounded-2xl border border-white/10 hover:border-blue-500/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500/20 to-cyan-500/20 flex items-center justify-center mb-4 border border-blue-500/30">
+                <Shield className="h-6 w-6 text-blue-500" />
+              </div>
+              <h3 className="font-semibold mb-2 text-white text-lg">{t("subscriptionBenefitNoWorry") || "Never Run Out"}</h3>
+              <p className="text-sm text-gray-400">{t("subscriptionBenefitNoWorryDesc") || "No more worrying about credit balance. Focus on your work knowing credits are always available."}</p>
+            </div>
+
+            <div className="p-6 bg-gradient-to-br from-white/5 to-white/0 rounded-2xl border border-white/10 hover:border-yellow-500/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-yellow-500/20 to-orange-500/20 flex items-center justify-center mb-4 border border-yellow-500/30">
+                <FileText className="h-6 w-6 text-yellow-500" />
+              </div>
+              <h3 className="font-semibold mb-2 text-white text-lg">{t("subscriptionBenefitInvoice") || "Automatic Invoicing"}</h3>
+              <p className="text-sm text-gray-400">{t("subscriptionBenefitInvoiceDesc") || "Receive professional invoices automatically every month. Simplify your bookkeeping and tax administration."}</p>
+            </div>
+
+            <div className="p-6 bg-gradient-to-br from-white/5 to-white/0 rounded-2xl border border-white/10 hover:border-purple-500/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple-500/20 to-pink-500/20 flex items-center justify-center mb-4 border border-purple-500/30">
+                <Award className="h-6 w-6 text-purple-500" />
+              </div>
+              <h3 className="font-semibold mb-2 text-white text-lg">{t("subscriptionBenefitPortal") || "Premium Portal Access"}</h3>
+              <p className="text-sm text-gray-400">{t("subscriptionBenefitPortalDesc") || "Access one of the best tuning file portals on the market with 25+ years of experience and 25,000+ satisfied customers."}</p>
+            </div>
+
+            <div className="p-6 bg-gradient-to-br from-white/5 to-white/0 rounded-2xl border border-white/10 hover:border-red-500/50 transition-all">
+              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-red-500/20 to-rose-500/20 flex items-center justify-center mb-4 border border-red-500/30">
+                <Clock className="h-6 w-6 text-red-500" />
+              </div>
+              <h3 className="font-semibold mb-2 text-white text-lg">{t("subscriptionBenefitPriority") || "Priority Processing"}</h3>
+              <p className="text-sm text-gray-400">{t("subscriptionBenefitPriorityDesc") || "Subscribers get priority file processing and VIP support. Your files are handled first."}</p>
+            </div>
+          </div>
+
+          {/* Comparison Box */}
+          <div className="max-w-4xl mx-auto bg-gradient-to-r from-primary/10 via-primary/5 to-primary/10 rounded-2xl border border-primary/30 p-8">
+            <div className="text-center mb-6">
+              <h3 className="text-2xl font-bold text-white mb-2">{t("subscriptionCompareTitle") || "Individual Credits vs. Subscription"}</h3>
+              <p className="text-gray-400">{t("subscriptionCompareDesc") || "See why subscriptions are the smarter choice"}</p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="p-6 bg-white/5 rounded-xl border border-white/10">
+                <h4 className="font-semibold text-gray-400 mb-4 flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-gray-500/20 flex items-center justify-center text-xs">1</span>
+                  {t("subscriptionCompareIndividual") || "Individual Credits"}
+                </h4>
+                <ul className="space-y-2 text-sm text-gray-400">
+                  <li className="flex items-center gap-2"><span className="text-red-400">✗</span> {t("comparePayMore") || "Pay full price every time"}</li>
+                  <li className="flex items-center gap-2"><span className="text-red-400">✗</span> {t("compareManualPurchase") || "Manual purchase process"}</li>
+                  <li className="flex items-center gap-2"><span className="text-red-400">✗</span> {t("compareNoGuarantee") || "No guaranteed availability"}</li>
+                  <li className="flex items-center gap-2"><span className="text-red-400">✗</span> {t("compareMultipleInvoices") || "Multiple invoices to manage"}</li>
+                </ul>
+              </div>
+              <div className="p-6 bg-primary/10 rounded-xl border border-primary/30">
+                <h4 className="font-semibold text-primary mb-4 flex items-center gap-2">
+                  <span className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center text-xs text-white">★</span>
+                  {t("subscriptionCompareSubscription") || "Subscription Plan"}
+                </h4>
+                <ul className="space-y-2 text-sm text-gray-300">
+                  <li className="flex items-center gap-2"><Check className="h-4 w-4 text-green-400" /> {t("compareSaveUp") || "Save up to 40% on every file"}</li>
+                  <li className="flex items-center gap-2"><Check className="h-4 w-4 text-green-400" /> {t("compareAutoRefill") || "Automatic monthly credit refill"}</li>
+                  <li className="flex items-center gap-2"><Check className="h-4 w-4 text-green-400" /> {t("comparePriorityAccess") || "Priority support & processing"}</li>
+                  <li className="flex items-center gap-2"><Check className="h-4 w-4 text-green-400" /> {t("compareOneInvoice") || "One clean monthly invoice"}</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Pricing Section */}
+      <section className="py-16 bg-gradient-to-b from-black via-gray-900 to-black">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-12">
             <Badge variant="outline" className="mb-4 border-primary/50 text-primary bg-primary/10">
               <Package className="h-3 w-3 mr-1" />
               {t("subscriptionPlans") || "Subscription Plans"}
             </Badge>
-            <h1 className="text-4xl md:text-5xl font-bold mb-4 bg-gradient-to-r from-white via-primary to-white bg-clip-text text-transparent" data-testid="page-title">
-              {t("subscriptionsPageTitle") || "Monthly Credit Subscriptions"}
-            </h1>
-            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-              {t("subscriptionsPageSubtitle") || "Save money with our monthly subscription plans. Get fresh credits every month at discounted rates."}
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">
+              {t("subscriptionsChoosePlan") || "Choose Your Plan"}
+            </h2>
+            <p className="text-lg text-gray-400 max-w-2xl mx-auto">
+              {t("subscriptionsChooseDesc") || "Select the plan that fits your business. All plans include priority support and automatic monthly credits."}
             </p>
           </div>
 
