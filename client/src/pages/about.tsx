@@ -13,7 +13,7 @@ import {
   Wrench,
   Heart
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { LandingButton } from "@/components/ui/landing-button";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -192,25 +192,25 @@ export default function AboutPage() {
               variants={fadeInUp}
               className="flex flex-wrap justify-center gap-4"
             >
-              <Link href="/auth?register=true">
-                <Button 
-                  size="lg" 
-                  className="bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold px-8 py-6 text-lg"
+              <Link href="/auth?register=true" asChild>
+                <LandingButton 
+                  variant="primary"
+                  size="lg"
+                  glow
                   data-testid="button-get-started"
                 >
                   {t("getStarted") || "Get Started"}
                   <ChevronRight className="ml-2 h-5 w-5" />
-                </Button>
+                </LandingButton>
               </Link>
-              <Link href="/contact">
-                <Button 
-                  size="lg" 
-                  variant="outline"
-                  className="border-white/20 text-white hover:bg-white/10 px-8 py-6 text-lg"
+              <Link href="/contact" asChild>
+                <LandingButton 
+                  variant="secondary"
+                  size="lg"
                   data-testid="button-contact-us"
                 >
                   {t("contactUs") || "Contact Us"}
-                </Button>
+                </LandingButton>
               </Link>
             </motion.div>
           </motion.div>
@@ -477,25 +477,25 @@ export default function AboutPage() {
               variants={fadeInUp}
               className="flex flex-wrap justify-center gap-4"
             >
-              <Link href="/auth?register=true">
-                <Button 
-                  size="lg" 
-                  className="bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold px-10 py-6 text-lg shadow-lg shadow-primary/30"
+              <Link href="/auth?register=true" asChild>
+                <LandingButton 
+                  variant="primary"
+                  size="lg"
+                  glow
                   data-testid="button-register-cta"
                 >
                   {t("createAccount") || "Create Free Account"}
                   <ChevronRight className="ml-2 h-5 w-5" />
-                </Button>
+                </LandingButton>
               </Link>
-              <Link href="/pricing">
-                <Button 
-                  size="lg" 
-                  variant="outline"
-                  className="border-white/20 text-white hover:bg-white/10 px-10 py-6 text-lg"
+              <Link href="/pricing" asChild>
+                <LandingButton 
+                  variant="secondary"
+                  size="lg"
                   data-testid="button-view-pricing"
                 >
                   {t("viewPricing") || "View Pricing"}
-                </Button>
+                </LandingButton>
               </Link>
             </motion.div>
           </motion.div>
