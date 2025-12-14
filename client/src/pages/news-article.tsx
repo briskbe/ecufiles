@@ -749,7 +749,7 @@ export default function NewsArticlePage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/auth?register=true" asChild>
                 <LandingButton variant="primary" glow data-testid="button-signup-article">
-                  Create Free Account
+                  Buy tuning files
                 </LandingButton>
               </Link>
               <Link href="/news" asChild>
