@@ -41,7 +41,7 @@ waitForPort = 5000
 
 [agent]
 mockupState = "FULLSTACK"
-integrations = ["javascript_database:1.0.0", "google-mail:1.0.0", "javascript_openai_ai_integrations:1.0.0", "javascript_gemini_ai_integrations:1.0.0"]
+integrations = ["javascript_database:1.0.0", "google-mail:1.0.0", "javascript_openai_ai_integrations:1.0.0", "javascript_gemini_ai_integrations:1.0.0", "javascript_object_storage:1.0.0"]
 
 [objectStorage]
 defaultBucketID = "replit-objstore-97062cbd-e4d7-4c4c-b2be-5944d9ddd4a3"
@@ -49,4 +49,4 @@ defaultBucketID = "replit-objstore-97062cbd-e4d7-4c4c-b2be-5944d9ddd4a3"
 [userenv]
 
 [userenv.shared]
-PRIVATE_OBJECT_DIR = "/hptuning-files"
+PRIVATE_OBJECT_DIR = "/replit-objstore-97062cbd-e4d7-4c4c-b2be-5944d9ddd4a3/.private"
