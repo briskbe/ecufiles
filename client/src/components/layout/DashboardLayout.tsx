@@ -46,7 +46,8 @@ import {
   Zap,
   Sparkles,
   FileCheck,
-  BellRing
+  BellRing,
+  Newspaper
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -584,6 +585,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavItem href="/admin/iframes" icon={<Code2 />} label={t("navIframes")} active={location === "/admin/iframes"} testId="nav-admin-iframes" onNavigate={closeSidebar} />
                   <NavItem href="/admin/email-templates" icon={<Mail />} label={t("emailTemplates")} active={location === "/admin/email-templates"} testId="nav-admin-email-templates" onNavigate={closeSidebar} />
                   <NavItem href="/admin/sent-mails" icon={<Send />} label={t("sentMails")} active={location === "/admin/sent-mails"} testId="nav-admin-sent-mails" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/news-articles" icon={<Newspaper />} label={t("newsArticles")} active={location === "/admin/news-articles"} testId="nav-admin-news-articles" onNavigate={closeSidebar} />
                   <NavItem href="/admin/dtc-database" icon={<AlertTriangle />} label={t("dtcDatabase")} active={location === "/admin/dtc-database"} testId="nav-admin-dtc-database" onNavigate={closeSidebar} />
                   <NavItem href="/admin/admin-accounts" icon={<Users />} label={t("adminAccounts")} active={location === "/admin/admin-accounts"} testId="nav-admin-accounts" onNavigate={closeSidebar} />
                 </>
