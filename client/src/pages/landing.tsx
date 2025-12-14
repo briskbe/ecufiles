@@ -890,7 +890,7 @@ export default function LandingPage() {
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-3 pt-6">
-                <Link href="/credits" asChild>
+                <Link href="/pricing" asChild>
                   <LandingButton 
                     variant="primary"
                     glow
@@ -961,7 +961,7 @@ export default function LandingPage() {
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-3 pt-6">
-                <Link href="/credits" asChild>
+                <Link href="/pricing" asChild>
                   <LandingButton 
                     variant="primary"
                     glow
@@ -1709,7 +1709,7 @@ export default function LandingPage() {
           {/* CTA Buttons */}
           <div className="mt-16 flex flex-col sm:flex-row items-center justify-center gap-3 w-full sm:w-auto px-4 sm:px-0">
             <a
-              href="/credits"
+              href="/pricing"
               className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-yellow-500 text-black font-semibold text-base overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-orange-500/40 w-full sm:w-auto"
             >
               <span className="relative z-10">Buy Tuning Credits</span>
