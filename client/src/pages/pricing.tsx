@@ -33,6 +33,7 @@ import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import LandingLayout from "@/components/layout/LandingLayout";
+import { PageSEO, SEOHead, ProductSchema } from "@/components/SEOHead";
 import { useAuth } from "@/lib/auth";
 import type { TuningGroup, TuningOption, CreditPackage } from "@shared/schema";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -390,7 +391,7 @@ const STEP_CONFIG = [
 ] as const;
 
 export default function PricingPage() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const { user, login } = useAuth();
   const [location, setLocation] = useLocation();
   
@@ -767,8 +768,31 @@ export default function PricingPage() {
     );
   }
 
+  const currentPath = "/pricing";
+  
   return (
     <LandingLayout>
+      <PageSEO
+        title="Chiptuning Pricing & Credits | Stage 1 & Stage 2 Tuning | HP Chiptuningfiles"
+        description="Professional ECU chiptuning file service pricing. Buy tuning credits for Stage 1, Stage 2, DPF/EGR solutions. Starting from €40. Fast delivery, 30-day guarantee."
+        currentPath={currentPath}
+        currentLang={language}
+        ogType="product"
+      />
+      <SEOHead currentPath={currentPath} currentLang={language} />
+      <ProductSchema
+        name="Chiptuning Credits"
+        description="Professional ECU tuning credits for automotive professionals. Use credits to purchase Stage 1, Stage 2, or standalone tuning options including DPF, EGR, AdBlue solutions."
+        offers={{
+          price: 40,
+          priceCurrency: "EUR",
+          availability: "https://schema.org/InStock"
+        }}
+        aggregateRating={{
+          ratingValue: 4.9,
+          reviewCount: 2847
+        }}
+      />
       <div className="min-h-screen bg-zinc-900">
         {/* Compact Full-Width Stepper - Touching Header */}
         <div className="w-full bg-white/5 backdrop-blur-sm border-b border-white/10 py-3">

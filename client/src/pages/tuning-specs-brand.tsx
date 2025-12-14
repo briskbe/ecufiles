@@ -38,7 +38,7 @@ import { cn } from "@/lib/utils";
 import { CHIPTUNING_PATH_TRANSLATIONS } from "@/lib/url-helpers";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
-import { SEOHead, BreadcrumbSchema } from "@/components/SEOHead";
+import { SEOHead, BreadcrumbSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
 
 // ModelCard component that fetches generations count for each model
 function ModelCard({ model, makeUrlname, language }: { model: DynoModel; makeUrlname: string; language: string }) {
@@ -331,6 +331,12 @@ export default function TuningSpecsBrand() {
           }
         })
       }} />
+      
+      {/* SEO: Review Schema */}
+      <ReviewSchema 
+        reviews={DEFAULT_REVIEWS} 
+        itemReviewed={{ type: "Product", name: `${decodedMake} Chiptuning Services` }} 
+      />
 
       {/* Hero Section */}
       <section className="relative pt-8 pb-16 overflow-hidden">

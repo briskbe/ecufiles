@@ -14,7 +14,7 @@ import { getCarLogoUrl } from "@/lib/car-logos";
 import { CHIPTUNING_PATH_TRANSLATIONS } from "@/lib/url-helpers";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
-import { SEOHead, BreadcrumbSchema } from "@/components/SEOHead";
+import { SEOHead, BreadcrumbSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
 
 interface DynoMake {
   id: number;
@@ -199,6 +199,12 @@ export default function TuningSpecsModel() {
           "category": "Automotive Tuning Services"
         })
       }} />
+      
+      {/* SEO: Review Schema */}
+      <ReviewSchema 
+        reviews={DEFAULT_REVIEWS} 
+        itemReviewed={{ type: "Product", name: `${makeName} ${modelName} Chiptuning` }} 
+      />
 
       {/* Main Content */}
       <section className="relative pt-8 pb-16">

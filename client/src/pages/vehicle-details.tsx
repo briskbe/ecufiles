@@ -34,7 +34,7 @@ import {
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
-import { SEOHead, BreadcrumbSchema } from "@/components/SEOHead";
+import { SEOHead, BreadcrumbSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
 
 interface DynoMake {
   id: number;
@@ -470,6 +470,12 @@ export default function VehicleDetailsPage() {
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
         />
       )}
+      
+      {/* SEO: Review Schema */}
+      <ReviewSchema 
+        reviews={DEFAULT_REVIEWS} 
+        itemReviewed={{ type: "Product", name: `${make} ${model} ${generation} ${engineName} Chiptuning` }} 
+      />
 
       <main className="relative z-10">
         {/* Compact Branded Hero with Dynamic Car Background */}
