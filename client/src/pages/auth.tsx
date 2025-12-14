@@ -12,6 +12,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { cn } from "@/lib/utils";
 import generatedImage from "@assets/dd_1765380850718.jpg";
 import logoUrl from '@assets/logoo_1765022925784.png';
+import tuningLogo from '@assets/generated_images/tuning_company_circular_logo.png';
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -957,7 +958,7 @@ export default function AuthPage() {
             "{t("testimonialQuote")}"
           </blockquote>
           <div className="flex items-center gap-4">
-            <div className="h-10 w-10 rounded-full bg-white/10 backdrop-blur" />
+            <img src={tuningLogo} alt="Performance Tuning UK" className="h-10 w-10 rounded-full object-cover" />
             <div>
               <p className="font-medium text-white">Alex M.</p>
               <p className="text-sm text-white/60">Performance Tuning UK</p>
