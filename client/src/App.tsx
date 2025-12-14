@@ -64,6 +64,7 @@ import PricingPage from "@/pages/pricing";
 import ContactPage from "@/pages/contact";
 import NewsPage from "@/pages/news";
 import NewsArticlePage from "@/pages/news-article";
+import AboutPage from "@/pages/about";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -177,6 +178,7 @@ function Router() {
       
       <Route path="/subscriptions" component={SubscriptionsLanding} />
       <Route path="/contact" component={ContactPage} />
+      <Route path="/about" component={AboutPage} />
       
       <Route path="/dashboard/subscriptions">
         <RequireAuth>
