@@ -60,6 +60,7 @@ import TuningSpecsGeneration from "@/pages/tuning-specs-generation";
 import AdminAccounts from "@/pages/admin-accounts";
 import PricingPage from "@/pages/pricing";
 import ContactPage from "@/pages/contact";
+import NewsPage from "@/pages/news";
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -168,6 +169,7 @@ function Router() {
       </Route>
       
       <Route path="/pricing" component={PricingPage} />
+      <Route path="/news" component={NewsPage} />
       
       <Route path="/subscriptions" component={SubscriptionsLanding} />
       <Route path="/contact" component={ContactPage} />
