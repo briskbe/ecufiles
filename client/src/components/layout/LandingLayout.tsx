@@ -290,17 +290,12 @@ export default function LandingLayout({ children, showTopBar = true, className =
               <h4 className="font-semibold text-white mb-5">{t("footerFollowUs") || "Follow us"}</h4>
               <ul className="space-y-3">
                 <li>
-                  <a href="https://facebook.com/hpchiptuningfiles" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-primary transition-colors text-sm">
-                    {t("followFacebook") || "Follow us on Facebook"}
-                  </a>
-                </li>
-                <li>
-                  <a href="https://instagram.com/hpchiptuningfiles" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-primary transition-colors text-sm">
+                  <a href="https://www.instagram.com/hp_chiptuningfiles/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-primary transition-colors text-sm">
                     {t("followInstagram") || "Follow us on Instagram"}
                   </a>
                 </li>
                 <li>
-                  <a href="https://tiktok.com/@hpchiptuningfiles" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-primary transition-colors text-sm">
+                  <a href="https://www.tiktok.com/@hpchiptuningfiles" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-primary transition-colors text-sm">
                     {t("followTikTok") || "Follow us on TikTok"}
                   </a>
                 </li>
