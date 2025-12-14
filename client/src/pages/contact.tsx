@@ -139,8 +139,8 @@ export default function ContactPage() {
                 <Phone className="h-6 w-6 text-green-500" />
               </div>
               <p className="font-semibold text-white mb-1">{t("contactWhatsApp") || "WhatsApp"}</p>
-              <a href="https://wa.me/31622112555" className="text-sm text-green-400 hover:underline" data-testid="link-contact-whatsapp">
-                +31 6 221 12 555
+              <a href="https://wa.me/32486699937" className="text-sm text-green-400 hover:underline" data-testid="link-contact-whatsapp">
+                +32 486 69 99 37
               </a>
             </div>
             <div className="text-center p-6 bg-white/5 rounded-2xl border border-white/10 hover:border-blue-500/50 transition-all">
@@ -392,10 +392,11 @@ export default function ContactPage() {
                     {t("contactLocation") || "Our Location"}
                   </h3>
                 </div>
-                <p className="text-gray-300">
+<p className="text-gray-300">
                   HP Chiptuningfiles<br />
-                  The Netherlands<br />
-                  Europe
+                  Jan Habexlaan 17/17<br />
+                  3600 Genk<br />
+                  Belgium
                 </p>
               </div>
             </div>
