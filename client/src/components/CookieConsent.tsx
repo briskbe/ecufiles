@@ -309,7 +309,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
         )}
       </AnimatePresence>
 
-      {hasConsent && !isVisible && (
+      {hasConsent && !isVisible && !isMobile && (
         <button
           onClick={openCookieSettings}
           className="fixed bottom-4 left-4 z-50 w-12 h-12 rounded-full bg-gradient-to-br from-[#1a1a1a] to-[#0d0d0d] border border-white/10 shadow-lg hover:shadow-xl hover:scale-110 transition-all duration-200 flex items-center justify-center group"
