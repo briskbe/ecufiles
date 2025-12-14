@@ -6621,40 +6621,24 @@ Guidelines:
     }
   });
 
-  app.get("/api/public/recaptcha-key", (req, res) => {
-    const siteKey = process.env.RECAPTCHA_SITE_KEY;
-    if (!siteKey) {
-      return res.status(500).json({ message: "reCAPTCHA not configured" });
-    }
-    res.json({ siteKey });
-  });
-
   app.post("/api/public/contact", async (req, res) => {
     try {
-      const { name, email, company, phone, subject, message, honeypot, recaptchaToken } = req.body;
+      const { name, email, company, phone, subject, message, honeypot, formTime } = req.body;
       
       if (honeypot) {
+        console.log("[CONTACT] Honeypot triggered - bot detected");
         return res.status(400).json({ message: "Invalid submission" });
       }
       
-      if (!recaptchaToken) {
-        return res.status(400).json({ message: "reCAPTCHA verification required" });
+      const minTimeMs = 3000;
+      const maxTimeMs = 30 * 60 * 1000;
+      if (!formTime || formTime < minTimeMs) {
+        console.log("[CONTACT] Form submitted too quickly:", formTime, "ms");
+        return res.status(400).json({ message: "Please take more time to fill out the form." });
       }
-      
-      const verifyParams = new URLSearchParams({
-        secret: process.env.RECAPTCHA_SECRET_KEY || "",
-        response: recaptchaToken,
-      });
-      const verifyResponse = await fetch('https://www.google.com/recaptcha/api/siteverify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: verifyParams.toString()
-      });
-      const verifyData = await verifyResponse.json();
-      
-      if (!verifyData.success || verifyData.score < 0.5) {
-        console.log("[CONTACT] reCAPTCHA verification failed:", verifyData);
-        return res.status(400).json({ message: "reCAPTCHA verification failed. Please try again." });
+      if (formTime > maxTimeMs) {
+        console.log("[CONTACT] Form submission expired:", formTime, "ms");
+        return res.status(400).json({ message: "Form session expired. Please refresh the page and try again." });
       }
       
       if (!name || !email || !subject || !message) {

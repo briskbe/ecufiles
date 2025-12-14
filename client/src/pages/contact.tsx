@@ -1,9 +1,8 @@
-import { useState, useMemo, useCallback } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useMutation } from "@tanstack/react-query";
-import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -40,7 +39,7 @@ export default function ContactPage() {
   const { t } = useI18n();
   const { toast } = useToast();
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const { executeRecaptcha } = useGoogleReCaptcha();
+  const formLoadTime = useRef(Date.now());
 
   usePageMeta({ titleKey: "pageTitleContact" });
 
@@ -68,16 +67,12 @@ export default function ContactPage() {
 
   const submitMutation = useMutation({
     mutationFn: async (data: ContactFormData) => {
-      if (!executeRecaptcha) {
-        throw new Error(t("contactRecaptchaNotReady") || "reCAPTCHA is loading. Please wait a moment and try again.");
-      }
-      
-      const recaptchaToken = await executeRecaptcha("contact_form");
+      const timeSpent = Date.now() - formLoadTime.current;
       
       const res = await fetch("/api/public/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...data, recaptchaToken }),
+        body: JSON.stringify({ ...data, formTime: timeSpent }),
       });
       if (!res.ok) {
         const error = await res.json();
@@ -329,17 +324,6 @@ export default function ContactPage() {
                         </>
                       )}
                     </Button>
-                    <p className="text-xs text-gray-500 text-center mt-3">
-                      {t("contactRecaptchaProtected") || "This site is protected by reCAPTCHA and the Google"}{" "}
-                      <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                        {t("contactPrivacyPolicy") || "Privacy Policy"}
-                      </a>{" "}
-                      {t("contactAnd") || "and"}{" "}
-                      <a href="https://policies.google.com/terms" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                        {t("contactTermsOfService") || "Terms of Service"}
-                      </a>{" "}
-                      {t("contactApply") || "apply."}
-                    </p>
                   </form>
                 )}
               </CardContent>
