@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { ChevronDown, ChevronRight, Menu, X, Phone, Mail } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import { useI18n, LANGUAGES } from "@/lib/i18n";
+import { useCookieConsent } from "@/components/CookieConsent";
 
 interface LandingLayoutProps {
   children: ReactNode;
@@ -14,6 +15,7 @@ interface LandingLayoutProps {
 
 export default function LandingLayout({ children, showTopBar = true, className = "", onLanguageChange }: LandingLayoutProps) {
   const { t, language, setLanguage } = useI18n();
+  const { openCookieSettings } = useCookieConsent();
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isFooterLangOpen, setIsFooterLangOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -315,6 +317,13 @@ export default function LandingLayout({ children, showTopBar = true, className =
                 <Link href="/payment-methods" className="hover:text-white transition-colors">{t("paymentMethods") || "Payment methods"}</Link>
                 <Link href="/terms" className="hover:text-white transition-colors">{t("termsAndConditions") || "Terms and conditions"}</Link>
                 <Link href="/privacy" className="hover:text-white transition-colors">{t("privacyPolicy") || "Privacy Policy"}</Link>
+                <button 
+                  onClick={openCookieSettings} 
+                  className="hover:text-white transition-colors"
+                  data-testid="button-cookie-settings-footer"
+                >
+                  {t("cookieSettings") || "Cookie Settings"}
+                </button>
               </div>
             </div>
           </div>
