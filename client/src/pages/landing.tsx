@@ -384,7 +384,7 @@ export default function LandingPage() {
                     {t("signIn")}
                   </LandingButton>
                 </Link>
-                <Link href="/auth?register=true" asChild>
+                <Link href="/pricing" asChild>
                   <LandingButton 
                     variant="primary"
                     glow
