@@ -6158,6 +6158,36 @@ export async function registerRoutes(
     }
   });
 
+  // Export all email templates (Admin only) - must be before :id route
+  app.get("/api/admin/email-templates/export", isAdmin, async (req, res) => {
+    try {
+      const templates = await storage.getAllEmailTemplates();
+      const exportData = {
+        exportedAt: new Date().toISOString(),
+        version: "1.0",
+        templates: templates.map(t => ({
+          name: t.name,
+          emailType: t.emailType,
+          description: t.description,
+          variables: t.variables,
+          defaultLanguage: t.defaultLanguage,
+          isActive: t.isActive,
+          translations: t.translations.map(tr => ({
+            language: tr.language,
+            subject: tr.subject,
+            htmlContent: tr.htmlContent
+          }))
+        }))
+      };
+      res.setHeader('Content-Type', 'application/json');
+      res.setHeader('Content-Disposition', `attachment; filename="email-templates-${new Date().toISOString().split('T')[0]}.json"`);
+      res.json(exportData);
+    } catch (error: any) {
+      console.error("Export email templates error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/admin/email-templates/:id", isAdmin, async (req, res) => {
     try {
       const template = await storage.getEmailTemplate(parseInt(req.params.id));
@@ -6225,36 +6255,6 @@ export async function registerRoutes(
       res.json({ success: true });
     } catch (error: any) {
       console.error("Delete email template error:", error);
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  // Export all email templates (Admin only)
-  app.get("/api/admin/email-templates/export", isAdmin, async (req, res) => {
-    try {
-      const templates = await storage.getAllEmailTemplates();
-      const exportData = {
-        exportedAt: new Date().toISOString(),
-        version: "1.0",
-        templates: templates.map(t => ({
-          name: t.name,
-          emailType: t.emailType,
-          description: t.description,
-          variables: t.variables,
-          defaultLanguage: t.defaultLanguage,
-          isActive: t.isActive,
-          translations: t.translations.map(tr => ({
-            language: tr.language,
-            subject: tr.subject,
-            htmlContent: tr.htmlContent
-          }))
-        }))
-      };
-      res.setHeader('Content-Type', 'application/json');
-      res.setHeader('Content-Disposition', `attachment; filename="email-templates-${new Date().toISOString().split('T')[0]}.json"`);
-      res.json(exportData);
-    } catch (error: any) {
-      console.error("Export email templates error:", error);
       res.status(500).json({ message: error.message });
     }
   });
