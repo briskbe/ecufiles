@@ -21,7 +21,7 @@ import {
   Eye
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
-import { useTuningGroupResolver } from "@/lib/tuning-utils";
+import { useTuningGroupResolver, useTuningOptionResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
 import { Link } from "wouter";
 
@@ -83,6 +83,7 @@ const getDateRange = (preset: DatePreset): { start: Date | null; end: Date | nul
 export default function AdminFileServices() {
   const { t } = useI18n();
   const { resolveStage } = useTuningGroupResolver();
+  const { resolveOption } = useTuningOptionResolver();
   const [orders, setOrders] = useState<FileOrder[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -398,7 +399,7 @@ export default function AdminFileServices() {
                           </Badge>
                           {order.options?.map((option: string, idx: number) => (
                             <Badge key={idx} variant="outline" className="text-xs">
-                              {option}
+                              {resolveOption(option)}
                             </Badge>
                           ))}
                         </div>
