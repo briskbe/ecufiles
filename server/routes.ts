@@ -8843,6 +8843,22 @@ Guidelines:
     }
   });
 
+  // Public route to serve news images from object storage
+  app.get("/objects/news-images/:filename", async (req, res) => {
+    try {
+      const { filename } = req.params;
+      const objectPath = `/objects/news-images/${filename}`;
+      const file = await objectStorageService.getFile(objectPath);
+      await objectStorageService.downloadObject(file, res, 86400);
+    } catch (error) {
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ message: "Image not found" });
+      }
+      console.error("Error serving news image:", error);
+      res.status(500).json({ message: "Failed to serve image" });
+    }
+  });
+
   app.get("/sitemap.xml", async (req, res) => {
     try {
       const now = new Date();
