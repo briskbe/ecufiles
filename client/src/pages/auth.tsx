@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useAuth } from "@/lib/auth";
-import { ArrowRight, ArrowLeft, Check, X, ChevronsUpDown, Eye, EyeOff, User, Building2 } from "lucide-react";
+import { ArrowRight, ArrowLeft, Check, X, ChevronsUpDown, Eye, EyeOff, User, Building2, Mail } from "lucide-react";
 import { Link } from "wouter";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -217,6 +217,14 @@ function getFlagUrl(code: string) {
   return `https://flagcdn.com/24x18/${code.toLowerCase()}.png`;
 }
 
+type AuthStep = 'email' | 'password' | 'migration' | 'register';
+
+type IdentifyResult = {
+  status: 'not_found' | 'existing' | 'migrated';
+  displayName?: string;
+  requiresPasswordSetup?: boolean;
+};
+
 export default function AuthPage() {
   const { login, register, user, isLoading: authLoading } = useAuth();
   const { t } = useI18n();
@@ -226,6 +234,14 @@ export default function AuthPage() {
     return params.get('register') === 'true';
   });
   const [error, setError] = useState("");
+  
+  // Two-step auth flow state
+  const [authStep, setAuthStep] = useState<AuthStep>(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('register') === 'true' ? 'register' : 'email';
+  });
+  const [identifyResult, setIdentifyResult] = useState<IdentifyResult | null>(null);
+  const [welcomeMessage, setWelcomeMessage] = useState("");
 
   // Set SEO page title based on login/register mode
   useEffect(() => {
@@ -350,13 +366,111 @@ export default function AuthPage() {
     return null;
   }
 
+  // Handle email identification step
+  const handleIdentifyEmail = async () => {
+    setIsLoading(true);
+    setError("");
+    
+    try {
+      const response = await fetch('/api/auth/identify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: email.toLowerCase().trim() }),
+        credentials: 'include',
+      });
+      
+      const result: IdentifyResult = await response.json();
+      setIdentifyResult(result);
+      
+      if (result.status === 'existing') {
+        setWelcomeMessage(result.displayName ? `${t("welcomeBack")}, ${result.displayName}!` : t("welcomeBack"));
+        setAuthStep('password');
+      } else if (result.status === 'migrated') {
+        setWelcomeMessage(result.displayName 
+          ? `${t("welcomeNewPlatform") || "Welcome to the new HP Chiptuningfiles platform"}, ${result.displayName}!` 
+          : (t("welcomeNewPlatform") || "Welcome to the new HP Chiptuningfiles platform!"));
+        setAuthStep('migration');
+      } else {
+        // User not found - offer registration
+        setError(t("emailNotFound") || "No account found with this email. Please create an account.");
+      }
+    } catch (err: any) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  // Handle migration password setup
+  const handleCompleteMigration = async () => {
+    setIsLoading(true);
+    setError("");
+    
+    if (!isPasswordValid) {
+      setError("Password does not meet requirements");
+      setIsLoading(false);
+      return;
+    }
+    
+    if (password !== confirmPassword) {
+      setError("Passwords do not match");
+      setIsLoading(false);
+      return;
+    }
+    
+    try {
+      const response = await fetch('/api/auth/complete-migration', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          email: email.toLowerCase().trim(),
+          password,
+          confirmPassword
+        }),
+        credentials: 'include',
+      });
+      
+      const result = await response.json();
+      
+      if (!response.ok) {
+        throw new Error(result.message || "Failed to set password");
+      }
+      
+      // Successful migration - user is now logged in
+      window.location.href = result.user?.isAdmin ? "/admin" : "/dashboard";
+    } catch (err: any) {
+      setError(err.message || "Something went wrong");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setError("");
 
     try {
-      if (isRegister) {
+      // Handle email step (login flow)
+      if (authStep === 'email') {
+        await handleIdentifyEmail();
+        return;
+      }
+      
+      // Handle migration step
+      if (authStep === 'migration') {
+        await handleCompleteMigration();
+        return;
+      }
+      
+      // Handle regular login (password step)
+      if (authStep === 'password') {
+        await login(email, password, rememberMe);
+        return;
+      }
+      
+      // Handle registration
+      if (isRegister || authStep === 'register') {
         if (!isPasswordValid) {
           throw new Error("Password does not meet requirements");
         }
@@ -406,6 +520,19 @@ export default function AuthPage() {
     setPhone("");
     setConfirmPassword("");
     setError("");
+    setAuthStep('email');
+    setIdentifyResult(null);
+    setWelcomeMessage("");
+  };
+  
+  // Go back to email step
+  const handleBackToEmail = () => {
+    setAuthStep('email');
+    setPassword("");
+    setConfirmPassword("");
+    setError("");
+    setIdentifyResult(null);
+    setWelcomeMessage("");
   };
 
   return (
@@ -416,20 +543,36 @@ export default function AuthPage() {
       <div className="flex items-center justify-center p-4 sm:p-6 md:p-8 bg-background overflow-y-auto min-h-screen lg:min-h-0">
         <div className="w-full max-w-md space-y-6">
           <div className="flex flex-col space-y-2 text-center lg:text-left">
-            <Link href="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4 text-sm" data-testid="link-go-back">
-              <ArrowLeft className="h-4 w-4" />
-              Go back to homepage
-            </Link>
+            {(authStep === 'password' || authStep === 'migration') ? (
+              <button 
+                type="button"
+                onClick={handleBackToEmail}
+                className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4 text-sm"
+                data-testid="button-back-to-email"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                {t("changeEmail") || "Use a different email"}
+              </button>
+            ) : (
+              <Link href="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4 text-sm" data-testid="link-go-back">
+                <ArrowLeft className="h-4 w-4" />
+                Go back to homepage
+              </Link>
+            )}
             <div className="flex items-center justify-center lg:justify-start gap-2 mb-6">
               <img src={logoUrl} alt="HP Chiptuning Files" className="h-8 w-auto object-contain" />
             </div>
             <h1 className="text-3xl font-bold tracking-tight" data-testid="auth-title">
-              {isRegister ? t("createAccount") : t("welcomeBack")}
+              {authStep === 'email' && (t("signIn") || "Sign In")}
+              {authStep === 'password' && (welcomeMessage || t("welcomeBack"))}
+              {authStep === 'migration' && (welcomeMessage || (t("welcomeNewPlatform") || "Welcome to the new platform!"))}
+              {(authStep === 'register' || isRegister) && t("createAccount")}
             </h1>
             <p className="text-muted-foreground">
-              {isRegister 
-                ? t("registerSubtitle") 
-                : t("loginSubtitle")}
+              {authStep === 'email' && (t("enterEmailToContinue") || "Enter your email to continue")}
+              {authStep === 'password' && (t("enterPasswordToContinue") || "Enter your password to sign in")}
+              {authStep === 'migration' && (t("createNewPassword") || "Please create a new password for your account")}
+              {(authStep === 'register' || isRegister) && t("registerSubtitle")}
             </p>
           </div>
 
@@ -772,88 +915,97 @@ export default function AuthPage() {
               </>
             )}
             
-            {/* Email */}
+            {/* Email - shown for all steps */}
             <div className="space-y-2">
               <Label htmlFor="email">{t("email")} *</Label>
-              <Input 
-                id="email" 
-                type="email" 
-                placeholder="name@company.com" 
-                required 
-                className="bg-muted/50"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                data-testid="input-email"
-              />
-            </div>
-
-            {/* Password */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">{t("password")} *</Label>
-                {!isRegister && (
-                  <Link href="/forgot-password" className="text-sm text-primary hover:underline" data-testid="link-forgot-password">{t("forgotPassword")}</Link>
-                )}
-              </div>
-              <div className="relative">
-                <Input 
-                  id="password" 
-                  type={showPassword ? "text" : "password"} 
-                  required 
-                  className="bg-muted/50 pr-10"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  data-testid="input-password"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                  data-testid="button-toggle-password"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-              
-              {/* Password validation indicators */}
-              {isRegister && password.length > 0 && (
-                <div className="space-y-1 text-sm mt-2">
-                  <div className="flex items-center gap-2" data-testid="validation-number">
-                    {hasNumber ? (
-                      <Check className="h-4 w-4 text-green-500" />
-                    ) : (
-                      <X className="h-4 w-4 text-red-500" />
-                    )}
-                    <span className={hasNumber ? "text-green-500" : "text-muted-foreground"}>
-                      {t("atLeastOneNumber")}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2" data-testid="validation-special">
-                    {hasSpecialChar ? (
-                      <Check className="h-4 w-4 text-green-500" />
-                    ) : (
-                      <X className="h-4 w-4 text-red-500" />
-                    )}
-                    <span className={hasSpecialChar ? "text-green-500" : "text-muted-foreground"}>
-                      {t("atLeastOneSpecial")}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2" data-testid="validation-uppercase">
-                    {hasUppercase ? (
-                      <Check className="h-4 w-4 text-green-500" />
-                    ) : (
-                      <X className="h-4 w-4 text-red-500" />
-                    )}
-                    <span className={hasUppercase ? "text-green-500" : "text-muted-foreground"}>
-                      {t("atLeastOneUppercase")}
-                    </span>
-                  </div>
+              {(authStep === 'password' || authStep === 'migration') ? (
+                <div className="flex items-center gap-2 p-3 bg-muted/50 rounded-md border">
+                  <Mail className="h-4 w-4 text-muted-foreground" />
+                  <span className="text-sm">{email}</span>
                 </div>
+              ) : (
+                <Input 
+                  id="email" 
+                  type="email" 
+                  placeholder="name@company.com" 
+                  required 
+                  className="bg-muted/50"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  data-testid="input-email"
+                />
               )}
             </div>
 
-            {/* Confirm Password (registration only) */}
-            {isRegister && (
+            {/* Password - shown for password step, migration step, and registration */}
+            {(authStep === 'password' || authStep === 'migration' || isRegister) && (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="password">{authStep === 'migration' ? (t("newPassword") || "New Password") : t("password")} *</Label>
+                  {authStep === 'password' && (
+                    <Link href="/forgot-password" className="text-sm text-primary hover:underline" data-testid="link-forgot-password">{t("forgotPassword")}</Link>
+                  )}
+                </div>
+                <div className="relative">
+                  <Input 
+                    id="password" 
+                    type={showPassword ? "text" : "password"} 
+                    required 
+                    className="bg-muted/50 pr-10"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    data-testid="input-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                    data-testid="button-toggle-password"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                
+                {/* Password validation indicators - for registration and migration */}
+                {(isRegister || authStep === 'migration') && password.length > 0 && (
+                  <div className="space-y-1 text-sm mt-2">
+                    <div className="flex items-center gap-2" data-testid="validation-number">
+                      {hasNumber ? (
+                        <Check className="h-4 w-4 text-green-500" />
+                      ) : (
+                        <X className="h-4 w-4 text-red-500" />
+                      )}
+                      <span className={hasNumber ? "text-green-500" : "text-muted-foreground"}>
+                        {t("atLeastOneNumber")}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2" data-testid="validation-special">
+                      {hasSpecialChar ? (
+                        <Check className="h-4 w-4 text-green-500" />
+                      ) : (
+                        <X className="h-4 w-4 text-red-500" />
+                      )}
+                      <span className={hasSpecialChar ? "text-green-500" : "text-muted-foreground"}>
+                        {t("atLeastOneSpecial")}
+                      </span>
+                    </div>
+                    <div className="flex items-center gap-2" data-testid="validation-uppercase">
+                      {hasUppercase ? (
+                        <Check className="h-4 w-4 text-green-500" />
+                      ) : (
+                        <X className="h-4 w-4 text-red-500" />
+                      )}
+                      <span className={hasUppercase ? "text-green-500" : "text-muted-foreground"}>
+                        {t("atLeastOneUppercase")}
+                      </span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Confirm Password - for registration and migration */}
+            {(isRegister || authStep === 'migration') && (
               <div className="space-y-2">
                 <Label htmlFor="confirmPassword">{t("confirmPassword")} *</Label>
                 <Input 
@@ -880,8 +1032,8 @@ export default function AuthPage() {
               </div>
             )}
 
-            {/* Remember Me (login only) */}
-            {!isRegister && (
+            {/* Remember Me - password step only */}
+            {authStep === 'password' && (
               <div className="flex items-center space-x-2">
                 <Checkbox
                   id="rememberMe"
@@ -898,13 +1050,22 @@ export default function AuthPage() {
               </div>
             )}
             
+            {/* Submit Button - different text based on step */}
             <Button 
               type="submit" 
               className="w-full h-11 text-base" 
-              disabled={isLoading || (isRegister && !isFormValid)} 
+              disabled={isLoading || (isRegister && !isFormValid) || (authStep === 'migration' && (!isPasswordValid || !passwordsMatch))} 
               data-testid="button-submit"
             >
-              {isLoading ? (isRegister ? t("creatingAccount") : t("signingIn")) : (isRegister ? t("createAccountBtn") : t("signIn"))}
+              {isLoading ? (
+                authStep === 'email' ? (t("checking") || "Checking...") :
+                authStep === 'migration' ? (t("settingPassword") || "Setting password...") :
+                isRegister ? t("creatingAccount") : t("signingIn")
+              ) : (
+                authStep === 'email' ? (t("continue") || "Continue") :
+                authStep === 'migration' ? (t("setPasswordAndLogin") || "Set Password & Login") :
+                isRegister ? t("createAccountBtn") : t("signIn")
+              )}
               {!isLoading && <ArrowRight className="ml-2 h-4 w-4" />}
             </Button>
           </form>
@@ -918,31 +1079,34 @@ export default function AuthPage() {
             </div>
           </div>
 
-          <div className="text-center text-sm">
-            {isRegister ? (
-              <>
-                {t("alreadyHaveAccount")}{" "}
-                <button 
-                  onClick={() => { setIsRegister(false); resetForm(); }}
-                  className="text-primary hover:underline font-medium"
-                  data-testid="link-login"
-                >
-                  {t("signIn")}
-                </button>
-              </>
-            ) : (
-              <>
-                {t("dontHaveAccount")}{" "}
-                <button 
-                  onClick={() => { setIsRegister(true); resetForm(); }}
-                  className="text-primary hover:underline font-medium"
-                  data-testid="link-register"
-                >
-                  {t("registerNow")}
-                </button>
-              </>
-            )}
-          </div>
+          {/* Toggle section - hide during migration step */}
+          {authStep !== 'migration' && (
+            <div className="text-center text-sm">
+              {isRegister ? (
+                <>
+                  {t("alreadyHaveAccount")}{" "}
+                  <button 
+                    onClick={() => { setIsRegister(false); setAuthStep('email'); resetForm(); }}
+                    className="text-primary hover:underline font-medium"
+                    data-testid="link-login"
+                  >
+                    {t("signIn")}
+                  </button>
+                </>
+              ) : (
+                <>
+                  {t("dontHaveAccount")}{" "}
+                  <button 
+                    onClick={() => { setIsRegister(true); setAuthStep('register'); resetForm(); }}
+                    className="text-primary hover:underline font-medium"
+                    data-testid="link-register"
+                  >
+                    {t("registerNow")}
+                  </button>
+                </>
+              )}
+            </div>
+          )}
         </div>
       </div>
 

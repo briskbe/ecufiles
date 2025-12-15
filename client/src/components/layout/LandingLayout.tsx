@@ -160,6 +160,17 @@ export default function LandingLayout({ children, showTopBar = true, className =
                   <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary transition-all group-hover:w-full" />
                 </Link>
               ))}
+              {/* Online/Closed Status Badge */}
+              <Badge 
+                className={isOpen 
+                  ? "bg-green-500/20 text-green-400 border-green-500/30 hover:bg-green-500/30" 
+                  : "bg-red-500/20 text-red-400 border-red-500/30 hover:bg-red-500/30"
+                }
+                data-testid="badge-status"
+              >
+                <span className={`w-2 h-2 rounded-full mr-2 ${isOpen ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`} />
+                {isOpen ? (t("online") || "Online") : (t("closed") || "Closed")}
+              </Badge>
             </div>
 
             <div className="hidden lg:flex items-center gap-3">
@@ -209,6 +220,19 @@ export default function LandingLayout({ children, showTopBar = true, className =
                       <ChevronRight className="h-4 w-4 ml-auto text-gray-500 group-hover:text-primary transition-colors" />
                     </Link>
                   ))}
+                  {/* Mobile Status Badge */}
+                  <div className="flex justify-center pt-2">
+                    <Badge 
+                      className={isOpen 
+                        ? "bg-green-500/20 text-green-400 border-green-500/30" 
+                        : "bg-red-500/20 text-red-400 border-red-500/30"
+                      }
+                      data-testid="badge-status-mobile"
+                    >
+                      <span className={`w-2 h-2 rounded-full mr-2 ${isOpen ? 'bg-green-400 animate-pulse' : 'bg-red-400'}`} />
+                      {isOpen ? (t("online") || "Online") : (t("closed") || "Closed")}
+                    </Badge>
+                  </div>
                 </div>
 
                 <div className="flex items-center gap-3 py-2">
