@@ -1219,10 +1219,10 @@ export default function LandingPage() {
                       <div className="space-y-4 max-w-xl">
                         <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary/20 backdrop-blur-md rounded-full border border-primary/40">
                           <span className="h-2.5 w-2.5 rounded-full bg-primary animate-pulse" />
-                          <span className="text-sm font-bold text-primary uppercase tracking-wider">Featured Tuning</span>
+                          <span className="text-sm font-bold text-primary uppercase tracking-wider">{t("featuredTuning")}</span>
                         </div>
                         <h3 className="text-4xl sm:text-5xl font-bold text-white">Lamborghini Urus</h3>
-                        <p className="text-xl text-gray-300">Stage 2 Performance Package</p>
+                        <p className="text-xl text-gray-300">{t("stage2PerformancePackage")}</p>
                         
                         {/* Stats */}
                         <div className="flex flex-row gap-3 sm:gap-4 pt-4">
@@ -1274,10 +1274,10 @@ export default function LandingPage() {
                       <div className="space-y-4 max-w-xl">
                         <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-500/20 backdrop-blur-md rounded-full border border-blue-500/40">
                           <span className="h-2.5 w-2.5 rounded-full bg-blue-500 animate-pulse" />
-                          <span className="text-sm font-bold text-blue-400 uppercase tracking-wider">Featured Tuning</span>
+                          <span className="text-sm font-bold text-blue-400 uppercase tracking-wider">{t("featuredTuning")}</span>
                         </div>
                         <h3 className="text-4xl sm:text-5xl font-bold text-white">Audi RS6 Avant</h3>
-                        <p className="text-xl text-gray-300">Stage 1 ECU Remap</p>
+                        <p className="text-xl text-gray-300">{t("stage1EcuRemap")}</p>
                         
                         <div className="flex flex-row gap-3 sm:gap-4 pt-4">
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-blue-500/50 transition-colors">
@@ -1328,10 +1328,10 @@ export default function LandingPage() {
                       <div className="space-y-4 max-w-xl">
                         <div className="inline-flex items-center gap-2 px-4 py-2 bg-red-500/20 backdrop-blur-md rounded-full border border-red-500/40">
                           <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-pulse" />
-                          <span className="text-sm font-bold text-red-400 uppercase tracking-wider">Featured Tuning</span>
+                          <span className="text-sm font-bold text-red-400 uppercase tracking-wider">{t("featuredTuning")}</span>
                         </div>
                         <h3 className="text-4xl sm:text-5xl font-bold text-white">BMW M4 Competition CSL</h3>
-                        <p className="text-xl text-gray-300">Stage 2 + Downpipe</p>
+                        <p className="text-xl text-gray-300">{t("stage2Downpipe")}</p>
                         
                         <div className="flex flex-row gap-3 sm:gap-4 pt-4">
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-red-500/50 transition-colors">
@@ -1382,10 +1382,10 @@ export default function LandingPage() {
                       <div className="space-y-4 max-w-xl">
                         <div className="inline-flex items-center gap-2 px-4 py-2 bg-emerald-500/20 backdrop-blur-md rounded-full border border-emerald-500/40">
                           <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                          <span className="text-sm font-bold text-emerald-400 uppercase tracking-wider">Featured Tuning</span>
+                          <span className="text-sm font-bold text-emerald-400 uppercase tracking-wider">{t("featuredTuning")}</span>
                         </div>
                         <h3 className="text-4xl sm:text-5xl font-bold text-white">Mercedes AMG C63</h3>
-                        <p className="text-xl text-gray-300">Stage 1 Performance Tune</p>
+                        <p className="text-xl text-gray-300">{t("stage1PerformanceTune")}</p>
                         
                         <div className="flex flex-row gap-3 sm:gap-4 pt-4">
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-emerald-500/50 transition-colors">
@@ -1483,8 +1483,8 @@ export default function LandingPage() {
                   </svg>
                 </div>
                 <div className="text-3xl sm:text-4xl font-bold text-white mb-2">23+</div>
-                <div className="text-sm font-semibold text-emerald-400 uppercase tracking-wider mb-2">Years Legacy</div>
-                <p className="text-sm text-gray-400">Two decades of pioneering automotive performance excellence</p>
+                <div className="text-sm font-semibold text-emerald-400 uppercase tracking-wider mb-2">{t("yearsLegacy")}</div>
+                <p className="text-sm text-gray-400">{t("yearsLegacyDesc")}</p>
               </div>
             </div>
 
@@ -1497,9 +1497,9 @@ export default function LandingPage() {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
                   </svg>
                 </div>
-                <div className="text-3xl sm:text-4xl font-bold text-white mb-2">Custom</div>
-                <div className="text-sm font-semibold text-orange-400 uppercase tracking-wider mb-2">Bespoke Projects</div>
-                <p className="text-sm text-gray-400">Tailored standalone tuning solutions for unique builds</p>
+                <div className="text-3xl sm:text-4xl font-bold text-white mb-2">{t("customLabel")}</div>
+                <div className="text-sm font-semibold text-orange-400 uppercase tracking-wider mb-2">{t("bespokeProjects")}</div>
+                <p className="text-sm text-gray-400">{t("bespokeProjectsDesc")}</p>
               </div>
             </div>
           </div>
