@@ -3860,7 +3860,7 @@ export async function registerRoutes(
       
       const mollieClient = createMollieClient({ apiKey: mollieApiKey });
       const { 
-        tuningGroupId, 
+        tuningGroupIds, 
         tuningOptionIds,
         creditPackageId,
         isNewUser,
@@ -3872,11 +3872,17 @@ export async function registerRoutes(
       const allGroups = await storage.getActiveTuningGroups();
       const allOptions = await storage.getActiveTuningOptions();
       
-      const selectedGroup = allGroups.find(g => g.id === parseInt(tuningGroupId));
+      // Parse group IDs (support both array and legacy single ID)
+      const parsedGroupIds = Array.isArray(tuningGroupIds) 
+        ? tuningGroupIds.map((id: any) => parseInt(id))
+        : tuningGroupIds ? [parseInt(tuningGroupIds)] : [];
+      const selectedGroups = allGroups.filter(g => parsedGroupIds.includes(g.id));
+      
       const parsedOptionIds = Array.isArray(tuningOptionIds) ? tuningOptionIds.map((id: any) => parseInt(id)) : [];
       const selectedOptions = allOptions.filter(o => parsedOptionIds.includes(o.id));
       
-      if (!selectedGroup) {
+      // At least one group or one option must be selected (or credit package)
+      if (selectedGroups.length === 0 && selectedOptions.length === 0 && !creditPackageId) {
         return res.status(400).json({ message: "No valid tuning service selected" });
       }
       
@@ -3893,12 +3899,12 @@ export async function registerRoutes(
         }
       }
       
-      // Calculate total credits and price
-      const groupCredits = parseFloat(selectedGroup.credits);
+      // Calculate total credits and price from all selected groups
+      const groupCredits = selectedGroups.reduce((sum, g) => sum + parseFloat(g.credits), 0);
       const optionCredits = selectedOptions.reduce((sum, o) => sum + parseFloat(o.credits), 0);
       const totalCredits = groupCredits + optionCredits + bundleCredits;
       
-      const groupPrice = parseFloat(selectedGroup.priceEuro);
+      const groupPrice = selectedGroups.reduce((sum, g) => sum + parseFloat(g.priceEuro), 0);
       const optionPrice = selectedOptions.reduce((sum, o) => sum + parseFloat(o.priceEuro), 0);
       const subtotal = groupPrice + optionPrice + bundlePrice;
       
@@ -3994,19 +4000,21 @@ export async function registerRoutes(
       console.log(`[Shopping Wizard] Creating payment for ${company.email}, amount: ${totalAmount.toFixed(2)} EUR`);
       
       const bundleDescription = selectedCreditPackage ? ` + ${bundleCredits} credit bundle` : "";
+      const groupNames = selectedGroups.map(g => g.name).join(", ");
+      const groupDescription = selectedGroups.length > 0 ? groupNames : "Credits";
       const payment = await mollieClient.payments.create({
         amount: {
           currency: "EUR",
           value: totalAmount.toFixed(2),
         },
-        description: `HP Chiptuningfiles - ${selectedGroup.name}${selectedOptions.length > 0 ? ` + ${selectedOptions.length} options` : ""}${bundleDescription}`,
+        description: `HP Chiptuningfiles - ${groupDescription}${selectedOptions.length > 0 ? ` + ${selectedOptions.length} options` : ""}${bundleDescription}`,
         redirectUrl: `${baseUrl}/api/shopping/payment-return?companyId=${company.id}`,
         webhookUrl: `${baseUrl}/api/shopping/payment-webhook`,
         metadata: {
           companyId: company.id.toString(),
           credits: totalCredits.toFixed(2),
-          tuningGroupId: selectedGroup.id.toString(),
-          tuningGroupName: selectedGroup.name,
+          tuningGroupIds: parsedGroupIds.join(","),
+          tuningGroupNames: groupNames,
           tuningOptionIds: parsedOptionIds.join(","),
           creditPackageId: selectedCreditPackage ? selectedCreditPackage.id.toString() : "",
           bundleCredits: bundleCredits.toString(),
@@ -4084,7 +4092,7 @@ export async function registerRoutes(
         // Check if this was a new user registration
         const metadata = payment.metadata as Record<string, string> | null;
         const isNewUser = metadata?.isNewUser === "true";
-        const tuningGroupName = metadata?.tuningGroupName || "Credits";
+        const tuningGroupNames = metadata?.tuningGroupNames || "Credits";
         const amountPaid = pendingPayment.amountEuros;
         
         // Create invoice for the purchase
@@ -4130,7 +4138,7 @@ export async function registerRoutes(
             customerVatNumber: company.vatNumber,
             customerCountry: company.country,
             status: "paid",
-            description: `${tuningGroupName} - Credits Purchase`,
+            description: `${tuningGroupNames} - Credits Purchase`,
           });
           
           const pdfUrl = await generateInvoicePdf(invoice);
@@ -4191,7 +4199,7 @@ export async function registerRoutes(
             customerName: company.name || company.firstName || "Customer",
             creditsAdded: credits.toFixed(2),
             newBalance: newBalance.toFixed(2),
-            tuningGroupName,
+            tuningGroupName: tuningGroupNames,
             amountPaid,
           },
           company.preferredLanguage || "en",
@@ -4215,7 +4223,7 @@ export async function registerRoutes(
               customerEmail: company.email,
               creditsAdded: credits.toFixed(2),
               newBalance: newBalance.toFixed(2),
-              tuningGroupName,
+              tuningGroupName: tuningGroupNames,
               amountPaid,
               isNewUser: isNewUser ? "Yes" : "No",
             },
