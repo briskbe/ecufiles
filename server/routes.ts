@@ -3552,6 +3552,29 @@ export async function registerRoutes(
     }
   });
 
+  // Tuning Groups - Bulk assign vehicle types
+  app.post("/api/admin/tuning-groups/bulk-assign-vehicle-types", isAdmin, async (req, res) => {
+    try {
+      const { groupIds, vehicleTypes } = req.body;
+      if (!Array.isArray(groupIds) || groupIds.length === 0) {
+        return res.status(400).json({ message: "groupIds must be a non-empty array" });
+      }
+      if (!Array.isArray(vehicleTypes)) {
+        return res.status(400).json({ message: "vehicleTypes must be an array" });
+      }
+      const allowedVehicleTypes = ["car", "agriculture", "truck"];
+      const validatedVehicleTypes = vehicleTypes.filter(
+        (vt: unknown) => typeof vt === "string" && allowedVehicleTypes.includes(vt)
+      );
+      const results = await Promise.all(
+        groupIds.map((id: number) => storage.updateTuningGroup(id, { vehicleTypes: validatedVehicleTypes }))
+      );
+      res.json({ success: true, updated: results.filter(Boolean).length });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Tuning Groups - Public route for active groups
   app.get("/api/tuning-groups", async (req, res) => {
     try {

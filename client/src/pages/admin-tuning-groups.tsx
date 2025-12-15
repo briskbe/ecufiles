@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Layers, Plus, Edit2, Trash2, GripVertical, Search, Copy, CheckSquare, Power, PowerOff } from "lucide-react";
+import { Layers, Plus, Edit2, Trash2, GripVertical, Search, Copy, CheckSquare, Power, PowerOff, Car } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -189,6 +189,8 @@ export default function AdminTuningGroups() {
   const [duplicatedId, setDuplicatedId] = useState<number | null>(null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [bulkAssignVehicleTypesOpen, setBulkAssignVehicleTypesOpen] = useState(false);
+  const [bulkVehicleTypes, setBulkVehicleTypes] = useState<string[]>([]);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -378,6 +380,29 @@ export default function AdminTuningGroups() {
     },
   });
 
+  const bulkAssignVehicleTypesMutation = useMutation({
+    mutationFn: async (vehicleTypes: string[]) => {
+      const res = await fetch("/api/admin/tuning-groups/bulk-assign-vehicle-types", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ groupIds: selectedIds, vehicleTypes }),
+      });
+      if (!res.ok) throw new Error("Failed to bulk assign vehicle types");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-groups"] });
+      toast({ title: t("success"), description: `${data.updated} ${t("tuningGroupsAssignedVehicleTypes")}` });
+      setSelectedIds([]);
+      setBulkAssignVehicleTypesOpen(false);
+      setBulkVehicleTypes([]);
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningGroupAssignVehicleTypesFailed"), variant: "destructive" });
+    },
+  });
+
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
       setSelectedIds(filteredGroups.map(g => g.id));
@@ -532,6 +557,19 @@ export default function AdminTuningGroups() {
               >
                 <PowerOff className="h-4 w-4 mr-1" />
                 {t("deactivate")}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setBulkVehicleTypes([]);
+                  setBulkAssignVehicleTypesOpen(true);
+                }}
+                disabled={bulkAssignVehicleTypesMutation.isPending}
+                data-testid="button-bulk-assign-vehicle-types"
+              >
+                <Car className="h-4 w-4 mr-1" />
+                {t("bulkAssignVehicleTypes")}
               </Button>
               <Button
                 size="sm"
@@ -750,6 +788,52 @@ export default function AdminTuningGroups() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <Dialog open={bulkAssignVehicleTypesOpen} onOpenChange={setBulkAssignVehicleTypesOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("bulkAssignVehicleTypes")}</DialogTitle>
+          </DialogHeader>
+          <div className="py-4">
+            <p className="text-sm text-muted-foreground mb-4">
+              {t("bulkAssignVehicleTypesDescription")}
+            </p>
+            <div className="flex flex-wrap gap-4">
+              {VEHICLE_TYPES.map((vt) => (
+                <div key={vt.value} className="flex items-center space-x-2">
+                  <Checkbox
+                    id={`bulk-vehicle-type-${vt.value}`}
+                    checked={bulkVehicleTypes.includes(vt.value)}
+                    onCheckedChange={(checked) => {
+                      if (checked) {
+                        setBulkVehicleTypes([...bulkVehicleTypes, vt.value]);
+                      } else {
+                        setBulkVehicleTypes(bulkVehicleTypes.filter((v) => v !== vt.value));
+                      }
+                    }}
+                    data-testid={`bulk-checkbox-vehicle-${vt.value}`}
+                  />
+                  <Label htmlFor={`bulk-vehicle-type-${vt.value}`} className="cursor-pointer">
+                    {t(vt.labelKey)}
+                  </Label>
+                </div>
+              ))}
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setBulkAssignVehicleTypesOpen(false)} data-testid="button-cancel-bulk-vehicle-types">
+              {t("cancel")}
+            </Button>
+            <Button
+              onClick={() => bulkAssignVehicleTypesMutation.mutate(bulkVehicleTypes)}
+              disabled={bulkAssignVehicleTypesMutation.isPending}
+              data-testid="button-confirm-bulk-vehicle-types"
+            >
+              {t("assign")} ({selectedIds.length})
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }
