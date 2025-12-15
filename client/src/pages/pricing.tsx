@@ -54,6 +54,7 @@ function FloatingCartBar({
   onContinue,
   onBack,
   isProcessing,
+  isVatExempt,
   t,
 }: {
   currentStep: number;
@@ -66,6 +67,7 @@ function FloatingCartBar({
   onContinue: () => void;
   onBack: () => void;
   isProcessing: boolean;
+  isVatExempt: boolean;
   t: (key: any) => string;
 }) {
   const [isExpanded, setIsExpanded] = useState(false);
@@ -105,10 +107,22 @@ function FloatingCartBar({
                   <span>{t("subtotal")}</span>
                   <span>€{subtotal.toFixed(2)}</span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-white/50">
-                  <span>{t("vat")} (21%)</span>
-                  <span>€{(subtotal * 0.21).toFixed(2)}</span>
-                </div>
+                {isVatExempt ? (
+                  <div className="flex items-center justify-between text-xs text-emerald-400">
+                    <span>{t("vatExempt") || "VAT Exempt"}</span>
+                    <span>€0.00</span>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between text-xs text-white/50">
+                    <span>{t("vat")} (21%)</span>
+                    <span>€{(subtotal * 0.21).toFixed(2)}</span>
+                  </div>
+                )}
+                {isVatExempt && (
+                  <div className="mt-2 text-xs text-emerald-400/80 bg-emerald-500/10 rounded-md px-2 py-1.5">
+                    {t("vatExemptMessage") || "VAT reversed - Valid EU VAT number"}
+                  </div>
+                )}
               </div>
             </div>
           </div>
@@ -568,7 +582,16 @@ export default function PricingPage() {
   const groupsTotal = selectedGroups.reduce((sum, group) => sum + parseFloat(group.priceEuro), 0);
   const optionsTotal = selectedOptions.reduce((sum, opt) => sum + parseFloat(opt.priceEuro), 0);
   const subtotal = groupsTotal + optionsTotal + bundlePrice;
-  const vatAmount = subtotal * 0.21;
+  
+  // Check if user is VAT exempt (valid VAT number outside Belgium)
+  const isVatExempt = useMemo(() => {
+    if (signedInUser && signedInUser.vatNumber && signedInUser.country) {
+      return signedInUser.country !== "Belgium" && signedInUser.country !== "BE";
+    }
+    return false;
+  }, [signedInUser]);
+  
+  const vatAmount = isVatExempt ? 0 : subtotal * 0.21;
   const total = subtotal + vatAmount;
 
   const checkEmail = async () => {
@@ -2659,6 +2682,7 @@ export default function PricingPage() {
         }}
         onBack={() => setCurrentStep(currentStep - 1)}
         isProcessing={isProcessing}
+        isVatExempt={isVatExempt}
         t={t}
       />
       </div>
