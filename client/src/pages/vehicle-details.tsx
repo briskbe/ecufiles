@@ -273,6 +273,8 @@ export default function VehicleDetailsPage() {
                   engineName.toLowerCase().includes('tfsi') ||
                   engineName.toLowerCase().includes('turbo') ||
                   engineName.toLowerCase().includes('d ');
+  
+  const stage1HpGain = stage1Hp && originalHp ? stage1Hp - originalHp : 0;
 
   const dynographUrl = useMemo(() => {
     if (!selectedEngine?.dynograph) return null;
