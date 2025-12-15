@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Mail, Plus, Edit2, Trash2, Eye, Code, Globe, Bold, Italic, List, ListOrdered } from "lucide-react";
+import { Mail, Plus, Edit2, Trash2, Eye, Code, Globe, Bold, Italic, List, ListOrdered, Download, Upload } from "lucide-react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -246,6 +246,56 @@ export default function AdminEmailTemplates() {
     },
   });
 
+  const importMutation = useMutation({
+    mutationFn: async (data: { templates: any[] }) => {
+      const res = await fetch("/api/admin/email-templates/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to import templates");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/email-templates"] });
+      toast({ 
+        title: t("success"), 
+        description: `Imported: ${data.created} created, ${data.updated} updated` 
+      });
+    },
+    onError: () => {
+      toast({ title: t("error"), description: "Failed to import templates", variant: "destructive" });
+    },
+  });
+
+  const handleExport = () => {
+    window.open("/api/admin/email-templates/export", "_blank");
+  };
+
+  const handleImport = () => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = ".json";
+    input.onchange = async (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (!file) return;
+      
+      try {
+        const text = await file.text();
+        const data = JSON.parse(text);
+        if (!data.templates || !Array.isArray(data.templates)) {
+          toast({ title: t("error"), description: "Invalid file format", variant: "destructive" });
+          return;
+        }
+        importMutation.mutate({ templates: data.templates });
+      } catch {
+        toast({ title: t("error"), description: "Could not read file", variant: "destructive" });
+      }
+    };
+    input.click();
+  };
+
   const openCreateDialog = () => {
     setEditingTemplate(null);
     setName("");
@@ -455,10 +505,20 @@ export default function AdminEmailTemplates() {
           <h1 className="text-2xl md:text-3xl font-bold" data-testid="page-title">{t("emailTemplates")}</h1>
           <p className="text-muted-foreground mt-1 text-sm md:text-base">{t("manageEmailTemplates")}</p>
         </div>
-        <Button onClick={openCreateDialog} data-testid="button-create-template">
-          <Plus className="h-4 w-4 mr-2" />
-          {t("createTemplate")}
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" onClick={handleExport} data-testid="button-export-templates">
+            <Download className="h-4 w-4 mr-2" />
+            {t("export")}
+          </Button>
+          <Button variant="outline" onClick={handleImport} disabled={importMutation.isPending} data-testid="button-import-templates">
+            <Upload className="h-4 w-4 mr-2" />
+            {t("import")}
+          </Button>
+          <Button onClick={openCreateDialog} data-testid="button-create-template">
+            <Plus className="h-4 w-4 mr-2" />
+            {t("createTemplate")}
+          </Button>
+        </div>
       </div>
 
       {isLoading ? (
