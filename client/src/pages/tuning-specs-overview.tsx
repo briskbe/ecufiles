@@ -97,7 +97,7 @@ export default function TuningSpecsOverview() {
     },
   });
 
-  const vehicleTypes = [...new Set(dynoMakes.map(m => m.vehicle_type))];
+  const vehicleTypes = Array.from(new Set(dynoMakes.map(m => m.vehicle_type)));
   
   const filteredMakes = dynoMakes.filter(make => {
     const matchesType = make.vehicle_type === activeTab;

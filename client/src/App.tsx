@@ -57,6 +57,7 @@ import VehicleDetails from "@/pages/vehicle-details";
 import TuningSpecsBrand from "@/pages/tuning-specs-brand";
 import TuningSpecsModel from "@/pages/tuning-specs-model";
 import TuningSpecsGeneration from "@/pages/tuning-specs-generation";
+import TuningSpecsOverview from "@/pages/tuning-specs-overview";
 import AdminAccounts from "@/pages/admin-accounts";
 import AdminNewsArticles from "@/pages/admin-news-articles";
 import AdminArticleEditor from "@/pages/admin-article-editor";
@@ -88,6 +89,14 @@ function Router() {
       <ScrollToTop />
       <Switch>
       <Route path="/" component={LandingPage} />
+      {/* Overview pages - All Brands */}
+      <Route path="/chiptuning-files" component={TuningSpecsOverview} />
+      <Route path="/de/chiptuning-dateien" component={TuningSpecsOverview} />
+      <Route path="/nl/chiptuning-bestanden" component={TuningSpecsOverview} />
+      <Route path="/fr/fichiers-de-reglage" component={TuningSpecsOverview} />
+      <Route path="/tr/cip-tuning-dosyalari" component={TuningSpecsOverview} />
+      <Route path="/bs/chiptuning-datoteke" component={TuningSpecsOverview} />
+      <Route path="/sr/chiptuning-datoteke" component={TuningSpecsOverview} />
       {/* English (default) */}
       <Route path="/chiptuning-files/:make/:model/:generation/:engine" component={VehicleDetails} />
       {/* German */}
