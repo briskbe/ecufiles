@@ -1,4 +1,4 @@
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -101,6 +101,20 @@ export default function AdminOnlineActivity() {
   });
 
   const onlineCount = activeSessions?.filter(s => !s.company.isAdmin).length || 0;
+
+  const customerSessions = useMemo(() => {
+    if (!allSessions) return [];
+    const customerMap = new Map<number, UserSessionWithCompany>();
+    allSessions.forEach(session => {
+      if (session.company.isAdmin) return;
+      const existing = customerMap.get(session.companyId);
+      if (!existing || new Date(session.loginAt) > new Date(existing.loginAt)) {
+        customerMap.set(session.companyId, session);
+      }
+    });
+    return Array.from(customerMap.values())
+      .sort((a, b) => new Date(b.loginAt).getTime() - new Date(a.loginAt).getTime());
+  }, [allSessions]);
 
   const renderSessionTable = (sessions: UserSessionWithCompany[] | undefined, isLoading: boolean, showStatus: boolean = true) => (
     <Table>
@@ -267,6 +281,10 @@ export default function AdminOnlineActivity() {
                     <Clock className="h-4 w-4 mr-2" />
                     {t("allSessions")}
                   </TabsTrigger>
+                  <TabsTrigger value="customers" data-testid="tab-customers">
+                    <Users className="h-4 w-4 mr-2" />
+                    {t("allCustomerSessions")}
+                  </TabsTrigger>
                 </TabsList>
                 <div className="relative w-full sm:w-64">
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
@@ -289,6 +307,64 @@ export default function AdminOnlineActivity() {
               <TabsContent value="all" className="mt-0">
                 <div className="rounded-md border">
                   {renderSessionTable(allSessions, isLoadingAll, true)}
+                </div>
+              </TabsContent>
+
+              <TabsContent value="customers" className="mt-0">
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{t("user")}</TableHead>
+                        <TableHead>{t("email")}</TableHead>
+                        <TableHead>{t("latestLogin")}</TableHead>
+                        <TableHead>{t("device")}</TableHead>
+                        <TableHead>{t("browser")}</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {isLoadingAll ? (
+                        <TableRow>
+                          <TableCell colSpan={5} className="text-center py-8">
+                            {t("loading")}...
+                          </TableCell>
+                        </TableRow>
+                      ) : customerSessions.length === 0 ? (
+                        <TableRow>
+                          <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                            {t("noData")}
+                          </TableCell>
+                        </TableRow>
+                      ) : (
+                        customerSessions.map((session) => (
+                          <TableRow key={session.companyId} data-testid={`row-customer-${session.companyId}`}>
+                            <TableCell className="font-medium">
+                              <span>{session.company.name || `${session.company.firstName} ${session.company.lastName}`}</span>
+                            </TableCell>
+                            <TableCell>{session.company.email}</TableCell>
+                            <TableCell>
+                              <div className="flex flex-col">
+                                <span className="text-sm">{format(new Date(session.loginAt), "MMM d, yyyy")}</span>
+                                <span className="text-xs text-muted-foreground">{format(new Date(session.loginAt), "HH:mm:ss")}</span>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-2">
+                                {getDeviceIcon(session.device)}
+                                <span className="text-sm">{session.device || "Desktop"}</span>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex flex-col">
+                                <span className="text-sm">{session.browser || "Unknown"}</span>
+                                <span className="text-xs text-muted-foreground">{session.os || ""}</span>
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      )}
+                    </TableBody>
+                  </Table>
                 </div>
               </TabsContent>
             </Tabs>
