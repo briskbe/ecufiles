@@ -140,13 +140,21 @@ export default function LandingLayout({ children, showTopBar = true, className =
       <nav className="relative z-40 bg-black/50 backdrop-blur-xl border-b border-white/10 sticky top-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
-            <Link href="/" className="flex items-center" data-testid="link-logo">
-              <img 
-                src={logoUrl} 
-                alt="HP Chiptuningfiles" 
-                className="h-[18px] sm:h-[20px]"
-              />
-            </Link>
+            <div className="flex items-center gap-3">
+              <Link href="/" className="flex items-center" data-testid="link-logo">
+                <img 
+                  src={logoUrl} 
+                  alt="HP Chiptuningfiles" 
+                  className="h-[18px] sm:h-[20px]"
+                />
+              </Link>
+              <Badge 
+                className={`text-xs px-2 py-0.5 ${isOpen ? "bg-green-500 hover:bg-green-600 text-white" : "bg-rose-500/80 hover:bg-rose-500/90 text-white/90"}`}
+                data-testid="badge-status"
+              >
+                {isOpen ? (t("online") || "Online") : (t("closed") || "Closed")}
+              </Badge>
+            </div>
 
             <div className="hidden lg:flex items-center gap-6">
               {navItems.map((item) => (
