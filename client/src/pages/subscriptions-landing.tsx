@@ -8,6 +8,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { Package, Check, Star, Clock, TrendingUp, Zap, FileText, Award, Sparkles, ArrowRight, Shield, RefreshCw } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
+import { useAuth } from "@/lib/auth";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import type { SubscriptionPackage } from "@shared/schema";
 import LandingLayout from "@/components/layout/LandingLayout";
@@ -16,12 +17,17 @@ export default function SubscriptionsLanding() {
   const { t, language } = useI18n();
   const [selectedCommitments, setSelectedCommitments] = useState<Record<number, number>>({});
   const [, setLocation] = useLocation();
+  const { user } = useAuth();
 
   usePageMeta({ titleKey: "pageTitleSubscriptionsLanding" });
 
   const handleSubscriptionClick = () => {
-    sessionStorage.setItem("authRedirectUrl", "/dashboard/subscriptions");
-    setLocation("/auth?register=true");
+    if (user) {
+      setLocation("/dashboard/subscriptions");
+    } else {
+      sessionStorage.setItem("authRedirectUrl", "/dashboard/subscriptions");
+      setLocation("/auth?register=true");
+    }
   };
 
   const { data: packages = [], isLoading } = useQuery<SubscriptionPackage[]>({
