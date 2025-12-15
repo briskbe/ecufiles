@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Layers, Plus, Edit2, Trash2, GripVertical } from "lucide-react";
+import { Layers, Plus, Edit2, Trash2, GripVertical, Search } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -139,6 +139,7 @@ export default function AdminTuningGroups() {
   const [description, setDescription] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState("0");
+  const [searchQuery, setSearchQuery] = useState("");
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -159,6 +160,15 @@ export default function AdminTuningGroups() {
   });
 
   const sortedGroups = [...groups].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const filteredGroups = sortedGroups.filter((group) => {
+    if (!searchQuery.trim()) return true;
+    const query = searchQuery.toLowerCase();
+    return (
+      group.name.toLowerCase().includes(query) ||
+      (group.description && group.description.toLowerCase().includes(query))
+    );
+  });
 
   const createMutation = useMutation({
     mutationFn: async (data: { name: string; credits: number | string; description: string | null; isActive: boolean; sortOrder: number }) => {
@@ -335,9 +345,21 @@ export default function AdminTuningGroups() {
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              {t("tuningGroups")}
-              <Badge variant="secondary">{groups.length}</Badge>
+            <CardTitle className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {t("tuningGroups")}
+                <Badge variant="secondary">{groups.length}</Badge>
+              </div>
+              <div className="relative w-64">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder={t("search")}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9"
+                  data-testid="input-search-groups"
+                />
+              </div>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -361,10 +383,10 @@ export default function AdminTuningGroups() {
                 </TableHeader>
                 <TableBody>
                   <SortableContext
-                    items={sortedGroups.map((group) => group.id)}
+                    items={filteredGroups.map((group) => group.id)}
                     strategy={verticalListSortingStrategy}
                   >
-                    {sortedGroups.map((group) => (
+                    {filteredGroups.map((group) => (
                       <SortableRow
                         key={group.id}
                         group={group}

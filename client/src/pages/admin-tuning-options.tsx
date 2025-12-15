@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ToggleLeft, Plus, Edit2, Trash2, GripVertical } from "lucide-react";
+import { ToggleLeft, Plus, Edit2, Trash2, GripVertical, Search } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -151,6 +151,7 @@ export default function AdminTuningOptions() {
   const [sortOrder, setSortOrder] = useState("0");
   const [selectedGroupIds, setSelectedGroupIds] = useState<number[]>([]);
   const [optionGroupsMap, setOptionGroupsMap] = useState<Record<number, number[]>>({});
+  const [searchQuery, setSearchQuery] = useState("");
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -239,6 +240,20 @@ export default function AdminTuningOptions() {
 
   const sortedOptions = [...options].sort((a, b) => a.sortOrder - b.sortOrder);
   const activeGroups = groups.filter(g => g.isActive).sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const filteredOptions = sortedOptions.filter((option) => {
+    if (!searchQuery.trim()) return true;
+    const query = searchQuery.toLowerCase();
+    const linkedGroupNames = groups
+      .filter(g => (optionGroupsMap[option.id] || []).includes(g.id))
+      .map(g => g.name.toLowerCase())
+      .join(" ");
+    return (
+      option.name.toLowerCase().includes(query) ||
+      (option.description && option.description.toLowerCase().includes(query)) ||
+      linkedGroupNames.includes(query)
+    );
+  });
 
   const createMutation = useMutation({
     mutationFn: async (data: { name: string; credits: string; priceEuro: string; description: string | null; isActive: boolean; sortOrder: number; groupIds: number[] }) => {
@@ -451,9 +466,21 @@ export default function AdminTuningOptions() {
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              {t("navTuningOptions")}
-              <Badge variant="secondary">{options.length}</Badge>
+            <CardTitle className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                {t("navTuningOptions")}
+                <Badge variant="secondary">{options.length}</Badge>
+              </div>
+              <div className="relative w-64">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder={t("search")}
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-9"
+                  data-testid="input-search-options"
+                />
+              </div>
             </CardTitle>
           </CardHeader>
           <CardContent>
@@ -478,10 +505,10 @@ export default function AdminTuningOptions() {
                 </TableHeader>
                 <TableBody>
                   <SortableContext
-                    items={sortedOptions.map((option) => option.id)}
+                    items={filteredOptions.map((option) => option.id)}
                     strategy={verticalListSortingStrategy}
                   >
-                    {sortedOptions.map((option) => (
+                    {filteredOptions.map((option) => (
                       <SortableRow
                         key={option.id}
                         option={option}
