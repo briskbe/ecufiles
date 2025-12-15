@@ -20,7 +20,7 @@ export default function SubscriptionsLanding() {
   usePageMeta({ titleKey: "pageTitleSubscriptionsLanding" });
 
   const handleSubscriptionClick = () => {
-    sessionStorage.setItem("authRedirectUrl", "/subscriptions");
+    sessionStorage.setItem("authRedirectUrl", "/dashboard/subscriptions");
     setLocation("/auth?register=true");
   };
 
