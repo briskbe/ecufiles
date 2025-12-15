@@ -4,6 +4,7 @@ import { serveStatic } from "./static";
 import { createServer } from "http";
 import path from "path";
 import { ensureTablesExist } from "./db";
+import { dynoApi } from "./dyno-api";
 
 const app = express();
 
@@ -105,6 +106,9 @@ app.use((req, res, next) => {
     },
     () => {
       log(`serving on port ${port}`);
+      dynoApi.warmUpCache().catch(err => {
+        console.warn("[DYNO API] Initial cache warm-up failed:", err);
+      });
     },
   );
 })();
