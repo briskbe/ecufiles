@@ -502,7 +502,14 @@ export default function AdminEmailTemplates() {
     <DashboardLayout>
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-2xl md:text-3xl font-bold" data-testid="page-title">{t("emailTemplates")}</h1>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl md:text-3xl font-bold" data-testid="page-title">{t("emailTemplates")}</h1>
+            {!isLoading && templates.length > 0 && (
+              <Badge variant="secondary" className="text-sm" data-testid="badge-template-count">
+                {templates.length}
+              </Badge>
+            )}
+          </div>
           <p className="text-muted-foreground mt-1 text-sm md:text-base">{t("manageEmailTemplates")}</p>
         </div>
         <div className="flex gap-2">
