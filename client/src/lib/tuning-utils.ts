@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import type { TuningGroup } from "@shared/schema";
+import type { TuningGroup, TuningOption } from "@shared/schema";
 
 const legacyStageLabels: Record<string, string> = {
   stage1: "Stage 1",
@@ -43,6 +43,34 @@ export function useTuningGroupResolver() {
   };
 
   return { resolveStage, tuningGroups, isLoading };
+}
+
+export function useTuningOptionResolver() {
+  const { data: tuningOptions = [], isLoading } = useQuery<TuningOption[]>({
+    queryKey: ["/api/tuning-options"],
+    queryFn: async () => {
+      const res = await fetch("/api/tuning-options", { credentials: "include" });
+      if (!res.ok) return [];
+      return res.json();
+    },
+    staleTime: 5 * 60 * 1000,
+  });
+
+  const resolveOption = (optionId: string | number): string => {
+    if (!optionId) return "";
+    
+    const id = typeof optionId === 'string' ? parseInt(optionId, 10) : optionId;
+    if (isNaN(id)) return String(optionId);
+    
+    if (isLoading || tuningOptions.length === 0) {
+      return "...";
+    }
+    
+    const option = tuningOptions.find(o => o.id === id);
+    return option?.name || String(optionId);
+  };
+
+  return { resolveOption, tuningOptions, isLoading };
 }
 
 export function resolveStageSync(tuningStage: string, tuningGroups: TuningGroup[]): string {

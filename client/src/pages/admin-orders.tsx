@@ -25,7 +25,7 @@ import {
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { useTuningGroupResolver } from "@/lib/tuning-utils";
+import { useTuningGroupResolver, useTuningOptionResolver } from "@/lib/tuning-utils";
 import { formatDate } from "@/lib/date-utils";
 import { useAdminOrdersRealtime } from "@/hooks/useAdminRealtimeUpdates";
 import type { Company } from "@shared/schema";
@@ -93,6 +93,7 @@ const getDateRange = (preset: DatePreset): { start: Date | null; end: Date | nul
 export default function AdminOrders() {
   const { t } = useI18n();
   const { resolveStage } = useTuningGroupResolver();
+  const { resolveOption } = useTuningOptionResolver();
   const [orders, setOrders] = useState<FileOrderWithCompany[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
@@ -456,7 +457,7 @@ export default function AdminOrders() {
                           </Badge>
                           {order.options?.map((option: string, idx: number) => (
                             <Badge key={idx} variant="outline" className="text-xs">
-                              {option}
+                              {resolveOption(option)}
                             </Badge>
                           ))}
                         </div>
