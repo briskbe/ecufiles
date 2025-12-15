@@ -118,6 +118,7 @@ function SortableRow({ group, openEditDialog, setDeleteId, onDuplicate, isHighli
       </TableCell>
       <TableCell className="font-medium">{group.name}</TableCell>
       <TableCell>{group.credits}</TableCell>
+      <TableCell>€{parseFloat(group.priceEuro || "0").toFixed(2)}</TableCell>
       <TableCell className="max-w-xs truncate">{group.description || "-"}</TableCell>
       <TableCell>
         <div className="flex flex-wrap gap-1">
@@ -181,6 +182,7 @@ export default function AdminTuningGroups() {
   const [deleteId, setDeleteId] = useState<number | null>(null);
   const [name, setName] = useState("");
   const [credits, setCredits] = useState("");
+  const [priceEuro, setPriceEuro] = useState("");
   const [description, setDescription] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState("0");
@@ -222,7 +224,7 @@ export default function AdminTuningGroups() {
   });
 
   const createMutation = useMutation({
-    mutationFn: async (data: { name: string; credits: number | string; description: string | null; isActive: boolean; sortOrder: number; vehicleTypes: string[] }) => {
+    mutationFn: async (data: { name: string; credits: number | string; priceEuro: string; description: string | null; isActive: boolean; sortOrder: number; vehicleTypes: string[] }) => {
       const res = await fetch("/api/admin/tuning-groups", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -243,7 +245,7 @@ export default function AdminTuningGroups() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: { name: string; credits: number | string; description: string | null; isActive: boolean; sortOrder: number; vehicleTypes: string[] } }) => {
+    mutationFn: async ({ id, data }: { id: number; data: { name?: string; credits?: number | string; priceEuro?: string; description?: string | null; isActive?: boolean; sortOrder?: number; vehicleTypes?: string[] } }) => {
       const res = await fetch(`/api/admin/tuning-groups/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -308,6 +310,7 @@ export default function AdminTuningGroups() {
       const data = {
         name: `${group.name} (${t("copy")})`,
         credits: group.credits,
+        priceEuro: group.priceEuro || "0",
         description: group.description,
         isActive: group.isActive,
         sortOrder: group.sortOrder + 1,
@@ -441,6 +444,7 @@ export default function AdminTuningGroups() {
     setEditingGroup(null);
     setName("");
     setCredits("");
+    setPriceEuro("");
     setDescription("");
     setIsActive(true);
     setSortOrder("0");
@@ -452,6 +456,7 @@ export default function AdminTuningGroups() {
     setEditingGroup(group);
     setName(group.name);
     setCredits(group.credits.toString());
+    setPriceEuro(group.priceEuro?.toString() || "");
     setDescription(group.description || "");
     setIsActive(group.isActive);
     setSortOrder(group.sortOrder.toString());
@@ -464,6 +469,7 @@ export default function AdminTuningGroups() {
     setEditingGroup(null);
     setName("");
     setCredits("");
+    setPriceEuro("");
     setDescription("");
     setIsActive(true);
     setSortOrder("0");
@@ -476,6 +482,7 @@ export default function AdminTuningGroups() {
     const data = {
       name,
       credits: credits,
+      priceEuro: priceEuro || "0",
       description: description || null,
       isActive,
       sortOrder: parseInt(sortOrder),
@@ -611,6 +618,7 @@ export default function AdminTuningGroups() {
                     <TableHead className="w-10"></TableHead>
                     <TableHead>{t("name")}</TableHead>
                     <TableHead>{t("credits")}</TableHead>
+                    <TableHead>{t("priceEuro")}</TableHead>
                     <TableHead>{t("description")}</TableHead>
                     <TableHead>{t("vehicleTypes")}</TableHead>
                     <TableHead>{t("status")}</TableHead>
@@ -674,6 +682,19 @@ export default function AdminTuningGroups() {
                 onChange={(e) => setCredits(e.target.value)}
                 placeholder="1.5"
                 data-testid="input-credits"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="priceEuro">{t("priceEuro")}</Label>
+              <Input
+                id="priceEuro"
+                type="number"
+                min="0"
+                step="0.01"
+                value={priceEuro}
+                onChange={(e) => setPriceEuro(e.target.value)}
+                placeholder="50.00"
+                data-testid="input-price-euro"
               />
             </div>
             <div className="space-y-2">
