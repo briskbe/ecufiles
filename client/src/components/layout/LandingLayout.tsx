@@ -1,10 +1,19 @@
-import { useState, ReactNode } from "react";
+import { useState, useEffect, ReactNode } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { ChevronDown, ChevronRight, Menu, X, Phone, Mail } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import { useI18n, LANGUAGES } from "@/lib/i18n";
 import { useCookieConsent } from "@/components/CookieConsent";
+
+interface OpeningHoursData {
+  id?: number;
+  dayOfWeek: number;
+  openTime: string | null;
+  closeTime: string | null;
+  isClosed: boolean;
+}
 
 interface LandingLayoutProps {
   children: ReactNode;
@@ -19,8 +28,44 @@ export default function LandingLayout({ children, showTopBar = true, className =
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isFooterLangOpen, setIsFooterLangOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [hoursData, setHoursData] = useState<OpeningHoursData[]>([]);
 
   const selectedLang = LANGUAGES.find(l => l.code === language) || LANGUAGES[0];
+
+  // Fetch opening hours
+  useEffect(() => {
+    const fetchHours = async () => {
+      try {
+        const res = await fetch("/api/opening-hours", { credentials: "include" });
+        if (res.ok) {
+          const data = await res.json();
+          setHoursData(data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch opening hours:", error);
+      }
+    };
+    fetchHours();
+  }, []);
+
+  // Check if currently open based on opening hours
+  const checkIfOpen = () => {
+    const now = new Date();
+    const currentDay = now.getDay();
+    const currentTimeStr = now.toTimeString().slice(0, 5);
+    
+    const todayData = hoursData.find(h => h.dayOfWeek === currentDay);
+    if (!todayData || todayData.isClosed) {
+      return false;
+    }
+    
+    const openTime = todayData.openTime || "09:00";
+    const closeTime = todayData.closeTime || "18:00";
+    
+    return currentTimeStr >= openTime && currentTimeStr <= closeTime;
+  };
+
+  const isOpen = hoursData.length > 0 ? checkIfOpen() : true;
 
   const navItems = [
     { label: t("landingNavHomepage"), href: "/" },
