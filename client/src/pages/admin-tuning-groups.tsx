@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Layers, Plus, Edit2, Trash2, GripVertical, Search, Copy } from "lucide-react";
+import { Layers, Plus, Edit2, Trash2, GripVertical, Search, Copy, CheckSquare, Power, PowerOff } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -69,10 +69,12 @@ interface SortableRowProps {
   setDeleteId: (id: number) => void;
   onDuplicate: (group: TuningGroup) => void;
   isHighlighted: boolean;
+  isSelected: boolean;
+  onSelect: (id: number, selected: boolean) => void;
   t: ReturnType<typeof useI18n>["t"];
 }
 
-function SortableRow({ group, openEditDialog, setDeleteId, onDuplicate, isHighlighted, t }: SortableRowProps) {
+function SortableRow({ group, openEditDialog, setDeleteId, onDuplicate, isHighlighted, isSelected, onSelect, t }: SortableRowProps) {
   const {
     attributes,
     listeners,
@@ -93,8 +95,15 @@ function SortableRow({ group, openEditDialog, setDeleteId, onDuplicate, isHighli
       ref={setNodeRef} 
       style={style} 
       data-testid={`row-group-${group.id}`}
-      className={isHighlighted ? "animate-pulse bg-primary/20 transition-colors duration-1000" : ""}
+      className={isHighlighted ? "animate-pulse bg-primary/20 transition-colors duration-1000" : isSelected ? "bg-muted/50" : ""}
     >
+      <TableCell className="w-10">
+        <Checkbox
+          checked={isSelected}
+          onCheckedChange={(checked) => onSelect(group.id, !!checked)}
+          data-testid={`checkbox-select-${group.id}`}
+        />
+      </TableCell>
       <TableCell className="w-10">
         <Button
           variant="ghost"
@@ -178,6 +187,8 @@ export default function AdminTuningGroups() {
   const [selectedVehicleTypes, setSelectedVehicleTypes] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [duplicatedId, setDuplicatedId] = useState<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -324,6 +335,65 @@ export default function AdminTuningGroups() {
     duplicateMutation.mutate(group);
   };
 
+  const bulkActivateMutation = useMutation({
+    mutationFn: async (isActiveValue: boolean) => {
+      const res = await fetch("/api/admin/tuning-groups/bulk", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ ids: selectedIds, isActive: isActiveValue }),
+      });
+      if (!res.ok) throw new Error("Failed to bulk update tuning groups");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-groups"] });
+      toast({ title: t("success"), description: `${data.updated} ${t("tuningGroupsUpdated")}` });
+      setSelectedIds([]);
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningGroupUpdateFailed"), variant: "destructive" });
+    },
+  });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/admin/tuning-groups/bulk", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ ids: selectedIds }),
+      });
+      if (!res.ok) throw new Error("Failed to bulk delete tuning groups");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-groups"] });
+      toast({ title: t("success"), description: `${data.deleted} ${t("tuningGroupsDeleted")}` });
+      setSelectedIds([]);
+      setBulkDeleteOpen(false);
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningGroupDeleteFailed"), variant: "destructive" });
+    },
+  });
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds(filteredGroups.map(g => g.id));
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  const handleSelect = (id: number, selected: boolean) => {
+    if (selected) {
+      setSelectedIds(prev => [...prev, id]);
+    } else {
+      setSelectedIds(prev => prev.filter(i => i !== id));
+    }
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
@@ -438,6 +508,51 @@ export default function AdminTuningGroups() {
               </div>
             </CardTitle>
           </CardHeader>
+          {selectedIds.length > 0 && (
+            <div className="px-6 pb-4 flex items-center gap-2 flex-wrap border-b">
+              <Badge variant="secondary" className="mr-2">
+                {selectedIds.length} {t("selected")}
+              </Badge>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => bulkActivateMutation.mutate(true)}
+                disabled={bulkActivateMutation.isPending}
+                data-testid="button-bulk-activate"
+              >
+                <Power className="h-4 w-4 mr-1" />
+                {t("activate")}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => bulkActivateMutation.mutate(false)}
+                disabled={bulkActivateMutation.isPending}
+                data-testid="button-bulk-deactivate"
+              >
+                <PowerOff className="h-4 w-4 mr-1" />
+                {t("deactivate")}
+              </Button>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => setBulkDeleteOpen(true)}
+                disabled={bulkDeleteMutation.isPending}
+                data-testid="button-bulk-delete"
+              >
+                <Trash2 className="h-4 w-4 mr-1" />
+                {t("delete")}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setSelectedIds([])}
+                data-testid="button-clear-selection"
+              >
+                {t("clearSelection")}
+              </Button>
+            </div>
+          )}
           <CardContent>
             <div className="overflow-x-auto">
               <DndContext
@@ -448,6 +563,13 @@ export default function AdminTuningGroups() {
                 <Table className="min-w-[700px]">
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-10">
+                      <Checkbox
+                        checked={filteredGroups.length > 0 && selectedIds.length === filteredGroups.length}
+                        onCheckedChange={(checked) => handleSelectAll(!!checked)}
+                        data-testid="checkbox-select-all"
+                      />
+                    </TableHead>
                     <TableHead className="w-10"></TableHead>
                     <TableHead>{t("name")}</TableHead>
                     <TableHead>{t("credits")}</TableHead>
@@ -471,6 +593,8 @@ export default function AdminTuningGroups() {
                         setDeleteId={setDeleteId}
                         onDuplicate={handleDuplicate}
                         isHighlighted={duplicatedId === group.id}
+                        isSelected={selectedIds.includes(group.id)}
+                        onSelect={handleSelect}
                         t={t}
                       />
                     ))}
@@ -601,6 +725,27 @@ export default function AdminTuningGroups() {
               data-testid="button-confirm-delete"
             >
               {t("delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("bulkDeleteConfirm")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("bulkDeleteWarning", { count: selectedIds.length })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-bulk-delete">{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => bulkDeleteMutation.mutate()}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-bulk-delete"
+            >
+              {t("delete")} ({selectedIds.length})
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

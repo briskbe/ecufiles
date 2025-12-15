@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ToggleLeft, Plus, Edit2, Trash2, GripVertical, Search, Copy } from "lucide-react";
+import { ToggleLeft, Plus, Edit2, Trash2, GripVertical, Search, Copy, Power, PowerOff, Link } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -65,10 +65,12 @@ interface SortableRowProps {
   setDeleteId: (id: number) => void;
   onDuplicate: (option: TuningOption, groupIds: number[]) => void;
   isHighlighted: boolean;
+  isSelected: boolean;
+  onSelect: (id: number, selected: boolean) => void;
   t: ReturnType<typeof useI18n>["t"];
 }
 
-function SortableRow({ option, linkedGroupIds, groups, openEditDialog, setDeleteId, onDuplicate, isHighlighted, t }: SortableRowProps) {
+function SortableRow({ option, linkedGroupIds, groups, openEditDialog, setDeleteId, onDuplicate, isHighlighted, isSelected, onSelect, t }: SortableRowProps) {
   const {
     attributes,
     listeners,
@@ -94,8 +96,15 @@ function SortableRow({ option, linkedGroupIds, groups, openEditDialog, setDelete
       ref={setNodeRef} 
       style={style} 
       data-testid={`row-option-${option.id}`}
-      className={isHighlighted ? "animate-pulse bg-primary/20 transition-colors duration-1000" : ""}
+      className={isHighlighted ? "animate-pulse bg-primary/20 transition-colors duration-1000" : isSelected ? "bg-muted/50" : ""}
     >
+      <TableCell className="w-10">
+        <Checkbox
+          checked={isSelected}
+          onCheckedChange={(checked) => onSelect(option.id, !!checked)}
+          data-testid={`checkbox-select-${option.id}`}
+        />
+      </TableCell>
       <TableCell className="w-10">
         <Button
           variant="ghost"
@@ -169,6 +178,10 @@ export default function AdminTuningOptions() {
   const [optionGroupsMap, setOptionGroupsMap] = useState<Record<number, number[]>>({});
   const [searchQuery, setSearchQuery] = useState("");
   const [duplicatedId, setDuplicatedId] = useState<number | null>(null);
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [bulkDeleteOpen, setBulkDeleteOpen] = useState(false);
+  const [bulkAssignOpen, setBulkAssignOpen] = useState(false);
+  const [bulkAssignGroupIds, setBulkAssignGroupIds] = useState<number[]>([]);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -418,6 +431,88 @@ export default function AdminTuningOptions() {
     duplicateMutation.mutate({ option, groupIds });
   };
 
+  const bulkActivateMutation = useMutation({
+    mutationFn: async (isActiveValue: boolean) => {
+      const res = await fetch("/api/admin/tuning-options/bulk", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ ids: selectedIds, isActive: isActiveValue }),
+      });
+      if (!res.ok) throw new Error("Failed to bulk update tuning options");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-options"] });
+      toast({ title: t("success"), description: `${data.updated} ${t("tuningOptionsUpdated")}` });
+      setSelectedIds([]);
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningOptionUpdateFailed"), variant: "destructive" });
+    },
+  });
+
+  const bulkDeleteMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/admin/tuning-options/bulk", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ ids: selectedIds }),
+      });
+      if (!res.ok) throw new Error("Failed to bulk delete tuning options");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-options"] });
+      toast({ title: t("success"), description: `${data.deleted} ${t("tuningOptionsDeleted")}` });
+      setSelectedIds([]);
+      setBulkDeleteOpen(false);
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningOptionDeleteFailed"), variant: "destructive" });
+    },
+  });
+
+  const bulkAssignMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/admin/tuning-options/bulk-assign", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ optionIds: selectedIds, groupIds: bulkAssignGroupIds }),
+      });
+      if (!res.ok) throw new Error("Failed to bulk assign tuning options");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-options"] });
+      toast({ title: t("success"), description: `${data.assigned} ${t("tuningOptionsAssigned")}` });
+      setSelectedIds([]);
+      setBulkAssignOpen(false);
+      setBulkAssignGroupIds([]);
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningOptionAssignFailed"), variant: "destructive" });
+    },
+  });
+
+  const handleSelectAll = (checked: boolean) => {
+    if (checked) {
+      setSelectedIds(filteredOptions.map(o => o.id));
+    } else {
+      setSelectedIds([]);
+    }
+  };
+
+  const handleSelect = (id: number, selected: boolean) => {
+    if (selected) {
+      setSelectedIds(prev => [...prev, id]);
+    } else {
+      setSelectedIds(prev => prev.filter(i => i !== id));
+    }
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
@@ -544,6 +639,61 @@ export default function AdminTuningOptions() {
               </div>
             </CardTitle>
           </CardHeader>
+          {selectedIds.length > 0 && (
+            <div className="px-6 pb-4 flex items-center gap-2 flex-wrap border-b">
+              <Badge variant="secondary" className="mr-2">
+                {selectedIds.length} {t("selected")}
+              </Badge>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => bulkActivateMutation.mutate(true)}
+                disabled={bulkActivateMutation.isPending}
+                data-testid="button-bulk-activate"
+              >
+                <Power className="h-4 w-4 mr-1" />
+                {t("activate")}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => bulkActivateMutation.mutate(false)}
+                disabled={bulkActivateMutation.isPending}
+                data-testid="button-bulk-deactivate"
+              >
+                <PowerOff className="h-4 w-4 mr-1" />
+                {t("deactivate")}
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setBulkAssignOpen(true)}
+                disabled={bulkAssignMutation.isPending}
+                data-testid="button-bulk-assign"
+              >
+                <Link className="h-4 w-4 mr-1" />
+                {t("assignToGroups")}
+              </Button>
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => setBulkDeleteOpen(true)}
+                disabled={bulkDeleteMutation.isPending}
+                data-testid="button-bulk-delete"
+              >
+                <Trash2 className="h-4 w-4 mr-1" />
+                {t("delete")}
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setSelectedIds([])}
+                data-testid="button-clear-selection"
+              >
+                {t("clearSelection")}
+              </Button>
+            </div>
+          )}
           <CardContent>
             <div className="overflow-x-auto">
               <DndContext
@@ -551,9 +701,16 @@ export default function AdminTuningOptions() {
                 collisionDetection={closestCenter}
                 onDragEnd={handleDragEnd}
               >
-                <Table className="min-w-[800px]">
+                <Table className="min-w-[900px]">
                 <TableHeader>
                   <TableRow>
+                    <TableHead className="w-10">
+                      <Checkbox
+                        checked={filteredOptions.length > 0 && selectedIds.length === filteredOptions.length}
+                        onCheckedChange={(checked) => handleSelectAll(!!checked)}
+                        data-testid="checkbox-select-all"
+                      />
+                    </TableHead>
                     <TableHead className="w-10"></TableHead>
                     <TableHead>{t("name")}</TableHead>
                     <TableHead>{t("credits")}</TableHead>
@@ -579,6 +736,8 @@ export default function AdminTuningOptions() {
                         setDeleteId={setDeleteId}
                         onDuplicate={handleDuplicate}
                         isHighlighted={duplicatedId === option.id}
+                        isSelected={selectedIds.includes(option.id)}
+                        onSelect={handleSelect}
                         t={t}
                       />
                     ))}
@@ -726,6 +885,77 @@ export default function AdminTuningOptions() {
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      <AlertDialog open={bulkDeleteOpen} onOpenChange={setBulkDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("bulkDeleteConfirm")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("bulkDeleteWarning", { count: selectedIds.length })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-bulk-delete">{t("cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => bulkDeleteMutation.mutate()}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              data-testid="button-confirm-bulk-delete"
+            >
+              {t("delete")} ({selectedIds.length})
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <Dialog open={bulkAssignOpen} onOpenChange={setBulkAssignOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{t("bulkAssignToGroups")}</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <p className="text-sm text-muted-foreground">
+              {t("bulkAssignDescription", { count: selectedIds.length })}
+            </p>
+            {activeGroups.length === 0 ? (
+              <p className="text-sm text-muted-foreground">{t("noGroupsAvailable")}</p>
+            ) : (
+              <div className="border rounded-md p-3 space-y-2 max-h-60 overflow-y-auto">
+                {activeGroups.map((group) => (
+                  <div key={group.id} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`bulk-group-${group.id}`}
+                      checked={bulkAssignGroupIds.includes(group.id)}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          setBulkAssignGroupIds(prev => [...prev, group.id]);
+                        } else {
+                          setBulkAssignGroupIds(prev => prev.filter(id => id !== group.id));
+                        }
+                      }}
+                      data-testid={`checkbox-bulk-group-${group.id}`}
+                    />
+                    <Label htmlFor={`bulk-group-${group.id}`} className="font-normal cursor-pointer">
+                      {group.name}
+                    </Label>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => { setBulkAssignOpen(false); setBulkAssignGroupIds([]); }} data-testid="button-cancel-bulk-assign">
+              {t("cancel")}
+            </Button>
+            <Button 
+              onClick={() => bulkAssignMutation.mutate()} 
+              disabled={bulkAssignGroupIds.length === 0 || bulkAssignMutation.isPending}
+              data-testid="button-confirm-bulk-assign"
+            >
+              {t("assign")} ({bulkAssignGroupIds.length})
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

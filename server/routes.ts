@@ -3518,6 +3518,40 @@ export async function registerRoutes(
     }
   });
 
+  // Tuning Groups - Bulk operations
+  app.put("/api/admin/tuning-groups/bulk", isAdmin, async (req, res) => {
+    try {
+      const { ids, isActive } = req.body;
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ message: "ids must be a non-empty array" });
+      }
+      if (typeof isActive !== "boolean") {
+        return res.status(400).json({ message: "isActive must be a boolean" });
+      }
+      const results = await Promise.all(
+        ids.map((id: number) => storage.updateTuningGroup(id, { isActive }))
+      );
+      res.json({ success: true, updated: results.filter(Boolean).length });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/tuning-groups/bulk", isAdmin, async (req, res) => {
+    try {
+      const { ids } = req.body;
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ message: "ids must be a non-empty array" });
+      }
+      const results = await Promise.all(
+        ids.map((id: number) => storage.deleteTuningGroup(id))
+      );
+      res.json({ success: true, deleted: results.filter(Boolean).length });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Tuning Groups - Public route for active groups
   app.get("/api/tuning-groups", async (req, res) => {
     try {
@@ -3589,6 +3623,58 @@ export async function registerRoutes(
       }
       await storage.setTuningOptionGroups(parseInt(req.params.id), groupIds);
       res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Tuning Options - Bulk operations
+  app.put("/api/admin/tuning-options/bulk", isAdmin, async (req, res) => {
+    try {
+      const { ids, isActive } = req.body;
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ message: "ids must be a non-empty array" });
+      }
+      if (typeof isActive !== "boolean") {
+        return res.status(400).json({ message: "isActive must be a boolean" });
+      }
+      const results = await Promise.all(
+        ids.map((id: number) => storage.updateTuningOption(id, { isActive }))
+      );
+      res.json({ success: true, updated: results.filter(Boolean).length });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/tuning-options/bulk", isAdmin, async (req, res) => {
+    try {
+      const { ids } = req.body;
+      if (!Array.isArray(ids) || ids.length === 0) {
+        return res.status(400).json({ message: "ids must be a non-empty array" });
+      }
+      const results = await Promise.all(
+        ids.map((id: number) => storage.deleteTuningOption(id))
+      );
+      res.json({ success: true, deleted: results.filter(Boolean).length });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/tuning-options/bulk-assign", isAdmin, async (req, res) => {
+    try {
+      const { optionIds, groupIds } = req.body;
+      if (!Array.isArray(optionIds) || optionIds.length === 0) {
+        return res.status(400).json({ message: "optionIds must be a non-empty array" });
+      }
+      if (!Array.isArray(groupIds)) {
+        return res.status(400).json({ message: "groupIds must be an array" });
+      }
+      await Promise.all(
+        optionIds.map((optionId: number) => storage.setTuningOptionGroups(optionId, groupIds))
+      );
+      res.json({ success: true, assigned: optionIds.length });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
