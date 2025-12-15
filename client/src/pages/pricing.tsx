@@ -960,7 +960,7 @@ export default function PricingPage() {
                   transition={{ delay: 0.15 }}
                   className="flex flex-wrap gap-2"
                 >
-                  {["car", "truck", "agri", "bike"].map((type) => (
+                  {["car", "truck", "agriculture"].map((type) => (
                     <button
                       key={type}
                       onClick={() => {
@@ -977,8 +977,7 @@ export default function PricingPage() {
                     >
                       {type === "car" && (t("car") || "Car")}
                       {type === "truck" && (t("truck") || "Truck")}
-                      {type === "agri" && (t("agri") || "Agricultural")}
-                      {type === "bike" && (t("bike") || "Motorcycle")}
+                      {type === "agriculture" && (t("agriculture") || "Agricultural")}
                     </button>
                   ))}
                 </motion.div>
