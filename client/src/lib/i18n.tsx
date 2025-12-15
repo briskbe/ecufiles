@@ -2146,6 +2146,11 @@ const translations = {
     cookieSavePreferences: "Save Preferences",
     cookieAcceptAll: "Accept All",
     termsOfService: "Terms of Service",
+    browseTuningSpecsDescription: "Explore our complete database of professional chiptuning files for all vehicle types",
+    viewAllBrands: "View All Brands",
+    searchBrands: "Search brands...",
+    noBrandsFound: "No brands found",
+    tryDifferentSearch: "Try a different search term",
   },
   de: {
     // Landing page
@@ -4258,6 +4263,11 @@ const translations = {
     cookieSavePreferences: "Einstellungen speichern",
     cookieAcceptAll: "Alle akzeptieren",
     termsOfService: "Nutzungsbedingungen",
+    browseTuningSpecsDescription: "Entdecken Sie unsere komplette Datenbank professioneller Chiptuning-Dateien für alle Fahrzeugtypen",
+    viewAllBrands: "Alle Marken anzeigen",
+    searchBrands: "Marken suchen...",
+    noBrandsFound: "Keine Marken gefunden",
+    tryDifferentSearch: "Versuchen Sie einen anderen Suchbegriff",
   },
   nl: {
     // Landing page
@@ -6373,6 +6383,11 @@ const translations = {
     cookieSavePreferences: "Voorkeuren opslaan",
     cookieAcceptAll: "Alles accepteren",
     termsOfService: "Servicevoorwaarden",
+    browseTuningSpecsDescription: "Verken onze complete database van professionele chiptuning-bestanden voor alle voertuigtypes",
+    viewAllBrands: "Bekijk Alle Merken",
+    searchBrands: "Merken zoeken...",
+    noBrandsFound: "Geen merken gevonden",
+    tryDifferentSearch: "Probeer een andere zoekterm",
   },
   fr: {
     // Landing page
@@ -8488,6 +8503,11 @@ const translations = {
     cookieSavePreferences: "Enregistrer les préférences",
     cookieAcceptAll: "Tout accepter",
     termsOfService: "Conditions d'utilisation",
+    browseTuningSpecsDescription: "Explorez notre base de données complète de fichiers de chiptuning professionnels pour tous types de véhicules",
+    viewAllBrands: "Voir Toutes les Marques",
+    searchBrands: "Rechercher des marques...",
+    noBrandsFound: "Aucune marque trouvée",
+    tryDifferentSearch: "Essayez un autre terme de recherche",
   },
   tr: {
     // Landing page
@@ -10603,6 +10623,11 @@ const translations = {
     cookieSavePreferences: "Tercihleri Kaydet",
     cookieAcceptAll: "Tümünü Kabul Et",
     termsOfService: "Hizmet Şartları",
+    browseTuningSpecsDescription: "Tüm araç tipleri için profesyonel chiptuning dosyalarımızın tamamına göz atın",
+    viewAllBrands: "Tüm Markaları Görüntüle",
+    searchBrands: "Marka ara...",
+    noBrandsFound: "Marka bulunamadı",
+    tryDifferentSearch: "Farklı bir arama terimi deneyin",
   },
   bs: {
     // Landing page
@@ -12702,6 +12727,11 @@ const translations = {
     cookieSavePreferences: "Spremi postavke",
     cookieAcceptAll: "Prihvati sve",
     termsOfService: "Uslovi korištenja",
+    browseTuningSpecsDescription: "Istražite našu kompletnu bazu profesionalnih chiptuning datoteka za sve tipove vozila",
+    viewAllBrands: "Pogledaj sve marke",
+    searchBrands: "Pretraži marke...",
+    noBrandsFound: "Nema pronađenih marki",
+    tryDifferentSearch: "Pokušajte s drugačijim pojmom za pretragu",
   },
   sr: {
     // Landing page
@@ -14800,6 +14830,11 @@ const translations = {
     cookieSavePreferences: "Сачувај подешавања",
     cookieAcceptAll: "Прихвати све",
     termsOfService: "Услови коришћења",
+    browseTuningSpecsDescription: "Истражите нашу комплетну базу професионалних chiptuning датотека за све типове возила",
+    viewAllBrands: "Погледај све марке",
+    searchBrands: "Претражи марке...",
+    noBrandsFound: "Нема пронађених марки",
+    tryDifferentSearch: "Покушајте с другачијим појмом за претрагу",
   },
 };
 
