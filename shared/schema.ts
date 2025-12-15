@@ -837,3 +837,37 @@ export const insertNewsArticleSchema = createInsertSchema(newsArticles).omit({
 export type InsertNewsArticle = z.infer<typeof insertNewsArticleSchema>;
 export type NewsArticle = typeof newsArticles.$inferSelect;
 export type NewsArticleWithCategory = NewsArticle & { category: NewsCategory | null };
+
+// User Sessions - for tracking login activity and online status
+export const userSessions = pgTable("user_sessions", {
+  id: serial("id").primaryKey(),
+  companyId: integer("company_id").notNull().references(() => companies.id),
+  sessionId: text("session_id").notNull(),
+  ipAddress: text("ip_address"),
+  userAgent: text("user_agent"),
+  device: text("device"),
+  browser: text("browser"),
+  os: text("os"),
+  country: text("country"),
+  city: text("city"),
+  loginAt: timestamp("login_at").defaultNow().notNull(),
+  logoutAt: timestamp("logout_at"),
+  lastSeenAt: timestamp("last_seen_at").defaultNow().notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  authMethod: text("auth_method").default("password"),
+});
+
+export const userSessionsRelations = relations(userSessions, ({ one }) => ({
+  company: one(companies, {
+    fields: [userSessions.companyId],
+    references: [companies.id],
+  }),
+}));
+
+export const insertUserSessionSchema = createInsertSchema(userSessions).omit({
+  id: true,
+});
+
+export type InsertUserSession = z.infer<typeof insertUserSessionSchema>;
+export type UserSession = typeof userSessions.$inferSelect;
+export type UserSessionWithCompany = UserSession & { company: { id: number; name: string | null; email: string; firstName: string; lastName: string; isAdmin: boolean } };
