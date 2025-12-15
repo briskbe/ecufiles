@@ -807,7 +807,8 @@ export default function PricingPage() {
                     key={step.id} 
                     className={cn(
                       "flex items-center",
-                      isActive ? "flex-1 mx-3 sm:mx-0" : "flex-none sm:flex-1"
+                      isActive ? "flex-1 mx-3 sm:mx-0" : "flex-none sm:flex-1",
+                      !isActive && "mr-1 sm:mr-0"
                     )} 
                     data-testid={`step-${step.id}`}
                   >
