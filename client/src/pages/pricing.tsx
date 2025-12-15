@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
@@ -45,7 +45,7 @@ import { Visa, Mastercard, Paypal, Klarna, Applepay, Googlepay } from "react-pay
 
 function FloatingCartBar({
   currentStep,
-  selectedTuningGroup,
+  selectedGroups,
   selectedOptions,
   selectedCreditBundle,
   subtotal,
@@ -57,7 +57,7 @@ function FloatingCartBar({
   t,
 }: {
   currentStep: number;
-  selectedTuningGroup: TuningGroup | null;
+  selectedGroups: TuningGroup[];
   selectedOptions: TuningOption[];
   selectedCreditBundle: CreditPackage | null;
   subtotal: number;
@@ -72,20 +72,22 @@ function FloatingCartBar({
   
   if (currentStep >= 4) return null;
   
-  const itemCount = (selectedTuningGroup ? 1 : 0) + selectedOptions.length + (selectedCreditBundle ? 1 : 0);
+  const itemCount = selectedGroups.length + selectedOptions.length + (selectedCreditBundle ? 1 : 0);
   
   return (
     <div
       className="fixed bottom-0 left-0 right-0 z-50 lg:hidden w-full max-w-full overflow-hidden"
     >
       <div className="bg-black/95 backdrop-blur-xl border-t border-white/10 shadow-2xl shadow-black/50 w-full" style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}>
-        {isExpanded && selectedTuningGroup && (
+        {isExpanded && selectedGroups.length > 0 && (
           <div className="border-b border-white/10">
             <div className="p-4 space-y-3 max-h-[40vh] overflow-y-auto">
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-white/70">{selectedTuningGroup.name}</span>
-                <span className="text-white font-medium">€{parseFloat(selectedTuningGroup.priceEuro).toFixed(2)}</span>
-              </div>
+              {selectedGroups.map((group) => (
+                <div key={group.id} className="flex items-center justify-between text-sm">
+                  <span className="text-white/70">{group.name}</span>
+                  <span className="text-white font-medium">€{parseFloat(group.priceEuro).toFixed(2)}</span>
+                </div>
+              ))}
               {selectedOptions.map((opt) => (
                 <div key={opt.id} className="flex items-center justify-between text-sm">
                   <span className="text-white/70">{opt.name}</span>
@@ -146,7 +148,7 @@ function FloatingCartBar({
                 <p className="font-bold text-white text-lg">€{total.toFixed(2)}</p>
               </div>
             </div>
-            {selectedTuningGroup && (
+            {selectedGroups.length > 0 && (
               <div className="shrink-0 ml-2">
                 {isExpanded ? (
                   <ChevronDown className="w-5 h-5 text-white/50" />
@@ -412,8 +414,9 @@ export default function PricingPage() {
   const returnCompanyId = urlParams.get("companyId");
   
   const [currentStep, setCurrentStep] = useState(initialStep);
-  const [selectedTuningGroup, setSelectedTuningGroup] = useState<TuningGroup | null>(null);
-  const [selectedOptions, setSelectedOptions] = useState<TuningOption[]>([]);
+  const [vehicleType, setVehicleType] = useState("car");
+  const [selectedGroupIds, setSelectedGroupIds] = useState<number[]>([]);
+  const [selectedOptionIds, setSelectedOptionIds] = useState<number[]>([]);
   
   const [email, setEmail] = useState("");
   const [emailExists, setEmailExists] = useState<boolean | null>(null);
@@ -478,9 +481,68 @@ export default function PricingPage() {
     enabled: showBundleModal,
   });
 
-  const sortedGroups = [...tuningGroups].sort((a, b) => a.sortOrder - b.sortOrder);
-  const sortedOptions = [...tuningOptions].sort((a, b) => a.sortOrder - b.sortOrder);
+  const { data: tuningOptionMappings = [] } = useQuery<{ tuningOptionId: number; tuningGroupId: number }[]>({
+    queryKey: ["/api/tuning-option-mappings"],
+    queryFn: async () => {
+      const res = await fetch("/api/tuning-option-mappings");
+      if (!res.ok) throw new Error("Failed to fetch tuning option mappings");
+      return res.json();
+    },
+  });
+
+  const filteredTuningGroups = useMemo(() => {
+    return tuningGroups.filter(group => {
+      if (!group.vehicleTypes || group.vehicleTypes.length === 0) {
+        return true;
+      }
+      return group.vehicleTypes.includes(vehicleType);
+    });
+  }, [tuningGroups, vehicleType]);
+
+  const sortedGroups = [...filteredTuningGroups].sort((a, b) => a.sortOrder - b.sortOrder);
   const sortedCreditPackages = [...creditPackages].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  const validOptionIds = useMemo(() => {
+    if (selectedGroupIds.length === 0) return new Set<number>();
+    return new Set(
+      tuningOptionMappings
+        .filter(m => selectedGroupIds.includes(m.tuningGroupId))
+        .map(m => m.tuningOptionId)
+    );
+  }, [selectedGroupIds, tuningOptionMappings]);
+
+  const filteredTuningOptions = useMemo(() => {
+    if (selectedGroupIds.length === 0) return [];
+    return tuningOptions.filter(opt => validOptionIds.has(opt.id));
+  }, [tuningOptions, selectedGroupIds, validOptionIds]);
+
+  const sortedOptions = [...filteredTuningOptions].sort((a, b) => a.sortOrder - b.sortOrder);
+
+  useEffect(() => {
+    setSelectedOptionIds(prev => {
+      const filtered = prev.filter(optId => validOptionIds.has(optId));
+      if (filtered.length === prev.length) return prev;
+      return filtered;
+    });
+  }, [selectedGroupIds, tuningOptionMappings, validOptionIds]);
+
+  const isOptionsStepRequired = useMemo(() => {
+    return selectedGroupIds.some(groupId => {
+      const group = tuningGroups.find(g => g.id === groupId);
+      const name = group?.name?.toLowerCase() || '';
+      return name.includes('standalone') || 
+             (name.includes('truck') && name.includes('agri')) ||
+             (name.includes('only') && name.includes('option'));
+    });
+  }, [selectedGroupIds, tuningGroups]);
+
+  const selectedGroups = useMemo(() => {
+    return tuningGroups.filter(g => selectedGroupIds.includes(g.id));
+  }, [tuningGroups, selectedGroupIds]);
+
+  const selectedOptions = useMemo(() => {
+    return tuningOptions.filter(o => selectedOptionIds.includes(o.id));
+  }, [tuningOptions, selectedOptionIds]);
 
   useEffect(() => {
     if (currentStep === 4 && returnCompanyId) {
@@ -503,8 +565,9 @@ export default function PricingPage() {
   }, [currentStep, returnCompanyId]);
 
   const bundlePrice = selectedCreditBundle ? parseFloat(selectedCreditBundle.totalPrice) : 0;
-  const subtotal = (selectedTuningGroup ? parseFloat(selectedTuningGroup.priceEuro) : 0) + 
-    selectedOptions.reduce((sum, opt) => sum + parseFloat(opt.priceEuro), 0) + bundlePrice;
+  const groupsTotal = selectedGroups.reduce((sum, group) => sum + parseFloat(group.priceEuro), 0);
+  const optionsTotal = selectedOptions.reduce((sum, opt) => sum + parseFloat(opt.priceEuro), 0);
+  const subtotal = groupsTotal + optionsTotal + bundlePrice;
   const vatAmount = subtotal * 0.21;
   const total = subtotal + vatAmount;
 
@@ -566,9 +629,8 @@ export default function PricingPage() {
   const passwordsMatch = password === confirmPassword && confirmPassword.length > 0;
   const isPasswordValid = hasNumber && hasSpecialChar && hasUppercase && password.length >= 8;
 
-  const canProceedStep1 = selectedTuningGroup !== null;
-  const isStandaloneOptions = selectedTuningGroup?.name?.toLowerCase().includes("standalone");
-  const canProceedStep2 = isStandaloneOptions ? selectedOptions.length > 0 : true;
+  const canProceedStep1 = selectedGroupIds.length > 0;
+  const canProceedStep2 = isOptionsStepRequired ? selectedOptionIds.length > 0 : true;
   const canProceedStep3 = emailExists === true 
     ? (signedInUser !== null) 
     : (email.length > 0 && isPasswordValid && passwordsMatch && firstName.length > 0 && lastName.length > 0 && country.length > 0 && street.length > 0 && postalCode.length > 0 && city.length > 0 && termsAccepted && (customerType === "private" || (companyName.length > 0 && vatValid === true)));
@@ -595,13 +657,21 @@ export default function PricingPage() {
     }
   };
 
-  const handleOptionToggle = (option: TuningOption) => {
-    setSelectedOptions(prev => {
-      const exists = prev.find(o => o.id === option.id);
-      if (exists) {
-        return prev.filter(o => o.id !== option.id);
+  const handleOptionToggle = (optionId: number) => {
+    setSelectedOptionIds(prev => {
+      if (prev.includes(optionId)) {
+        return prev.filter(id => id !== optionId);
       }
-      return [...prev, option];
+      return [...prev, optionId];
+    });
+  };
+
+  const handleGroupToggle = (groupId: number) => {
+    setSelectedGroupIds(prev => {
+      if (prev.includes(groupId)) {
+        return prev.filter(id => id !== groupId);
+      }
+      return [...prev, groupId];
     });
   };
 
@@ -611,8 +681,8 @@ export default function PricingPage() {
     
     try {
       const payload: any = {
-        tuningGroupId: selectedTuningGroup?.id,
-        tuningOptionIds: selectedOptions.map(o => o.id),
+        tuningGroupIds: selectedGroupIds,
+        tuningOptionIds: selectedOptionIds,
         creditPackageId: selectedCreditBundle?.id || null,
       };
       
@@ -883,6 +953,36 @@ export default function PricingPage() {
                   </div>
                 </motion.div>
                 
+                {/* Vehicle Type Selector */}
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.15 }}
+                  className="flex flex-wrap gap-2"
+                >
+                  {["car", "truck", "agri", "bike"].map((type) => (
+                    <button
+                      key={type}
+                      onClick={() => {
+                        setVehicleType(type);
+                        setSelectedGroupIds([]);
+                      }}
+                      className={cn(
+                        "px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200",
+                        vehicleType === type
+                          ? "bg-gradient-to-r from-orange-500 to-amber-500 text-black shadow-lg shadow-orange-500/30"
+                          : "bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 hover:text-white"
+                      )}
+                      data-testid={`button-vehicle-type-${type}`}
+                    >
+                      {type === "car" && (t("car") || "Car")}
+                      {type === "truck" && (t("truck") || "Truck")}
+                      {type === "agri" && (t("agri") || "Agricultural")}
+                      {type === "bike" && (t("bike") || "Motorcycle")}
+                    </button>
+                  ))}
+                </motion.div>
+                
                 {groupsLoading ? (
                   <div className="flex items-center justify-center py-12">
                     <div className="relative">
@@ -893,7 +993,7 @@ export default function PricingPage() {
                 ) : (
                   <div className="space-y-4">
                     {sortedGroups.map((group, index) => {
-                      const isSelected = selectedTuningGroup?.id === group.id;
+                      const isSelected = selectedGroupIds.includes(group.id);
                       const gradients = [
                         { from: "from-orange-500", to: "to-amber-500", glow: "orange" },
                         { from: "from-cyan-500", to: "to-blue-500", glow: "cyan" },
@@ -911,7 +1011,7 @@ export default function PricingPage() {
                           transition={{ delay: 0.15 + index * 0.08, duration: 0.3 }}
                           whileHover={{ scale: 1.02, y: -2, transition: { duration: 0.2 } }}
                           whileTap={{ scale: 0.98 }}
-                          onClick={() => setSelectedTuningGroup(group)}
+                          onClick={() => handleGroupToggle(group.id)}
                           data-testid={`card-tuning-group-${group.id}`}
                           className={cn(
                             "relative cursor-pointer group",
@@ -1108,7 +1208,7 @@ export default function PricingPage() {
                   </div>
                 </motion.div>
                 
-                {selectedTuningGroup && (
+                {selectedGroups.length > 0 && (
                   <motion.div 
                     initial={{ opacity: 0, y: 15 }}
                     animate={{ opacity: 1, y: 0 }}
@@ -1119,38 +1219,15 @@ export default function PricingPage() {
                     <div className="absolute top-0 left-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2" />
                     <div className="absolute bottom-0 right-0 w-24 h-24 bg-amber-500/20 rounded-full blur-2xl translate-x-1/2 translate-y-1/2" />
                     
-                    <div className="relative p-3 sm:p-5 flex items-center justify-between gap-2 sm:gap-4">
-                      <div className="flex items-center gap-2 sm:gap-4 min-w-0 flex-1">
-                        <div className="relative flex-shrink-0">
-                          <div className="absolute inset-0 bg-gradient-to-br from-primary to-amber-500 rounded-lg sm:rounded-xl blur-lg opacity-50 animate-pulse" />
-                          <div className="relative flex items-center justify-center w-9 h-9 sm:w-14 sm:h-14 bg-gradient-to-br from-primary to-amber-500 rounded-lg sm:rounded-xl shadow-lg shadow-primary/30">
-                            <Zap className="w-4 h-4 sm:w-7 sm:h-7 text-black" />
+                    <div className="relative p-3 sm:p-5">
+                      <div className="flex items-center justify-between gap-2 sm:gap-4 mb-3">
+                        <div className="flex items-center gap-1 sm:gap-2 flex-wrap">
+                          <span className="text-[9px] sm:text-xs uppercase tracking-wider text-primary font-medium">{t("selectedPackage")}</span>
+                          <div className="flex items-center gap-0.5 px-1 sm:px-2 py-0.5 bg-green-500/20 rounded-full">
+                            <Check className="w-2 h-2 sm:w-3 sm:h-3 text-green-400" />
+                            <span className="text-[9px] sm:text-xs text-green-400 font-medium">{selectedGroups.length} {t("selected")}</span>
                           </div>
                         </div>
-                        
-                        <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1 sm:gap-2 mb-0.5 flex-wrap">
-                            <span className="text-[9px] sm:text-xs uppercase tracking-wider text-primary font-medium">{t("selectedPackage")}</span>
-                            <div className="flex items-center gap-0.5 px-1 sm:px-2 py-0.5 bg-green-500/20 rounded-full">
-                              <Check className="w-2 h-2 sm:w-3 sm:h-3 text-green-400" />
-                              <span className="text-[9px] sm:text-xs text-green-400 font-medium">{t("activeStatus")}</span>
-                            </div>
-                          </div>
-                          <h3 className="text-xs sm:text-lg font-bold text-white truncate">{selectedTuningGroup.name}</h3>
-                        </div>
-                      </div>
-                      
-                      <div className="flex items-center gap-2 sm:gap-4 flex-shrink-0">
-                        <div className="text-right">
-                          <div className="hidden sm:flex items-center justify-end gap-1.5 text-sm text-amber-400/80 mb-0.5">
-                            <CreditCard className="w-4 h-4" />
-                            <span className="font-semibold">{parseFloat(selectedTuningGroup.credits).toFixed(2)} Credits</span>
-                          </div>
-                          <div className="text-sm sm:text-2xl font-bold bg-gradient-to-r from-primary to-amber-400 bg-clip-text text-transparent whitespace-nowrap">
-                            {parseFloat(selectedTuningGroup.priceEuro).toFixed(2)} EUR
-                          </div>
-                        </div>
-                        
                         <Button 
                           variant="outline" 
                           size="sm" 
@@ -1160,6 +1237,17 @@ export default function PricingPage() {
                         >
                           {t("changeButton")}
                         </Button>
+                      </div>
+                      <div className="space-y-2">
+                        {selectedGroups.map((group) => (
+                          <div key={group.id} className="flex items-center justify-between gap-2">
+                            <div className="flex items-center gap-2 min-w-0 flex-1">
+                              <Zap className="w-4 h-4 text-primary flex-shrink-0" />
+                              <span className="text-xs sm:text-sm font-medium text-white truncate">{group.name}</span>
+                            </div>
+                            <span className="text-xs sm:text-sm font-bold text-white whitespace-nowrap">{parseFloat(group.priceEuro).toFixed(2)} EUR</span>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </motion.div>
@@ -1184,7 +1272,7 @@ export default function PricingPage() {
                 ) : (
                   <div className="space-y-4">
                     {sortedOptions.map((option, index) => {
-                      const isSelected = selectedOptions.some(o => o.id === option.id);
+                      const isSelected = selectedOptionIds.includes(option.id);
                       const gradients = [
                         { from: "from-cyan-500", to: "to-blue-500", glow: "cyan" },
                         { from: "from-violet-500", to: "to-purple-500", glow: "violet" },
@@ -1200,7 +1288,7 @@ export default function PricingPage() {
                           initial={{ opacity: 0, y: 20 }}
                           animate={{ opacity: 1, y: 0 }}
                           transition={{ delay: 0.2 + index * 0.06, duration: 0.3 }}
-                          onClick={() => handleOptionToggle(option)}
+                          onClick={() => handleOptionToggle(option.id)}
                           data-testid={`card-tuning-option-${option.id}`}
                           className="relative cursor-pointer group"
                         >
@@ -2114,7 +2202,7 @@ export default function PricingPage() {
 
                   <div className="space-y-4">
                     <AnimatePresence mode="popLayout">
-                      {selectedTuningGroup && (
+                      {selectedGroups.length > 0 && (
                         <motion.div
                           initial={{ opacity: 0, y: -10, scale: 0.95 }}
                           animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -2122,21 +2210,25 @@ export default function PricingPage() {
                           transition={{ duration: 0.2 }}
                           className="p-4 rounded-xl bg-gradient-to-br from-orange-500/10 via-amber-500/5 to-transparent border border-orange-500/20"
                         >
-                          <div className="flex justify-between items-start">
-                            <div className="flex items-start gap-3">
-                              <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center flex-shrink-0">
-                                <Zap className="w-4 h-4 text-black" />
-                              </div>
-                              <div>
-                                <p className="font-semibold text-white">{selectedTuningGroup.name}</p>
-                                <div className="flex items-center gap-2 mt-1">
-                                  <span className="text-xs px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
-                                    {parseFloat(selectedTuningGroup.credits).toFixed(2)} Credits
-                                  </span>
+                          <div className="space-y-3">
+                            {selectedGroups.map((group) => (
+                              <div key={group.id} className="flex justify-between items-start">
+                                <div className="flex items-start gap-3">
+                                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-orange-500 to-amber-500 flex items-center justify-center flex-shrink-0">
+                                    <Zap className="w-4 h-4 text-black" />
+                                  </div>
+                                  <div>
+                                    <p className="font-semibold text-white">{group.name}</p>
+                                    <div className="flex items-center gap-2 mt-1">
+                                      <span className="text-xs px-2 py-0.5 rounded-full bg-orange-500/20 text-orange-400 border border-orange-500/30">
+                                        {parseFloat(group.credits).toFixed(2)} Credits
+                                      </span>
+                                    </div>
+                                  </div>
                                 </div>
+                                <p className="font-bold text-white text-lg">{parseFloat(group.priceEuro).toFixed(2)} <span className="text-sm text-white/50">EUR</span></p>
                               </div>
-                            </div>
-                            <p className="font-bold text-white text-lg">{parseFloat(selectedTuningGroup.priceEuro).toFixed(2)} <span className="text-sm text-white/50">EUR</span></p>
+                            ))}
                           </div>
                         </motion.div>
                       )}
@@ -2210,7 +2302,7 @@ export default function PricingPage() {
                       )}
                     </AnimatePresence>
 
-                    {!selectedTuningGroup && selectedOptions.length === 0 && (
+                    {selectedGroups.length === 0 && selectedOptions.length === 0 && (
                       <motion.div 
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
@@ -2224,7 +2316,7 @@ export default function PricingPage() {
                       </motion.div>
                     )}
 
-                    {(selectedTuningGroup || selectedOptions.length > 0) && (
+                    {(selectedGroups.length > 0 || selectedOptions.length > 0) && (
                       <motion.div 
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -2266,7 +2358,7 @@ export default function PricingPage() {
                       </motion.div>
                     )}
                     
-                    {selectedTuningGroup && currentStep < 3 && (
+                    {selectedGroups.length > 0 && currentStep < 3 && (
                       <motion.div
                         initial={{ opacity: 0, y: 10 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -2553,7 +2645,7 @@ export default function PricingPage() {
 
       <FloatingCartBar
         currentStep={currentStep}
-        selectedTuningGroup={selectedTuningGroup}
+        selectedGroups={selectedGroups}
         selectedOptions={selectedOptions}
         selectedCreditBundle={selectedCreditBundle}
         subtotal={subtotal}
