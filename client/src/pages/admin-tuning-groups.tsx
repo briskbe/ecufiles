@@ -183,6 +183,7 @@ export default function AdminTuningGroups() {
   const [name, setName] = useState("");
   const [credits, setCredits] = useState("");
   const [priceEuro, setPriceEuro] = useState("");
+  const [isPriceManuallyEdited, setIsPriceManuallyEdited] = useState(false);
   const [description, setDescription] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState("0");
@@ -211,6 +212,43 @@ export default function AdminTuningGroups() {
       return res.json();
     },
   });
+
+  const { data: creditPackages = [] } = useQuery<{ id: number; credits: number; pricePerCredit: string }[]>({
+    queryKey: ["/api/admin/credit-packages"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/credit-packages", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch credit packages");
+      return res.json();
+    },
+  });
+
+  const calculatePriceFromCredits = (creditsValue: string): string => {
+    if (!creditsValue || creditPackages.length === 0) return "";
+    const creditsNum = parseFloat(creditsValue);
+    if (isNaN(creditsNum) || creditsNum <= 0) return "";
+    
+    const firstPackage = creditPackages[0];
+    if (firstPackage?.pricePerCredit) {
+      const pricePerCredit = parseFloat(firstPackage.pricePerCredit);
+      return (creditsNum * pricePerCredit).toFixed(2);
+    }
+    return "";
+  };
+
+  const handleCreditsChange = (value: string) => {
+    setCredits(value);
+    if (!isPriceManuallyEdited && value) {
+      const calculatedPrice = calculatePriceFromCredits(value);
+      if (calculatedPrice) {
+        setPriceEuro(calculatedPrice);
+      }
+    }
+  };
+
+  const handlePriceChange = (value: string) => {
+    setPriceEuro(value);
+    setIsPriceManuallyEdited(true);
+  };
 
   const sortedGroups = [...groups].sort((a, b) => a.sortOrder - b.sortOrder);
 
@@ -445,6 +483,7 @@ export default function AdminTuningGroups() {
     setName("");
     setCredits("");
     setPriceEuro("");
+    setIsPriceManuallyEdited(false);
     setDescription("");
     setIsActive(true);
     setSortOrder("0");
@@ -457,6 +496,7 @@ export default function AdminTuningGroups() {
     setName(group.name);
     setCredits(group.credits.toString());
     setPriceEuro(group.priceEuro?.toString() || "");
+    setIsPriceManuallyEdited(true);
     setDescription(group.description || "");
     setIsActive(group.isActive);
     setSortOrder(group.sortOrder.toString());
@@ -470,6 +510,7 @@ export default function AdminTuningGroups() {
     setName("");
     setCredits("");
     setPriceEuro("");
+    setIsPriceManuallyEdited(false);
     setDescription("");
     setIsActive(true);
     setSortOrder("0");
@@ -679,7 +720,7 @@ export default function AdminTuningGroups() {
                 min="0"
                 step="0.01"
                 value={credits}
-                onChange={(e) => setCredits(e.target.value)}
+                onChange={(e) => handleCreditsChange(e.target.value)}
                 placeholder="1.5"
                 data-testid="input-credits"
               />
@@ -692,7 +733,7 @@ export default function AdminTuningGroups() {
                 min="0"
                 step="0.01"
                 value={priceEuro}
-                onChange={(e) => setPriceEuro(e.target.value)}
+                onChange={(e) => handlePriceChange(e.target.value)}
                 placeholder="50.00"
                 data-testid="input-price-euro"
               />
