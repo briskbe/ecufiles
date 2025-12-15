@@ -1,0 +1,57 @@
+react-dom_client.js?v=0dcdb110:20103 Download the React DevTools for a better development experience: https://react.dev/link/react-devtools
+api/auth/me:1  Failed to load resource: the server responded with a status of 401 (Unauthorized)
+react-dom_client.js?v=0dcdb110:2156 In HTML, <a> cannot be a descendant of <a>.
+This will cause a hydration error.
+
+  ...
+    <CookieConsentProvider data-replit-metadata="client/src..." data-component-name="CookieCons...">
+      <TooltipProvider data-replit-metadata="client/src..." data-component-name="TooltipPro...">
+        <TooltipProviderProvider scope={undefined} isOpenDelayedRef={{current:true}} delayDuration={700} ...>
+          <Toaster>
+          <Toaster2>
+          <Router data-replit-metadata="client/src..." data-component-name="Router">
+            <ScrollToTop>
+            <Switch data-replit-metadata="client/src..." data-component-name="Switch">
+              <Route data-replit-metadata="client/src..." data-component-name="Route" path="/auth" ...>
+                <AuthPage params={{}}>
+                  <div data-replit-metadata="client/src..." data-component-name="div" className="min-h-scre...">
+                    <div>
+                    <div data-replit-metadata="client/src..." data-component-name="div" className="flex items...">
+                      <div data-replit-metadata="client/src..." data-component-name="div" className="w-full max...">
+                        <div data-replit-metadata="client/src..." data-component-name="div" className="flex flex-...">
+>                         <a
+>                           data-replit-metadata="client/src/pages/auth.tsx:416:12"
+>                           data-component-name="Link"
+>                           onClick={function}
+>                           href="/"
+>                           className={undefined}
+>                           ref={null}
+>                         >
+>                           <a
+>                             data-replit-metadata="client/src/pages/auth.tsx:417:14"
+>                             data-component-name="a"
+>                             className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground tr..."
+>                             data-testid="link-go-back"
+>                           >
+                          ...
+                        ...
+                    ...
+      ...
+
+validateDOMNesting @ react-dom_client.js?v=0dcdb110:2156
+react-dom_client.js?v=0dcdb110:2163 <a> cannot contain a nested <a>.
+See this log for the ancestor stack trace.
+(anonymous) @ react-dom_client.js?v=0dcdb110:2163
+gtm.ts:29 [GTM] Event pushed: login Object
+DashboardLayout.tsx:265 [Admin Socket.IO] User check - isAdmin: true user: info@hp-chiptuningfiles.com
+DashboardLayout.tsx:320 [Admin Socket.IO] Connecting to /admin namespace...
+useAdminRealtimeUpdates.ts:46 [Admin Realtime] Connecting to /admin namespace...
+DashboardLayout.tsx:327 [Admin Socket.IO] ✓ Connected successfully!
+DashboardLayout.tsx:331 [Admin Socket.IO] Server confirmed connection: Object
+useAdminRealtimeUpdates.ts:53 [Admin Realtime] Connected successfully!
+useAdminRealtimeUpdates.ts:57 [Admin Realtime] Server confirmed connection: Object
+useAdminRealtimeUpdates.ts:128 [Admin Realtime] Internal listener received: Object
+fetch('/api/admin/email-templates',{credentials:'include'}).then(r=>r.json()).then(t=>{console.log(JSON.stringify(t));console.log('Found '+t.length+' templates - copy the JSON above!')});
+Promise {<pending>}
+VM296:1 [{"id":40,"name":"New Customer Credit Purchase - Admin","emailType":"new_customer_credit_purchase_admin","description":"Notification to admins when a new customer registers and purchases credits via the order wizard","variables":["customerName","customerEmail","creditsAdded","amountPaid","tuningGroupName","isNewUser"],"defaultLanguage":"en","isActive":true,"createdAt":"2025-12-13T19:02:54.230Z","updatedAt":"2025-12-13T21:41:11.770Z","translations":[{"id":872,"templateId":40,"language":"en","subject":"New Customer Registered & Purchased Credits","htmlContent":"<h2>New Customer Registration with Credit Purchase</h2><p>A new customer has registered and purchased credits:</p><p><strong>Customer:</strong> {{customerName}}<br><strong>Email:</strong> {{customerEmail}}<br><strong>Credits Purchased:</strong> {{creditsAdded}}<br><strong>Amount Paid:</strong> €{{amountPaid}}<br><strong>Package:</strong> {{tuningGroupName}}</p><p>The customer account has been created and credits have been added to their balance.</p>","createdAt":"2025-12-13T21:41:11.779Z","updatedAt":"2025-12-13T21:41:11.779Z"},{"id":873,"templateId":40,"language":"nl","subject":"Nieuwe Klant Geregistreerd & Credits Gekocht","htmlContent":"<h2>Nieuwe Klant Registratie met Credit Aankoop</h2><p>Een nieuwe klant heeft zich geregistreerd en credits gekocht:</p><p><strong>Klant:</strong> {{customerName}}<br><strong>E-mail:</strong> {{customerEmail}}<br><strong>Credits Gekocht:</strong> {{creditsAdded}}<br><strong>Betaald Bedrag:</strong> €{{amountPaid}}<br><strong>Pakket:</strong> {{tuningGroupName}}</p><p>Het klantaccount is aangemaakt en credits zijn aan hun saldo toegevoegd.</p>","createdAt":"2025-12-13T21:41:11.782Z","updatedAt":"2025-12-13T21:41:11.782Z"}]},{"id":39,"name":"New File Order - Admin","emailType":"new_file_order_admin","description":"Sent to admins when a new file order is submitted","variables":["customerName","customerEmail","vehicleMake","vehicleModel","tuningStage","orderId"],"defaultLanguage":"en","isActive":true,"createdAt":"2025-12-13T07:26:51.814Z","updatedAt":"2025-12-13T21:41:11.593Z","translations":[{"id":870,"templateId":39,"language":"en","subject":"New File Order Received - Order #{{orderId}}","htmlContent":"<p>A new file order has been submitted.</p>\n<p><strong>Customer Details:</strong></p>\n<ul>\n<li>Customer: {{customerName}}</li>\n<li>Email: {{customerEmail}}</li>\n</ul>\n<p><strong>Order Details:</strong></p>\n<ul>\n<li>Order ID: #{{orderId}}</li>\n<li>Vehicle: {{vehicleMake}} {{vehicleModel}}</li>\n<li>Service: {{tuningStage}}</li>\n</ul>\n<p>Please review and process this order.</p>","createdAt":"2025-12-13T21:41:11.603Z","updatedAt":"2025-12-13T21:41:11.603Z"},{"id":871,"templateId":39,"language":"nl","subject":"Nieuwe bestandsbestelling ontvangen - Bestelling #{{orderId}}","htmlContent":"<p>Er is een nieuwe bestandsbestelling ingediend.</p>\n<p><strong>Klantgegevens:</strong></p>\n<ul>\n<li>Klant: {{customerName}}</li>\n<li>E-mail: {{customerEmail}}</li>\n</ul>\n<p><strong>Bestelgegevens:</strong></p>\n<ul>\n<li>Bestelnummer: #{{orderId}}</li>\n<li>Voertuig: {{vehicleMake}} {{vehicleModel}}</li>\n<li>Service: {{tuningStage}}</li>\n</ul>\n<p>Bekijk en verwerk deze bestelling.</p>","createdAt":"2025-12-13T21:41:11.605Z","updatedAt":"2025-12-13T21:41:11.605Z"}]},{"id":38,"name":"File Order Submitted - Customer","emailType":"new_file_order_customer","description":"Sent to customers when their file order is automatically submitted after payment","variables":["customerName","vehicleMake","vehicleModel","tuningStage","orderId"],"defaultLanguage":"en","isActive":true,"createdAt":"2025-12-13T07:21:51.433Z","updatedAt":"2025-12-13T21:41:11.411Z","translations":[{"id":866,"templateId":38,"language":"de","subject":"Ihre Bestellung wurde eingereicht - Bestellung #{{orderId}}","htmlContent":"<p>Sehr geehrte(r) {{customerName}},</p>\n<p>Gute Nachrichten! Ihre Zahlung wurde erfolgreich verarbeitet und Ihre Tuning-Dateibestellung wurde automatisch eingereicht.</p>\n<p><strong>Bestelldetails:</strong></p>\n<ul>\n<li>Bestellnummer: #{{orderId}}</li>\n<li>Fahrzeug: {{vehicleMake}} {{vehicleModel}}</li>\n<li>Service: {{tuningStage}}</li>\n</ul>\n<p>Unser Team arbeitet jetzt an Ihrer Datei und wird Sie benachrichtigen, sobald sie fertig ist.</p>\n<p>Sie können den Status Ihrer Bestellung in Ihrem Dashboard verfolgen.</p>\n<p>Mit freundlichen Grüßen,<br>HP Chiptuningfiles Team</p>","createdAt":"2025-12-13T21:41:11.417Z","updatedAt":"2025-12-13T21:41:11.417Z"},{"id":867,"templateId":38,"language":"en","subject":"Your File Order Has Been Submitted - Order #{{orderId}}","htmlContent":"<p>Dear {{customerName}},</p>\n<p>Great news! Your payment has been successfully processed and your tuning file order has been automatically submitted.</p>\n<p><strong>Order Details:</strong></p>\n<ul>\n<li>Order ID: #{{orderId}}</li>\n<li>Vehicle: {{vehicleMake}} {{vehicleModel}}</li>\n<li>Service: {{tuningStage}}</li>\n</ul>\n<p>Our team is now working on y
+VM296:1 Found 40 templates - copy the JSON above!
