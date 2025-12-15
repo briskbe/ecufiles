@@ -335,7 +335,10 @@ export default function AdminTuningGroups() {
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>{t("tuningGroups")}</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              {t("tuningGroups")}
+              <Badge variant="secondary">{groups.length}</Badge>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">

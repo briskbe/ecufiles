@@ -110,6 +110,7 @@ function SortableRow({ option, linkedGroupIds, groups, openEditDialog, setDelete
           {option.isActive ? t("active") : t("inactive")}
         </Badge>
       </TableCell>
+      <TableCell>{option.sortOrder}</TableCell>
       <TableCell className="text-right">
         <div className="flex justify-end gap-2">
           <Button
@@ -450,7 +451,10 @@ export default function AdminTuningOptions() {
       ) : (
         <Card>
           <CardHeader>
-            <CardTitle>{t("navTuningOptions")}</CardTitle>
+            <CardTitle className="flex items-center gap-2">
+              {t("navTuningOptions")}
+              <Badge variant="secondary">{options.length}</Badge>
+            </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
@@ -468,6 +472,7 @@ export default function AdminTuningOptions() {
                     <TableHead>{t("priceEuro")}</TableHead>
                     <TableHead>{t("linkedGroups")}</TableHead>
                     <TableHead>{t("status")}</TableHead>
+                    <TableHead>{t("sortOrder") || "Sort Order"}</TableHead>
                     <TableHead className="text-right">{t("actions")}</TableHead>
                   </TableRow>
                 </TableHeader>
