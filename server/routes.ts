@@ -423,6 +423,33 @@ export async function registerRoutes(
         company.id
       ).catch(err => console.error("[EMAIL ERROR] Failed to send account_created email:", err));
       
+      // Send notification email to all admins about new customer registration
+      const isProduction = process.env.NODE_ENV === 'production';
+      const baseUrl = isProduction 
+        ? 'https://hp-chiptuningfiles.com'
+        : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
+      
+      storage.getAllCompanies().then(allCompanies => {
+        const admins = allCompanies.filter(c => c.isAdmin);
+        for (const admin of admins) {
+          sendTemplatedEmail(
+            "admin_account_created",
+            admin.email,
+            admin.name || admin.email,
+            {
+              customerName: company.name || company.firstName || "New Customer",
+              customerEmail: company.email,
+              companyName: company.companyName || "Not provided",
+              registrationDate: new Date().toLocaleDateString("en-GB"),
+            },
+            admin.preferredLanguage || "en",
+            "View Customer",
+            `${baseUrl}/admin/companies`,
+            admin.id
+          ).catch(err => console.error("[EMAIL ERROR] Failed to send admin_account_created email:", err));
+        }
+      }).catch(err => console.error("[EMAIL ERROR] Failed to fetch admins for registration notification:", err));
+      
       req.login(company, (err) => {
         if (err) {
           return res.status(500).json({ message: "Login failed after registration" });
