@@ -821,13 +821,14 @@ export default function PricingPage() {
                         )}
                       </div>
                       
-                      {/* Step Label */}
+                      {/* Step Label - Only show active step text on mobile */}
                       <span 
                         className={cn(
                           "text-sm font-medium whitespace-nowrap transition-colors",
                           isCompleted && "text-gray-300",
                           isActive && "text-white",
-                          !isCompleted && !isActive && "text-gray-300"
+                          !isCompleted && !isActive && "text-gray-300",
+                          !isActive && "hidden sm:inline"
                         )}
                       >
                         {step.name}

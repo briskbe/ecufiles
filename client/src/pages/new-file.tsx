@@ -974,10 +974,8 @@ export default function NewFile() {
                 </div>
                 <span
                   className={cn(
-                    "text-xs mt-1",
-                    index === currentStep 
-                      ? "text-primary font-medium" 
-                      : "text-muted-foreground hidden sm:block"
+                    "text-xs mt-1 hidden sm:block",
+                    index === currentStep ? "text-primary font-medium" : "text-muted-foreground"
                   )}
                 >
                   {step.label}
