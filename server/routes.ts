@@ -666,6 +666,9 @@ export async function registerRoutes(
               lastSeenAt: new Date(),
               isActive: true,
             });
+            
+            // Update lastLoginAt timestamp
+            await storage.updateLastLogin(user.id);
           } catch (sessionErr) {
             console.error("[AUTH] Failed to create user session:", sessionErr);
           }
@@ -1710,8 +1713,17 @@ export async function registerRoutes(
   app.get("/api/admin/companies", isAdmin, async (req, res) => {
     try {
       const companies = await storage.getAllCompanies();
-      const safeCompanies = companies.map(({ password, ...c }) => c);
-      res.json(safeCompanies);
+      
+      // Get last credit purchase for each company
+      const companiesWithActivity = await Promise.all(
+        companies.map(async ({ password, ...c }) => {
+          const transactions = await storage.getCompanyTransactions(c.id, 1);
+          const lastCreditPurchase = transactions.length > 0 ? transactions[0].createdAt : null;
+          return { ...c, lastCreditPurchase };
+        })
+      );
+      
+      res.json(companiesWithActivity);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

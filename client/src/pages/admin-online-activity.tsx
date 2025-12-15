@@ -73,6 +73,7 @@ interface CompanyUser {
   isAdmin: boolean;
   status: string;
   lastLoginAt: string | null;
+  lastCreditPurchase: string | null;
   createdAt: string;
 }
 
@@ -422,19 +423,20 @@ export default function AdminOnlineActivity() {
                         <TableHead>{t("email")}</TableHead>
                         <TableHead>{t("status")}</TableHead>
                         <TableHead>{t("lastLogin") || "Last Login"}</TableHead>
+                        <TableHead>{t("lastCreditPurchase") || "Last Purchase"}</TableHead>
                         <TableHead>{t("registeredAt") || "Registered"}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
                       {isLoadingCompanies ? (
                         <TableRow>
-                          <TableCell colSpan={5} className="text-center py-8">
+                          <TableCell colSpan={6} className="text-center py-8">
                             {t("loading")}...
                           </TableCell>
                         </TableRow>
                       ) : filteredCompanies.length === 0 ? (
                         <TableRow>
-                          <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
+                          <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
                             {debouncedSearch ? t("noSearchResults") || "No users found matching your search" : t("noData")}
                           </TableCell>
                         </TableRow>
@@ -465,6 +467,18 @@ export default function AdminOnlineActivity() {
                                     <span className="text-sm">{format(new Date(company.lastLoginAt), "MMM d, yyyy")}</span>
                                     <span className="text-xs text-muted-foreground">
                                       {formatDistanceToNow(new Date(company.lastLoginAt), { addSuffix: true })}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <span className="text-muted-foreground text-sm">{t("never") || "Never"}</span>
+                                )}
+                              </TableCell>
+                              <TableCell>
+                                {company.lastCreditPurchase ? (
+                                  <div className="flex flex-col">
+                                    <span className="text-sm">{format(new Date(company.lastCreditPurchase), "MMM d, yyyy")}</span>
+                                    <span className="text-xs text-muted-foreground">
+                                      {formatDistanceToNow(new Date(company.lastCreditPurchase), { addSuffix: true })}
                                     </span>
                                   </div>
                                 ) : (
