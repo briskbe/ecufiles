@@ -1058,6 +1058,7 @@ const translations = {
     turbocharged: "Turbocharged",
     naturallyAspirated: "Naturally Aspirated",
     vehicleType: "Vehicle Type",
+    vehicleTypes: "Vehicle Types",
     car: "Car",
     truck: "Truck",
     agriculture: "Agriculture",

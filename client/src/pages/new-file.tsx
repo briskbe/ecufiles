@@ -356,6 +356,15 @@ export default function NewFile() {
     },
   });
 
+  const filteredTuningGroups = useMemo(() => {
+    return tuningGroups.filter(group => {
+      if (!group.vehicleTypes || group.vehicleTypes.length === 0) {
+        return true;
+      }
+      return group.vehicleTypes.includes(vehicleType);
+    });
+  }, [tuningGroups, vehicleType]);
+
   const { data: tuningOptions = [] } = useQuery<TuningOption[]>({
     queryKey: ["/api/tuning-options"],
     queryFn: async () => {
@@ -2029,7 +2038,7 @@ export default function NewFile() {
                   <Label className="text-base">{t("tuningStage")} <span className="text-red-500">*</span></Label>
                   <TooltipProvider>
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                      {tuningGroups.map((group) => (
+                      {filteredTuningGroups.map((group) => (
                         <div 
                           key={group.id} 
                           className={cn(
@@ -2097,7 +2106,7 @@ export default function NewFile() {
                       ))}
                     </div>
                   </TooltipProvider>
-                  {tuningGroups.length === 0 && (
+                  {filteredTuningGroups.length === 0 && (
                     <p className="text-sm text-muted-foreground">{t("noTuningGroupsAvailable")}</p>
                   )}
                 </div>

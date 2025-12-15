@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Layers, Plus, Edit2, Trash2, GripVertical, Search, Copy } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
@@ -55,6 +56,12 @@ import {
   verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+
+const VEHICLE_TYPES = [
+  { value: "car", labelKey: "car" as const },
+  { value: "agriculture", labelKey: "agriculture" as const },
+  { value: "truck", labelKey: "truck" as const },
+];
 
 interface SortableRowProps {
   group: TuningGroup;
@@ -103,6 +110,19 @@ function SortableRow({ group, openEditDialog, setDeleteId, onDuplicate, isHighli
       <TableCell className="font-medium">{group.name}</TableCell>
       <TableCell>{group.credits}</TableCell>
       <TableCell className="max-w-xs truncate">{group.description || "-"}</TableCell>
+      <TableCell>
+        <div className="flex flex-wrap gap-1">
+          {group.vehicleTypes && group.vehicleTypes.length > 0 ? (
+            group.vehicleTypes.map((type) => (
+              <Badge key={type} variant="outline" className="text-xs">
+                {t(type as any)}
+              </Badge>
+            ))
+          ) : (
+            <span className="text-muted-foreground">-</span>
+          )}
+        </div>
+      </TableCell>
       <TableCell>
         <Badge variant={group.isActive ? "default" : "secondary"}>
           {group.isActive ? t("active") : t("inactive")}
@@ -155,6 +175,7 @@ export default function AdminTuningGroups() {
   const [description, setDescription] = useState("");
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState("0");
+  const [selectedVehicleTypes, setSelectedVehicleTypes] = useState<string[]>([]);
   const [searchQuery, setSearchQuery] = useState("");
   const [duplicatedId, setDuplicatedId] = useState<number | null>(null);
 
@@ -188,7 +209,7 @@ export default function AdminTuningGroups() {
   });
 
   const createMutation = useMutation({
-    mutationFn: async (data: { name: string; credits: number | string; description: string | null; isActive: boolean; sortOrder: number }) => {
+    mutationFn: async (data: { name: string; credits: number | string; description: string | null; isActive: boolean; sortOrder: number; vehicleTypes: string[] }) => {
       const res = await fetch("/api/admin/tuning-groups", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -209,7 +230,7 @@ export default function AdminTuningGroups() {
   });
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number; data: { name: string; credits: number | string; description: string | null; isActive: boolean; sortOrder: number } }) => {
+    mutationFn: async ({ id, data }: { id: number; data: { name: string; credits: number | string; description: string | null; isActive: boolean; sortOrder: number; vehicleTypes: string[] } }) => {
       const res = await fetch(`/api/admin/tuning-groups/${id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
@@ -277,6 +298,7 @@ export default function AdminTuningGroups() {
         description: group.description,
         isActive: group.isActive,
         sortOrder: group.sortOrder + 1,
+        vehicleTypes: group.vehicleTypes || [],
       };
       const res = await fetch("/api/admin/tuning-groups", {
         method: "POST",
@@ -327,6 +349,7 @@ export default function AdminTuningGroups() {
     setDescription("");
     setIsActive(true);
     setSortOrder("0");
+    setSelectedVehicleTypes([]);
     setIsDialogOpen(true);
   };
 
@@ -337,6 +360,7 @@ export default function AdminTuningGroups() {
     setDescription(group.description || "");
     setIsActive(group.isActive);
     setSortOrder(group.sortOrder.toString());
+    setSelectedVehicleTypes(group.vehicleTypes || []);
     setIsDialogOpen(true);
   };
 
@@ -348,6 +372,7 @@ export default function AdminTuningGroups() {
     setDescription("");
     setIsActive(true);
     setSortOrder("0");
+    setSelectedVehicleTypes([]);
   };
 
   const handleSubmit = () => {
@@ -359,6 +384,7 @@ export default function AdminTuningGroups() {
       description: description || null,
       isActive,
       sortOrder: parseInt(sortOrder),
+      vehicleTypes: selectedVehicleTypes,
     };
     
     if (editingGroup) {
@@ -426,6 +452,7 @@ export default function AdminTuningGroups() {
                     <TableHead>{t("name")}</TableHead>
                     <TableHead>{t("credits")}</TableHead>
                     <TableHead>{t("description")}</TableHead>
+                    <TableHead>{t("vehicleTypes")}</TableHead>
                     <TableHead>{t("status")}</TableHead>
                     <TableHead>{t("sortOrder")}</TableHead>
                     <TableHead className="text-right">{t("actions")}</TableHead>
@@ -508,6 +535,30 @@ export default function AdminTuningGroups() {
                 placeholder="0"
                 data-testid="input-sort-order"
               />
+            </div>
+            <div className="space-y-2">
+              <Label>{t("vehicleTypes")}</Label>
+              <div className="flex flex-wrap gap-4">
+                {VEHICLE_TYPES.map((vt) => (
+                  <div key={vt.value} className="flex items-center space-x-2">
+                    <Checkbox
+                      id={`vehicle-type-${vt.value}`}
+                      checked={selectedVehicleTypes.includes(vt.value)}
+                      onCheckedChange={(checked) => {
+                        if (checked) {
+                          setSelectedVehicleTypes([...selectedVehicleTypes, vt.value]);
+                        } else {
+                          setSelectedVehicleTypes(selectedVehicleTypes.filter((v) => v !== vt.value));
+                        }
+                      }}
+                      data-testid={`checkbox-vehicle-${vt.value}`}
+                    />
+                    <Label htmlFor={`vehicle-type-${vt.value}`} className="cursor-pointer">
+                      {t(vt.labelKey)}
+                    </Label>
+                  </div>
+                ))}
+              </div>
             </div>
             <div className="flex items-center justify-between">
               <Label htmlFor="isActive">{t("active")}</Label>
