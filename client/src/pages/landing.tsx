@@ -10,6 +10,9 @@ import {
   ChevronLeft,
   Check,
   Car,
+  Truck,
+  Tractor,
+  Search,
   ChevronsUpDown
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
@@ -93,6 +96,10 @@ export default function LandingPage() {
   const [carouselIndex, setCarouselIndex] = useState(0);
   const brandsScrollRef = useRef<HTMLDivElement>(null);
   
+  // Browse Tuning Specs section states
+  const [browseVehicleType, setBrowseVehicleType] = useState("car");
+  const [browseSearchQuery, setBrowseSearchQuery] = useState("");
+  
   const scrollBrands = (direction: 'left' | 'right') => {
     if (brandsScrollRef.current) {
       const scrollAmount = 300;
@@ -173,11 +180,54 @@ export default function LandingPage() {
     enabled: !!vehicleGenerationId,
   });
 
-  // Filter makes by vehicle type
+  // Filter makes by vehicle type (for hero selector)
   const filteredDynoMakes = useMemo(() => 
     dynoMakes.filter(m => m.vehicle_type === vehicleType), 
     [dynoMakes, vehicleType]
   );
+
+  // Get all vehicle types for browse section
+  const browseVehicleTypes = useMemo(() => 
+    Array.from(new Set(dynoMakes.map(m => m.vehicle_type))),
+    [dynoMakes]
+  );
+
+  // Filter makes for browse section (by type and search)
+  const browseMakes = useMemo(() => 
+    dynoMakes.filter(m => {
+      const matchesType = m.vehicle_type === browseVehicleType;
+      const matchesSearch = browseSearchQuery === "" || 
+        m.name.toLowerCase().includes(browseSearchQuery.toLowerCase());
+      return matchesType && matchesSearch;
+    }), 
+    [dynoMakes, browseVehicleType, browseSearchQuery]
+  );
+
+  // Helper functions for browse section
+  const getVehicleIcon = (type: string) => {
+    switch (type) {
+      case "car": return Car;
+      case "truck": return Truck;
+      case "agriculture": return Tractor;
+      default: return Car;
+    }
+  };
+
+  const getVehicleLabel = (type: string) => {
+    switch (type) {
+      case "car": return t("cars") || "Cars";
+      case "truck": return t("trucks") || "Trucks";
+      case "agriculture": return t("agriculture") || "Agriculture";
+      default: return type;
+    }
+  };
+
+  // Set default browse vehicle type when data loads
+  useEffect(() => {
+    if (browseVehicleTypes.length > 0 && !browseVehicleTypes.includes(browseVehicleType)) {
+      setBrowseVehicleType(browseVehicleTypes[0]);
+    }
+  }, [browseVehicleTypes, browseVehicleType]);
 
   // Reset cascading selections when vehicle type changes
   useEffect(() => {
@@ -1743,30 +1793,84 @@ export default function LandingPage() {
       </section>
 
       {/* Browse Tuning Specs - Brands Section */}
-      <section className="relative py-16 bg-gradient-to-b from-gray-900 to-black overflow-hidden">
-        {/* Subtle background pattern */}
-        <div className="absolute inset-0 opacity-5">
-          <div className="absolute inset-0" style={{
-            backgroundImage: `radial-gradient(circle at 2px 2px, rgba(212, 175, 55, 0.3) 1px, transparent 0)`,
-            backgroundSize: '40px 40px',
+      <section className="relative py-20 bg-gradient-to-b from-gray-900 via-black to-gray-900 overflow-hidden">
+        {/* Background effects */}
+        <div className="absolute inset-0">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent" />
+          <div className="absolute inset-0 opacity-5" style={{
+            backgroundImage: `radial-gradient(circle at 2px 2px, rgba(212, 175, 55, 0.4) 1px, transparent 0)`,
+            backgroundSize: '32px 32px',
           }} />
         </div>
+        
+        {/* Top accent line */}
+        <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
 
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
           {/* Section Header */}
           <div className="text-center mb-10">
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-2">
+            <span className="inline-block px-4 py-1.5 rounded-full bg-primary/20 border border-primary/30 text-primary text-sm font-medium mb-4">
+              {dynoMakes.length}+ {t("brands") || "Brands"}
+            </span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight mb-3">
               BROWSE OUR{' '}
               <span className="bg-gradient-to-r from-primary to-yellow-400 bg-clip-text text-transparent">
                 TUNING SPECS
               </span>
             </h2>
-            <p className="text-gray-400">Select a brand to explore available tuning options</p>
+            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+              {t("browseTuningSpecsDescription") || "Explore our complete database of professional chiptuning files for all vehicle types"}
+            </p>
           </div>
 
-          {/* Brands Grid */}
-          <div className="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-10 xl:grid-cols-12 gap-3 sm:gap-4">
-            {filteredDynoMakes.map((make) => {
+          {/* Vehicle Type Tabs */}
+          <div className="flex justify-center mb-6">
+            <div className="inline-flex bg-black/60 backdrop-blur-sm rounded-2xl p-1.5 border border-white/10 shadow-xl">
+              {browseVehicleTypes.map((type) => {
+                const Icon = getVehicleIcon(type);
+                const count = dynoMakes.filter(m => m.vehicle_type === type).length;
+                return (
+                  <button
+                    key={type}
+                    onClick={() => setBrowseVehicleType(type)}
+                    className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-300 ${
+                      browseVehicleType === type
+                        ? "bg-gradient-to-r from-primary to-yellow-500 text-black shadow-lg shadow-primary/30"
+                        : "text-gray-400 hover:text-white hover:bg-white/5"
+                    }`}
+                    data-testid={`browse-tab-${type}`}
+                  >
+                    <Icon className="w-5 h-5" />
+                    <span className="hidden sm:inline">{getVehicleLabel(type)}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${
+                      browseVehicleType === type ? "bg-black/20" : "bg-white/10"
+                    }`}>
+                      {count}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Search Field */}
+          <div className="max-w-md mx-auto mb-10">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+              <input
+                type="text"
+                placeholder={t("searchBrands") || "Search brands..."}
+                value={browseSearchQuery}
+                onChange={(e) => setBrowseSearchQuery(e.target.value)}
+                className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-black/60 backdrop-blur-sm border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
+                data-testid="input-browse-search"
+              />
+            </div>
+          </div>
+
+          {/* Brands Grid - Redesigned */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+            {browseMakes.map((make) => {
               const pathSegment = {
                 en: "chiptuning-files",
                 de: "chiptuning-dateien",
@@ -1780,49 +1884,77 @@ export default function LandingPage() {
                 ? `/${pathSegment}/${make.urlname}` 
                 : `/${language}/${pathSegment}/${make.urlname}`;
               return (
-              <Link
-                key={make.id}
-                href={brandUrl}
-                className="group"
-              >
-                <div className="relative aspect-square rounded-xl sm:rounded-2xl bg-white/95 backdrop-blur-sm border border-gray-200 hover:border-primary/50 flex items-center justify-center p-2 sm:p-3 transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-primary/20 overflow-hidden">
-                  {/* Hover glow */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-xl sm:rounded-2xl" />
-                  
-                  {/* Corner accent on hover */}
-                  <div className="absolute top-0 left-0 w-6 h-6 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                    <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-primary to-transparent" />
-                    <div className="absolute top-0 left-0 h-full w-[2px] bg-gradient-to-b from-primary to-transparent" />
+                <Link
+                  key={make.id}
+                  href={brandUrl}
+                  className="group"
+                  data-testid={`browse-brand-${make.urlname}`}
+                >
+                  <div className="relative p-4 rounded-2xl bg-black/40 backdrop-blur-sm border border-white/10 hover:border-primary/50 transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-primary/20 overflow-hidden">
+                    {/* Hover glow */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-2xl" />
+                    
+                    {/* Corner accent */}
+                    <div className="absolute top-0 left-0 w-8 h-8 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                      <div className="absolute top-0 left-0 w-full h-[2px] bg-gradient-to-r from-primary to-transparent" />
+                      <div className="absolute top-0 left-0 h-full w-[2px] bg-gradient-to-b from-primary to-transparent" />
+                    </div>
+                    
+                    <div className="relative z-10 flex flex-col items-center text-center">
+                      {/* Logo container */}
+                      <div className="w-16 h-16 rounded-xl bg-white/10 p-2 flex items-center justify-center mb-3 group-hover:bg-white/20 transition-colors">
+                        <img
+                          src={make.logo?.thumb || getCarLogoUrl(make.name)}
+                          alt={make.name}
+                          className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            target.style.display = 'none';
+                            const parent = target.parentElement;
+                            if (parent) {
+                              const fallback = document.createElement('span');
+                              fallback.className = 'text-lg font-bold text-gray-400';
+                              fallback.textContent = make.name.substring(0, 3).toUpperCase();
+                              parent.appendChild(fallback);
+                            }
+                          }}
+                        />
+                      </div>
+                      
+                      {/* Brand name */}
+                      <h3 className="text-sm font-semibold text-white group-hover:text-primary transition-colors truncate w-full">
+                        {make.name}
+                      </h3>
+                    </div>
                   </div>
-                  
-                  {/* Logo */}
-                  <img
-                    src={make.logo?.thumb || getCarLogoUrl(make.name)}
-                    alt={make.name}
-                    className="w-10 h-10 sm:w-12 sm:h-12 md:w-14 md:h-14 object-contain relative z-10 group-hover:scale-110 transition-transform duration-500"
-                    onError={(e) => {
-                      const target = e.target as HTMLImageElement;
-                      target.style.display = 'none';
-                      const parent = target.parentElement;
-                      if (parent) {
-                        const fallback = document.createElement('span');
-                        fallback.className = 'text-xs sm:text-sm font-bold text-gray-700 relative z-10';
-                        fallback.textContent = make.name.substring(0, 3).toUpperCase();
-                        parent.appendChild(fallback);
-                      }
-                    }}
-                  />
-                </div>
-                
-                {/* Brand name tooltip */}
-                <div className="text-center mt-1 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <span className="text-[10px] sm:text-xs font-medium text-primary truncate block">{make.name}</span>
-                </div>
-              </Link>
-            );
+                </Link>
+              );
             })}
           </div>
+
+          {/* No results */}
+          {browseMakes.length === 0 && (
+            <div className="text-center py-16">
+              <Car className="w-16 h-16 mx-auto text-gray-600 mb-4" />
+              <p className="text-gray-400 text-lg">{t("noBrandsFound") || "No brands found"}</p>
+              <p className="text-gray-500 text-sm mt-2">{t("tryDifferentSearch") || "Try a different search term"}</p>
+            </div>
+          )}
+
+          {/* View All Link */}
+          <div className="text-center mt-10">
+            <Link 
+              href={language === "en" ? "/chiptuning-files" : `/${language}/chiptuning-files`}
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary/10 border border-primary/30 text-primary font-semibold hover:bg-primary/20 hover:border-primary/50 transition-all duration-300"
+            >
+              {t("viewAllBrands") || "View All Brands"}
+              <ChevronRight className="w-5 h-5" />
+            </Link>
+          </div>
         </div>
+        
+        {/* Bottom accent line */}
+        <div className="absolute bottom-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
       </section>
     </LandingLayout>
   );
