@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Layers, Plus, Edit2, Trash2, GripVertical, Search } from "lucide-react";
+import { Layers, Plus, Edit2, Trash2, GripVertical, Search, Copy } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -60,10 +60,12 @@ interface SortableRowProps {
   group: TuningGroup;
   openEditDialog: (group: TuningGroup) => void;
   setDeleteId: (id: number) => void;
+  onDuplicate: (group: TuningGroup) => void;
+  isHighlighted: boolean;
   t: ReturnType<typeof useI18n>["t"];
 }
 
-function SortableRow({ group, openEditDialog, setDeleteId, t }: SortableRowProps) {
+function SortableRow({ group, openEditDialog, setDeleteId, onDuplicate, isHighlighted, t }: SortableRowProps) {
   const {
     attributes,
     listeners,
@@ -80,7 +82,12 @@ function SortableRow({ group, openEditDialog, setDeleteId, t }: SortableRowProps
   };
 
   return (
-    <TableRow ref={setNodeRef} style={style} data-testid={`row-group-${group.id}`}>
+    <TableRow 
+      ref={setNodeRef} 
+      style={style} 
+      data-testid={`row-group-${group.id}`}
+      className={isHighlighted ? "animate-pulse bg-primary/20 transition-colors duration-1000" : ""}
+    >
       <TableCell className="w-10">
         <Button
           variant="ghost"
@@ -104,6 +111,15 @@ function SortableRow({ group, openEditDialog, setDeleteId, t }: SortableRowProps
       <TableCell>{group.sortOrder}</TableCell>
       <TableCell className="text-right">
         <div className="flex justify-end gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => onDuplicate(group)}
+            data-testid={`button-duplicate-${group.id}`}
+            title={t("duplicate")}
+          >
+            <Copy className="h-4 w-4 text-muted-foreground" />
+          </Button>
           <Button
             variant="ghost"
             size="icon"
@@ -140,6 +156,7 @@ export default function AdminTuningGroups() {
   const [isActive, setIsActive] = useState(true);
   const [sortOrder, setSortOrder] = useState("0");
   const [searchQuery, setSearchQuery] = useState("");
+  const [duplicatedId, setDuplicatedId] = useState<number | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -251,6 +268,39 @@ export default function AdminTuningGroups() {
       toast({ title: t("error"), description: t("tuningGroupDeleteFailed"), variant: "destructive" });
     },
   });
+
+  const duplicateMutation = useMutation({
+    mutationFn: async (group: TuningGroup) => {
+      const data = {
+        name: `${group.name} (${t("copy")})`,
+        credits: group.credits,
+        description: group.description,
+        isActive: group.isActive,
+        sortOrder: group.sortOrder + 1,
+      };
+      const res = await fetch("/api/admin/tuning-groups", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to duplicate tuning group");
+      return res.json();
+    },
+    onSuccess: (newGroup) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-groups"] });
+      toast({ title: t("success"), description: t("tuningGroupDuplicated") });
+      setDuplicatedId(newGroup.id);
+      setTimeout(() => setDuplicatedId(null), 2000);
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningGroupDuplicateFailed"), variant: "destructive" });
+    },
+  });
+
+  const handleDuplicate = (group: TuningGroup) => {
+    duplicateMutation.mutate(group);
+  };
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
@@ -392,6 +442,8 @@ export default function AdminTuningGroups() {
                         group={group}
                         openEditDialog={openEditDialog}
                         setDeleteId={setDeleteId}
+                        onDuplicate={handleDuplicate}
+                        isHighlighted={duplicatedId === group.id}
                         t={t}
                       />
                     ))}

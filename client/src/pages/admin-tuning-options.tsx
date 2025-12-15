@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ToggleLeft, Plus, Edit2, Trash2, GripVertical, Search } from "lucide-react";
+import { ToggleLeft, Plus, Edit2, Trash2, GripVertical, Search, Copy } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -63,10 +63,12 @@ interface SortableRowProps {
   groups: TuningGroup[];
   openEditDialog: (option: TuningOption, groupIds: number[]) => void;
   setDeleteId: (id: number) => void;
+  onDuplicate: (option: TuningOption, groupIds: number[]) => void;
+  isHighlighted: boolean;
   t: ReturnType<typeof useI18n>["t"];
 }
 
-function SortableRow({ option, linkedGroupIds, groups, openEditDialog, setDeleteId, t }: SortableRowProps) {
+function SortableRow({ option, linkedGroupIds, groups, openEditDialog, setDeleteId, onDuplicate, isHighlighted, t }: SortableRowProps) {
   const {
     attributes,
     listeners,
@@ -88,7 +90,12 @@ function SortableRow({ option, linkedGroupIds, groups, openEditDialog, setDelete
     .join(", ");
 
   return (
-    <TableRow ref={setNodeRef} style={style} data-testid={`row-option-${option.id}`}>
+    <TableRow 
+      ref={setNodeRef} 
+      style={style} 
+      data-testid={`row-option-${option.id}`}
+      className={isHighlighted ? "animate-pulse bg-primary/20 transition-colors duration-1000" : ""}
+    >
       <TableCell className="w-10">
         <Button
           variant="ghost"
@@ -113,6 +120,15 @@ function SortableRow({ option, linkedGroupIds, groups, openEditDialog, setDelete
       <TableCell>{option.sortOrder}</TableCell>
       <TableCell className="text-right">
         <div className="flex justify-end gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => onDuplicate(option, linkedGroupIds)}
+            data-testid={`button-duplicate-${option.id}`}
+            title={t("duplicate")}
+          >
+            <Copy className="h-4 w-4 text-muted-foreground" />
+          </Button>
           <Button
             variant="ghost"
             size="icon"
@@ -152,6 +168,7 @@ export default function AdminTuningOptions() {
   const [selectedGroupIds, setSelectedGroupIds] = useState<number[]>([]);
   const [optionGroupsMap, setOptionGroupsMap] = useState<Record<number, number[]>>({});
   const [searchQuery, setSearchQuery] = useState("");
+  const [duplicatedId, setDuplicatedId] = useState<number | null>(null);
 
   const sensors = useSensors(
     useSensor(PointerSensor),
@@ -357,6 +374,50 @@ export default function AdminTuningOptions() {
     },
   });
 
+  const duplicateMutation = useMutation({
+    mutationFn: async ({ option, groupIds }: { option: TuningOption; groupIds: number[] }) => {
+      const optionData = {
+        name: `${option.name} (${t("copy")})`,
+        credits: option.credits.toString(),
+        priceEuro: option.priceEuro.toString(),
+        description: option.description,
+        isActive: option.isActive,
+        sortOrder: option.sortOrder + 1,
+      };
+      const res = await fetch("/api/admin/tuning-options", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(optionData),
+      });
+      if (!res.ok) throw new Error("Failed to duplicate tuning option");
+      const newOption = await res.json();
+      
+      if (groupIds.length > 0) {
+        await fetch(`/api/admin/tuning-options/${newOption.id}/groups`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ groupIds }),
+        });
+      }
+      return newOption;
+    },
+    onSuccess: (newOption) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/tuning-options"] });
+      toast({ title: t("success"), description: t("tuningOptionDuplicated") });
+      setDuplicatedId(newOption.id);
+      setTimeout(() => setDuplicatedId(null), 2000);
+    },
+    onError: () => {
+      toast({ title: t("error"), description: t("tuningOptionDuplicateFailed"), variant: "destructive" });
+    },
+  });
+
+  const handleDuplicate = (option: TuningOption, groupIds: number[]) => {
+    duplicateMutation.mutate({ option, groupIds });
+  };
+
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
 
@@ -516,6 +577,8 @@ export default function AdminTuningOptions() {
                         groups={groups}
                         openEditDialog={openEditDialog}
                         setDeleteId={setDeleteId}
+                        onDuplicate={handleDuplicate}
+                        isHighlighted={duplicatedId === option.id}
                         t={t}
                       />
                     ))}
