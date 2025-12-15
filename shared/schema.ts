@@ -10,7 +10,7 @@ export const companies = pgTable("companies", {
   name: text("name"),
   vatNumber: text("vat_number"),
   email: text("email").notNull().unique(),
-  password: text("password").notNull(),
+  password: text("password"),
   firstName: text("first_name").notNull(),
   lastName: text("last_name").notNull(),
   country: text("country").notNull(),
@@ -29,6 +29,9 @@ export const companies = pgTable("companies", {
   evcCustomerNumber: text("evc_customer_number"),
   evcCreditsBalance: integer("evc_credits_balance").default(0).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  requiresPasswordSetup: boolean("requires_password_setup").default(false).notNull(),
+  migratedAt: timestamp("migrated_at"),
+  lastLoginAt: timestamp("last_login_at"),
 });
 
 export const companiesRelations = relations(companies, ({ many }) => ({
@@ -47,6 +50,25 @@ export const loginSchema = z.object({
   password: z.string().min(1),
   rememberMe: z.boolean().optional().default(false),
 });
+
+export const identifyUserSchema = z.object({
+  email: z.string().email(),
+});
+
+export const completeMigrationSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(8),
+  confirmPassword: z.string().min(8),
+}).refine((data) => data.password === data.confirmPassword, {
+  message: "Passwords don't match",
+  path: ["confirmPassword"],
+});
+
+export type IdentifyUserResult = {
+  status: 'not_found' | 'existing' | 'migrated';
+  displayName?: string;
+  requiresPasswordSetup?: boolean;
+};
 
 export type InsertCompany = z.infer<typeof insertCompanySchema>;
 export type Company = typeof companies.$inferSelect;

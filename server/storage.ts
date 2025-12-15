@@ -1318,6 +1318,26 @@ export class DatabaseStorage implements IStorage {
     return updated || undefined;
   }
 
+  async completeMigration(companyId: number, hashedPassword: string): Promise<Company | undefined> {
+    const [updated] = await db
+      .update(companies)
+      .set({ 
+        password: hashedPassword, 
+        requiresPasswordSetup: false,
+        lastLoginAt: new Date()
+      })
+      .where(eq(companies.id, companyId))
+      .returning();
+    return updated || undefined;
+  }
+
+  async updateLastLogin(companyId: number): Promise<void> {
+    await db
+      .update(companies)
+      .set({ lastLoginAt: new Date() })
+      .where(eq(companies.id, companyId));
+  }
+
   async getAllNewsCategories(): Promise<NewsCategory[]> {
     return db.select().from(newsCategories).orderBy(newsCategories.sortOrder);
   }

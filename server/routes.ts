@@ -30,7 +30,7 @@ const geminiAI = new GoogleGenAI({
     baseUrl: process.env.AI_INTEGRATIONS_GEMINI_BASE_URL || "",
   },
 });
-import { insertCompanySchema, loginSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema, insertSupportTicketSchema, insertEmailTemplateSchema } from "@shared/schema";
+import { insertCompanySchema, loginSchema, identifyUserSchema, completeMigrationSchema, insertFileOrderSchema, insertSystemUpdateSchema, insertMemoSchema, insertCreditPackageSchema, insertTuningGroupSchema, insertTuningOptionSchema, insertSupportTicketSchema, insertEmailTemplateSchema, type IdentifyUserResult } from "@shared/schema";
 import { sendEmail, replaceVariables, wrapEmailContent } from "./gmail";
 import type { Company, EmailType } from "@shared/schema";
 import { generateInvoicePdf, generateInvoicePdfBuffer } from "./invoice-pdf";
@@ -251,6 +251,10 @@ export async function registerRoutes(
           if (company.status !== "active") {
             return done(null, false, { message: "Account is suspended" });
           }
+          // Check if user needs to set up password (migrated user)
+          if (company.requiresPasswordSetup || !company.password) {
+            return done(null, false, { message: "Please set up your password first" });
+          }
           const isValid = await bcrypt.compare(password, company.password);
           if (!isValid) {
             return done(null, false, { message: "Invalid email or password" });
@@ -465,6 +469,128 @@ export async function registerRoutes(
       });
     } catch (error: any) {
       res.status(400).json({ message: error.message || "Registration failed" });
+    }
+  });
+
+  // Identify user by email - returns status (existing/migrated/not_found)
+  app.post("/api/auth/identify", async (req, res) => {
+    try {
+      const { email } = identifyUserSchema.parse(req.body);
+      const company = await storage.getCompanyByEmail(email.toLowerCase().trim());
+      
+      if (!company) {
+        const result: IdentifyUserResult = { status: 'not_found' };
+        return res.json(result);
+      }
+      
+      // Check if this is a migrated user who needs to set up password
+      if (company.requiresPasswordSetup || !company.password) {
+        const result: IdentifyUserResult = { 
+          status: 'migrated',
+          displayName: company.firstName || company.name || undefined,
+          requiresPasswordSetup: true
+        };
+        return res.json(result);
+      }
+      
+      // Existing user with password
+      const result: IdentifyUserResult = { 
+        status: 'existing',
+        displayName: company.firstName || company.name || undefined,
+        requiresPasswordSetup: false
+      };
+      return res.json(result);
+    } catch (error: any) {
+      return res.status(400).json({ message: error.message || "Invalid request" });
+    }
+  });
+
+  // Complete migration - allows migrated users to set their password
+  app.post("/api/auth/complete-migration", async (req, res) => {
+    try {
+      const { email, password, confirmPassword } = completeMigrationSchema.parse(req.body);
+      
+      if (password !== confirmPassword) {
+        return res.status(400).json({ message: "Passwords do not match" });
+      }
+      
+      const company = await storage.getCompanyByEmail(email.toLowerCase().trim());
+      
+      if (!company) {
+        return res.status(404).json({ message: "Account not found" });
+      }
+      
+      // Verify this is indeed a migrated user
+      if (!company.requiresPasswordSetup && company.password) {
+        return res.status(400).json({ message: "Account already has a password set. Please use the regular login." });
+      }
+      
+      // Hash the new password and complete migration
+      const hashedPassword = await bcrypt.hash(password, 10);
+      const updatedCompany = await storage.completeMigration(company.id, hashedPassword);
+      
+      if (!updatedCompany) {
+        return res.status(500).json({ message: "Failed to set password" });
+      }
+      
+      // Log the user in automatically
+      req.login(updatedCompany, (loginErr) => {
+        if (loginErr) {
+          return res.status(500).json({ message: "Password set successfully, but login failed. Please try logging in." });
+        }
+        
+        req.session.save(async (saveErr) => {
+          if (saveErr) {
+            return res.status(500).json({ message: "Session save failed" });
+          }
+          
+          // Track session
+          try {
+            const userAgent = req.headers["user-agent"] || "";
+            const ipAddress = req.headers["x-forwarded-for"]?.toString().split(",")[0] || req.ip || "unknown";
+            
+            let browser = "Unknown";
+            let os = "Unknown";
+            let device = "Desktop";
+            
+            if (userAgent.includes("Chrome")) browser = "Chrome";
+            else if (userAgent.includes("Firefox")) browser = "Firefox";
+            else if (userAgent.includes("Safari")) browser = "Safari";
+            else if (userAgent.includes("Edge")) browser = "Edge";
+            
+            if (userAgent.includes("Windows")) os = "Windows";
+            else if (userAgent.includes("Mac")) os = "macOS";
+            else if (userAgent.includes("Linux")) os = "Linux";
+            else if (userAgent.includes("Android")) os = "Android";
+            else if (userAgent.includes("iOS") || userAgent.includes("iPhone")) os = "iOS";
+            
+            if (userAgent.includes("Mobile") || userAgent.includes("Android") || userAgent.includes("iPhone")) {
+              device = "Mobile";
+            }
+            
+            await storage.createUserSession({
+              companyId: updatedCompany.id,
+              sessionId: req.sessionID,
+              ipAddress,
+              userAgent,
+              device,
+              browser,
+              os,
+              authMethod: "migration_complete",
+              loginAt: new Date(),
+              lastSeenAt: new Date(),
+              isActive: true,
+            });
+          } catch (sessionErr) {
+            console.error("[AUTH] Failed to create session:", sessionErr);
+          }
+          
+          const { password: _, ...safeUser } = updatedCompany;
+          res.json({ message: "Password set successfully", user: safeUser });
+        });
+      });
+    } catch (error: any) {
+      return res.status(400).json({ message: error.message || "Invalid request" });
     }
   });
 
