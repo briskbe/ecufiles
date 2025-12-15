@@ -63,6 +63,18 @@ interface SystemUpdate {
   createdAt: string;
 }
 
+// Helper to convert system update image URLs to proper serving paths
+function getSystemUpdateImageUrl(imageUrl: string | null): string | null {
+  if (!imageUrl) return null;
+  // Handle object storage paths - convert to API serving endpoint
+  if (imageUrl.startsWith('/objects/system-update-images/')) {
+    const filename = imageUrl.replace('/objects/system-update-images/', '');
+    return `/api/system-update-images/${encodeURIComponent(filename)}`;
+  }
+  // Legacy local paths - keep as is (may not work in production)
+  return imageUrl;
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const { t } = useI18n();
@@ -491,9 +503,9 @@ export default function Dashboard() {
                     )}
                   </div>
                   <h4 className="font-medium">{update.title}</h4>
-                  {update.imageUrl && (
+                  {update.imageUrl && getSystemUpdateImageUrl(update.imageUrl) && (
                     <img 
-                      src={encodeURI(update.imageUrl)} 
+                      src={getSystemUpdateImageUrl(update.imageUrl)!} 
                       alt={update.title} 
                       className="w-full h-32 object-cover rounded-lg"
                       data-testid={`dashboard-update-image-${update.id}`}
@@ -546,8 +558,8 @@ export default function Dashboard() {
           </DialogHeader>
           {selectedUpdate ? (
             <div className="space-y-4">
-              {selectedUpdate.imageUrl && (
-                <img src={encodeURI(selectedUpdate.imageUrl)} alt={selectedUpdate.title} className="w-full rounded-lg" />
+              {selectedUpdate.imageUrl && getSystemUpdateImageUrl(selectedUpdate.imageUrl) && (
+                <img src={getSystemUpdateImageUrl(selectedUpdate.imageUrl)!} alt={selectedUpdate.title} className="w-full rounded-lg" />
               )}
               <p className="text-sm text-muted-foreground leading-relaxed whitespace-pre-wrap">{selectedUpdate.description}</p>
               {selectedUpdate.ctaLabel && selectedUpdate.ctaUrl && (
@@ -591,9 +603,9 @@ export default function Dashboard() {
           </DialogHeader>
           {selectedUpdate && (
             <div className="space-y-4">
-              {selectedUpdate.imageUrl && (
+              {selectedUpdate.imageUrl && getSystemUpdateImageUrl(selectedUpdate.imageUrl) && (
                 <img 
-                  src={encodeURI(selectedUpdate.imageUrl)} 
+                  src={getSystemUpdateImageUrl(selectedUpdate.imageUrl)!} 
                   alt={selectedUpdate.title} 
                   className="w-full rounded-lg"
                 />

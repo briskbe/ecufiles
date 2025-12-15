@@ -2587,7 +2587,14 @@ export async function registerRoutes(
       if (!req.file) {
         return res.status(400).json({ message: "No image uploaded" });
       }
-      const imageUrl = `/uploads/${req.file.filename}`;
+      
+      // Upload to object storage instead of local filesystem
+      const imageUrl = await objectStorageService.uploadBuffer(
+        req.file.buffer,
+        "system-update-images",
+        req.file.originalname
+      );
+      
       const update = await storage.updateSystemUpdate(parseInt(req.params.id), { imageUrl });
       if (!update) {
         return res.status(404).json({ message: "Update not found" });
@@ -2595,6 +2602,22 @@ export async function registerRoutes(
       res.json({ imageUrl, update });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Serve system update images from object storage
+  app.get("/api/system-update-images/:filename", async (req, res) => {
+    try {
+      const { filename } = req.params;
+      const objectPath = `/objects/system-update-images/${filename}`;
+      const file = await objectStorageService.getFile(objectPath);
+      await objectStorageService.downloadObject(file, res, 86400);
+    } catch (error) {
+      if (error instanceof ObjectNotFoundError) {
+        return res.status(404).json({ message: "Image not found" });
+      }
+      console.error("Error serving system update image:", error);
+      res.status(500).json({ message: "Failed to serve image" });
     }
   });
 
