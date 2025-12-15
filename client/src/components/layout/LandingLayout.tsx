@@ -201,7 +201,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
 
       <footer className="bg-[#1a1a1a] border-t border-white/10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
             <div className="space-y-6">
               <img src={logoUrl} alt="HP Chiptuningfiles" className="h-5" />
               <p className="text-gray-400 text-sm leading-relaxed">
@@ -301,15 +301,12 @@ export default function LandingLayout({ children, showTopBar = true, className =
                 </li>
               </ul>
             </div>
-          </div>
-        </div>
 
-        <div className="border-t border-white/10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <div className="flex flex-col items-center gap-6 mb-6">
-              <div className="flex flex-wrap items-center justify-center gap-4">
-                <div className="flex items-center gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/10">
-                  <svg className="h-6 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <div>
+              <h4 className="font-semibold text-white mb-5">{t("securePayment") || "Secure Payment"}</h4>
+              <div className="space-y-4">
+                <div className="flex flex-wrap gap-2">
+                  <svg className="h-8 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect width="38" height="24" rx="4" fill="#1A1F71"/>
                     <path d="M15.5 16.5L17 7.5H19.5L18 16.5H15.5Z" fill="white"/>
                     <path d="M24.5 7.7C24 7.5 23.2 7.3 22.2 7.3C19.7 7.3 18 8.6 18 10.4C18 11.7 19.2 12.4 20.1 12.9C21 13.4 21.3 13.7 21.3 14.1C21.3 14.7 20.6 15 19.9 15C18.9 15 18.4 14.9 17.6 14.5L17.3 14.4L17 16.1C17.6 16.4 18.6 16.6 19.6 16.6C22.3 16.6 24 15.3 24 13.4C24 12.4 23.4 11.6 22 11C21.2 10.6 20.7 10.3 20.7 9.8C20.7 9.4 21.2 9 22 9C22.7 9 23.3 9.1 23.7 9.3L23.9 9.4L24.2 7.8L24.5 7.7Z" fill="white"/>
@@ -317,48 +314,53 @@ export default function LandingLayout({ children, showTopBar = true, className =
                     <path d="M13.5 7.5L11 13.4L10.7 12C10.2 10.5 8.8 8.9 7.2 8L9.5 16.5H12.2L16.2 7.5H13.5Z" fill="white"/>
                     <path d="M9.2 7.5H5L5 7.7C8.2 8.5 10.3 10.5 11 12L10.2 8.3C10.1 7.7 9.6 7.5 9.2 7.5Z" fill="#F9A533"/>
                   </svg>
-                  <svg className="h-6 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg className="h-8 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect width="38" height="24" rx="4" fill="#252525"/>
                     <circle cx="15" cy="12" r="7" fill="#EB001B"/>
                     <circle cx="23" cy="12" r="7" fill="#F79E1B"/>
                     <path d="M19 7.5C20.3 8.6 21.1 10.2 21.1 12C21.1 13.8 20.3 15.4 19 16.5C17.7 15.4 16.9 13.8 16.9 12C16.9 10.2 17.7 8.6 19 7.5Z" fill="#FF5F00"/>
                   </svg>
-                  <svg className="h-6 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg className="h-8 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect width="38" height="24" rx="4" fill="#CC2131"/>
                     <path d="M19 4L12 12L19 20L26 12L19 4Z" fill="white"/>
                     <text x="19" y="14" textAnchor="middle" fontSize="6" fill="#CC2131" fontWeight="bold">iDEAL</text>
                   </svg>
-                  <svg className="h-6 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg className="h-8 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect width="38" height="24" rx="4" fill="#005498"/>
                     <circle cx="19" cy="12" r="8" fill="#FFD800"/>
                     <circle cx="19" cy="12" r="5" fill="#005498"/>
                   </svg>
-                  <svg className="h-6 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <svg className="h-8 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
                     <rect width="38" height="24" rx="4" fill="#003087"/>
                     <text x="19" y="14" textAnchor="middle" fontSize="7" fill="white" fontWeight="bold">PayPal</text>
                   </svg>
                 </div>
-                <div className="flex items-center gap-2 px-3 py-2 bg-green-500/10 rounded-lg border border-green-500/20">
+                <div className="flex items-center gap-2 px-3 py-2 bg-green-500/10 rounded-lg border border-green-500/20 w-fit">
                   <svg className="h-5 w-5 text-green-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                   </svg>
                   <span className="text-green-400 text-sm font-medium">{t("securePayment") || "Secure Payment"}</span>
                 </div>
+                <a 
+                  href="https://www.evc.de/en/check_evc_license.asp?k=tYKOvprtrQDKVTB5xzB6QQ%3d%3d" 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="inline-block"
+                  data-testid="link-evc-license"
+                >
+                  <img 
+                    src="https://www.evc.de/common/check_evc_license_image.asp?k=tYKOvprtrQDKVTB5xzB6QQ%3d%3d" 
+                    alt="WinOLS EVC License" 
+                    className="h-12 w-auto"
+                  />
+                </a>
               </div>
-              <a 
-                href="https://www.evc.de/en/check_evc_license.asp?k=tYKOvprtrQDKVTB5xzB6QQ%3d%3d" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="inline-block"
-                data-testid="link-evc-license"
-              >
-                <img 
-                  src="https://www.evc.de/common/check_evc_license_image.asp?k=tYKOvprtrQDKVTB5xzB6QQ%3d%3d" 
-                  alt="WinOLS EVC License" 
-                  className="h-12 w-auto"
-                />
-              </a>
             </div>
+          </div>
+        </div>
+
+        <div className="border-t border-white/10">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
             <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-500">
               <p className="text-center md:text-left">© Copyright HP-Chiptuningfiles.com (ECU Group BV - BE1021559062). All rights reserved</p>
               <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
