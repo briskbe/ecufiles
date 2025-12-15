@@ -6188,6 +6188,71 @@ export async function registerRoutes(
     }
   });
 
+  // Import email templates (Admin only) - must be before :id route
+  app.post("/api/admin/email-templates/import", isAdmin, async (req, res) => {
+    try {
+      const { templates } = req.body;
+      if (!templates || !Array.isArray(templates)) {
+        return res.status(400).json({ message: "Invalid import data: templates array required" });
+      }
+
+      let created = 0;
+      let updated = 0;
+      let errors: string[] = [];
+
+      for (const template of templates) {
+        try {
+          if (!template.name || !template.emailType || !template.translations || !Array.isArray(template.translations) || template.translations.length === 0) {
+            errors.push(`Skipped "${template.name || 'unknown'}": missing required fields (name, emailType, translations)`);
+            continue;
+          }
+
+          const existing = await storage.getEmailTemplateByType(template.emailType);
+          
+          const translations = template.translations.map((tr: any) => ({
+            language: tr.language,
+            subject: tr.subject,
+            htmlContent: tr.htmlContent
+          }));
+
+          if (existing) {
+            await storage.updateEmailTemplate(existing.id, {
+              name: template.name,
+              emailType: template.emailType,
+              description: template.description || null,
+              variables: template.variables || [],
+              defaultLanguage: template.defaultLanguage || "en",
+              isActive: template.isActive !== false
+            }, translations);
+            updated++;
+          } else {
+            await storage.createEmailTemplate({
+              name: template.name,
+              emailType: template.emailType,
+              description: template.description || null,
+              variables: template.variables || [],
+              defaultLanguage: template.defaultLanguage || "en",
+              isActive: template.isActive !== false
+            }, translations);
+            created++;
+          }
+        } catch (templateError: any) {
+          errors.push(`Error with "${template.name}": ${templateError.message}`);
+        }
+      }
+
+      res.json({ 
+        success: true, 
+        created, 
+        updated, 
+        errors: errors.length > 0 ? errors : undefined 
+      });
+    } catch (error: any) {
+      console.error("Import email templates error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/admin/email-templates/:id", isAdmin, async (req, res) => {
     try {
       const template = await storage.getEmailTemplate(parseInt(req.params.id));
@@ -6255,71 +6320,6 @@ export async function registerRoutes(
       res.json({ success: true });
     } catch (error: any) {
       console.error("Delete email template error:", error);
-      res.status(500).json({ message: error.message });
-    }
-  });
-
-  // Import email templates (Admin only)
-  app.post("/api/admin/email-templates/import", isAdmin, async (req, res) => {
-    try {
-      const { templates } = req.body;
-      if (!templates || !Array.isArray(templates)) {
-        return res.status(400).json({ message: "Invalid import data: templates array required" });
-      }
-
-      let created = 0;
-      let updated = 0;
-      let errors: string[] = [];
-
-      for (const template of templates) {
-        try {
-          if (!template.name || !template.emailType || !template.translations || !Array.isArray(template.translations) || template.translations.length === 0) {
-            errors.push(`Skipped "${template.name || 'unknown'}": missing required fields (name, emailType, translations)`);
-            continue;
-          }
-
-          const existing = await storage.getEmailTemplateByType(template.emailType);
-          
-          const translations = template.translations.map((tr: any) => ({
-            language: tr.language,
-            subject: tr.subject,
-            htmlContent: tr.htmlContent
-          }));
-
-          if (existing) {
-            await storage.updateEmailTemplate(existing.id, {
-              name: template.name,
-              emailType: template.emailType,
-              description: template.description || null,
-              variables: template.variables || [],
-              defaultLanguage: template.defaultLanguage || "en",
-              isActive: template.isActive !== false
-            }, translations);
-            updated++;
-          } else {
-            await storage.createEmailTemplate({
-              name: template.name,
-              emailType: template.emailType,
-              description: template.description || null,
-              variables: template.variables || [],
-              defaultLanguage: template.defaultLanguage || "en",
-              isActive: template.isActive !== false
-            }, translations);
-            created++;
-          }
-        } catch (templateError: any) {
-          errors.push(`Error with "${template.name}": ${templateError.message}`);
-        }
-      }
-
-      res.json({ 
-        success: true, 
-        created, 
-        updated, 
-        errors: errors.length > 0 ? errors : undefined 
-      });
-    } catch (error: any) {
-      console.error("Import email templates error:", error);
       res.status(500).json({ message: error.message });
     }
   });
