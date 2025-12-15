@@ -65,6 +65,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useI18n } from "@/lib/i18n";
@@ -107,9 +117,11 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [pendingOrdersCount, setPendingOrdersCount] = useState(0);
   const [openTicketsCount, setOpenTicketsCount] = useState(0);
   const [completedOrdersCount, setCompletedOrdersCount] = useState(0);
+  const [showNewFileConfirm, setShowNewFileConfirm] = useState(false);
   const audioContextRef = useRef<AudioContext | null>(null);
   
   const isAdmin = user?.isAdmin || false;
+  const isOnNewFilePage = location === "/files/new" || location.startsWith("/files/new");
   const isAdminRoute = location.startsWith("/admin");
 
   const { toast } = useToast();
@@ -542,15 +554,26 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
           {!isAdmin && (
             <div className="px-4 pt-4 flex flex-col gap-3">
-              <Link href="/files/new" onClick={closeSidebar} className="block">
+              {isOnNewFilePage ? (
                 <Button 
                   className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/25 active:scale-[0.98]"
                   data-testid="button-upload-new-file-top"
+                  onClick={() => setShowNewFileConfirm(true)}
                 >
                   <Upload className="h-4 w-4" />
                   {t("navUploadNewFile")}
                 </Button>
-              </Link>
+              ) : (
+                <Link href="/files/new" onClick={closeSidebar} className="block">
+                  <Button 
+                    className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium gap-2 transition-all duration-200 hover:scale-[1.02] hover:shadow-lg hover:shadow-primary/25 active:scale-[0.98]"
+                    data-testid="button-upload-new-file-top"
+                  >
+                    <Upload className="h-4 w-4" />
+                    {t("navUploadNewFile")}
+                  </Button>
+                </Link>
+              )}
               <Link href="/credits" onClick={closeSidebar} className="block">
                 <Button 
                   variant="secondary"
@@ -977,6 +1000,29 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </main>
       
       {!user?.isAdmin && <WhatsAppButton />}
+
+      <AlertDialog open={showNewFileConfirm} onOpenChange={setShowNewFileConfirm}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("confirmNewFileTitle") || "Start New Upload?"}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("confirmNewFileDescription") || "You are currently filling out the upload form. If you start a new upload, your current progress will be lost. Are you sure you want to restart?"}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="button-cancel-new-file">{t("cancel") || "Cancel"}</AlertDialogCancel>
+            <AlertDialogAction 
+              data-testid="button-confirm-new-file"
+              onClick={() => {
+                closeSidebar();
+                window.location.href = "/files/new";
+              }}
+            >
+              {t("confirmNewFileAction") || "Yes, Start New Upload"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }
