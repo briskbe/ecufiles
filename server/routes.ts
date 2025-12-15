@@ -433,7 +433,7 @@ export async function registerRoutes(
         const admins = allCompanies.filter(c => c.isAdmin);
         for (const admin of admins) {
           sendTemplatedEmail(
-            "admin_account_created",
+            "new_customer_registration_admin",
             admin.email,
             admin.name || admin.email,
             {
@@ -446,7 +446,7 @@ export async function registerRoutes(
             "View Customer",
             `${baseUrl}/admin/companies`,
             admin.id
-          ).catch(err => console.error("[EMAIL ERROR] Failed to send admin_account_created email:", err));
+          ).catch(err => console.error("[EMAIL ERROR] Failed to send new_customer_registration_admin email:", err));
         }
       }).catch(err => console.error("[EMAIL ERROR] Failed to fetch admins for registration notification:", err));
       
