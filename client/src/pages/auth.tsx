@@ -413,11 +413,9 @@ export default function AuthPage() {
       <div className="flex items-center justify-center p-4 sm:p-6 md:p-8 bg-background overflow-y-auto min-h-screen lg:min-h-0">
         <div className="w-full max-w-md space-y-6">
           <div className="flex flex-col space-y-2 text-center lg:text-left">
-            <Link href="/">
-              <a className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4 text-sm" data-testid="link-go-back">
-                <ArrowLeft className="h-4 w-4" />
-                Go back to homepage
-              </a>
+            <Link href="/" className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors mb-4 text-sm" data-testid="link-go-back">
+              <ArrowLeft className="h-4 w-4" />
+              Go back to homepage
             </Link>
             <div className="flex items-center justify-center lg:justify-start gap-2 mb-6">
               <img src={logoUrl} alt="HP Chiptuning Files" className="h-8 w-auto object-contain" />

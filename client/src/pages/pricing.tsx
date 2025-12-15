@@ -707,10 +707,8 @@ export default function PricingPage() {
             </Button>
             
             <div className="mt-8">
-              <Link href="/">
-                <a className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                  {t("orReturnToHomepage")}
-                </a>
+              <Link href="/" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                {t("orReturnToHomepage")}
               </Link>
             </div>
           </div>
@@ -747,10 +745,8 @@ export default function PricingPage() {
             </Button>
             
             <div className="mt-8">
-              <Link href="/dashboard">
-                <a className="text-sm text-muted-foreground hover:text-foreground transition-colors">
-                  {t("orGoToDashboard")}
-                </a>
+              <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+                {t("orGoToDashboard")}
               </Link>
             </div>
           </div>
@@ -1519,8 +1515,8 @@ export default function PricingPage() {
                           </div>
                         </div>
                         
-                        <Link href="/forgot-password">
-                          <a className="text-sm text-cyan-400 hover:text-cyan-300 transition-colors">{t("forgotPassword")}</a>
+                        <Link href="/forgot-password" className="text-sm text-cyan-400 hover:text-cyan-300 transition-colors">
+                          {t("forgotPassword")}
                         </Link>
                         
                         <motion.div whileHover={{ scale: 1.01 }} whileTap={{ scale: 0.99 }}>
