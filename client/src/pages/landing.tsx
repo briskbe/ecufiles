@@ -1547,19 +1547,19 @@ export default function LandingPage() {
           <div className="text-center mb-16">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30 mb-6">
               <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
-              <span className="text-sm font-medium text-primary uppercase tracking-wider">Simple Process</span>
+              <span className="text-sm font-medium text-primary uppercase tracking-wider">{t("simpleProcess")}</span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
-              GET YOUR TUNING FILE IN{' '}
+              {t("getTuningFileIn")}{' '}
               <span className="relative inline-block">
                 <span className="relative z-10 bg-gradient-to-r from-primary via-yellow-400 to-primary bg-clip-text text-transparent animate-pulse">
-                  4 EASY STEPS
+                  {t("easySteps")}
                 </span>
                 <span className="absolute inset-0 bg-gradient-to-r from-primary/20 to-yellow-400/20 blur-xl" />
               </span>
             </h2>
             <p className="text-xl text-gray-400 max-w-2xl mx-auto">
-              From registration to delivery in under an hour. Experience the fastest tuning service in the industry.
+              {t("stepsSubtitle")}
             </p>
           </div>
 
@@ -1613,8 +1613,8 @@ export default function LandingPage() {
                   <div className="absolute inset-0 border-2 border-dashed border-primary/30 rounded-2xl animate-spin" style={{ animationDuration: '20s' }} />
                 </div>
                 
-                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-primary transition-colors duration-300">Create Account</h3>
-                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">Sign up in seconds with your email. Completely free, no credit card required.</p>
+                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-primary transition-colors duration-300">{t("step1Title")}</h3>
+                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">{t("step1Desc")}</p>
                 
                 {/* Floating particles inside card */}
                 <div className="absolute bottom-4 right-4 flex gap-1">
@@ -1666,8 +1666,8 @@ export default function LandingPage() {
                   <div className="absolute inset-0 border-2 border-dashed border-blue-500/30 rounded-2xl animate-spin" style={{ animationDuration: '20s', animationDirection: 'reverse' }} />
                 </div>
                 
-                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-blue-400 transition-colors duration-300">Buy Credits</h3>
-                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">Securely purchase credits via Mollie. Multiple payment methods accepted.</p>
+                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-blue-400 transition-colors duration-300">{t("step2Title")}</h3>
+                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">{t("step2Desc")}</p>
                 
                 {/* Credit card animation */}
                 <div className="absolute bottom-4 right-4 flex gap-1">
@@ -1719,8 +1719,8 @@ export default function LandingPage() {
                   <div className="absolute inset-0 border-2 border-dashed border-emerald-500/30 rounded-2xl animate-spin" style={{ animationDuration: '20s' }} />
                 </div>
                 
-                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-emerald-400 transition-colors duration-300">Upload Your File</h3>
-                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">Submit your original ECU file with your tuning preferences and options.</p>
+                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-emerald-400 transition-colors duration-300">{t("step3Title")}</h3>
+                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">{t("step3Desc")}</p>
                 
                 {/* Upload particles */}
                 <div className="absolute bottom-4 right-4 flex gap-1">
@@ -1774,13 +1774,13 @@ export default function LandingPage() {
                   <div className="absolute inset-0 border-2 border-dashed border-orange-500/30 rounded-2xl animate-spin" style={{ animationDuration: '20s', animationDirection: 'reverse' }} />
                 </div>
                 
-                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-orange-400 transition-colors duration-300">Download & Flash</h3>
-                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">Receive your optimized file in under an hour. Ready to flash!</p>
+                <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-orange-400 transition-colors duration-300">{t("step4Title")}</h3>
+                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">{t("step4Desc")}</p>
                 
                 {/* Success indicator */}
                 <div className="absolute bottom-4 right-4 flex items-center gap-2">
                   <div className="px-3 py-1 rounded-full bg-orange-500/20 border border-orange-500/30">
-                    <span className="text-xs font-medium text-orange-400">{"< 1 HOUR"}</span>
+                    <span className="text-xs font-medium text-orange-400">{t("lessThanOneHour")}</span>
                   </div>
                 </div>
               </div>
@@ -1793,7 +1793,7 @@ export default function LandingPage() {
               href="/pricing"
               className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-orange-500 to-yellow-500 text-black font-semibold text-base overflow-hidden transition-all duration-500 hover:scale-105 hover:shadow-xl hover:shadow-orange-500/40 w-full sm:w-auto"
             >
-              <span className="relative z-10">Buy Tuning Credits</span>
+              <span className="relative z-10">{t("buyTuningCredits")}</span>
               {/* Shine effect */}
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
               {/* Glow effect */}
@@ -1803,7 +1803,7 @@ export default function LandingPage() {
               href="/auth"
               className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-black/60 backdrop-blur-xl border-2 border-white/30 text-white font-semibold text-base overflow-hidden transition-all duration-500 hover:scale-105 hover:border-white/60 hover:shadow-xl hover:shadow-white/10 w-full sm:w-auto"
             >
-              <span className="relative z-10">Register</span>
+              <span className="relative z-10">{t("register")}</span>
               {/* Shine effect */}
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/10 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
             </a>
@@ -1844,9 +1844,9 @@ export default function LandingPage() {
               {dynoMakes.length}+ {t("brands") || "Brands"}
             </span>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black text-white leading-tight mb-3">
-              BROWSE OUR{' '}
+              {t("browseOur")}{' '}
               <span className="bg-gradient-to-r from-primary to-yellow-400 bg-clip-text text-transparent">
-                TUNING SPECS
+                {t("tuningSpecs")}
               </span>
             </h2>
             <p className="text-gray-400 text-lg max-w-2xl mx-auto">
