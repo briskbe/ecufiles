@@ -105,7 +105,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     
     gtmLogin("email");
     
-    if (data.isAdmin) {
+    // Check for stored redirect URL after login
+    const redirectUrl = sessionStorage.getItem("authRedirectUrl");
+    if (redirectUrl) {
+      sessionStorage.removeItem("authRedirectUrl");
+      setLocation(redirectUrl);
+    } else if (data.isAdmin) {
       setLocation("/admin");
     } else {
       setLocation("/dashboard");
@@ -131,7 +136,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     gtmSignUp("email");
     gtmGenerateLead("registration");
     
-    setLocation("/dashboard");
+    // Check for stored redirect URL after registration
+    const redirectUrl = sessionStorage.getItem("authRedirectUrl");
+    if (redirectUrl) {
+      sessionStorage.removeItem("authRedirectUrl");
+      setLocation(redirectUrl);
+    } else {
+      setLocation("/dashboard");
+    }
   };
 
   const logout = async () => {

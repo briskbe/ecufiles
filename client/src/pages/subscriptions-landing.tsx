@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from "@/components/ui/card";
@@ -15,8 +15,14 @@ import LandingLayout from "@/components/layout/LandingLayout";
 export default function SubscriptionsLanding() {
   const { t, language } = useI18n();
   const [selectedCommitments, setSelectedCommitments] = useState<Record<number, number>>({});
+  const [, setLocation] = useLocation();
 
   usePageMeta({ titleKey: "pageTitleSubscriptionsLanding" });
+
+  const handleSubscriptionClick = () => {
+    sessionStorage.setItem("authRedirectUrl", "/subscriptions");
+    setLocation("/auth?register=true");
+  };
 
   const { data: packages = [], isLoading } = useQuery<SubscriptionPackage[]>({
     queryKey: ["/api/public/subscription-packages"],
@@ -329,15 +335,14 @@ export default function SubscriptionsLanding() {
                       </ul>
                     </CardContent>
                     <CardFooter>
-                      <Link href="/auth?register=true" className="w-full">
-                        <Button 
-                          className={`w-full ${pkg.isPopular ? 'bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold' : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'}`}
-                          size="lg"
-                          data-testid={`button-subscribe-${pkg.id}`}
-                        >
-                          {t("getStarted") || "Get Started"}
-                        </Button>
-                      </Link>
+                      <Button 
+                        className={`w-full ${pkg.isPopular ? 'bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-semibold' : 'bg-white/10 hover:bg-white/20 text-white border border-white/20'}`}
+                        size="lg"
+                        data-testid={`button-subscribe-${pkg.id}`}
+                        onClick={handleSubscriptionClick}
+                      >
+                        {t("getStarted") || "Get Started"}
+                      </Button>
                     </CardFooter>
                   </Card>
                 );
