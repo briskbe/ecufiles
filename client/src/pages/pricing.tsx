@@ -803,7 +803,14 @@ export default function PricingPage() {
                 const isActive = currentStep === step.id;
                 
                 return (
-                  <div key={step.id} className="flex items-center flex-1" data-testid={`step-${step.id}`}>
+                  <div 
+                    key={step.id} 
+                    className={cn(
+                      "flex items-center",
+                      isActive ? "flex-1 mx-3 sm:mx-0" : "flex-none sm:flex-1"
+                    )} 
+                    data-testid={`step-${step.id}`}
+                  >
                     <div className="flex items-center gap-2 sm:gap-3">
                       {/* Step Number/Check */}
                       <div 
