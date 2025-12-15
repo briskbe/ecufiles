@@ -599,7 +599,7 @@ export default function OrderDetail() {
                           <FileText className="h-4 w-4 text-muted-foreground" />
                         </div>
                         <span className="flex-1 min-w-0 text-sm truncate" title={file.name}>{file.name}</span>
-                        <a href={`/api/admin/orders/${order.id}/download-extra/${index}`} className="flex-shrink-0">
+                        <a href={`/api/files/${order.id}/download-extra/${index}`} className="flex-shrink-0">
                           <Button size="sm" variant="ghost" className="h-8 w-8 p-0" data-testid={`button-download-extra-${index}`}>
                             <Download className="h-4 w-4" />
                           </Button>
@@ -621,7 +621,7 @@ export default function OrderDetail() {
                       <span className="flex-1 min-w-0 text-sm truncate" title={order.dynographName || "Dynograph"}>
                         {order.dynographName || "Dynograph"}
                       </span>
-                      <a href={`/api/admin/orders/${order.id}/download-dynograph`} className="flex-shrink-0">
+                      <a href={`/api/files/${order.id}/download-dynograph`} className="flex-shrink-0">
                         <Button size="sm" variant="ghost" className="h-8 w-8 p-0" data-testid="button-download-dynograph">
                           <Download className="h-4 w-4" />
                         </Button>
