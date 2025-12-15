@@ -133,9 +133,10 @@ async function sendTemplatedEmail(
     
     const subject = replaceVariables(translation.subject, variables);
     const rawContent = replaceVariables(translation.htmlContent, variables);
-    const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-      ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-      : 'https://hp-chiptuningfiles.com';
+    const isProduction = process.env.NODE_ENV === 'production';
+    const baseUrl = isProduction 
+      ? 'https://hp-chiptuningfiles.com'
+      : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
     const htmlContent = wrapEmailContent(rawContent, buttonText || "Go to Platform", buttonUrl || baseUrl);
     
     console.log(`[EMAIL] Sending email with subject: ${subject}`);
@@ -595,10 +596,11 @@ export async function registerRoutes(
         expiresAt,
       });
 
-      // Build reset link
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-        : 'https://hp-chiptuningfiles.com';
+      // Build reset link - use production domain in production, dev domain in development
+      const isProduction = process.env.NODE_ENV === 'production';
+      const baseUrl = isProduction 
+        ? 'https://hp-chiptuningfiles.com'
+        : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
       const resetLink = `${baseUrl}/reset-password?token=${token}`;
 
       // Calculate expiry time (1 hour from now)
@@ -1120,9 +1122,10 @@ export async function registerRoutes(
       });
 
       // Send order_placed_customer email to customer
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-        : 'https://hp-chiptuningfiles.com';
+      const isProduction = process.env.NODE_ENV === 'production';
+      const baseUrl = isProduction 
+        ? 'https://hp-chiptuningfiles.com'
+        : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
       sendTemplatedEmail(
         "order_placed_customer",
         company.email,
@@ -1347,9 +1350,10 @@ export async function registerRoutes(
       const company = await storage.getCompany(companyId);
       const allCompanies = await storage.getAllCompanies();
       const adminUsers = allCompanies.filter(c => c.isAdmin);
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-        : 'https://hp-chiptuningfiles.com';
+      const isProduction = process.env.NODE_ENV === 'production';
+      const baseUrl = isProduction 
+        ? 'https://hp-chiptuningfiles.com'
+        : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
       
       const existingTicket = await storage.getTicketByFileOrderId(order.id);
       
@@ -1637,9 +1641,10 @@ export async function registerRoutes(
       console.log(`[EVC] Credits updated successfully. New balance: ${newBalance}`);
       
       // Send email and notification for EVC credit changes
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-        : 'https://hp-chiptuningfiles.com';
+      const isProduction = process.env.NODE_ENV === 'production';
+      const baseUrl = isProduction 
+        ? 'https://hp-chiptuningfiles.com'
+        : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
       
       const emailType = creditAmount > 0 ? "credits_added" : "credits_deducted";
       const adminEmailType = creditAmount > 0 ? "credits_added_admin" : "credits_deducted_admin";
@@ -1778,9 +1783,10 @@ export async function registerRoutes(
       const { password: _, ...safeAdmin } = admin;
       
       // Send welcome email to new admin
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-        : 'https://hp-chiptuningfiles.com';
+      const isProduction = process.env.NODE_ENV === 'production';
+      const baseUrl = isProduction 
+        ? 'https://hp-chiptuningfiles.com'
+        : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
       
       sendTemplatedEmail(
         "admin_account_created",
@@ -1974,9 +1980,10 @@ export async function registerRoutes(
       });
 
       // Send email notification to customer about credit change
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-        : 'https://hp-chiptuningfiles.com';
+      const isProduction = process.env.NODE_ENV === 'production';
+      const baseUrl = isProduction 
+        ? 'https://hp-chiptuningfiles.com'
+        : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
       
       const emailType = amount > 0 ? "credits_added" : "credits_deducted";
       const adminEmailType = amount > 0 ? "credits_added_admin" : "credits_deducted_admin";
@@ -2201,9 +2208,10 @@ export async function registerRoutes(
         // Send order_completed_customer email
         const customer = await storage.getCompany(completedOrder.companyId);
         if (customer) {
-          const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-            ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-            : 'https://hp-chiptuningfiles.com';
+          const isProduction = process.env.NODE_ENV === 'production';
+          const baseUrl = isProduction 
+            ? 'https://hp-chiptuningfiles.com'
+            : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
           sendTemplatedEmail(
             "order_completed_customer",
             customer.email,
@@ -4940,9 +4948,10 @@ export async function registerRoutes(
           }
           
           // Send email to customer with invoice
-          const evcBaseUrl = process.env.REPLIT_DEV_DOMAIN 
-            ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-            : 'https://hp-chiptuningfiles.com';
+          const evcIsProduction = process.env.NODE_ENV === 'production';
+          const evcBaseUrl = evcIsProduction 
+            ? 'https://hp-chiptuningfiles.com'
+            : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
           
           console.log(`[EMAIL] Sending EVC credit purchase confirmation to customer: ${company.email}`);
           
@@ -5224,9 +5233,10 @@ export async function registerRoutes(
                 }
                 
                 // Send email notification to customer about file order submission
-                const baseUrlForEmail = process.env.REPLIT_DEV_DOMAIN 
-                  ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-                  : 'https://hp-chiptuningfiles.com';
+                const emailIsProduction = process.env.NODE_ENV === 'production';
+                const baseUrlForEmail = emailIsProduction 
+                  ? 'https://hp-chiptuningfiles.com'
+                  : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
                 sendTemplatedEmail(
                   "new_file_order_customer",
                   company.email,
@@ -5672,9 +5682,10 @@ export async function registerRoutes(
       const allCompanies = await storage.getAllCompanies();
       const adminUsers = allCompanies.filter(c => c.isAdmin);
       const ticketCreator = await storage.getCompany(companyId);
-      const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-        ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-        : 'https://hp-chiptuningfiles.com';
+      const isProduction = process.env.NODE_ENV === 'production';
+      const baseUrl = isProduction 
+        ? 'https://hp-chiptuningfiles.com'
+        : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
       
       for (const admin of adminUsers) {
         sendTemplatedEmail(
@@ -5790,9 +5801,10 @@ export async function registerRoutes(
         };
         const statusLabel = statusLabels[status] || status;
         
-        const baseUrl = process.env.REPLIT_DEV_DOMAIN 
-          ? `https://${process.env.REPLIT_DEV_DOMAIN}` 
-          : 'https://hp-chiptuningfiles.com';
+        const isProduction = process.env.NODE_ENV === 'production';
+        const baseUrl = isProduction 
+          ? 'https://hp-chiptuningfiles.com'
+          : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
         
         sendTemplatedEmail(
           "ticket_status_changed",
@@ -5936,7 +5948,11 @@ export async function registerRoutes(
               
               const subject = replaceVariables(translation.subject, variables);
               const rawContent = replaceVariables(translation.htmlContent, variables);
-              const htmlContent = wrapEmailContent(rawContent, "View Ticket", `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com'}/support`);
+              const ticketIsProduction = process.env.NODE_ENV === 'production';
+              const ticketBaseUrl = ticketIsProduction 
+                ? 'https://hp-chiptuningfiles.com'
+                : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
+              const htmlContent = wrapEmailContent(rawContent, "View Ticket", `${ticketBaseUrl}/support`);
               
               try {
                 await sendEmail({
@@ -6006,7 +6022,11 @@ export async function registerRoutes(
               
               const subject = replaceVariables(translation.subject, variables);
               const rawContent = replaceVariables(translation.htmlContent, variables);
-              const htmlContent = wrapEmailContent(rawContent, "View Ticket", `${process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com'}/admin/support`);
+              const adminTicketIsProduction = process.env.NODE_ENV === 'production';
+              const adminTicketBaseUrl = adminTicketIsProduction 
+                ? 'https://hp-chiptuningfiles.com'
+                : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
+              const htmlContent = wrapEmailContent(rawContent, "View Ticket", `${adminTicketBaseUrl}/admin/support`);
               
               try {
                 await sendEmail({

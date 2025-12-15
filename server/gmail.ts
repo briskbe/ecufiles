@@ -210,9 +210,12 @@ export function replaceVariables(template: string, variables: Record<string, str
 
 // Get the base URL for the platform
 function getBaseUrl(): string {
-  if (process.env.REPLIT_DEPLOYMENT_URL) {
-    return `https://${process.env.REPLIT_DEPLOYMENT_URL}`;
+  // In production, always use the production domain
+  const isProduction = process.env.NODE_ENV === 'production';
+  if (isProduction) {
+    return 'https://hp-chiptuningfiles.com';
   }
+  // In development, use REPLIT_DEV_DOMAIN if available
   if (process.env.REPLIT_DEV_DOMAIN) {
     return `https://${process.env.REPLIT_DEV_DOMAIN}`;
   }
