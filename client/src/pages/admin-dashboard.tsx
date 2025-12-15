@@ -493,21 +493,23 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid gap-3 md:gap-4 grid-cols-2 lg:grid-cols-5">
-        <Card className="bg-gradient-to-br from-emerald-500/20 to-green-500/10 border-emerald-500/30 min-w-0" data-testid="stat-online-users">
-          <CardHeader className="flex flex-row items-center justify-between pb-2 gap-2">
-            <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground truncate">{t("onlineNow") || "Online Now"}</CardTitle>
-            <div className="relative">
-              <Wifi className="h-4 w-4 text-emerald-500 shrink-0" />
-              {onlineUsers.uniqueCompanies > 0 && (
-                <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              )}
-            </div>
-          </CardHeader>
-          <CardContent>
-            <div className="text-xl md:text-2xl font-bold text-emerald-500">{onlineUsers.uniqueCompanies}</div>
-            <p className="text-xs text-muted-foreground truncate">{onlineUsers.totalConnections} {t("connections") || "connections"}</p>
-          </CardContent>
-        </Card>
+        <Link href="/admin/online-activity">
+          <Card className="bg-gradient-to-br from-emerald-500/20 to-green-500/10 border-emerald-500/30 min-w-0 cursor-pointer hover:shadow-lg transition-shadow" data-testid="stat-online-users">
+            <CardHeader className="flex flex-row items-center justify-between pb-2 gap-2">
+              <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground truncate">{t("onlineNow") || "Online Now"}</CardTitle>
+              <div className="relative">
+                <Wifi className="h-4 w-4 text-emerald-500 shrink-0" />
+                {onlineUsers.uniqueCompanies > 0 && (
+                  <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                )}
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="text-xl md:text-2xl font-bold text-emerald-500">{onlineUsers.uniqueCompanies}</div>
+              <p className="text-xs text-muted-foreground truncate">{onlineUsers.totalConnections} {t("connections") || "connections"}</p>
+            </CardContent>
+          </Card>
+        </Link>
         <Card className="bg-card/50 backdrop-blur min-w-0" data-testid="stat-companies">
           <CardHeader className="flex flex-row items-center justify-between pb-2 gap-2">
             <CardTitle className="text-xs md:text-sm font-medium text-muted-foreground truncate">{t("totalCompanies")}</CardTitle>

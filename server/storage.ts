@@ -25,6 +25,7 @@ import {
   passwordResetTokens,
   newsCategories,
   newsArticles,
+  userSessions,
   type Company, 
   type InsertCompany,
   type PasswordResetToken,
@@ -80,10 +81,13 @@ import {
   type InsertNewsCategory,
   type NewsArticle,
   type InsertNewsArticle,
-  type NewsArticleWithCategory
+  type NewsArticleWithCategory,
+  type UserSession,
+  type InsertUserSession,
+  type UserSessionWithCompany
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, gt, isNull } from "drizzle-orm";
+import { eq, desc, and, or, gt, isNull, ilike, sql } from "drizzle-orm";
 
 export interface IStorage {
   getCompany(id: number): Promise<Company | undefined>;
@@ -260,6 +264,13 @@ export interface IStorage {
   createNewsArticle(article: InsertNewsArticle): Promise<NewsArticle>;
   updateNewsArticle(id: number, data: Partial<InsertNewsArticle>): Promise<NewsArticle | undefined>;
   deleteNewsArticle(id: number): Promise<boolean>;
+  
+  createUserSession(data: InsertUserSession): Promise<UserSession>;
+  updateUserSession(id: number, data: Partial<UserSession>): Promise<UserSession | undefined>;
+  getUserSessions(opts?: { search?: string; limit?: number; offset?: number }): Promise<UserSessionWithCompany[]>;
+  getActiveSessions(): Promise<UserSessionWithCompany[]>;
+  endSession(sessionId: string): Promise<void>;
+  endAllSessionsForCompany(companyId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1408,6 +1419,112 @@ export class DatabaseStorage implements IStorage {
   async deleteNewsArticle(id: number): Promise<boolean> {
     await db.delete(newsArticles).where(eq(newsArticles.id, id));
     return true;
+  }
+
+  async createUserSession(data: InsertUserSession): Promise<UserSession> {
+    const [session] = await db.insert(userSessions).values(data).returning();
+    return session;
+  }
+
+  async updateUserSession(id: number, data: Partial<UserSession>): Promise<UserSession | undefined> {
+    const [session] = await db
+      .update(userSessions)
+      .set(data)
+      .where(eq(userSessions.id, id))
+      .returning();
+    return session || undefined;
+  }
+
+  async getUserSessions(opts?: { search?: string; limit?: number; offset?: number }): Promise<UserSessionWithCompany[]> {
+    const limit = opts?.limit || 100;
+    const offset = opts?.offset || 0;
+    const search = opts?.search?.trim();
+
+    let query = db
+      .select({
+        session: userSessions,
+        company: {
+          id: companies.id,
+          name: companies.name,
+          email: companies.email,
+          firstName: companies.firstName,
+          lastName: companies.lastName,
+          isAdmin: companies.isAdmin,
+        },
+      })
+      .from(userSessions)
+      .innerJoin(companies, eq(userSessions.companyId, companies.id))
+      .orderBy(desc(userSessions.loginAt))
+      .limit(limit)
+      .offset(offset);
+
+    if (search) {
+      const results = await db
+        .select({
+          session: userSessions,
+          company: {
+            id: companies.id,
+            name: companies.name,
+            email: companies.email,
+            firstName: companies.firstName,
+            lastName: companies.lastName,
+            isAdmin: companies.isAdmin,
+          },
+        })
+        .from(userSessions)
+        .innerJoin(companies, eq(userSessions.companyId, companies.id))
+        .where(
+          or(
+            ilike(companies.email, `%${search}%`),
+            ilike(companies.name, `%${search}%`),
+            ilike(companies.firstName, `%${search}%`),
+            ilike(companies.lastName, `%${search}%`)
+          )
+        )
+        .orderBy(desc(userSessions.loginAt))
+        .limit(limit)
+        .offset(offset);
+
+      return results.map(({ session, company }) => ({ ...session, company }));
+    }
+
+    const results = await query;
+    return results.map(({ session, company }) => ({ ...session, company }));
+  }
+
+  async getActiveSessions(): Promise<UserSessionWithCompany[]> {
+    const results = await db
+      .select({
+        session: userSessions,
+        company: {
+          id: companies.id,
+          name: companies.name,
+          email: companies.email,
+          firstName: companies.firstName,
+          lastName: companies.lastName,
+          isAdmin: companies.isAdmin,
+        },
+      })
+      .from(userSessions)
+      .innerJoin(companies, eq(userSessions.companyId, companies.id))
+      .where(eq(userSessions.isActive, true))
+      .orderBy(desc(userSessions.lastSeenAt));
+
+    return results.map(({ session, company }) => ({ ...session, company }));
+  }
+
+  async endSession(sessionId: string): Promise<void> {
+    await db
+      .update(userSessions)
+      .set({ isActive: false, logoutAt: new Date() })
+      .where(eq(userSessions.sessionId, sessionId));
+  }
+
+  async endAllSessionsForCompany(companyId: number): Promise<void> {
+    await db
+      .update(userSessions)
+      .set({ isActive: false, logoutAt: new Date() })
+      .where(and(eq(userSessions.companyId, companyId), eq(userSessions.isActive, true)));
   }
 }
 

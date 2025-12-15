@@ -493,11 +493,57 @@ export async function registerRoutes(
           req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
         }
         // Explicitly save session to ensure cookie is set before response
-        req.session.save((saveErr) => {
+        req.session.save(async (saveErr) => {
           if (saveErr) {
             console.error("[AUTH] Session save error:", saveErr);
             return res.status(500).json({ message: "Session save failed" });
           }
+          
+          // Track user session for activity monitoring
+          try {
+            const userAgent = req.headers["user-agent"] || "";
+            const ipAddress = req.headers["x-forwarded-for"]?.toString().split(",")[0] || req.ip || "unknown";
+            
+            // Simple user agent parsing
+            let browser = "Unknown";
+            let os = "Unknown";
+            let device = "Desktop";
+            
+            if (userAgent.includes("Chrome")) browser = "Chrome";
+            else if (userAgent.includes("Firefox")) browser = "Firefox";
+            else if (userAgent.includes("Safari")) browser = "Safari";
+            else if (userAgent.includes("Edge")) browser = "Edge";
+            else if (userAgent.includes("Opera")) browser = "Opera";
+            
+            if (userAgent.includes("Windows")) os = "Windows";
+            else if (userAgent.includes("Mac")) os = "macOS";
+            else if (userAgent.includes("Linux")) os = "Linux";
+            else if (userAgent.includes("Android")) os = "Android";
+            else if (userAgent.includes("iOS") || userAgent.includes("iPhone") || userAgent.includes("iPad")) os = "iOS";
+            
+            if (userAgent.includes("Mobile") || userAgent.includes("Android") || userAgent.includes("iPhone")) {
+              device = "Mobile";
+            } else if (userAgent.includes("Tablet") || userAgent.includes("iPad")) {
+              device = "Tablet";
+            }
+            
+            await storage.createUserSession({
+              companyId: user.id,
+              sessionId: req.sessionID,
+              ipAddress,
+              userAgent,
+              device,
+              browser,
+              os,
+              authMethod: "password",
+              loginAt: new Date(),
+              lastSeenAt: new Date(),
+              isActive: true,
+            });
+          } catch (sessionErr) {
+            console.error("[AUTH] Failed to create user session:", sessionErr);
+          }
+          
           const { password, ...safeUser } = user;
           res.json(safeUser);
         });
@@ -505,7 +551,17 @@ export async function registerRoutes(
     })(req, res, next);
   });
 
-  app.post("/api/auth/logout", (req, res) => {
+  app.post("/api/auth/logout", async (req, res) => {
+    // End the user session tracking before logout
+    const sessionId = req.sessionID;
+    if (sessionId) {
+      try {
+        await storage.endSession(sessionId);
+      } catch (err) {
+        console.error("[AUTH] Failed to end user session:", err);
+      }
+    }
+    
     req.logout((err) => {
       if (err) {
         return res.status(500).json({ message: "Logout failed" });
@@ -1496,6 +1552,31 @@ export async function registerRoutes(
       }
     } catch (error: any) {
       console.error("Contact admin error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Online Activity endpoints
+  app.get("/api/admin/online-activity", isAdmin, async (req, res) => {
+    try {
+      const search = req.query.search as string | undefined;
+      const limit = parseInt(req.query.limit as string) || 100;
+      const offset = parseInt(req.query.offset as string) || 0;
+      
+      const sessions = await storage.getUserSessions({ search, limit, offset });
+      res.json(sessions);
+    } catch (error: any) {
+      console.error("[ADMIN] Get online activity error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/online-activity/active", isAdmin, async (req, res) => {
+    try {
+      const sessions = await storage.getActiveSessions();
+      res.json(sessions);
+    } catch (error: any) {
+      console.error("[ADMIN] Get active sessions error:", error);
       res.status(500).json({ message: error.message });
     }
   });
