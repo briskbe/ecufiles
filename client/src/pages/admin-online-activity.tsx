@@ -1,5 +1,5 @@
-import { useState, useRef, useCallback, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useState, useRef, useCallback, useMemo, useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { Input } from "@/components/ui/input";
@@ -22,8 +22,10 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useI18n } from "@/lib/i18n";
 import { apiRequest } from "@/lib/queryClient";
-import { Search, Monitor, Smartphone, Tablet, Users, Clock, Globe, Activity } from "lucide-react";
+import { Search, Monitor, Smartphone, Tablet, Users, Clock, Globe, Activity, UserSearch, RefreshCw } from "lucide-react";
 import { format, formatDistanceToNow } from "date-fns";
+import { useAdminRealtimeUpdates } from "@/hooks/useAdminRealtimeUpdates";
+import { Button } from "@/components/ui/button";
 
 interface UserSessionWithCompany {
   id: number;
@@ -62,13 +64,34 @@ function getDeviceIcon(device: string | null) {
   }
 }
 
+interface CompanyUser {
+  id: number;
+  name: string | null;
+  email: string;
+  firstName: string;
+  lastName: string;
+  isAdmin: boolean;
+  status: string;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
 export default function AdminOnlineActivity() {
   const { t } = useI18n();
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const debounceTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const queryClient = useQueryClient();
 
   usePageMeta({ titleKey: "pageTitleAdminOnlineActivity", indexable: false });
+
+  useAdminRealtimeUpdates((event) => {
+    if (event.type === "online_users_updated") {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/online-activity/active"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/online-activity"] });
+    }
+  }, ["online_users_updated"]);
 
   const handleSearchChange = useCallback((value: string) => {
     setSearch(value);
@@ -80,6 +103,16 @@ export default function AdminOnlineActivity() {
     }, 300);
   }, []);
 
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/online-activity/active"] }),
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/online-activity"] }),
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/companies"] }),
+    ]);
+    setTimeout(() => setIsRefreshing(false), 500);
+  };
+
   const { data: allSessions, isLoading: isLoadingAll } = useQuery<UserSessionWithCompany[]>({
     queryKey: ["/api/admin/online-activity", debouncedSearch],
     queryFn: async () => {
@@ -89,6 +122,7 @@ export default function AdminOnlineActivity() {
       const res = await apiRequest("GET", `/api/admin/online-activity?${params.toString()}`);
       return res.json();
     },
+    refetchInterval: 10000,
   });
 
   const { data: activeSessions, isLoading: isLoadingActive } = useQuery<UserSessionWithCompany[]>({
@@ -97,8 +131,41 @@ export default function AdminOnlineActivity() {
       const res = await apiRequest("GET", "/api/admin/online-activity/active");
       return res.json();
     },
-    refetchInterval: 30000,
+    refetchInterval: 5000,
   });
+
+  const { data: allCompanies, isLoading: isLoadingCompanies } = useQuery<CompanyUser[]>({
+    queryKey: ["/api/admin/companies", debouncedSearch],
+    queryFn: async () => {
+      const res = await apiRequest("GET", "/api/admin/companies");
+      return res.json();
+    },
+  });
+
+  const filteredCompanies = useMemo(() => {
+    if (!allCompanies) return [];
+    const searchLower = debouncedSearch.toLowerCase();
+    return allCompanies
+      .filter(c => !c.isAdmin)
+      .filter(c => {
+        if (!searchLower) return true;
+        return (
+          c.email.toLowerCase().includes(searchLower) ||
+          (c.name && c.name.toLowerCase().includes(searchLower)) ||
+          c.firstName.toLowerCase().includes(searchLower) ||
+          c.lastName.toLowerCase().includes(searchLower)
+        );
+      })
+      .sort((a, b) => {
+        const aDate = a.lastLoginAt ? new Date(a.lastLoginAt).getTime() : 0;
+        const bDate = b.lastLoginAt ? new Date(b.lastLoginAt).getTime() : 0;
+        return bDate - aDate;
+      });
+  }, [allCompanies, debouncedSearch]);
+
+  const onlineCompanyIds = useMemo(() => {
+    return new Set(activeSessions?.map(s => s.companyId) || []);
+  }, [activeSessions]);
 
   const onlineCount = activeSessions?.filter(s => !s.company.isAdmin).length || 0;
 
@@ -209,8 +276,23 @@ export default function AdminOnlineActivity() {
             <p className="text-muted-foreground">{t("onlineActivityDescription")}</p>
           </div>
           <div className="flex items-center gap-4">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              data-testid="button-refresh"
+            >
+              <RefreshCw className={`h-4 w-4 mr-2 ${isRefreshing ? "animate-spin" : ""}`} />
+              {t("refresh") || "Refresh"}
+            </Button>
             <div className="flex items-center gap-2 rounded-lg bg-green-500/10 px-4 py-2 border border-green-500/20">
-              <Users className="h-5 w-5 text-green-500" />
+              <div className="relative">
+                <Users className="h-5 w-5 text-green-500" />
+                {onlineCount > 0 && (
+                  <span className="absolute -top-1 -right-1 h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+                )}
+              </div>
               <span className="font-semibold text-green-600">{onlineCount}</span>
               <span className="text-sm text-muted-foreground">{t("usersOnline")}</span>
             </div>
@@ -272,18 +354,18 @@ export default function AdminOnlineActivity() {
           <CardContent>
             <Tabs defaultValue="online" className="space-y-4">
               <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-                <TabsList>
+                <TabsList className="flex-wrap h-auto gap-1">
                   <TabsTrigger value="online" data-testid="tab-online">
                     <Activity className="h-4 w-4 mr-2" />
                     {t("onlineNow")} ({onlineCount})
                   </TabsTrigger>
+                  <TabsTrigger value="users" data-testid="tab-users">
+                    <UserSearch className="h-4 w-4 mr-2" />
+                    {t("allUsers") || "All Users"} ({filteredCompanies.length})
+                  </TabsTrigger>
                   <TabsTrigger value="all" data-testid="tab-all">
                     <Clock className="h-4 w-4 mr-2" />
                     {t("allSessions")}
-                  </TabsTrigger>
-                  <TabsTrigger value="customers" data-testid="tab-customers">
-                    <Users className="h-4 w-4 mr-2" />
-                    {t("allCustomerSessions")}
                   </TabsTrigger>
                 </TabsList>
                 <div className="relative w-full sm:w-64">
@@ -304,67 +386,82 @@ export default function AdminOnlineActivity() {
                 </div>
               </TabsContent>
 
-              <TabsContent value="all" className="mt-0">
-                <div className="rounded-md border">
-                  {renderSessionTable(allSessions, isLoadingAll, true)}
-                </div>
-              </TabsContent>
-
-              <TabsContent value="customers" className="mt-0">
+              <TabsContent value="users" className="mt-0">
                 <div className="rounded-md border">
                   <Table>
                     <TableHeader>
                       <TableRow>
                         <TableHead>{t("user")}</TableHead>
                         <TableHead>{t("email")}</TableHead>
-                        <TableHead>{t("latestLogin")}</TableHead>
-                        <TableHead>{t("device")}</TableHead>
-                        <TableHead>{t("browser")}</TableHead>
+                        <TableHead>{t("status")}</TableHead>
+                        <TableHead>{t("lastLogin") || "Last Login"}</TableHead>
+                        <TableHead>{t("registeredAt") || "Registered"}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {isLoadingAll ? (
+                      {isLoadingCompanies ? (
                         <TableRow>
                           <TableCell colSpan={5} className="text-center py-8">
                             {t("loading")}...
                           </TableCell>
                         </TableRow>
-                      ) : customerSessions.length === 0 ? (
+                      ) : filteredCompanies.length === 0 ? (
                         <TableRow>
                           <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                            {t("noData")}
+                            {debouncedSearch ? t("noSearchResults") || "No users found matching your search" : t("noData")}
                           </TableCell>
                         </TableRow>
                       ) : (
-                        customerSessions.map((session) => (
-                          <TableRow key={session.companyId} data-testid={`row-customer-${session.companyId}`}>
-                            <TableCell className="font-medium">
-                              <span>{session.company.name || `${session.company.firstName} ${session.company.lastName}`}</span>
-                            </TableCell>
-                            <TableCell>{session.company.email}</TableCell>
-                            <TableCell>
-                              <div className="flex flex-col">
-                                <span className="text-sm">{format(new Date(session.loginAt), "MMM d, yyyy")}</span>
-                                <span className="text-xs text-muted-foreground">{format(new Date(session.loginAt), "HH:mm:ss")}</span>
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-2">
-                                {getDeviceIcon(session.device)}
-                                <span className="text-sm">{session.device || "Desktop"}</span>
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex flex-col">
-                                <span className="text-sm">{session.browser || "Unknown"}</span>
-                                <span className="text-xs text-muted-foreground">{session.os || ""}</span>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))
+                        filteredCompanies.map((company) => {
+                          const isOnline = onlineCompanyIds.has(company.id);
+                          return (
+                            <TableRow key={company.id} data-testid={`row-user-${company.id}`}>
+                              <TableCell className="font-medium">
+                                <span>{company.name || `${company.firstName} ${company.lastName}`}</span>
+                              </TableCell>
+                              <TableCell>{company.email}</TableCell>
+                              <TableCell>
+                                {isOnline ? (
+                                  <Badge variant="default" className="bg-green-500 hover:bg-green-600">
+                                    <Activity className="h-3 w-3 mr-1" />
+                                    {t("online") || "Online"}
+                                  </Badge>
+                                ) : (
+                                  <Badge variant="secondary">
+                                    {t("offline") || "Offline"}
+                                  </Badge>
+                                )}
+                              </TableCell>
+                              <TableCell>
+                                {company.lastLoginAt ? (
+                                  <div className="flex flex-col">
+                                    <span className="text-sm">{format(new Date(company.lastLoginAt), "MMM d, yyyy")}</span>
+                                    <span className="text-xs text-muted-foreground">
+                                      {formatDistanceToNow(new Date(company.lastLoginAt), { addSuffix: true })}
+                                    </span>
+                                  </div>
+                                ) : (
+                                  <span className="text-muted-foreground text-sm">{t("never") || "Never"}</span>
+                                )}
+                              </TableCell>
+                              <TableCell>
+                                <div className="flex flex-col">
+                                  <span className="text-sm">{format(new Date(company.createdAt), "MMM d, yyyy")}</span>
+                                  <span className="text-xs text-muted-foreground">{format(new Date(company.createdAt), "HH:mm")}</span>
+                                </div>
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })
                       )}
                     </TableBody>
                   </Table>
+                </div>
+              </TabsContent>
+
+              <TabsContent value="all" className="mt-0">
+                <div className="rounded-md border">
+                  {renderSessionTable(allSessions, isLoadingAll, true)}
                 </div>
               </TabsContent>
             </Tabs>
