@@ -496,7 +496,7 @@ export default function AdminTuningGroups() {
     setName(group.name);
     setCredits(group.credits.toString());
     setPriceEuro(group.priceEuro?.toString() || "");
-    setIsPriceManuallyEdited(true);
+    setIsPriceManuallyEdited(false);
     setDescription(group.description || "");
     setIsActive(group.isActive);
     setSortOrder(group.sortOrder.toString());
