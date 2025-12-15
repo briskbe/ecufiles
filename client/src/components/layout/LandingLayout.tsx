@@ -413,63 +413,63 @@ export default function LandingLayout({ children, showTopBar = true, className =
         <div className="border-t border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
             <p className="text-center text-sm text-gray-500 mb-4">{t("supportedTools") || "We support all major tuning tools"}</p>
-            <div className="flex flex-wrap items-center justify-center gap-6 md:gap-8">
+            <div className="flex flex-wrap items-center justify-center gap-4 md:gap-6">
               {/* Autotuner */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/10">
-                <svg className="w-5 h-5 text-orange-500" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
-                </svg>
-                <span className="text-gray-300 text-sm font-medium">Autotuner</span>
-              </div>
-              {/* Kess V3 Alientech */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/10">
-                <svg className="w-5 h-5 text-blue-500" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
-                </svg>
-                <span className="text-gray-300 text-sm font-medium">Kess V3 Alientech</span>
-              </div>
+              <a href="https://www.autotuner.com/" target="_blank" rel="noopener noreferrer" className="flex items-center h-8 px-3 py-1 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors">
+                <img 
+                  src="https://asset.brandfetch.io/id4u-l1aVC/idJNWrYDXM.png" 
+                  alt="Autotuner" 
+                  className="h-5 w-auto object-contain"
+                  onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.classList.remove('hidden'); }}
+                />
+                <span className="hidden text-gray-300 text-sm font-medium">Autotuner</span>
+              </a>
+              {/* Alientech / Kess V3 */}
+              <a href="https://www.alientech-tools.com/" target="_blank" rel="noopener noreferrer" className="flex items-center h-8 px-3 py-1 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors">
+                <img 
+                  src="https://asset.brandfetch.io/idQZG-kIuq/id3bZvhYQE.png" 
+                  alt="Alientech" 
+                  className="h-5 w-auto object-contain"
+                  onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.classList.remove('hidden'); }}
+                />
+                <span className="hidden text-gray-300 text-sm font-medium">Alientech</span>
+              </a>
               {/* Bflash */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/10">
-                <svg className="w-5 h-5 text-yellow-500" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M7 2v11h3v9l7-12h-4l4-8z"/>
-                </svg>
-                <span className="text-gray-300 text-sm font-medium">Bflash</span>
-              </div>
+              <a href="https://bflash.eu/" target="_blank" rel="noopener noreferrer" className="flex items-center h-8 px-3 py-1 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors">
+                <span className="text-gray-300 text-sm font-bold tracking-wide">bFlash</span>
+              </a>
               {/* Magic Motorsport */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/10">
-                <svg className="w-5 h-5 text-purple-500" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                </svg>
-                <span className="text-gray-300 text-sm font-medium">Magic Motorsport</span>
-              </div>
+              <a href="https://www.magicmotorsport.com/" target="_blank" rel="noopener noreferrer" className="flex items-center h-8 px-3 py-1 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors">
+                <img 
+                  src="https://asset.brandfetch.io/idBOfH17Zl/idFXkBZy5b.svg" 
+                  alt="Magic Motorsport" 
+                  className="h-5 w-auto object-contain brightness-0 invert"
+                  onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.classList.remove('hidden'); }}
+                />
+                <span className="hidden text-gray-300 text-sm font-medium">Magicmotorsport</span>
+              </a>
               {/* Dimsport */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/10">
-                <svg className="w-5 h-5 text-red-500" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/>
-                </svg>
-                <span className="text-gray-300 text-sm font-medium">Dimsport</span>
-              </div>
+              <a href="https://www.dimsport.it/" target="_blank" rel="noopener noreferrer" className="flex items-center h-8 px-3 py-1 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors">
+                <img 
+                  src="https://asset.brandfetch.io/id0Oq86CbG/id1CRvtXEd.svg" 
+                  alt="Dimsport" 
+                  className="h-5 w-auto object-contain brightness-0 invert"
+                  onError={(e) => { e.currentTarget.style.display = 'none'; e.currentTarget.nextElementSibling?.classList.remove('hidden'); }}
+                />
+                <span className="hidden text-gray-300 text-sm font-medium">Dimsport</span>
+              </a>
               {/* CMD */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/10">
-                <svg className="w-5 h-5 text-green-500" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 14H4V8l8 5 8-5v10zm-8-7L4 6h16l-8 5z"/>
-                </svg>
-                <span className="text-gray-300 text-sm font-medium">CMD</span>
-              </div>
+              <a href="https://www.flashtec.ch/" target="_blank" rel="noopener noreferrer" className="flex items-center h-8 px-3 py-1 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors">
+                <span className="text-gray-300 text-sm font-bold tracking-wide">CMD Flashtec</span>
+              </a>
               {/* PCMflash */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/10">
-                <svg className="w-5 h-5 text-cyan-500" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/>
-                </svg>
-                <span className="text-gray-300 text-sm font-medium">PCMflash</span>
-              </div>
+              <a href="https://www.pcmflash.ru/" target="_blank" rel="noopener noreferrer" className="flex items-center h-8 px-3 py-1 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors">
+                <span className="text-gray-300 text-sm font-bold tracking-wide">PCMflash</span>
+              </a>
               {/* MMCFlash */}
-              <div className="flex items-center gap-2 px-3 py-2 bg-white/5 rounded-lg border border-white/10">
-                <svg className="w-5 h-5 text-amber-500" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M17 3H7c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-1 4h-3v3h-2V7H8V5h3v3h2V5h3v2z"/>
-                </svg>
-                <span className="text-gray-300 text-sm font-medium">MMCFlash</span>
-              </div>
+              <a href="https://www.mmcflash.ru/" target="_blank" rel="noopener noreferrer" className="flex items-center h-8 px-3 py-1 bg-white/5 rounded-lg border border-white/10 hover:bg-white/10 transition-colors">
+                <span className="text-gray-300 text-sm font-bold tracking-wide">MMCFlash</span>
+              </a>
             </div>
           </div>
         </div>
