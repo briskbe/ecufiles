@@ -623,11 +623,18 @@ export async function registerRoutes(
         expiresAt,
       });
 
-      // Build reset link - use production domain in production, dev domain in development
-      const isProduction = process.env.NODE_ENV === 'production';
-      const baseUrl = isProduction 
-        ? 'https://hp-chiptuningfiles.com'
-        : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
+      // Build reset link - use REPLIT_DOMAINS in production, dev domain in development
+      let baseUrl = "http://localhost:5000";
+      const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+      
+      if (isProduction && process.env.REPLIT_DOMAINS) {
+        // Production: use the first domain from REPLIT_DOMAINS
+        const primaryDomain = process.env.REPLIT_DOMAINS.split(",")[0];
+        baseUrl = `https://${primaryDomain}`;
+      } else if (process.env.REPLIT_DEV_DOMAIN) {
+        // Development: use dev domain
+        baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+      }
       const resetLink = `${baseUrl}/reset-password?token=${token}`;
 
       // Calculate expiry time (1 hour from now)
