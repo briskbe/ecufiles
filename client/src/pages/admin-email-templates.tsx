@@ -254,7 +254,10 @@ export default function AdminEmailTemplates() {
         credentials: "include",
         body: JSON.stringify(data),
       });
-      if (!res.ok) throw new Error("Failed to import templates");
+      if (!res.ok) {
+        const errorData = await res.json().catch(() => ({ message: `HTTP ${res.status}: ${res.statusText}` }));
+        throw new Error(errorData.message || `Failed to import (${res.status})`);
+      }
       return res.json();
     },
     onSuccess: (data) => {
@@ -264,8 +267,8 @@ export default function AdminEmailTemplates() {
         description: `Imported: ${data.created} created, ${data.updated} updated` 
       });
     },
-    onError: () => {
-      toast({ title: t("error"), description: "Failed to import templates", variant: "destructive" });
+    onError: (error: Error) => {
+      toast({ title: t("error"), description: error.message || "Failed to import templates", variant: "destructive" });
     },
   });
 
