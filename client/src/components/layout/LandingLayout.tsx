@@ -299,6 +299,11 @@ export default function LandingLayout({ children, showTopBar = true, className =
                     {t("followTikTok") || "Follow us on TikTok"}
                   </a>
                 </li>
+                <li>
+                  <a href="https://www.facebook.com/share/1Gog7f2jiU/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-primary transition-colors text-sm">
+                    {t("followFacebook") || "Follow us on Facebook"}
+                  </a>
+                </li>
               </ul>
             </div>
 
