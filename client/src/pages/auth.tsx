@@ -221,7 +221,10 @@ export default function AuthPage() {
   const { login, register, user, isLoading: authLoading } = useAuth();
   const { t } = useI18n();
   const [isLoading, setIsLoading] = useState(false);
-  const [isRegister, setIsRegister] = useState(false);
+  const [isRegister, setIsRegister] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    return params.get('register') === 'true';
+  });
   const [error, setError] = useState("");
 
   // Set SEO page title based on login/register mode

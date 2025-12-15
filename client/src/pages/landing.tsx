@@ -1800,7 +1800,7 @@ export default function LandingPage() {
               <div className="absolute -inset-1 bg-gradient-to-r from-orange-500 to-yellow-500 rounded-xl blur-lg opacity-50 group-hover:opacity-75 transition-opacity duration-500 -z-10" />
             </a>
             <a
-              href="/auth"
+              href="/auth?register=true"
               className="group relative inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-black/60 backdrop-blur-xl border-2 border-white/30 text-white font-semibold text-base overflow-hidden transition-all duration-500 hover:scale-105 hover:border-white/60 hover:shadow-xl hover:shadow-white/10 w-full sm:w-auto"
             >
               <span className="relative z-10">{t("register")}</span>
