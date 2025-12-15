@@ -496,7 +496,10 @@ export default function LandingPage() {
                 <div className="relative">
                   <div className="absolute -inset-2 bg-primary/30 rounded-full blur-md animate-pulse" />
                   <div className="relative p-2 sm:p-2.5 bg-gradient-to-br from-primary/30 to-orange-500/20 rounded-lg sm:rounded-xl border border-primary/40">
-                    <Car className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />
+                    {(() => {
+                      const VehicleIcon = getVehicleIcon(vehicleType);
+                      return <VehicleIcon className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />;
+                    })()}
                   </div>
                 </div>
                 <div className="min-w-0 flex-1">
@@ -516,6 +519,34 @@ export default function LandingPage() {
                     />
                   ))}
                 </div>
+              </div>
+
+              {/* Vehicle Type Tabs */}
+              <div className="relative flex flex-wrap gap-2 mb-4">
+                {browseVehicleTypes.map((type) => {
+                  const Icon = getVehicleIcon(type);
+                  const count = dynoMakes.filter(m => m.vehicle_type === type).length;
+                  return (
+                    <button
+                      key={type}
+                      onClick={() => setVehicleType(type)}
+                      className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
+                        vehicleType === type
+                          ? "bg-gradient-to-r from-primary to-yellow-500 text-black shadow-lg shadow-primary/30"
+                          : "bg-white/10 text-gray-400 hover:text-white hover:bg-white/15 border border-white/10"
+                      }`}
+                      data-testid={`hero-vehicle-type-${type}`}
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span>{getVehicleLabel(type)}</span>
+                      <span className={`text-xs px-1.5 py-0.5 rounded-full ${
+                        vehicleType === type ? "bg-black/20" : "bg-white/10"
+                      }`}>
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
               
               {/* Selector Grid */}
