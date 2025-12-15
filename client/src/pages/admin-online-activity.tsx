@@ -142,6 +142,22 @@ export default function AdminOnlineActivity() {
     },
   });
 
+  const onlineCompanyIds = useMemo(() => {
+    return new Set(activeSessions?.map(s => s.companyId) || []);
+  }, [activeSessions]);
+
+  const lastSeenByCompany = useMemo(() => {
+    const map = new Map<number, Date>();
+    activeSessions?.forEach(s => {
+      const existing = map.get(s.companyId);
+      const lastSeen = new Date(s.lastSeenAt);
+      if (!existing || lastSeen > existing) {
+        map.set(s.companyId, lastSeen);
+      }
+    });
+    return map;
+  }, [activeSessions]);
+
   const filteredCompanies = useMemo(() => {
     if (!allCompanies) return [];
     const searchLower = debouncedSearch.toLowerCase();
@@ -157,15 +173,26 @@ export default function AdminOnlineActivity() {
         );
       })
       .sort((a, b) => {
+        const aOnline = onlineCompanyIds.has(a.id);
+        const bOnline = onlineCompanyIds.has(b.id);
+        
+        // Online users always come first
+        if (aOnline && !bOnline) return -1;
+        if (!aOnline && bOnline) return 1;
+        
+        // For online users, sort by lastSeenAt
+        if (aOnline && bOnline) {
+          const aLastSeen = lastSeenByCompany.get(a.id)?.getTime() || 0;
+          const bLastSeen = lastSeenByCompany.get(b.id)?.getTime() || 0;
+          return bLastSeen - aLastSeen;
+        }
+        
+        // For offline users, sort by lastLoginAt
         const aDate = a.lastLoginAt ? new Date(a.lastLoginAt).getTime() : 0;
         const bDate = b.lastLoginAt ? new Date(b.lastLoginAt).getTime() : 0;
         return bDate - aDate;
       });
-  }, [allCompanies, debouncedSearch]);
-
-  const onlineCompanyIds = useMemo(() => {
-    return new Set(activeSessions?.map(s => s.companyId) || []);
-  }, [activeSessions]);
+  }, [allCompanies, debouncedSearch, onlineCompanyIds, lastSeenByCompany]);
 
   const onlineCount = activeSessions?.filter(s => !s.company.isAdmin).length || 0;
 
