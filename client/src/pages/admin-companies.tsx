@@ -10,7 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { Users, Search, Eye, Building2, UserCircle, TrendingUp, TrendingDown, Minus, CreditCard, Calendar, X, CalendarDays, ChevronDown, ArrowUpDown, ArrowUp, ArrowDown, Upload, FileSpreadsheet, Check, AlertCircle, Loader2 } from "lucide-react";
+import { Users, Search, Eye, Building2, UserCircle, TrendingUp, TrendingDown, Minus, CreditCard, Calendar, X, CalendarDays, ChevronDown, ArrowUpDown, ArrowUp, ArrowDown, Upload, FileSpreadsheet, Check, AlertCircle, Loader2, ChevronsUpDown } from "lucide-react";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -109,6 +110,7 @@ export default function AdminCompanies() {
   const [importResult, setImportResult] = useState<{ imported: number; skipped: number; errors: { row: number; email: string; error: string }[] } | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [openCombobox, setOpenCombobox] = useState<string | null>(null);
 
   const availableFields = [
     { key: "email", label: "Email", required: true },
@@ -623,35 +625,74 @@ export default function AdminCompanies() {
                       Match your Excel columns to customer fields. Email is required.
                     </p>
                     <div className="grid gap-3 max-h-[300px] overflow-y-auto pr-2">
-                      {availableFields.map(field => (
-                        <div key={field.key} className="flex items-center gap-3">
-                          <Label className="w-40 text-sm">
-                            {field.label}
-                            {field.required && <span className="text-destructive ml-1">*</span>}
-                          </Label>
-                          <Select
-                            value={columnMapping[field.key]?.toString() || "-1"}
-                            onValueChange={(value) => {
-                              setColumnMapping(prev => ({
-                                ...prev,
-                                [field.key]: parseInt(value)
-                              }));
-                            }}
-                          >
-                            <SelectTrigger className="flex-1" data-testid={`select-mapping-${field.key}`}>
-                              <SelectValue placeholder="-- Not mapped --" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="-1">-- Not mapped --</SelectItem>
-                              {importPreview.headers.map((header, idx) => (
-                                <SelectItem key={idx} value={idx.toString()}>
-                                  {header || `Column ${idx + 1}`}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-                      ))}
+                      {availableFields.map(field => {
+                        const selectedValue = columnMapping[field.key];
+                        const selectedLabel = selectedValue !== undefined && selectedValue !== -1 
+                          ? (importPreview.headers[selectedValue] || `Column ${selectedValue + 1}`)
+                          : "-- Not mapped --";
+                        
+                        return (
+                          <div key={field.key} className="flex items-center gap-3">
+                            <Label className="w-40 text-sm">
+                              {field.label}
+                              {field.required && <span className="text-destructive ml-1">*</span>}
+                            </Label>
+                            <Popover open={openCombobox === field.key} onOpenChange={(open) => setOpenCombobox(open ? field.key : null)}>
+                              <PopoverTrigger asChild>
+                                <Button
+                                  variant="outline"
+                                  role="combobox"
+                                  aria-expanded={openCombobox === field.key}
+                                  className="flex-1 justify-between font-normal"
+                                  data-testid={`select-mapping-${field.key}`}
+                                >
+                                  <span className="truncate">{selectedLabel}</span>
+                                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </PopoverTrigger>
+                              <PopoverContent className="w-[300px] p-0" align="start">
+                                <Command>
+                                  <CommandInput placeholder="Search columns..." />
+                                  <CommandList>
+                                    <CommandEmpty>No column found.</CommandEmpty>
+                                    <CommandGroup>
+                                      <CommandItem
+                                        value="not-mapped"
+                                        onSelect={() => {
+                                          setColumnMapping(prev => ({
+                                            ...prev,
+                                            [field.key]: -1
+                                          }));
+                                          setOpenCombobox(null);
+                                        }}
+                                      >
+                                        <Check className={`mr-2 h-4 w-4 ${selectedValue === -1 || selectedValue === undefined ? "opacity-100" : "opacity-0"}`} />
+                                        -- Not mapped --
+                                      </CommandItem>
+                                      {importPreview.headers.map((header, idx) => (
+                                        <CommandItem
+                                          key={idx}
+                                          value={header || `Column ${idx + 1}`}
+                                          onSelect={() => {
+                                            setColumnMapping(prev => ({
+                                              ...prev,
+                                              [field.key]: idx
+                                            }));
+                                            setOpenCombobox(null);
+                                          }}
+                                        >
+                                          <Check className={`mr-2 h-4 w-4 ${selectedValue === idx ? "opacity-100" : "opacity-0"}`} />
+                                          {header || `Column ${idx + 1}`}
+                                        </CommandItem>
+                                      ))}
+                                    </CommandGroup>
+                                  </CommandList>
+                                </Command>
+                              </PopoverContent>
+                            </Popover>
+                          </div>
+                        );
+                      })}
                     </div>
                   </div>
 
