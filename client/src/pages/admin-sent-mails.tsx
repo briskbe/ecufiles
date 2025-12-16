@@ -186,7 +186,7 @@ export default function AdminSentMails() {
               <div>
                 <span className="font-medium text-muted-foreground">{t("content")}:</span>
                 <div 
-                  className="border rounded-md p-4 mt-2 bg-white"
+                  className="border rounded-md p-4 mt-2 bg-white text-black"
                   dangerouslySetInnerHTML={{ __html: previewMail.htmlContent }}
                 />
               </div>
