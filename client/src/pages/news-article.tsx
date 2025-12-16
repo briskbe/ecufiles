@@ -2,7 +2,7 @@ import { useRoute, Link } from "wouter";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import LandingLayout from "@/components/layout/LandingLayout";
-import { Calendar, Clock, ArrowLeft, Tag, Facebook, Linkedin, ChevronRight, Check, Copy, Loader2 } from "lucide-react";
+import { Calendar, Clock, ArrowLeft, Tag, Facebook, Linkedin, ChevronRight, Check, Copy, Loader2, Zap, ArrowRight } from "lucide-react";
 import { LandingButton } from "@/components/ui/landing-button";
 import authorAvatarUrl from "@assets/Frame_157_1765716993309.jpg";
 import type { NewsArticleWithCategory } from "@shared/schema";
@@ -301,6 +301,37 @@ export default function NewsArticlePage() {
                 }
                 return null;
               })}
+            </div>
+
+            {/* Buy Tuning Files CTA */}
+            <div className="mt-12 relative overflow-hidden rounded-2xl bg-gradient-to-r from-primary/20 via-amber-500/10 to-primary/20 border border-primary/30">
+              <div className="absolute inset-0 bg-gradient-to-r from-primary/5 to-amber-500/5" />
+              <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+              <div className="absolute bottom-0 left-0 w-24 h-24 bg-amber-500/20 rounded-full blur-2xl translate-y-1/2 -translate-x-1/2" />
+              
+              <div className="relative p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
+                <div className="flex-shrink-0">
+                  <div className="w-16 h-16 bg-gradient-to-br from-primary to-amber-500 rounded-2xl flex items-center justify-center shadow-lg shadow-primary/30">
+                    <Zap className="w-8 h-8 text-black" />
+                  </div>
+                </div>
+                
+                <div className="flex-1 text-center sm:text-left">
+                  <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
+                    Ready to unlock your vehicle's full potential?
+                  </h3>
+                  <p className="text-gray-400">
+                    Get professional chiptuning files for Stage 1, Stage 2, and custom tuning solutions.
+                  </p>
+                </div>
+                
+                <Link href="/pricing" className="flex-shrink-0">
+                  <LandingButton variant="primary" glow data-testid="button-buy-tuning-files">
+                    Buy Tuning Files
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </LandingButton>
+                </Link>
+              </div>
             </div>
 
             {relatedArticles.length > 0 && (
