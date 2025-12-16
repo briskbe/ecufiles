@@ -18,6 +18,7 @@ import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useQuery } from "@tanstack/react-query";
+import { safeJsonParse } from "@/lib/queryClient";
 import { cn } from "@/lib/utils";
 import confetti from "canvas-confetti";
 import type { TuningGroup, TuningOption } from "@shared/schema";
@@ -352,7 +353,7 @@ export default function NewFile() {
     queryFn: async () => {
       const res = await fetch("/api/tuning-groups", { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch tuning groups");
-      return res.json();
+      return safeJsonParse(res) as Promise<TuningGroup[]>;
     },
   });
 
@@ -370,7 +371,7 @@ export default function NewFile() {
     queryFn: async () => {
       const res = await fetch("/api/tuning-options", { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch tuning options");
-      return res.json();
+      return safeJsonParse(res) as Promise<TuningOption[]>;
     },
   });
 
@@ -379,7 +380,7 @@ export default function NewFile() {
     queryFn: async () => {
       const res = await fetch("/api/tuning-option-mappings", { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch tuning option mappings");
-      return res.json();
+      return safeJsonParse(res) as Promise<{ tuningOptionId: number; tuningGroupId: number }[]>;
     },
   });
 
@@ -388,7 +389,7 @@ export default function NewFile() {
     queryFn: async () => {
       const res = await fetch("/api/credit-packages", { credentials: "include" });
       if (!res.ok) throw new Error("Failed to fetch credit packages");
-      return res.json();
+      return safeJsonParse(res) as Promise<{ id: number; credits: number; pricePerCredit: string; isActive: boolean; sortOrder: number }[]>;
     },
   });
 
@@ -404,7 +405,7 @@ export default function NewFile() {
     queryFn: async () => {
       const res = await fetch("/api/dyno/makes", { credentials: "include" });
       if (!res.ok) throw new Error("Failed to load makes");
-      return res.json();
+      return safeJsonParse(res) as Promise<DynoMake[]>;
     },
   });
 
@@ -414,7 +415,7 @@ export default function NewFile() {
       if (!vehicleMakeId) return [];
       const res = await fetch(`/api/dyno/makes/${vehicleMakeId}/models`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to load models");
-      return res.json();
+      return safeJsonParse(res) as Promise<DynoModel[]>;
     },
     enabled: !!vehicleMakeId,
   });
@@ -425,7 +426,7 @@ export default function NewFile() {
       if (!vehicleModelId) return [];
       const res = await fetch(`/api/dyno/models/${vehicleModelId}/generations`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to load generations");
-      return res.json();
+      return safeJsonParse(res) as Promise<DynoGeneration[]>;
     },
     enabled: !!vehicleModelId,
   });
@@ -436,7 +437,7 @@ export default function NewFile() {
       if (!vehicleGenerationId) return [];
       const res = await fetch(`/api/dyno/generations/${vehicleGenerationId}/engines`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to load engines");
-      return res.json();
+      return safeJsonParse(res) as Promise<DynoEngine[]>;
     },
     enabled: !!vehicleGenerationId,
   });
@@ -447,7 +448,7 @@ export default function NewFile() {
       if (!engineId) return [];
       const res = await fetch(`/api/dyno/engines/${engineId}/ecus`, { credentials: "include" });
       if (!res.ok) throw new Error("Failed to load ECUs");
-      return res.json();
+      return safeJsonParse(res) as Promise<DynoEcu[]>;
     },
     enabled: !!engineId,
   });

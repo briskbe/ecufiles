@@ -7,6 +7,31 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
+export async function safeJsonParse(res: Response): Promise<unknown> {
+  const contentType = res.headers.get("content-type");
+  const text = await res.text();
+  
+  if (!text || text.trim() === "") {
+    throw new Error("Server returned an empty response. Please try again.");
+  }
+  
+  if (!contentType?.includes("application/json")) {
+    if (text.toLowerCase().includes("service unavailable") || text.toLowerCase().includes("<!doctype")) {
+      throw new Error("Server is temporarily unavailable. Please refresh and try again.");
+    }
+    throw new Error("Server returned an unexpected response. Please try again.");
+  }
+  
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    if (text.toLowerCase().includes("service unavailable")) {
+      throw new Error("Server is temporarily unavailable. Please refresh and try again.");
+    }
+    throw new Error("Server returned an invalid response. Please try again.");
+  }
+}
+
 export async function apiRequest(
   method: string,
   url: string,
@@ -24,22 +49,22 @@ export async function apiRequest(
 }
 
 type UnauthorizedBehavior = "returnNull" | "throw";
-export const getQueryFn: <T>(options: {
+export function getQueryFn<T>(options: {
   on401: UnauthorizedBehavior;
-}) => QueryFunction<T> =
-  ({ on401: unauthorizedBehavior }) =>
-  async ({ queryKey }) => {
+}): QueryFunction<T> {
+  return async ({ queryKey }) => {
     const res = await fetch(queryKey.join("/") as string, {
       credentials: "include",
     });
 
-    if (unauthorizedBehavior === "returnNull" && res.status === 401) {
-      return null;
+    if (options.on401 === "returnNull" && res.status === 401) {
+      return null as T;
     }
 
     await throwIfResNotOk(res);
-    return await res.json();
+    return await safeJsonParse(res) as T;
   };
+}
 
 export const queryClient = new QueryClient({
   defaultOptions: {
