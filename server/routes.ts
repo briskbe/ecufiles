@@ -4316,7 +4316,7 @@ export async function registerRoutes(
         });
         
         // Mark payment as processed
-        await storage.updatePendingPaymentStatus(paymentId, "paid");
+        await storage.updatePendingPaymentStatus(paymentId, "processed");
         
         // Check if this was a new user registration
         const metadata = payment.metadata as Record<string, string> | null;
