@@ -7,6 +7,7 @@ import { LandingButton } from "@/components/ui/landing-button";
 import authorAvatarUrl from "@assets/Frame_157_1765716993309.jpg";
 import type { NewsArticleWithCategory } from "@shared/schema";
 import { format } from "date-fns";
+import { useI18n } from "@/lib/i18n";
 
 const XIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="currentColor">
@@ -174,6 +175,7 @@ function ArticleSEO({ article }: { article: NewsArticleWithCategory }) {
 export default function NewsArticlePage() {
   const [, params] = useRoute("/news/:slug");
   const slug = params?.slug || "";
+  const { t } = useI18n();
 
   const { data: article, isLoading, error } = useQuery<NewsArticleWithCategory>({
     queryKey: ["/api/news/articles", slug],
@@ -210,10 +212,10 @@ export default function NewsArticlePage() {
       <LandingLayout>
         <div className="min-h-[60vh] flex items-center justify-center">
           <div className="text-center">
-            <h1 className="text-4xl font-bold text-white mb-4">Article Not Found</h1>
-            <p className="text-gray-400 mb-8">The article you're looking for doesn't exist.</p>
+            <h1 className="text-4xl font-bold text-white mb-4">{t("noArticlesFound")}</h1>
+            <p className="text-gray-400 mb-8">{t("pleaseTryAgainLater")}</p>
             <Link href="/news">
-              <LandingButton variant="primary">Back to News</LandingButton>
+              <LandingButton variant="primary">{t("backToNews")}</LandingButton>
             </Link>
           </div>
         </div>
@@ -242,12 +244,12 @@ export default function NewsArticlePage() {
             <div className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
               <Link href="/news" className="inline-flex items-center gap-2 text-gray-300 hover:text-white transition-colors mb-6 group">
                 <ArrowLeft className="h-4 w-4 group-hover:-translate-x-1 transition-transform" />
-                Back to News
+                {t("backToNews")}
               </Link>
               
               <div className="flex items-center gap-3 mb-4">
                 <span className="px-3 py-1 bg-gradient-to-r from-primary to-amber-500 text-black text-xs font-bold rounded-full">
-                  {article.category?.name || "Uncategorized"}
+                  {article.category?.name || t("uncategorized")}
                 </span>
                 <span className="flex items-center gap-1.5 text-sm text-gray-400">
                   <Calendar className="h-4 w-4" />
@@ -255,7 +257,7 @@ export default function NewsArticlePage() {
                 </span>
                 <span className="flex items-center gap-1.5 text-sm text-gray-400">
                   <Clock className="h-4 w-4" />
-                  {article.readTime || "5 min read"}
+                  {article.readTime || `5 ${t("minRead")}`}
                 </span>
               </div>
               
@@ -318,16 +320,16 @@ export default function NewsArticlePage() {
                 
                 <div className="flex-1 text-center sm:text-left">
                   <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">
-                    Ready to unlock your vehicle's full potential?
+                    {t("readyToUnlockPotential")}
                   </h3>
                   <p className="text-gray-400">
-                    Get professional chiptuning files for Stage 1, Stage 2, and custom tuning solutions.
+                    {t("getProfessionalTuningFiles")}
                   </p>
                 </div>
                 
                 <Link href="/pricing" className="flex-shrink-0">
                   <LandingButton variant="primary" glow data-testid="button-buy-tuning-files">
-                    Buy Tuning Files
+                    {t("buyTuningFiles")}
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </LandingButton>
                 </Link>
@@ -336,7 +338,7 @@ export default function NewsArticlePage() {
 
             {relatedArticles.length > 0 && (
               <div className="mt-16 pt-8 border-t border-white/10">
-                <h3 className="text-2xl font-bold text-white mb-6">Related Articles</h3>
+                <h3 className="text-2xl font-bold text-white mb-6">{t("relatedArticles")}</h3>
                 <div className="grid sm:grid-cols-3 gap-4">
                   {relatedArticles.map((related) => (
                     <Link
@@ -344,12 +346,12 @@ export default function NewsArticlePage() {
                       href={`/news/${related.slug}`}
                       className="group p-4 bg-white/5 border border-white/10 rounded-xl hover:border-primary/30 transition-all"
                     >
-                      <span className="text-xs text-primary font-medium">{related.category?.name || "Uncategorized"}</span>
+                      <span className="text-xs text-primary font-medium">{related.category?.name || t("uncategorized")}</span>
                       <h4 className="text-white font-semibold mt-1 group-hover:text-primary transition-colors line-clamp-2">
                         {related.title}
                       </h4>
                       <span className="flex items-center gap-1 text-primary text-sm mt-2">
-                        Read More <ChevronRight className="h-3 w-3" />
+                        {t("readMore")} <ChevronRight className="h-3 w-3" />
                       </span>
                     </Link>
                   ))}
@@ -365,21 +367,21 @@ export default function NewsArticlePage() {
         
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-2xl sm:text-3xl font-bold text-white mb-4">
-            Ready to boost your vehicle's performance?
+            {t("readyToBoostPerformance")}
           </h2>
           <p className="text-gray-400 mb-8 max-w-xl mx-auto">
-            Join thousands of professional tuners who trust HP Chiptuningfiles for their chiptuning needs.
+            {t("joinThousandsTuners")}
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/pricing" asChild>
               <LandingButton variant="primary" glow data-testid="button-signup-article">
-                Get Started
+                {t("getStarted")}
               </LandingButton>
             </Link>
             <Link href="/news" asChild>
               <LandingButton variant="secondary" data-testid="button-more-news">
-                More News
+                {t("moreNews")}
               </LandingButton>
             </Link>
           </div>

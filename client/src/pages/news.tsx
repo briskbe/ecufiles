@@ -44,15 +44,15 @@ export default function NewsPage() {
   return (
     <LandingLayout>
       <PageSEO
-        title="News & Updates | HP Chiptuningfiles"
-        description="Stay informed with the latest chiptuning innovations, product updates, platform features, and industry insights from HP Chiptuningfiles."
+        title={`${t("newsPageTitle")} | HP Chiptuningfiles`}
+        description={t("newsPageSubtitle")}
         currentPath={currentPath}
         currentLang={language}
       />
       <SEOHead currentPath={currentPath} currentLang={language} />
       <WebPageSchema
-        name="News & Updates"
-        description="Latest news, updates, and industry insights from HP Chiptuningfiles - professional chiptuning file service."
+        name={t("newsPageTitle")}
+        description={t("newsPageSubtitle")}
         url={`https://hp-chiptuningfiles.com${currentPath}`}
         pageType="CollectionPage"
       />
@@ -74,20 +74,20 @@ export default function NewsPage() {
           <div className="text-center max-w-4xl mx-auto">
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-white/5 border border-white/10 rounded-full mb-6">
               <Newspaper className="h-4 w-4 text-primary" />
-              <span className="text-sm text-gray-300">Latest Updates & Announcements</span>
+              <span className="text-sm text-gray-300">{t("latestUpdatesAnnouncements")}</span>
             </div>
             
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold mb-6">
               <span className="bg-gradient-to-r from-white via-gray-100 to-gray-300 bg-clip-text text-transparent">
-                News & 
+                {t("newsAndUpdates")}
               </span>{" "}
               <span className="bg-gradient-to-r from-primary to-amber-500 bg-clip-text text-transparent">
-                Updates
+                {t("updates")}
               </span>
             </h1>
             
             <p className="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto mb-10">
-              Stay informed with the latest chiptuning innovations, product updates, and industry insights from HP Chiptuningfiles.
+              {t("newsPageSubtitle")}
             </p>
 
             <div className="flex flex-wrap justify-center gap-3">
@@ -102,7 +102,7 @@ export default function NewsPage() {
                   }`}
                   data-testid={`filter-${category.toLowerCase().replace(/\s+/g, '-')}`}
                 >
-                  {category}
+                  {category === "All" ? t("allCategory") : category}
                 </button>
               ))}
             </div>
@@ -122,14 +122,14 @@ export default function NewsPage() {
             <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center">
               <Newspaper className="h-8 w-8 text-red-500" />
             </div>
-            <h3 className="text-xl font-semibold text-white mb-2">Unable to load articles</h3>
-            <p className="text-gray-400 mb-6">Please try again later.</p>
+            <h3 className="text-xl font-semibold text-white mb-2">{t("unableToLoadArticles")}</h3>
+            <p className="text-gray-400 mb-6">{t("pleaseTryAgainLater")}</p>
             <button 
               onClick={() => window.location.reload()} 
               className="px-6 py-2 bg-primary text-black font-medium rounded-lg hover:bg-amber-500 transition-colors"
               data-testid="button-retry"
             >
-              Retry
+              {t("retryButton")}
             </button>
           </div>
         </section>
@@ -142,7 +142,7 @@ export default function NewsPage() {
                   <div className="p-2 bg-gradient-to-br from-primary/20 to-amber-500/10 rounded-lg border border-primary/30">
                     <TrendingUp className="h-5 w-5 text-primary" />
                   </div>
-                  <h2 className="text-2xl font-bold text-white">Featured Stories</h2>
+                  <h2 className="text-2xl font-bold text-white">{t("featuredStories")}</h2>
                 </div>
 
                 <div className="grid md:grid-cols-2 gap-6">
@@ -155,7 +155,7 @@ export default function NewsPage() {
                     >
                       <div className="absolute top-4 left-4 z-10">
                         <span className="px-3 py-1 bg-gradient-to-r from-primary to-amber-500 text-black text-xs font-bold rounded-full uppercase tracking-wide">
-                          Featured
+                          {t("featuredBadge")}
                         </span>
                       </div>
 
@@ -176,7 +176,7 @@ export default function NewsPage() {
                         <div className="flex items-center gap-3 text-sm text-gray-400 mb-3">
                           <span className="flex items-center gap-1.5">
                             <Tag className="h-3.5 w-3.5 text-primary" />
-                            {article.category?.name || "Uncategorized"}
+                            {article.category?.name || t("uncategorized")}
                           </span>
                           <span className="w-1 h-1 rounded-full bg-gray-600" />
                           <span className="flex items-center gap-1.5">
@@ -196,10 +196,10 @@ export default function NewsPage() {
                         <div className="flex items-center justify-between">
                           <span className="flex items-center gap-1.5 text-xs text-gray-500">
                             <Clock className="h-3.5 w-3.5" />
-                            {article.readTime || "5 min read"}
+                            {article.readTime || `5 ${t("minRead")}`}
                           </span>
                           <span className="flex items-center gap-2 text-primary text-sm font-medium group-hover:gap-3 transition-all">
-                            Read More
+                            {t("readMore")}
                             <ArrowRight className="h-4 w-4" />
                           </span>
                         </div>
@@ -227,7 +227,7 @@ export default function NewsPage() {
                   <div className="p-2 bg-gradient-to-br from-white/10 to-white/5 rounded-lg border border-white/10">
                     <Newspaper className="h-5 w-5 text-gray-400" />
                   </div>
-                  <h2 className="text-2xl font-bold text-white">All Articles</h2>
+                  <h2 className="text-2xl font-bold text-white">{t("allArticles")}</h2>
                 </div>
               )}
 
@@ -254,7 +254,7 @@ export default function NewsPage() {
                       
                       <div className="absolute top-3 left-3">
                         <span className="px-2.5 py-1 bg-black/60 backdrop-blur-sm text-gray-200 text-xs font-medium rounded-full border border-white/10">
-                          {article.category?.name || "Uncategorized"}
+                          {article.category?.name || t("uncategorized")}
                         </span>
                       </div>
                     </div>
@@ -268,7 +268,7 @@ export default function NewsPage() {
                         <span className="w-1 h-1 rounded-full bg-gray-700" />
                         <span className="flex items-center gap-1">
                           <Clock className="h-3 w-3" />
-                          {article.readTime || "5 min read"}
+                          {article.readTime || `5 ${t("minRead")}`}
                         </span>
                       </div>
 
@@ -281,7 +281,7 @@ export default function NewsPage() {
                       </p>
 
                       <span className="flex items-center gap-1.5 text-primary text-sm font-medium hover:gap-2.5 transition-all">
-                        Read Article
+                        {t("readArticle")}
                         <ChevronRight className="h-4 w-4" />
                       </span>
                     </div>
@@ -294,8 +294,8 @@ export default function NewsPage() {
                   <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-white/5 border border-white/10 flex items-center justify-center">
                     <Newspaper className="h-8 w-8 text-gray-600" />
                   </div>
-                  <h3 className="text-xl font-semibold text-white mb-2">No articles found</h3>
-                  <p className="text-gray-400">There are no articles in this category yet.</p>
+                  <h3 className="text-xl font-semibold text-white mb-2">{t("noArticlesFound")}</h3>
+                  <p className="text-gray-400">{t("noArticlesInCategory")}</p>
                 </div>
               )}
             </div>
@@ -311,16 +311,16 @@ export default function NewsPage() {
         
         <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-            Stay Updated
+            {t("stayUpdated")}
           </h2>
           <p className="text-lg text-gray-400 mb-8 max-w-2xl mx-auto">
-            Want to receive the latest news and updates directly? Create an account and never miss an important announcement.
+            {t("stayUpdatedDesc")}
           </p>
           
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Link href="/pricing" asChild>
               <LandingButton variant="primary" glow data-testid="button-signup-news">
-                Buy tuning files
+                {t("buyTuningFiles")}
               </LandingButton>
             </Link>
             <Link href="/contact" asChild>
