@@ -9203,6 +9203,87 @@ Guidelines:
     }
   });
 
+  // Admin endpoint to seed migration email templates with full translations
+  app.post("/api/admin/seed-migration-email-templates", isAdmin, async (req, res) => {
+    try {
+      const results = { created: 0, skipped: 0, translationsAdded: 0, errors: [] as string[] };
+
+      // Migration Completed - Customer template
+      const migrationCustomerTranslations = [
+        { language: "en", subject: "Welcome to HP Chiptuningfiles - Your Account is Ready", htmlContent: `<h2>Welcome to HP Chiptuningfiles!</h2><p>Dear {{customerName}},</p><p>Your account has been successfully migrated to our new platform. You can now access all our chiptuning file services.</p><h3>Your Account Details:</h3><ul><li><strong>Email:</strong> {{customerEmail}}</li><li><strong>Credit Balance:</strong> {{creditBalance}} credits</li></ul><p>You have already set up your password and can log in anytime at our platform.</p><p>If you have any questions, please don't hesitate to contact our support team.</p><p>Best regards,<br>HP Chiptuningfiles Team</p>` },
+        { language: "de", subject: "Willkommen bei HP Chiptuningfiles - Ihr Konto ist bereit", htmlContent: `<h2>Willkommen bei HP Chiptuningfiles!</h2><p>Sehr geehrte/r {{customerName}},</p><p>Ihr Konto wurde erfolgreich auf unsere neue Plattform migriert. Sie können jetzt alle unsere Chiptuning-Datei-Services nutzen.</p><h3>Ihre Kontodaten:</h3><ul><li><strong>E-Mail:</strong> {{customerEmail}}</li><li><strong>Credit-Guthaben:</strong> {{creditBalance}} Credits</li></ul><p>Sie haben bereits Ihr Passwort eingerichtet und können sich jederzeit auf unserer Plattform anmelden.</p><p>Bei Fragen steht Ihnen unser Support-Team gerne zur Verfügung.</p><p>Mit freundlichen Grüßen,<br>HP Chiptuningfiles Team</p>` },
+        { language: "nl", subject: "Welkom bij HP Chiptuningfiles - Je account is klaar", htmlContent: `<h2>Welkom bij HP Chiptuningfiles!</h2><p>Beste {{customerName}},</p><p>Je account is succesvol gemigreerd naar ons nieuwe platform. Je hebt nu toegang tot al onze chiptuning bestand diensten.</p><h3>Je accountgegevens:</h3><ul><li><strong>E-mail:</strong> {{customerEmail}}</li><li><strong>Credit saldo:</strong> {{creditBalance}} credits</li></ul><p>Je hebt al een wachtwoord ingesteld en kunt op elk moment inloggen op ons platform.</p><p>Als je vragen hebt, neem dan contact op met ons support team.</p><p>Met vriendelijke groet,<br>HP Chiptuningfiles Team</p>` },
+        { language: "fr", subject: "Bienvenue chez HP Chiptuningfiles - Votre compte est prêt", htmlContent: `<h2>Bienvenue chez HP Chiptuningfiles !</h2><p>Cher/Chère {{customerName}},</p><p>Votre compte a été migré avec succès vers notre nouvelle plateforme. Vous pouvez maintenant accéder à tous nos services de fichiers chiptuning.</p><h3>Détails de votre compte :</h3><ul><li><strong>E-mail :</strong> {{customerEmail}}</li><li><strong>Solde de crédits :</strong> {{creditBalance}} crédits</li></ul><p>Vous avez déjà configuré votre mot de passe et pouvez vous connecter à tout moment sur notre plateforme.</p><p>Si vous avez des questions, n'hésitez pas à contacter notre équipe de support.</p><p>Cordialement,<br>L'équipe HP Chiptuningfiles</p>` },
+        { language: "tr", subject: "HP Chiptuningfiles'a Hoş Geldiniz - Hesabınız Hazır", htmlContent: `<h2>HP Chiptuningfiles'a Hoş Geldiniz!</h2><p>Sayın {{customerName}},</p><p>Hesabınız yeni platformumuza başarıyla taşındı. Artık tüm chiptuning dosya hizmetlerimize erişebilirsiniz.</p><h3>Hesap Detaylarınız:</h3><ul><li><strong>E-posta:</strong> {{customerEmail}}</li><li><strong>Kredi Bakiyesi:</strong> {{creditBalance}} kredi</li></ul><p>Şifrenizi zaten belirlediniz ve platformumuza istediğiniz zaman giriş yapabilirsiniz.</p><p>Sorularınız varsa destek ekibimizle iletişime geçmekten çekinmeyin.</p><p>Saygılarımızla,<br>HP Chiptuningfiles Ekibi</p>` },
+        { language: "bs", subject: "Dobrodošli u HP Chiptuningfiles - Vaš račun je spreman", htmlContent: `<h2>Dobrodošli u HP Chiptuningfiles!</h2><p>Poštovani {{customerName}},</p><p>Vaš račun je uspješno migriran na našu novu platformu. Sada možete pristupiti svim našim uslugama chiptuning datoteka.</p><h3>Detalji vašeg računa:</h3><ul><li><strong>E-mail:</strong> {{customerEmail}}</li><li><strong>Stanje kredita:</strong> {{creditBalance}} kredita</li></ul><p>Već ste postavili lozinku i možete se prijaviti na našu platformu u bilo kojem trenutku.</p><p>Ako imate pitanja, slobodno kontaktirajte naš tim za podršku.</p><p>Srdačan pozdrav,<br>HP Chiptuningfiles Tim</p>` },
+        { language: "sr", subject: "Добродошли у HP Chiptuningfiles - Ваш налог је спреман", htmlContent: `<h2>Добродошли у HP Chiptuningfiles!</h2><p>Поштовани {{customerName}},</p><p>Ваш налог је успешно мигриран на нашу нову платформу. Сада можете приступити свим нашим услугама chiptuning датотека.</p><h3>Детаљи вашег налога:</h3><ul><li><strong>Е-маил:</strong> {{customerEmail}}</li><li><strong>Стање кредита:</strong> {{creditBalance}} кредита</li></ul><p>Већ сте поставили лозинку и можете се пријавити на нашу платформу у било ком тренутку.</p><p>Ако имате питања, слободно контактирајте наш тим за подршку.</p><p>Срдачан поздрав,<br>HP Chiptuningfiles Тим</p>` },
+      ];
+
+      // Migration Completed - Admin template
+      const migrationAdminTranslations = [
+        { language: "en", subject: "Customer Migration Completed - {{customerName}}", htmlContent: `<h2>Customer Migration Completed</h2><p>A migrated customer has successfully set up their password and activated their account.</p><h3>Customer Details:</h3><ul><li><strong>Name:</strong> {{customerName}}</li><li><strong>Email:</strong> {{customerEmail}}</li><li><strong>Credit Balance:</strong> {{creditBalance}} credits</li><li><strong>Migration Date:</strong> {{migratedAt}}</li></ul><p>The customer can now fully access all platform features.</p>` },
+        { language: "de", subject: "Kundenmigration abgeschlossen - {{customerName}}", htmlContent: `<h2>Kundenmigration abgeschlossen</h2><p>Ein migrierter Kunde hat sein Passwort erfolgreich eingerichtet und sein Konto aktiviert.</p><h3>Kundendetails:</h3><ul><li><strong>Name:</strong> {{customerName}}</li><li><strong>E-Mail:</strong> {{customerEmail}}</li><li><strong>Credit-Guthaben:</strong> {{creditBalance}} Credits</li><li><strong>Migrationsdatum:</strong> {{migratedAt}}</li></ul><p>Der Kunde kann jetzt alle Plattformfunktionen vollständig nutzen.</p>` },
+        { language: "nl", subject: "Klantmigratie voltooid - {{customerName}}", htmlContent: `<h2>Klantmigratie voltooid</h2><p>Een gemigreerde klant heeft succesvol een wachtwoord ingesteld en het account geactiveerd.</p><h3>Klantgegevens:</h3><ul><li><strong>Naam:</strong> {{customerName}}</li><li><strong>E-mail:</strong> {{customerEmail}}</li><li><strong>Credit saldo:</strong> {{creditBalance}} credits</li><li><strong>Migratiedatum:</strong> {{migratedAt}}</li></ul><p>De klant heeft nu volledige toegang tot alle platformfuncties.</p>` },
+        { language: "fr", subject: "Migration client terminée - {{customerName}}", htmlContent: `<h2>Migration client terminée</h2><p>Un client migré a configuré son mot de passe avec succès et activé son compte.</p><h3>Détails du client :</h3><ul><li><strong>Nom :</strong> {{customerName}}</li><li><strong>E-mail :</strong> {{customerEmail}}</li><li><strong>Solde de crédits :</strong> {{creditBalance}} crédits</li><li><strong>Date de migration :</strong> {{migratedAt}}</li></ul><p>Le client peut maintenant accéder à toutes les fonctionnalités de la plateforme.</p>` },
+        { language: "tr", subject: "Müşteri Geçişi Tamamlandı - {{customerName}}", htmlContent: `<h2>Müşteri Geçişi Tamamlandı</h2><p>Taşınan bir müşteri şifresini başarıyla oluşturdu ve hesabını aktive etti.</p><h3>Müşteri Detayları:</h3><ul><li><strong>İsim:</strong> {{customerName}}</li><li><strong>E-posta:</strong> {{customerEmail}}</li><li><strong>Kredi Bakiyesi:</strong> {{creditBalance}} kredi</li><li><strong>Geçiş Tarihi:</strong> {{migratedAt}}</li></ul><p>Müşteri artık tüm platform özelliklerine tam erişebilir.</p>` },
+        { language: "bs", subject: "Migracija klijenta završena - {{customerName}}", htmlContent: `<h2>Migracija klijenta završena</h2><p>Migrirani klijent je uspješno postavio lozinku i aktivirao svoj račun.</p><h3>Detalji klijenta:</h3><ul><li><strong>Ime:</strong> {{customerName}}</li><li><strong>E-mail:</strong> {{customerEmail}}</li><li><strong>Stanje kredita:</strong> {{creditBalance}} kredita</li><li><strong>Datum migracije:</strong> {{migratedAt}}</li></ul><p>Klijent sada može u potpunosti pristupiti svim funkcijama platforme.</p>` },
+        { language: "sr", subject: "Миграција клијента завршена - {{customerName}}", htmlContent: `<h2>Миграција клијента завршена</h2><p>Мигрирани клијент је успешно поставио лозинку и активирао свој налог.</p><h3>Детаљи клијента:</h3><ul><li><strong>Име:</strong> {{customerName}}</li><li><strong>Е-маил:</strong> {{customerEmail}}</li><li><strong>Стање кредита:</strong> {{creditBalance}} кредита</li><li><strong>Датум миграције:</strong> {{migratedAt}}</li></ul><p>Клијент сада може у потпуности приступити свим функцијама платформе.</p>` },
+      ];
+
+      // Create or update migration_completed_customer template
+      try {
+        const existing = await storage.getEmailTemplateByType("migration_completed_customer");
+        if (existing) {
+          await storage.updateEmailTemplate(existing.id, {}, migrationCustomerTranslations);
+          results.translationsAdded += migrationCustomerTranslations.length;
+          results.skipped++;
+        } else {
+          await storage.createEmailTemplate({
+            emailType: "migration_completed_customer" as any,
+            name: "Migration Completed - Customer Welcome",
+            description: "Email sent to customer after they complete migration by setting their password",
+            variables: ["customerName", "customerEmail", "creditBalance"],
+            defaultLanguage: "en",
+            isActive: true,
+          }, migrationCustomerTranslations);
+          results.created++;
+        }
+      } catch (err: any) {
+        results.errors.push(`migration_completed_customer: ${err.message}`);
+      }
+
+      // Create or update migration_completed_admin template
+      try {
+        const existing = await storage.getEmailTemplateByType("migration_completed_admin");
+        if (existing) {
+          await storage.updateEmailTemplate(existing.id, {}, migrationAdminTranslations);
+          results.translationsAdded += migrationAdminTranslations.length;
+          results.skipped++;
+        } else {
+          await storage.createEmailTemplate({
+            emailType: "migration_completed_admin" as any,
+            name: "Migration Completed - Admin Notification",
+            description: "Email sent to admin when a migrated customer completes their password setup",
+            variables: ["customerName", "customerEmail", "creditBalance", "migratedAt"],
+            defaultLanguage: "en",
+            isActive: true,
+          }, migrationAdminTranslations);
+          results.created++;
+        }
+      } catch (err: any) {
+        results.errors.push(`migration_completed_admin: ${err.message}`);
+      }
+
+      res.json({
+        message: `Migration email templates seeded: ${results.created} created, ${results.skipped} already exist, ${results.translationsAdded} translations added`,
+        ...results,
+      });
+    } catch (error: any) {
+      console.error("Error seeding migration email templates:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Admin endpoint to seed ALL production data (tuning groups, options, credit packages, subscription packages, opening hours)
   app.post("/api/admin/seed-production-data", isAdmin, async (req, res) => {
     try {
