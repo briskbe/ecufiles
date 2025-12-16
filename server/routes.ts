@@ -620,6 +620,8 @@ export async function registerRoutes(
               customerName,
               {
                 customerName,
+                customerEmail: updatedCompany.email,
+                creditBalance: String(updatedCompany.creditBalance || 0),
                 loginLink: `${baseUrl}/auth`,
               },
               updatedCompany.preferredLanguage || "en",
@@ -637,6 +639,7 @@ export async function registerRoutes(
               {
                 customerName,
                 customerEmail: updatedCompany.email,
+                creditBalance: String(updatedCompany.creditBalance || 0),
                 migratedAt: new Date().toISOString(),
               },
               "en",
