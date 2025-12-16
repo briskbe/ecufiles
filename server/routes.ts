@@ -151,12 +151,13 @@ async function sendTemplatedEmail(
     
     if (result.success) {
       console.log(`[EMAIL] Email sent successfully to ${recipientEmail}, messageId: ${result.messageId}`);
+      // Store the fully rendered HTML (exactly what was sent to the customer)
       await storage.createSentMail({
         templateId: template.id,
         companyId: companyId || null,
         recipientEmail,
         subject,
-        htmlContent: rawContent,
+        htmlContent: htmlContent,
         status: "sent",
       });
     } else {
@@ -6723,12 +6724,13 @@ export async function registerRoutes(
                   htmlContent,
                 });
                 
+                // Store the fully rendered HTML (exactly what was sent to the customer)
                 await storage.createSentMail({
                   templateId: emailTemplate.id,
                   companyId: customer.id,
                   recipientEmail: customer.email,
                   subject,
-                  htmlContent: rawContent,
+                  htmlContent: htmlContent,
                   status: "sent",
                 });
               } catch (emailError) {
@@ -6797,12 +6799,13 @@ export async function registerRoutes(
                   htmlContent,
                 });
                 
+                // Store the fully rendered HTML (exactly what was sent to the admin)
                 await storage.createSentMail({
                   templateId: emailTemplate.id,
                   companyId: admin.id,
                   recipientEmail: admin.email,
                   subject,
-                  htmlContent: rawContent,
+                  htmlContent: htmlContent,
                   status: "sent",
                 });
               } catch (emailError) {
@@ -7091,13 +7094,20 @@ export async function registerRoutes(
   });
 
   // Sent Mails (Admin only)
+  // Helper to check if content is already wrapped (contains our email template signature)
+  function isAlreadyWrapped(htmlContent: string): boolean {
+    return htmlContent.includes('HP Chiptuningfiles') && htmlContent.includes('<!DOCTYPE html');
+  }
+
   app.get("/api/admin/sent-mails", isAdmin, async (req, res) => {
     try {
       const mails = await storage.getAllSentMails();
-      // Add wrapped HTML content for preview (shows exactly what customer sees)
+      // For old emails without wrapper, wrap them for preview; new emails are already wrapped
       const mailsWithPreview = mails.map(mail => ({
         ...mail,
-        previewHtmlContent: wrapEmailContent(mail.htmlContent, "View Details", "https://hp-chiptuningfiles.com"),
+        htmlContent: isAlreadyWrapped(mail.htmlContent) 
+          ? mail.htmlContent 
+          : wrapEmailContent(mail.htmlContent, "View Details", "https://hp-chiptuningfiles.com"),
       }));
       res.json(mailsWithPreview);
     } catch (error: any) {
@@ -7112,10 +7122,12 @@ export async function registerRoutes(
       if (!mail) {
         return res.status(404).json({ message: "Sent mail not found" });
       }
-      // Add wrapped HTML content for preview (shows exactly what customer sees)
+      // For old emails without wrapper, wrap them for preview; new emails are already wrapped
       const mailWithPreview = {
         ...mail,
-        previewHtmlContent: wrapEmailContent(mail.htmlContent, "View Details", "https://hp-chiptuningfiles.com"),
+        htmlContent: isAlreadyWrapped(mail.htmlContent)
+          ? mail.htmlContent
+          : wrapEmailContent(mail.htmlContent, "View Details", "https://hp-chiptuningfiles.com"),
       };
       res.json(mailWithPreview);
     } catch (error: any) {
