@@ -87,7 +87,7 @@ import {
   type UserSessionWithCompany
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, and, or, gt, isNull, ilike, sql } from "drizzle-orm";
+import { eq, desc, and, or, gt, lte, isNull, ilike, sql } from "drizzle-orm";
 
 export interface IStorage {
   getCompany(id: number): Promise<Company | undefined>;
@@ -238,6 +238,7 @@ export interface IStorage {
   getCompanySubscriptionById(id: number): Promise<CompanySubscription | undefined>;
   getCompanySubscriptionByMollieId(mollieSubscriptionId: string): Promise<CompanySubscription | undefined>;
   getAllCompanySubscriptions(): Promise<CompanySubscription[]>;
+  getSubscriptionsNeedingPaymentRetry(): Promise<CompanySubscription[]>;
   createCompanySubscription(sub: InsertCompanySubscription): Promise<CompanySubscription>;
   updateCompanySubscription(id: number, data: Partial<InsertCompanySubscription>): Promise<CompanySubscription | undefined>;
   cancelCompanySubscription(id: number, effectiveDate: Date): Promise<CompanySubscription | undefined>;
@@ -1219,6 +1220,17 @@ export class DatabaseStorage implements IStorage {
 
   async getAllCompanySubscriptions(): Promise<CompanySubscription[]> {
     return db.select().from(companySubscriptions).orderBy(desc(companySubscriptions.createdAt));
+  }
+
+  async getSubscriptionsNeedingPaymentRetry(): Promise<CompanySubscription[]> {
+    const now = new Date();
+    return db
+      .select()
+      .from(companySubscriptions)
+      .where(and(
+        eq(companySubscriptions.paymentStatus, "past_due"),
+        lte(companySubscriptions.nextPaymentRetryAt, now)
+      ));
   }
 
   async createCompanySubscription(sub: InsertCompanySubscription): Promise<CompanySubscription> {

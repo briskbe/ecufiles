@@ -351,6 +351,34 @@ export default function Subscriptions() {
                 </div>
               </div>
 
+              {(activeSubscription as any).paymentStatus === "past_due" && (
+                <div className="bg-amber-500/10 border border-amber-500/20 rounded-lg p-4 flex items-start gap-3" data-testid="payment-past-due-warning">
+                  <AlertCircle className="h-5 w-5 text-amber-500 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-medium text-amber-500">{t("paymentPastDueTitle") || "Payment Past Due"}</p>
+                    <p className="text-sm text-muted-foreground">
+                      {t("paymentPastDueDescription") || "Your last subscription payment failed. We will retry payment automatically. Please ensure your payment method is up to date to avoid service interruption."}
+                    </p>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      {t("retryAttempt") || "Retry attempt"}: {(activeSubscription as any).paymentRetryCount || 1}/2
+                      {(activeSubscription as any).nextPaymentRetryAt && (
+                        <span> • {t("nextRetry") || "Next retry"}: {format(new Date((activeSubscription as any).nextPaymentRetryAt), "dd MMM yyyy")}</span>
+                      )}
+                    </p>
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      className="mt-3 border-amber-500 text-amber-600 hover:bg-amber-500/10"
+                      onClick={() => window.location.href = "/dashboard/payment-methods"}
+                      data-testid="update-payment-method-btn"
+                    >
+                      <CreditCard className="h-4 w-4 mr-2" />
+                      {t("updatePaymentMethod") || "Update Payment Method"}
+                    </Button>
+                  </div>
+                </div>
+              )}
+
               {activeSubscription.cancelledAt && (
                 <div className="bg-yellow-500/10 border border-yellow-500/20 rounded-lg p-4 flex items-start gap-3">
                   <AlertTriangle className="h-5 w-5 text-yellow-500 shrink-0 mt-0.5" />

@@ -4667,7 +4667,7 @@ export async function registerRoutes(
         await storage.updatePendingPaymentStatus(id, payment.status);
         console.log(`Payment ${id} marked as ${payment.status}`);
         
-        // Check if this is a subscription payment and send failure email
+        // Check if this is a subscription payment and handle retry logic
         const metadata = payment.metadata as Record<string, string> | null;
         const paymentType = metadata?.type;
         
@@ -4676,36 +4676,160 @@ export async function registerRoutes(
           const packageId = metadata?.packageId ? parseInt(metadata.packageId) : null;
           const monthlyPrice = metadata?.monthlyPrice;
           
-          if (companyId) {
-            const company = await storage.getCompany(companyId);
-            if (company) {
-              const pkg = packageId ? await storage.getSubscriptionPackage(packageId) : null;
+          // For recurring payments, also check subscriptionId from Mollie
+          const mollieSubscriptionId = (payment as any).subscriptionId;
+          
+          if (companyId || mollieSubscriptionId) {
+            let company: Company | undefined;
+            let companySubscription: any | undefined;
+            
+            if (mollieSubscriptionId) {
+              companySubscription = await storage.getCompanySubscriptionByMollieId(mollieSubscriptionId);
+              if (companySubscription) {
+                company = await storage.getCompany(companySubscription.companyId);
+              }
+            } else if (companyId) {
+              company = await storage.getCompany(companyId);
+              companySubscription = await storage.getCompanySubscription(companyId);
+            }
+            
+            if (company && companySubscription) {
+              const pkg = packageId ? await storage.getSubscriptionPackage(packageId) : await storage.getSubscriptionPackage(companySubscription.packageId);
               const subscriptionName = pkg?.name || "Subscription";
               const amount = monthlyPrice || payment.amount?.value || "0.00";
               
-              sendTemplatedEmail(
-                "subscription_payment_failed_customer",
-                company.email,
-                company.name || company.email,
-                {
-                  customerName: company.name || company.firstName || "Customer",
-                  subscriptionName,
-                  amount,
-                },
-                company.preferredLanguage || "en",
-                undefined,
-                undefined,
-                company.id
-              ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_payment_failed_customer email:", err));
+              const currentRetryCount = companySubscription.paymentRetryCount || 0;
+              const failureReason = payment.status === "failed" ? "Payment declined" : 
+                                    payment.status === "expired" ? "Payment expired" : "Payment cancelled";
               
-              // Create notification for customer
-              await storage.createNotification({
-                companyId: company.id,
-                title: "Payment Failed",
-                message: `Your subscription payment of €${amount} has failed. Please update your payment method.`,
-                type: "payment",
-                isRead: false,
-              });
+              if (currentRetryCount < 2) {
+                // Schedule retry in 2 days
+                const nextRetryAt = new Date();
+                nextRetryAt.setDate(nextRetryAt.getDate() + 2);
+                
+                await storage.updateCompanySubscription(companySubscription.id, {
+                  paymentStatus: "past_due",
+                  paymentRetryCount: currentRetryCount + 1,
+                  nextPaymentRetryAt: nextRetryAt,
+                  lastPaymentFailedAt: new Date(),
+                  paymentFailureReason: failureReason,
+                });
+                
+                // Send payment failed warning email
+                const retryDateFormatted = nextRetryAt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+                sendTemplatedEmail(
+                  "subscription_payment_failed_customer",
+                  company.email,
+                  company.name || company.email,
+                  {
+                    customerName: company.name || company.firstName || "Customer",
+                    subscriptionName,
+                    amount,
+                    retryDate: retryDateFormatted,
+                    retryCount: (currentRetryCount + 1).toString(),
+                    maxRetries: "2",
+                  },
+                  company.preferredLanguage || "en",
+                  undefined,
+                  undefined,
+                  company.id
+                ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_payment_failed_customer email:", err));
+                
+                // Create notification for customer
+                await storage.createNotification({
+                  companyId: company.id,
+                  title: "Payment Failed",
+                  message: `Your subscription payment of €${amount} has failed. We will retry on ${retryDateFormatted}. Please update your payment method.`,
+                  type: "payment",
+                  isRead: false,
+                });
+                
+                console.log(`Subscription payment failed for company ${company.id}, retry ${currentRetryCount + 1}/2 scheduled for ${nextRetryAt.toISOString()}`);
+              } else {
+                // Max retries reached (2 retries = 4 days), cancel subscription and deduct credits
+                const creditsToDeduct = companySubscription.totalCreditsProvided || 0;
+                const currentBalance = parseFloat(company.creditBalance?.toString() || "0");
+                const newBalance = Math.max(0, currentBalance - creditsToDeduct);
+                
+                // Deduct subscription credits from customer
+                if (creditsToDeduct > 0) {
+                  await storage.updateCompanyCredits(company.id, newBalance);
+                  await storage.createCreditTransaction({
+                    companyId: company.id,
+                    amount: -creditsToDeduct,
+                    type: "subscription_cancellation",
+                    description: `Subscription cancelled due to payment failure - ${creditsToDeduct} credits removed`,
+                    balanceAfter: newBalance,
+                  });
+                }
+                
+                // Cancel the subscription
+                await storage.updateCompanySubscription(companySubscription.id, {
+                  status: "cancelled",
+                  paymentStatus: "payment_failed",
+                  cancelledAt: new Date(),
+                  cancellationEffectiveDate: new Date(),
+                  paymentFailureReason: `${failureReason} - Max retries exceeded`,
+                });
+                
+                // Cancel in Mollie if we have a subscription ID
+                if (companySubscription.mollieSubscriptionId && company.mollieCustomerId) {
+                  try {
+                    const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+                    await mollieClient.customerSubscriptions.cancel(companySubscription.mollieSubscriptionId, { customerId: company.mollieCustomerId });
+                    console.log(`Mollie subscription ${companySubscription.mollieSubscriptionId} cancelled`);
+                  } catch (mollieError) {
+                    console.error("Failed to cancel Mollie subscription:", mollieError);
+                  }
+                }
+                
+                // Send subscription cancelled email
+                sendTemplatedEmail(
+                  "subscription_cancelled_nonpayment",
+                  company.email,
+                  company.name || company.email,
+                  {
+                    customerName: company.name || company.firstName || "Customer",
+                    subscriptionName,
+                    creditsRemoved: creditsToDeduct.toString(),
+                    amount,
+                  },
+                  company.preferredLanguage || "en",
+                  undefined,
+                  undefined,
+                  company.id
+                ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_cancelled_nonpayment email:", err));
+                
+                // Create notification for customer
+                await storage.createNotification({
+                  companyId: company.id,
+                  title: "Subscription Cancelled",
+                  message: `Your subscription has been cancelled due to payment failure. ${creditsToDeduct} credits have been removed from your account.`,
+                  type: "subscription",
+                  isRead: false,
+                });
+                
+                // Notify admins
+                const admins = await storage.getAllCompanies();
+                const adminUsers = admins.filter((c: Company) => c.isAdmin && c.email);
+                for (const admin of adminUsers) {
+                  sendTemplatedEmail(
+                    "subscription_cancelled_admin",
+                    admin.email,
+                    admin.name || admin.email,
+                    {
+                      customerName: company.name || company.firstName || "Customer",
+                      customerEmail: company.email,
+                      subscriptionName,
+                      endDate: new Date().toLocaleDateString("en-GB"),
+                      reason: "Payment failure - max retries exceeded",
+                    },
+                    admin.preferredLanguage || "en"
+                  ).catch(err => console.error("[EMAIL ERROR] Failed to send subscription_cancelled_admin email:", err));
+                }
+                
+                console.log(`Subscription cancelled for company ${company.id} due to payment failure. ${creditsToDeduct} credits removed.`);
+              }
             }
           }
         }
@@ -5069,11 +5193,18 @@ export async function registerRoutes(
                   balanceAfter: newBalance,
                 });
                 
-                // Update next billing date
+                // Update next billing date and track total credits provided, reset payment status
                 const nextBillingDate = new Date(companySubscription.nextBillingDate);
                 nextBillingDate.setMonth(nextBillingDate.getMonth() + 1);
+                const newTotalCredits = (companySubscription.totalCreditsProvided || 0) + companySubscription.creditsPerMonth;
                 await storage.updateCompanySubscription(companySubscription.id, {
                   nextBillingDate,
+                  totalCreditsProvided: newTotalCredits,
+                  paymentStatus: "active",
+                  paymentRetryCount: 0,
+                  nextPaymentRetryAt: null,
+                  lastPaymentFailedAt: null,
+                  paymentFailureReason: null,
                 });
                 
                 // Create invoice for recurring payment
@@ -8074,6 +8205,149 @@ Guidelines:
     }
   });
 
+  // Process subscription payment retries (called by cron or admin)
+  app.post("/api/admin/subscription-payment-retries", isAdmin, async (req, res) => {
+    try {
+      const subscriptionsToRetry = await storage.getSubscriptionsNeedingPaymentRetry();
+      const results: { subscriptionId: number; status: string; message: string }[] = [];
+      
+      for (const subscription of subscriptionsToRetry) {
+        try {
+          const company = await storage.getCompany(subscription.companyId);
+          if (!company || !company.mollieCustomerId) {
+            results.push({ subscriptionId: subscription.id, status: "skipped", message: "No Mollie customer ID" });
+            continue;
+          }
+          
+          const pkg = await storage.getSubscriptionPackage(subscription.packageId);
+          if (!pkg) {
+            results.push({ subscriptionId: subscription.id, status: "skipped", message: "Package not found" });
+            continue;
+          }
+          
+          // Create a new payment for this subscription
+          const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+          
+          // Get the customer's mandate for recurring payments
+          const mandates = await mollieClient.customerMandates.page({ customerId: company.mollieCustomerId });
+          const validMandate = mandates.find((m: any) => m.status === "valid");
+          
+          if (!validMandate) {
+            // No valid payment method - schedule next retry or cancel
+            const currentRetryCount = subscription.paymentRetryCount || 0;
+            
+            if (currentRetryCount >= 2) {
+              // Cancel subscription after max retries
+              const creditsToDeduct = subscription.totalCreditsProvided || 0;
+              const currentBalance = parseFloat(company.creditBalance?.toString() || "0");
+              const newBalance = Math.max(0, currentBalance - creditsToDeduct);
+              
+              if (creditsToDeduct > 0) {
+                await storage.updateCompanyCredits(company.id, newBalance);
+                await storage.createCreditTransaction({
+                  companyId: company.id,
+                  amount: -creditsToDeduct,
+                  type: "subscription_cancellation",
+                  description: `Subscription cancelled due to payment failure - ${creditsToDeduct} credits removed`,
+                  balanceAfter: newBalance,
+                });
+              }
+              
+              await storage.updateCompanySubscription(subscription.id, {
+                status: "cancelled",
+                paymentStatus: "payment_failed",
+                cancelledAt: new Date(),
+                cancellationEffectiveDate: new Date(),
+                paymentFailureReason: "No valid payment method - Max retries exceeded",
+              });
+              
+              // Cancel in Mollie
+              if (subscription.mollieSubscriptionId) {
+                try {
+                  await mollieClient.customerSubscriptions.cancel(subscription.mollieSubscriptionId, { customerId: company.mollieCustomerId });
+                } catch (e) {
+                  console.error("Failed to cancel Mollie subscription:", e);
+                }
+              }
+              
+              // Send cancellation email
+              sendTemplatedEmail(
+                "subscription_cancelled_nonpayment",
+                company.email,
+                company.name || company.email,
+                {
+                  customerName: company.name || company.firstName || "Customer",
+                  subscriptionName: pkg.name,
+                  creditsRemoved: creditsToDeduct.toString(),
+                  amount: subscription.monthlyPrice,
+                },
+                company.preferredLanguage || "en",
+                undefined,
+                undefined,
+                company.id
+              ).catch(err => console.error("[EMAIL ERROR]:", err));
+              
+              results.push({ subscriptionId: subscription.id, status: "cancelled", message: "No valid mandate - subscription cancelled" });
+            } else {
+              // Schedule another retry
+              const nextRetryAt = new Date();
+              nextRetryAt.setDate(nextRetryAt.getDate() + 2);
+              
+              await storage.updateCompanySubscription(subscription.id, {
+                paymentRetryCount: currentRetryCount + 1,
+                nextPaymentRetryAt: nextRetryAt,
+                paymentFailureReason: "No valid payment method",
+              });
+              
+              results.push({ subscriptionId: subscription.id, status: "retry_scheduled", message: "No valid mandate - retry scheduled" });
+            }
+            continue;
+          }
+          
+          // Create a recurring payment
+          const payment = await mollieClient.payments.create({
+            amount: { currency: "EUR", value: subscription.monthlyPrice },
+            description: `${pkg.name} - Monthly Subscription Payment (Retry)`,
+            customerId: company.mollieCustomerId,
+            sequenceType: "recurring",
+            mandateId: validMandate.id,
+            metadata: {
+              type: "subscription_recurring",
+              companyId: company.id.toString(),
+              subscriptionId: subscription.id.toString(),
+              packageId: pkg.id.toString(),
+              monthlyPrice: subscription.monthlyPrice,
+              creditsPerMonth: subscription.creditsPerMonth.toString(),
+            },
+            webhookUrl: `https://${process.env.REPLIT_DOMAINS?.split(",")[0] || req.get("host")}/api/webhooks/mollie`,
+          });
+          
+          results.push({ 
+            subscriptionId: subscription.id, 
+            status: "payment_created", 
+            message: `Payment ${payment.id} created` 
+          });
+        } catch (subError: any) {
+          console.error(`Error processing retry for subscription ${subscription.id}:`, subError);
+          results.push({ 
+            subscriptionId: subscription.id, 
+            status: "error", 
+            message: subError.message || "Unknown error" 
+          });
+        }
+      }
+      
+      res.json({ 
+        processed: results.length, 
+        results,
+        message: `Processed ${results.length} subscription payment retries`
+      });
+    } catch (error) {
+      console.error("Error processing subscription payment retries:", error);
+      res.status(500).json({ message: "Failed to process payment retries" });
+    }
+  });
+
   // Subscription Analytics Endpoint
   app.get("/api/admin/subscription-analytics", isAdmin, async (req, res) => {
     try {
@@ -8316,6 +8590,11 @@ Guidelines:
               newPrice: sub.pendingDowngradeMonthlyPrice,
               newCredits: sub.pendingDowngradeCreditsPerMonth,
             } : null,
+            paymentStatus: sub.paymentStatus,
+            paymentRetryCount: sub.paymentRetryCount,
+            nextPaymentRetryAt: sub.nextPaymentRetryAt,
+            lastPaymentFailedAt: sub.lastPaymentFailedAt,
+            paymentFailureReason: sub.paymentFailureReason,
           };
         })
         .sort((a, b) => new Date(b.startDate).getTime() - new Date(a.startDate).getTime());

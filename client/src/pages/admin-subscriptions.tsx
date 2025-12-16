@@ -78,6 +78,11 @@ interface ActiveSubscriber {
     newPrice: string;
     newCredits: number;
   } | null;
+  paymentStatus?: string;
+  paymentRetryCount?: number;
+  nextPaymentRetryAt?: string;
+  lastPaymentFailedAt?: string;
+  paymentFailureReason?: string;
 }
 
 interface SubscriptionAnalytics {
@@ -817,7 +822,7 @@ export default function AdminSubscriptions() {
                   </div>
                 ) : (
                   <div className="overflow-x-auto">
-                    <Table className="min-w-[900px]">
+                    <Table className="min-w-[1000px]">
                       <TableHeader>
                         <TableRow>
                           <TableHead>Customer</TableHead>
@@ -826,6 +831,7 @@ export default function AdminSubscriptions() {
                           <TableHead>Credits/Month</TableHead>
                           <TableHead>Commitment</TableHead>
                           <TableHead>Next Billing</TableHead>
+                          <TableHead>Payment</TableHead>
                           <TableHead>Status</TableHead>
                         </TableRow>
                       </TableHeader>
@@ -854,6 +860,34 @@ export default function AdminSubscriptions() {
                                 <Calendar className="h-4 w-4 text-muted-foreground" />
                                 {new Date(sub.nextBillingDate).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' })}
                               </div>
+                            </TableCell>
+                            <TableCell>
+                              {sub.paymentStatus === "past_due" ? (
+                                <div className="flex flex-col gap-1">
+                                  <Badge variant="outline" className="text-amber-600 border-amber-500/50 bg-amber-500/10">
+                                    <RefreshCw className="h-3 w-3 mr-1" />
+                                    Past Due
+                                  </Badge>
+                                  <span className="text-xs text-muted-foreground">
+                                    Retry {sub.paymentRetryCount}/2
+                                  </span>
+                                  {sub.nextPaymentRetryAt && (
+                                    <span className="text-xs text-muted-foreground">
+                                      Next: {new Date(sub.nextPaymentRetryAt).toLocaleDateString('nl-NL', { day: 'numeric', month: 'short' })}
+                                    </span>
+                                  )}
+                                </div>
+                              ) : sub.paymentStatus === "payment_failed" ? (
+                                <Badge variant="outline" className="text-red-500 border-red-500/50 bg-red-500/10">
+                                  <XCircle className="h-3 w-3 mr-1" />
+                                  Failed
+                                </Badge>
+                              ) : (
+                                <Badge variant="outline" className="text-green-600 border-green-500/50 bg-green-500/10">
+                                  <CheckCircle className="h-3 w-3 mr-1" />
+                                  Active
+                                </Badge>
+                              )}
                             </TableCell>
                             <TableCell>
                               <div className="flex flex-col gap-1">

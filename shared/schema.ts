@@ -513,6 +513,7 @@ export const EMAIL_TYPES = [
   "admin_account_deleted",
   "evc_credit_purchase_customer",
   "evc_credit_purchase_admin",
+  "subscription_cancelled_nonpayment",
 ] as const;
 
 export type EmailType = typeof EMAIL_TYPES[number];
@@ -547,7 +548,7 @@ export const EMAIL_TYPE_VARIABLES: Record<EmailType, string[]> = {
   subscription_reactivated_admin: ["customerName", "customerEmail", "subscriptionName"],
   subscription_renewed_customer: ["customerName", "subscriptionName", "creditsAdded", "nextBillingDate"],
   subscription_renewed_admin: ["customerName", "customerEmail", "subscriptionName", "creditsAdded"],
-  subscription_payment_failed_customer: ["customerName", "subscriptionName", "amount"],
+  subscription_payment_failed_customer: ["customerName", "subscriptionName", "amount", "retryDate", "retryCount", "maxRetries"],
   subscription_upgraded_customer: ["customerName", "oldPlanName", "newPlanName", "creditsAdded", "newMonthlyPrice"],
   subscription_upgraded_admin: ["customerName", "customerEmail", "oldPlanName", "newPlanName", "creditsAdded", "newMonthlyPrice"],
   subscription_downgraded_customer: ["customerName", "currentPlanName", "newPlanName", "effectiveDate", "newMonthlyPrice"],
@@ -564,6 +565,7 @@ export const EMAIL_TYPE_VARIABLES: Record<EmailType, string[]> = {
   admin_account_deleted: ["adminName", "adminEmail"],
   evc_credit_purchase_customer: ["customerName", "credits", "evcCustomerNumber", "amount", "invoiceNumber", "paymentMethod"],
   evc_credit_purchase_admin: ["customerName", "customerEmail", "credits", "evcCustomerNumber", "amount", "invoiceNumber", "paymentMethod"],
+  subscription_cancelled_nonpayment: ["customerName", "subscriptionName", "creditsRemoved", "amount"],
 };
 
 export const emailTemplates = pgTable("email_templates", {
@@ -765,6 +767,12 @@ export const companySubscriptions = pgTable("company_subscriptions", {
   pendingDowngradeCreditsPerMonth: integer("pending_downgrade_credits_per_month"),
   pendingDowngradeCommitmentMonths: integer("pending_downgrade_commitment_months"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  paymentStatus: text("payment_status").default("active").notNull(),
+  paymentRetryCount: integer("payment_retry_count").default(0).notNull(),
+  nextPaymentRetryAt: timestamp("next_payment_retry_at"),
+  lastPaymentFailedAt: timestamp("last_payment_failed_at"),
+  paymentFailureReason: text("payment_failure_reason"),
+  totalCreditsProvided: integer("total_credits_provided").default(0).notNull(),
 });
 
 export const insertCompanySubscriptionSchema = createInsertSchema(companySubscriptions).omit({
