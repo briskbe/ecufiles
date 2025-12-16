@@ -280,6 +280,11 @@ export async function registerRoutes(
     }
   });
 
+  // Health check endpoint - responds immediately without external calls
+  app.get("/api/health", (_req, res) => {
+    res.status(200).json({ status: "ok", timestamp: Date.now() });
+  });
+
   // VIES VAT number validation endpoint
   app.post("/api/validate-vat", async (req, res) => {
     try {
