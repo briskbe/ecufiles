@@ -6084,6 +6084,9 @@ export async function registerRoutes(
           console.log(`[EMAIL] Sending credit purchase confirmation to customer: ${company.email}`);
           let customerEmailResult = false;
           
+          // Get tuning group name from Mollie metadata if available
+          const tuningGroupName = (paymentMetadata?.tuningGroupNames as string) || "Credits";
+          
           // Try sending with attachment first
           if (invoiceAttachment) {
             console.log(`[EMAIL] Attempting to send email with invoice attachment`);
@@ -6093,11 +6096,10 @@ export async function registerRoutes(
               company.name || company.email,
               {
                 customerName: company.name || company.firstName || "Customer",
-                credits: credits.toString(),
+                creditsAdded: credits.toString(),
                 newBalance: newBalance.toString(),
-                amount: pendingPayment.amountEuros,
-                invoiceNumber: invoiceNumber || "N/A",
-                paymentMethod: paymentMethodName,
+                amountPaid: pendingPayment.amountEuros,
+                tuningGroupName: tuningGroupName,
               },
               company.preferredLanguage || "en",
               "View Balance",
@@ -6119,11 +6121,10 @@ export async function registerRoutes(
               company.name || company.email,
               {
                 customerName: company.name || company.firstName || "Customer",
-                credits: credits.toString(),
+                creditsAdded: credits.toString(),
                 newBalance: newBalance.toString(),
-                amount: pendingPayment.amountEuros,
-                invoiceNumber: invoiceNumber || "N/A",
-                paymentMethod: paymentMethodName,
+                amountPaid: pendingPayment.amountEuros,
+                tuningGroupName: tuningGroupName,
               },
               company.preferredLanguage || "en",
               "View Balance",
@@ -6147,9 +6148,10 @@ export async function registerRoutes(
               {
                 customerName: company.name || company.firstName || "Customer",
                 customerEmail: company.email,
-                credits: credits.toString(),
-                amount: pendingPayment.amountEuros,
-                paymentMethod: paymentMethodName,
+                creditsAdded: credits.toString(),
+                amountPaid: pendingPayment.amountEuros,
+                tuningGroupName: tuningGroupName,
+                newBalance: newBalance.toString(),
               },
               admin.preferredLanguage || "en",
               "View Customer",
