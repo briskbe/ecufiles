@@ -199,6 +199,10 @@ export default function VehicleDetailsPage() {
   
   // Get display names from the selected entities
   const make = selectedMake?.name || makeSlug;
+  
+  // Get vehicle type for pricing page pre-selection (car, truck, agriculture)
+  const vehicleType = selectedMake?.vehicle_type || "car";
+  const pricingUrl = `/pricing?vehicleType=${encodeURIComponent(vehicleType)}`;
 
   // Fetch models
   const { data: dynoModels = [] } = useQuery<DynoModel[]>({
@@ -712,7 +716,7 @@ export default function VehicleDetailsPage() {
                 )}
 
                 {/* CTA Button */}
-                <Link href="/pricing">
+                <Link href={pricingUrl}>
                   <Button 
                     size="lg"
                     className="bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-bold text-lg px-8 py-6"
@@ -823,7 +827,7 @@ export default function VehicleDetailsPage() {
                         <p className="text-center text-sm text-green-400 mb-6">+{stage.nmGain} Nm</p>
                       )}
 
-                      <Link href="/pricing">
+                      <Link href={pricingUrl}>
                         <Button 
                           className="w-full"
                           style={{ 
@@ -938,7 +942,7 @@ export default function VehicleDetailsPage() {
                 <p className="text-gray-400 mb-8 max-w-xl mx-auto">
                   {t("registerAndOrderDesc")}
                 </p>
-                <Link href="/pricing">
+                <Link href={pricingUrl}>
                   <Button 
                     size="lg"
                     className="bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-bold text-lg px-10 py-6"

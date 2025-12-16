@@ -426,9 +426,10 @@ export default function PricingPage() {
   const urlParams = new URLSearchParams(window.location.search);
   const initialStep = parseInt(urlParams.get("step") || "1");
   const returnCompanyId = urlParams.get("companyId");
+  const initialVehicleType = urlParams.get("vehicleType") || "car";
   
   const [currentStep, setCurrentStep] = useState(initialStep);
-  const [vehicleType, setVehicleType] = useState("car");
+  const [vehicleType, setVehicleType] = useState(initialVehicleType);
   const [selectedGroupIds, setSelectedGroupIds] = useState<number[]>([]);
   const [selectedOptionIds, setSelectedOptionIds] = useState<number[]>([]);
   
