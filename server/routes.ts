@@ -9626,6 +9626,42 @@ Guidelines:
   let languageSitemapCache: Map<string, { xml: string; generatedAt: Date }> = new Map();
   const SITEMAP_CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours in ms
   let sitemapGenerationPromise: Promise<string> | null = null;
+  let languageSitemapGenerationPromises: Map<string, Promise<string>> = new Map();
+  
+  const SITEMAP_CACHE_DIR = path.join(process.cwd(), "sitemap-cache");
+  if (!fs.existsSync(SITEMAP_CACHE_DIR)) {
+    fs.mkdirSync(SITEMAP_CACHE_DIR, { recursive: true });
+  }
+  
+  function getSitemapFilePath(lang: string): string {
+    return path.join(SITEMAP_CACHE_DIR, `sitemap_${lang}.xml`);
+  }
+  
+  function getSitemapFromFile(lang: string): { xml: string; generatedAt: Date } | null {
+    try {
+      const filePath = getSitemapFilePath(lang);
+      if (fs.existsSync(filePath)) {
+        const stats = fs.statSync(filePath);
+        const xml = fs.readFileSync(filePath, 'utf-8');
+        if (xml.length > 100) {
+          return { xml, generatedAt: stats.mtime };
+        }
+      }
+    } catch (err) {
+      console.error(`[SITEMAP] Error reading cached file for ${lang}:`, err);
+    }
+    return null;
+  }
+  
+  function saveSitemapToFile(lang: string, xml: string): void {
+    try {
+      const filePath = getSitemapFilePath(lang);
+      fs.writeFileSync(filePath, xml, 'utf-8');
+      console.log(`[SITEMAP] Saved ${lang} sitemap to file (${(xml.length / 1024 / 1024).toFixed(2)} MB)`);
+    } catch (err) {
+      console.error(`[SITEMAP] Error saving sitemap file for ${lang}:`, err);
+    }
+  }
 
   // All static pages with language-specific paths
   const STATIC_PAGES = [
@@ -10303,23 +10339,54 @@ Guidelines:
       }
       
       const now = new Date();
-      const cached = languageSitemapCache.get(lang);
       
-      if (cached && (now.getTime() - cached.generatedAt.getTime()) < SITEMAP_CACHE_DURATION) {
+      // Check in-memory cache first
+      const memoryCached = languageSitemapCache.get(lang);
+      if (memoryCached && (now.getTime() - memoryCached.generatedAt.getTime()) < SITEMAP_CACHE_DURATION) {
         res.set('Content-Type', 'application/xml');
         res.set('Cache-Control', 'public, max-age=86400');
-        res.set('X-Sitemap-Cache', 'HIT');
-        return res.send(cached.xml);
+        res.set('X-Sitemap-Cache', 'HIT-MEMORY');
+        return res.send(memoryCached.xml);
       }
       
-      console.log(`[SITEMAP] Generating sitemap for language: ${lang}`);
-      const xml = await generateLanguageSitemap(lang);
-      languageSitemapCache.set(lang, { xml, generatedAt: now });
+      // Check file-based cache (persists across server restarts)
+      const fileCached = getSitemapFromFile(lang);
+      if (fileCached && (now.getTime() - fileCached.generatedAt.getTime()) < SITEMAP_CACHE_DURATION) {
+        languageSitemapCache.set(lang, fileCached);
+        res.set('Content-Type', 'application/xml');
+        res.set('Cache-Control', 'public, max-age=86400');
+        res.set('X-Sitemap-Cache', 'HIT-FILE');
+        return res.send(fileCached.xml);
+      }
       
-      res.set('Content-Type', 'application/xml');
-      res.set('Cache-Control', 'public, max-age=86400');
-      res.set('X-Sitemap-Cache', 'MISS');
-      res.send(xml);
+      // Check if generation is already in progress
+      const existingPromise = languageSitemapGenerationPromises.get(lang);
+      if (existingPromise) {
+        console.log(`[SITEMAP] Waiting for existing generation for ${lang}...`);
+        const xml = await existingPromise;
+        res.set('Content-Type', 'application/xml');
+        res.set('Cache-Control', 'public, max-age=86400');
+        res.set('X-Sitemap-Cache', 'HIT-PENDING');
+        return res.send(xml);
+      }
+      
+      // Start new generation
+      console.log(`[SITEMAP] Generating sitemap for language: ${lang}`);
+      const generationPromise = generateLanguageSitemap(lang);
+      languageSitemapGenerationPromises.set(lang, generationPromise);
+      
+      try {
+        const xml = await generationPromise;
+        languageSitemapCache.set(lang, { xml, generatedAt: now });
+        saveSitemapToFile(lang, xml);
+        
+        res.set('Content-Type', 'application/xml');
+        res.set('Cache-Control', 'public, max-age=86400');
+        res.set('X-Sitemap-Cache', 'MISS');
+        res.send(xml);
+      } finally {
+        languageSitemapGenerationPromises.delete(lang);
+      }
     } catch (error) {
       console.error("Error generating language sitemap:", error);
       res.status(500).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
