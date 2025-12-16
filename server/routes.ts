@@ -4337,6 +4337,7 @@ export async function registerRoutes(
         }
         
         const credits = parseFloat(pendingPayment.credits);
+        console.log(`[Shopping Webhook] Processing payment ${paymentId}: pendingPayment.credits="${pendingPayment.credits}", parsed credits=${credits}, amount=${pendingPayment.amountEuros}`);
         const currentBalance = parseFloat(company.creditBalance || "0");
         const newBalance = currentBalance + credits;
         
@@ -4388,6 +4389,7 @@ export async function registerRoutes(
             company.postalCode + " " + company.city,
           ].filter(Boolean).join("\n").replace(company.street + "\n" + company.street, company.street);
           
+          console.log(`[Shopping Webhook] Creating invoice ${invoiceNumber} with credits=${credits.toFixed(2)}, subtotal=${subtotalAmount.toFixed(2)}, total=${totalAmountNum.toFixed(2)}`);
           const invoice = await storage.createInvoice({
             invoiceNumber,
             companyId: company.id,
