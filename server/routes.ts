@@ -10226,42 +10226,62 @@ Guidelines:
     }
   });
 
+  // Sitemap index - references all language-specific sitemaps
   app.get("/sitemap.xml", async (req, res) => {
     try {
-      const now = new Date();
+      const baseUrl = "https://hp-chiptuningfiles.com";
+      const today = new Date().toISOString().split('T')[0];
       
-      if (sitemapCache && (now.getTime() - sitemapCache.generatedAt.getTime()) < SITEMAP_CACHE_DURATION) {
+      let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+      xml += '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n';
+      
+      for (const lang of SITEMAP_LANGUAGES) {
+        xml += '  <sitemap>\n';
+        xml += `    <loc>${baseUrl}/sitemap_${lang}.xml</loc>\n`;
+        xml += `    <lastmod>${today}</lastmod>\n`;
+        xml += '  </sitemap>\n';
+      }
+      
+      xml += '</sitemapindex>';
+      
+      res.set('Content-Type', 'application/xml');
+      res.set('Cache-Control', 'public, max-age=86400');
+      res.send(xml);
+    } catch (error) {
+      console.error("Error generating sitemap index:", error);
+      res.status(500).send('<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></sitemapindex>');
+    }
+  });
+
+  // Individual language sitemaps (sitemap_en.xml, sitemap_de.xml, etc.)
+  app.get("/sitemap_:lang.xml", async (req, res) => {
+    try {
+      const lang = req.params.lang;
+      
+      if (!SITEMAP_LANGUAGES.includes(lang)) {
+        return res.status(404).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
+      }
+      
+      const now = new Date();
+      const cached = languageSitemapCache.get(lang);
+      
+      if (cached && (now.getTime() - cached.generatedAt.getTime()) < SITEMAP_CACHE_DURATION) {
         res.set('Content-Type', 'application/xml');
         res.set('Cache-Control', 'public, max-age=86400');
         res.set('X-Sitemap-Cache', 'HIT');
-        return res.send(sitemapCache.xml);
+        return res.send(cached.xml);
       }
-
-      if (sitemapGenerationPromise) {
-        const xml = await sitemapGenerationPromise;
-        res.set('Content-Type', 'application/xml');
-        res.set('Cache-Control', 'public, max-age=86400');
-        res.set('X-Sitemap-Cache', 'AWAITED');
-        return res.send(xml);
-      }
-
-      sitemapGenerationPromise = generateSitemap();
       
-      try {
-        const xml = await sitemapGenerationPromise;
-        sitemapCache = { xml, generatedAt: now };
-        sitemapGenerationPromise = null;
-        
-        res.set('Content-Type', 'application/xml');
-        res.set('Cache-Control', 'public, max-age=86400');
-        res.set('X-Sitemap-Cache', 'MISS');
-        res.send(xml);
-      } catch (genError) {
-        sitemapGenerationPromise = null;
-        throw genError;
-      }
+      console.log(`[SITEMAP] Generating sitemap for language: ${lang}`);
+      const xml = await generateLanguageSitemap(lang);
+      languageSitemapCache.set(lang, { xml, generatedAt: now });
+      
+      res.set('Content-Type', 'application/xml');
+      res.set('Cache-Control', 'public, max-age=86400');
+      res.set('X-Sitemap-Cache', 'MISS');
+      res.send(xml);
     } catch (error) {
-      console.error("Error generating sitemap:", error);
+      console.error("Error generating language sitemap:", error);
       res.status(500).send('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"></urlset>');
     }
   });
@@ -10294,6 +10314,13 @@ Disallow: /billing
 Disallow: /files
 
 Sitemap: ${baseUrl}/sitemap.xml
+Sitemap: ${baseUrl}/sitemap_en.xml
+Sitemap: ${baseUrl}/sitemap_de.xml
+Sitemap: ${baseUrl}/sitemap_nl.xml
+Sitemap: ${baseUrl}/sitemap_fr.xml
+Sitemap: ${baseUrl}/sitemap_tr.xml
+Sitemap: ${baseUrl}/sitemap_bs.xml
+Sitemap: ${baseUrl}/sitemap_sr.xml
 `;
     res.set('Content-Type', 'text/plain');
     res.send(robotsTxt);
