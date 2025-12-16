@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import JSZip from "jszip";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { format } from "date-fns";
@@ -14,6 +14,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar as CalendarComponent } from "@/components/ui/calendar";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
 import { 
   Receipt, 
   Search, 
@@ -26,7 +29,9 @@ import {
   Filter,
   Loader2,
   ExternalLink,
-  Wallet
+  Wallet,
+  Pencil,
+  RefreshCw
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
@@ -53,13 +58,56 @@ interface Invoice {
 
 export default function AdminInvoices() {
   const { t } = useI18n();
+  const queryClient = useQueryClient();
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedInvoices, setSelectedInvoices] = useState<number[]>([]);
   const [dateFilter, setDateFilter] = useState<string>("all");
   const [countryFilter, setCountryFilter] = useState<string>("all");
   const [statsDateRange, setStatsDateRange] = useState<DateRange | undefined>(undefined);
+  const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
+  const [editCredits, setEditCredits] = useState("");
+  const [regeneratePdf, setRegeneratePdf] = useState(true);
 
   usePageMeta({ titleKey: "pageTitleAdminInvoices", indexable: false });
+
+  const updateInvoiceMutation = useMutation({
+    mutationFn: async ({ id, credits, regeneratePdf }: { id: number; credits: string; regeneratePdf: boolean }) => {
+      const res = await fetch(`/api/admin/invoices/${id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ credits, regeneratePdf }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.message || "Failed to update invoice");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/invoices"] });
+      toast.success("Invoice updated successfully");
+      setEditingInvoice(null);
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handleEditInvoice = (invoice: Invoice) => {
+    setEditingInvoice(invoice);
+    setEditCredits(String(parseFloat(String(invoice.credits))));
+    setRegeneratePdf(true);
+  };
+
+  const handleSaveInvoice = () => {
+    if (!editingInvoice) return;
+    updateInvoiceMutation.mutate({
+      id: editingInvoice.id,
+      credits: editCredits,
+      regeneratePdf,
+    });
+  };
 
   const { data: invoices = [], isLoading } = useQuery<Invoice[]>({
     queryKey: ["/api/admin/invoices"],
@@ -705,35 +753,46 @@ export default function AdminInvoices() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          {invoice.pdfUrl && (
-                            <div className="flex gap-1">
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => {
-                                  const link = document.createElement('a');
-                                  link.href = invoice.pdfUrl!;
-                                  link.download = `${invoice.invoiceNumber}.pdf`;
-                                  document.body.appendChild(link);
-                                  link.click();
-                                  document.body.removeChild(link);
-                                }}
-                                data-testid={`button-download-${invoice.id}`}
-                                title={t("download")}
-                              >
-                                <Download className="h-4 w-4" />
-                              </Button>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                onClick={() => window.open(invoice.pdfUrl!, "_blank")}
-                                data-testid={`button-view-${invoice.id}`}
-                                title={t("view")}
-                              >
-                                <ExternalLink className="h-4 w-4" />
-                              </Button>
-                            </div>
-                          )}
+                          <div className="flex gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              onClick={() => handleEditInvoice(invoice)}
+                              data-testid={`button-edit-${invoice.id}`}
+                              title="Edit Invoice"
+                            >
+                              <Pencil className="h-4 w-4" />
+                            </Button>
+                            {invoice.pdfUrl && (
+                              <>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => {
+                                    const link = document.createElement('a');
+                                    link.href = invoice.pdfUrl!;
+                                    link.download = `${invoice.invoiceNumber}.pdf`;
+                                    document.body.appendChild(link);
+                                    link.click();
+                                    document.body.removeChild(link);
+                                  }}
+                                  data-testid={`button-download-${invoice.id}`}
+                                  title={t("download")}
+                                >
+                                  <Download className="h-4 w-4" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="icon"
+                                  onClick={() => window.open(invoice.pdfUrl!, "_blank")}
+                                  data-testid={`button-view-${invoice.id}`}
+                                  title={t("view")}
+                                >
+                                  <ExternalLink className="h-4 w-4" />
+                                </Button>
+                              </>
+                            )}
+                          </div>
                         </TableCell>
                       </TableRow>
                     ))}
@@ -744,6 +803,80 @@ export default function AdminInvoices() {
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={!!editingInvoice} onOpenChange={() => setEditingInvoice(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Edit Invoice {editingInvoice?.invoiceNumber}</DialogTitle>
+            <DialogDescription>
+              Correct the credits value and regenerate the PDF if needed.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 py-4">
+            <div className="space-y-2">
+              <Label>Customer</Label>
+              <p className="text-sm text-muted-foreground">
+                {editingInvoice?.customerName} ({editingInvoice?.customerEmail})
+              </p>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Subtotal</Label>
+                <p className="text-sm font-mono">€{parseFloat(editingInvoice?.subtotalAmount || "0").toFixed(2)}</p>
+              </div>
+              <div className="space-y-2">
+                <Label>Total</Label>
+                <p className="text-sm font-mono">€{parseFloat(editingInvoice?.totalAmount || "0").toFixed(2)}</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="edit-credits">Credits (Qty)</Label>
+              <Input
+                id="edit-credits"
+                type="number"
+                step="0.01"
+                min="0"
+                value={editCredits}
+                onChange={(e) => setEditCredits(e.target.value)}
+                data-testid="input-edit-credits"
+              />
+              <p className="text-xs text-muted-foreground">
+                This will update the quantity shown on the invoice PDF
+              </p>
+            </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="regenerate-pdf"
+                checked={regeneratePdf}
+                onCheckedChange={(checked) => setRegeneratePdf(!!checked)}
+                data-testid="checkbox-regenerate-pdf"
+              />
+              <Label htmlFor="regenerate-pdf" className="text-sm font-normal cursor-pointer">
+                Regenerate PDF with new values
+              </Label>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingInvoice(null)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleSaveInvoice}
+              disabled={updateInvoiceMutation.isPending}
+              data-testid="button-save-invoice"
+            >
+              {updateInvoiceMutation.isPending ? (
+                <>
+                  <RefreshCw className="h-4 w-4 mr-2 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                "Save Changes"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </DashboardLayout>
   );
 }

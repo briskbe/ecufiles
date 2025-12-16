@@ -248,6 +248,7 @@ export interface IStorage {
   getAllInvoices(): Promise<Invoice[]>;
   getNextInvoiceNumber(): Promise<string>;
   updateInvoicePdfUrl(id: number, pdfUrl: string): Promise<Invoice | undefined>;
+  updateInvoice(id: number, data: Partial<InsertInvoice>): Promise<Invoice | undefined>;
   
   getBillingSettings(): Promise<BillingSettings | undefined>;
   updateBillingSettings(data: Partial<InsertBillingSettings>): Promise<BillingSettings | undefined>;
@@ -1231,6 +1232,15 @@ export class DatabaseStorage implements IStorage {
     const [updated] = await db
       .update(invoices)
       .set({ pdfUrl })
+      .where(eq(invoices.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async updateInvoice(id: number, data: Partial<InsertInvoice>): Promise<Invoice | undefined> {
+    const [updated] = await db
+      .update(invoices)
+      .set(data)
       .where(eq(invoices.id, id))
       .returning();
     return updated || undefined;

@@ -15,6 +15,7 @@ import PDFDocument from "pdfkit";
 import { createMollieClient } from "@mollie/api-client";
 import OpenAI from "openai";
 import { GoogleGenAI, Modality } from "@google/genai";
+import { z } from "zod";
 
 // OpenAI integration for AI-powered features
 const openai = new OpenAI({
@@ -7111,6 +7112,60 @@ export async function registerRoutes(
       res.json(invoice);
     } catch (error: any) {
       console.error("Get invoice error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  const updateInvoiceSchema = z.object({
+    credits: z.union([z.string(), z.number()]).optional().transform(val => 
+      val !== undefined ? parseFloat(String(val)) : undefined
+    ),
+    regeneratePdf: z.boolean().optional().default(false),
+  });
+
+  app.put("/api/admin/invoices/:id", isAdmin, async (req, res) => {
+    try {
+      const invoiceId = parseInt(req.params.id);
+      
+      const parseResult = updateInvoiceSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ message: "Invalid request body", errors: parseResult.error.errors });
+      }
+      
+      const { credits, regeneratePdf } = parseResult.data;
+      
+      const existing = await storage.getInvoice(invoiceId);
+      if (!existing) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+      
+      const updates: any = {};
+      
+      if (credits !== undefined) {
+        if (isNaN(credits) || credits < 0) {
+          return res.status(400).json({ message: "Invalid credits value" });
+        }
+        updates.credits = credits.toFixed(2);
+      }
+      
+      let updatedInvoice = existing;
+      if (Object.keys(updates).length > 0) {
+        const result = await storage.updateInvoice(invoiceId, updates);
+        if (result) {
+          updatedInvoice = result;
+        }
+      }
+      
+      if (regeneratePdf) {
+        console.log(`[Admin] Regenerating PDF for invoice ${updatedInvoice.invoiceNumber}`);
+        const pdfUrl = await generateInvoicePdf(updatedInvoice);
+        await storage.updateInvoicePdfUrl(invoiceId, pdfUrl);
+        updatedInvoice = { ...updatedInvoice, pdfUrl };
+      }
+      
+      res.json(updatedInvoice);
+    } catch (error: any) {
+      console.error("Update invoice error:", error);
       res.status(500).json({ message: error.message });
     }
   });
