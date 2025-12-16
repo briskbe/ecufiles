@@ -9643,134 +9643,174 @@ Guidelines:
     { path: "/privacy", priority: "0.3", changefreq: "yearly" },
   ];
 
-  // Generate sitemap for a specific language
+  // Helper to process items in batches with concurrency limit
+  async function processBatched<T, R>(items: T[], batchSize: number, processor: (item: T) => Promise<R>): Promise<R[]> {
+    const results: R[] = [];
+    for (let i = 0; i < items.length; i += batchSize) {
+      const batch = items.slice(i, i + batchSize);
+      const batchResults = await Promise.all(batch.map(processor));
+      results.push(...batchResults);
+    }
+    return results;
+  }
+
+  // Generate sitemap for a specific language - optimized with parallel fetching
   async function generateLanguageSitemap(lang: string): Promise<string> {
+    const startTime = Date.now();
+    console.log(`[SITEMAP] Starting generation for language: ${lang}`);
+    
     const baseUrl = "https://hp-chiptuningfiles.com";
     const today = new Date().toISOString().split('T')[0];
     const langPrefix = lang === "en" ? "" : `/${lang}`;
     const pathSegment = CHIPTUNING_PATHS[lang];
     
-    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
-    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
+    const urls: string[] = [];
 
     // Add static pages for this language
     for (const page of STATIC_PAGES) {
       const locUrl = `${baseUrl}${langPrefix}${page.path}`;
-      xml += '  <url>\n';
-      xml += `    <loc>${locUrl}</loc>\n`;
-      xml += `    <lastmod>${today}</lastmod>\n`;
-      xml += `    <changefreq>${page.changefreq}</changefreq>\n`;
-      xml += `    <priority>${page.priority}</priority>\n`;
-      // Add hreflang alternates
+      let entry = '  <url>\n';
+      entry += `    <loc>${locUrl}</loc>\n`;
+      entry += `    <lastmod>${today}</lastmod>\n`;
+      entry += `    <changefreq>${page.changefreq}</changefreq>\n`;
+      entry += `    <priority>${page.priority}</priority>\n`;
       for (const altLang of SITEMAP_LANGUAGES) {
         const altPrefix = altLang === "en" ? "" : `/${altLang}`;
-        xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}${page.path}"/>\n`;
+        entry += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}${page.path}"/>\n`;
       }
-      xml += '  </url>\n';
+      entry += '  </url>\n';
+      urls.push(entry);
     }
 
     // Add overview page for this language
-    xml += '  <url>\n';
-    xml += `    <loc>${baseUrl}${langPrefix}/${pathSegment}</loc>\n`;
-    xml += `    <lastmod>${today}</lastmod>\n`;
-    xml += `    <changefreq>daily</changefreq>\n`;
-    xml += `    <priority>0.9</priority>\n`;
+    let overviewEntry = '  <url>\n';
+    overviewEntry += `    <loc>${baseUrl}${langPrefix}/${pathSegment}</loc>\n`;
+    overviewEntry += `    <lastmod>${today}</lastmod>\n`;
+    overviewEntry += `    <changefreq>daily</changefreq>\n`;
+    overviewEntry += `    <priority>0.9</priority>\n`;
     for (const altLang of SITEMAP_LANGUAGES) {
       const altPrefix = altLang === "en" ? "" : `/${altLang}`;
       const altPath = CHIPTUNING_PATHS[altLang];
-      xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}"/>\n`;
+      overviewEntry += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}"/>\n`;
     }
-    xml += '  </url>\n';
+    overviewEntry += '  </url>\n';
+    urls.push(overviewEntry);
 
-    // Add vehicle pages from Dyno API
+    // Fetch all makes first
     const makes = await dynoApi.getMakes();
-    
-    for (const make of makes) {
-      const makePath = `${langPrefix}/${pathSegment}/${make.urlname}`;
-      xml += '  <url>\n';
-      xml += `    <loc>${baseUrl}${makePath}</loc>\n`;
-      xml += `    <lastmod>${today}</lastmod>\n`;
-      xml += `    <changefreq>weekly</changefreq>\n`;
-      xml += `    <priority>0.8</priority>\n`;
-      for (const altLang of SITEMAP_LANGUAGES) {
-        const altPrefix = altLang === "en" ? "" : `/${altLang}`;
-        const altPath = CHIPTUNING_PATHS[altLang];
-        xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}"/>\n`;
-      }
-      xml += '  </url>\n';
+    console.log(`[SITEMAP] Fetched ${makes.length} makes for ${lang}`);
 
-      const models = await dynoApi.getModels(make.id);
+    // Process makes in parallel batches (5 at a time)
+    const BATCH_SIZE = 5;
+    
+    for (let makeIdx = 0; makeIdx < makes.length; makeIdx += BATCH_SIZE) {
+      const makeBatch = makes.slice(makeIdx, makeIdx + BATCH_SIZE);
       
-      for (const model of models) {
-        const modelPath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}`;
-        xml += '  <url>\n';
-        xml += `    <loc>${baseUrl}${modelPath}</loc>\n`;
-        xml += `    <lastmod>${today}</lastmod>\n`;
-        xml += `    <changefreq>weekly</changefreq>\n`;
-        xml += `    <priority>0.7</priority>\n`;
+      await Promise.all(makeBatch.map(async (make) => {
+        // Add make URL
+        const makePath = `${langPrefix}/${pathSegment}/${make.urlname}`;
+        let makeEntry = '  <url>\n';
+        makeEntry += `    <loc>${baseUrl}${makePath}</loc>\n`;
+        makeEntry += `    <lastmod>${today}</lastmod>\n`;
+        makeEntry += `    <changefreq>weekly</changefreq>\n`;
+        makeEntry += `    <priority>0.8</priority>\n`;
         for (const altLang of SITEMAP_LANGUAGES) {
           const altPrefix = altLang === "en" ? "" : `/${altLang}`;
           const altPath = CHIPTUNING_PATHS[altLang];
-          xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}"/>\n`;
+          makeEntry += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}"/>\n`;
         }
-        xml += '  </url>\n';
+        makeEntry += '  </url>\n';
+        urls.push(makeEntry);
 
-        const generations = await dynoApi.getGenerations(model.id);
+        // Fetch models for this make
+        const models = await dynoApi.getModels(make.id);
         
-        for (const generation of generations) {
-          const genPath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}/${generation.urlname}`;
-          xml += '  <url>\n';
-          xml += `    <loc>${baseUrl}${genPath}</loc>\n`;
-          xml += `    <lastmod>${today}</lastmod>\n`;
-          xml += `    <changefreq>weekly</changefreq>\n`;
-          xml += `    <priority>0.7</priority>\n`;
+        for (const model of models) {
+          const modelPath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}`;
+          let modelEntry = '  <url>\n';
+          modelEntry += `    <loc>${baseUrl}${modelPath}</loc>\n`;
+          modelEntry += `    <lastmod>${today}</lastmod>\n`;
+          modelEntry += `    <changefreq>weekly</changefreq>\n`;
+          modelEntry += `    <priority>0.7</priority>\n`;
           for (const altLang of SITEMAP_LANGUAGES) {
             const altPrefix = altLang === "en" ? "" : `/${altLang}`;
             const altPath = CHIPTUNING_PATHS[altLang];
-            xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}/${generation.urlname}"/>\n`;
+            modelEntry += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}"/>\n`;
           }
-          xml += '  </url>\n';
+          modelEntry += '  </url>\n';
+          urls.push(modelEntry);
 
-          const engines = await dynoApi.getEngines(generation.id);
+          // Fetch generations for this model
+          const generations = await dynoApi.getGenerations(model.id);
           
-          for (const engine of engines) {
-            const enginePath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}/${generation.urlname}/${engine.urlname}`;
-            xml += '  <url>\n';
-            xml += `    <loc>${baseUrl}${enginePath}</loc>\n`;
-            xml += `    <lastmod>${today}</lastmod>\n`;
-            xml += `    <changefreq>monthly</changefreq>\n`;
-            xml += `    <priority>0.9</priority>\n`;
+          for (const generation of generations) {
+            const genPath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}/${generation.urlname}`;
+            let genEntry = '  <url>\n';
+            genEntry += `    <loc>${baseUrl}${genPath}</loc>\n`;
+            genEntry += `    <lastmod>${today}</lastmod>\n`;
+            genEntry += `    <changefreq>weekly</changefreq>\n`;
+            genEntry += `    <priority>0.7</priority>\n`;
             for (const altLang of SITEMAP_LANGUAGES) {
               const altPrefix = altLang === "en" ? "" : `/${altLang}`;
               const altPath = CHIPTUNING_PATHS[altLang];
-              xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}/${generation.urlname}/${engine.urlname}"/>\n`;
+              genEntry += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}/${generation.urlname}"/>\n`;
             }
-            xml += '  </url>\n';
+            genEntry += '  </url>\n';
+            urls.push(genEntry);
+
+            // Fetch engines for this generation
+            const engines = await dynoApi.getEngines(generation.id);
+            
+            for (const engine of engines) {
+              const enginePath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}/${generation.urlname}/${engine.urlname}`;
+              let engineEntry = '  <url>\n';
+              engineEntry += `    <loc>${baseUrl}${enginePath}</loc>\n`;
+              engineEntry += `    <lastmod>${today}</lastmod>\n`;
+              engineEntry += `    <changefreq>monthly</changefreq>\n`;
+              engineEntry += `    <priority>0.9</priority>\n`;
+              for (const altLang of SITEMAP_LANGUAGES) {
+                const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+                const altPath = CHIPTUNING_PATHS[altLang];
+                engineEntry += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}/${generation.urlname}/${engine.urlname}"/>\n`;
+              }
+              engineEntry += '  </url>\n';
+              urls.push(engineEntry);
+            }
           }
         }
-      }
+      }));
+      
+      console.log(`[SITEMAP] Processed ${Math.min(makeIdx + BATCH_SIZE, makes.length)}/${makes.length} makes for ${lang}`);
     }
 
     // Add news articles
     try {
       const articles = await storage.getPublishedNewsArticles();
       for (const article of articles) {
-        xml += '  <url>\n';
-        xml += `    <loc>${baseUrl}${langPrefix}/news/${article.slug}</loc>\n`;
-        xml += `    <lastmod>${article.updatedAt ? new Date(article.updatedAt).toISOString().split('T')[0] : today}</lastmod>\n`;
-        xml += `    <changefreq>monthly</changefreq>\n`;
-        xml += `    <priority>0.6</priority>\n`;
+        let articleEntry = '  <url>\n';
+        articleEntry += `    <loc>${baseUrl}${langPrefix}/news/${article.slug}</loc>\n`;
+        articleEntry += `    <lastmod>${article.updatedAt ? new Date(article.updatedAt).toISOString().split('T')[0] : today}</lastmod>\n`;
+        articleEntry += `    <changefreq>monthly</changefreq>\n`;
+        articleEntry += `    <priority>0.6</priority>\n`;
         for (const altLang of SITEMAP_LANGUAGES) {
           const altPrefix = altLang === "en" ? "" : `/${altLang}`;
-          xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/news/${article.slug}"/>\n`;
+          articleEntry += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/news/${article.slug}"/>\n`;
         }
-        xml += '  </url>\n';
+        articleEntry += '  </url>\n';
+        urls.push(articleEntry);
       }
     } catch (e) {
       console.log("[SITEMAP] Could not fetch news articles:", e);
     }
 
+    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
+    xml += urls.join('');
     xml += '</urlset>';
+    
+    const duration = ((Date.now() - startTime) / 1000).toFixed(2);
+    console.log(`[SITEMAP] Completed ${lang} sitemap: ${urls.length} URLs in ${duration}s`);
+    
     return xml;
   }
 
