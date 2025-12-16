@@ -7094,7 +7094,12 @@ export async function registerRoutes(
   app.get("/api/admin/sent-mails", isAdmin, async (req, res) => {
     try {
       const mails = await storage.getAllSentMails();
-      res.json(mails);
+      // Add wrapped HTML content for preview (shows exactly what customer sees)
+      const mailsWithPreview = mails.map(mail => ({
+        ...mail,
+        previewHtmlContent: wrapEmailContent(mail.htmlContent, "View Details", "https://hp-chiptuningfiles.com"),
+      }));
+      res.json(mailsWithPreview);
     } catch (error: any) {
       console.error("Get sent mails error:", error);
       res.status(500).json({ message: error.message });
@@ -7107,7 +7112,12 @@ export async function registerRoutes(
       if (!mail) {
         return res.status(404).json({ message: "Sent mail not found" });
       }
-      res.json(mail);
+      // Add wrapped HTML content for preview (shows exactly what customer sees)
+      const mailWithPreview = {
+        ...mail,
+        previewHtmlContent: wrapEmailContent(mail.htmlContent, "View Details", "https://hp-chiptuningfiles.com"),
+      };
+      res.json(mailWithPreview);
     } catch (error: any) {
       console.error("Get sent mail error:", error);
       res.status(500).json({ message: error.message });

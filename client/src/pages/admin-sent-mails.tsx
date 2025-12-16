@@ -27,6 +27,7 @@ import type { SentMail } from "@shared/schema";
 interface SentMailWithDetails extends SentMail {
   templateName?: string;
   companyName?: string;
+  previewHtmlContent?: string;
 }
 
 export default function AdminSentMails() {
@@ -186,8 +187,8 @@ export default function AdminSentMails() {
               <div>
                 <span className="font-medium text-muted-foreground">{t("content")}:</span>
                 <div 
-                  className="border rounded-md p-4 mt-2 bg-white text-black"
-                  dangerouslySetInnerHTML={{ __html: previewMail.htmlContent }}
+                  className="border rounded-md mt-2 bg-white text-black overflow-hidden"
+                  dangerouslySetInnerHTML={{ __html: previewMail.previewHtmlContent || previewMail.htmlContent }}
                 />
               </div>
             </div>
