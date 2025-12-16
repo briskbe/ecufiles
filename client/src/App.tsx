@@ -7,6 +7,8 @@ import { Toaster as SonnerToaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, RequireAuth } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
+import { initGA } from "@/lib/analytics";
+import { useAnalytics } from "@/hooks/use-analytics";
 import NotFound from "@/pages/not-found";
 
 import LandingPage from "@/pages/landing";
@@ -86,6 +88,8 @@ function ScrollToTop() {
 }
 
 function Router() {
+  useAnalytics();
+  
   return (
     <>
       <ScrollToTop />
@@ -467,6 +471,12 @@ function Router() {
 }
 
 function App() {
+  useEffect(() => {
+    if (import.meta.env.VITE_GA_MEASUREMENT_ID) {
+      initGA();
+    }
+  }, []);
+
   return (
     <QueryClientProvider client={queryClient}>
       <I18nProvider>
