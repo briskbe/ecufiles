@@ -376,18 +376,35 @@ export class DatabaseStorage implements IStorage {
   async getAllCompaniesWithLastPurchase(): Promise<(Omit<Company, 'password'> & { lastCreditPurchase: Date | null })[]> {
     const result = await db.execute(sql`
       SELECT 
-        c.id, c.name, c.email, c."firstName", c."lastName", c.phone, 
-        c.country, c.street, c."houseNumber", c."postalCode", c.city,
-        c."vatNumber", c."isAdmin", c."creditBalance", c."createdAt", c.status,
-        c."customerType", c."evcCustomerNumber", c."preferredLanguage",
-        c."requiresPasswordSetup",
+        c.id, c.name, c.email, 
+        c.first_name as "firstName", 
+        c.last_name as "lastName", 
+        c.phone, 
+        c.country, c.street, 
+        c.house_number as "houseNumber", 
+        c.postal_code as "postalCode", 
+        c.city,
+        c.vat_number as "vatNumber", 
+        c.is_admin as "isAdmin", 
+        c.credit_balance as "creditBalance", 
+        c.created_at as "createdAt", 
+        c.status,
+        c.customer_type as "customerType", 
+        c.evc_customer_number as "evcCustomerNumber", 
+        c.preferred_language as "preferredLanguage",
+        c.requires_password_setup as "requiresPasswordSetup",
+        c.evc_credits_balance as "evcCreditsBalance",
+        c.mollie_customer_id as "mollieCustomerId",
+        c.profile_picture as "profilePicture",
+        c.migrated_at as "migratedAt",
+        c.last_login_at as "lastLoginAt",
         (
-          SELECT MAX(ct."createdAt") 
+          SELECT MAX(ct.created_at) 
           FROM credit_transactions ct 
-          WHERE ct.company_id = c.id AND ct.amount > 0
+          WHERE ct.company_id = c.id AND ct.amount::numeric > 0
         ) as "lastCreditPurchase"
       FROM companies c
-      ORDER BY c."createdAt" DESC
+      ORDER BY c.created_at DESC
     `);
     return result.rows as any;
   }
