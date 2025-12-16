@@ -9660,8 +9660,19 @@ Guidelines:
     }
   });
 
-  // SEO: Robots.txt
-  app.get("/robots.txt", (req, res) => {
+  // SEO: Robots.txt (now dynamic from database)
+  app.get("/robots.txt", async (req, res) => {
+    try {
+      const robotsConfig = await storage.getSeoRobots();
+      if (robotsConfig && robotsConfig.isActive && robotsConfig.content) {
+        res.set('Content-Type', 'text/plain');
+        res.send(robotsConfig.content);
+        return;
+      }
+    } catch (error) {
+      console.error("Error fetching robots.txt from DB:", error);
+    }
+    
     const baseUrl = "https://hp-chiptuningfiles.com";
     const robotsTxt = `User-agent: *
 Allow: /
@@ -9680,6 +9691,478 @@ Sitemap: ${baseUrl}/sitemap.xml
 `;
     res.set('Content-Type', 'text/plain');
     res.send(robotsTxt);
+  });
+
+  // =====================
+  // SEO Management Admin API Routes
+  // =====================
+
+  // SEO Pages CRUD
+  app.get("/api/admin/seo/pages", isAdmin, async (req, res) => {
+    try {
+      const pages = await storage.getAllSeoPages();
+      res.json(pages);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/seo/pages/:id", isAdmin, async (req, res) => {
+    try {
+      const page = await storage.getSeoPage(parseInt(req.params.id));
+      if (!page) {
+        return res.status(404).json({ message: "SEO page not found" });
+      }
+      res.json(page);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/seo/pages", isAdmin, async (req, res) => {
+    try {
+      const { pageKey, route, pageGroup, isActive, translations } = req.body;
+      if (!pageKey || !route || !translations || !Array.isArray(translations)) {
+        return res.status(400).json({ message: "Missing required fields: pageKey, route, translations" });
+      }
+      const page = await storage.createSeoPage(
+        { pageKey, route, pageGroup: pageGroup || 'general', isActive: isActive !== false },
+        translations
+      );
+      res.status(201).json(page);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/seo/pages/:id", isAdmin, async (req, res) => {
+    try {
+      const { pageKey, route, pageGroup, isActive, translations } = req.body;
+      const page = await storage.updateSeoPage(
+        parseInt(req.params.id),
+        { pageKey, route, pageGroup, isActive },
+        translations
+      );
+      if (!page) {
+        return res.status(404).json({ message: "SEO page not found" });
+      }
+      res.json(page);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/seo/pages/:id", isAdmin, async (req, res) => {
+    try {
+      await storage.deleteSeoPage(parseInt(req.params.id));
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Bulk update SEO translations
+  app.post("/api/admin/seo/pages/bulk-update", isAdmin, async (req, res) => {
+    try {
+      const { updates } = req.body;
+      if (!updates || !Array.isArray(updates)) {
+        return res.status(400).json({ message: "Updates array required" });
+      }
+      await storage.bulkUpdateSeoTranslations(updates);
+      res.json({ success: true, updated: updates.length });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // SEO Rich Snippets CRUD
+  app.get("/api/admin/seo/rich-snippets", isAdmin, async (req, res) => {
+    try {
+      const snippets = await storage.getAllSeoRichSnippets();
+      res.json(snippets);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/seo/rich-snippets/:id", isAdmin, async (req, res) => {
+    try {
+      const snippet = await storage.getSeoRichSnippet(parseInt(req.params.id));
+      if (!snippet) {
+        return res.status(404).json({ message: "Rich snippet not found" });
+      }
+      res.json(snippet);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/seo/rich-snippets", isAdmin, async (req, res) => {
+    try {
+      const { snippetType, name, isActive, schemaData, applyToPages, priority } = req.body;
+      if (!snippetType || !name || !schemaData) {
+        return res.status(400).json({ message: "Missing required fields: snippetType, name, schemaData" });
+      }
+      const snippet = await storage.createSeoRichSnippet({
+        snippetType,
+        name,
+        isActive: isActive !== false,
+        schemaData,
+        applyToPages: applyToPages || [],
+        priority: priority || 0
+      });
+      res.status(201).json(snippet);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/seo/rich-snippets/:id", isAdmin, async (req, res) => {
+    try {
+      const { snippetType, name, isActive, schemaData, applyToPages, priority } = req.body;
+      const snippet = await storage.updateSeoRichSnippet(parseInt(req.params.id), {
+        snippetType,
+        name,
+        isActive,
+        schemaData,
+        applyToPages,
+        priority
+      });
+      if (!snippet) {
+        return res.status(404).json({ message: "Rich snippet not found" });
+      }
+      res.json(snippet);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/seo/rich-snippets/:id", isAdmin, async (req, res) => {
+    try {
+      await storage.deleteSeoRichSnippet(parseInt(req.params.id));
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // SEO Defaults CRUD
+  app.get("/api/admin/seo/defaults", isAdmin, async (req, res) => {
+    try {
+      const defaults = await storage.getAllSeoDefaults();
+      res.json(defaults);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/seo/defaults/:language", isAdmin, async (req, res) => {
+    try {
+      const defaults = await storage.getSeoDefaultByLanguage(req.params.language);
+      if (!defaults) {
+        return res.status(404).json({ message: "SEO defaults not found for language" });
+      }
+      res.json(defaults);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/seo/defaults", isAdmin, async (req, res) => {
+    try {
+      const { language, defaultTitle, defaultDescription, defaultKeywords, defaultOgImage, defaultTwitterImage, titleSuffix, twitterSite, facebookAppId } = req.body;
+      if (!language || !defaultTitle || !defaultDescription) {
+        return res.status(400).json({ message: "Missing required fields: language, defaultTitle, defaultDescription" });
+      }
+      const defaults = await storage.createSeoDefault({
+        language,
+        defaultTitle,
+        defaultDescription,
+        defaultKeywords,
+        defaultOgImage,
+        defaultTwitterImage,
+        titleSuffix: titleSuffix || ' | HP Chiptuningfiles',
+        twitterSite: twitterSite || '@hpchiptuning',
+        facebookAppId
+      });
+      res.status(201).json(defaults);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/seo/defaults/:id", isAdmin, async (req, res) => {
+    try {
+      const defaults = await storage.updateSeoDefault(parseInt(req.params.id), req.body);
+      if (!defaults) {
+        return res.status(404).json({ message: "SEO defaults not found" });
+      }
+      res.json(defaults);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/seo/defaults/:id", isAdmin, async (req, res) => {
+    try {
+      await storage.deleteSeoDefault(parseInt(req.params.id));
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Initialize defaults for all languages
+  app.post("/api/admin/seo/defaults/initialize", isAdmin, async (req, res) => {
+    try {
+      const languages = ['en', 'de', 'nl', 'fr', 'tr', 'bs', 'sr'];
+      const results = [];
+      for (const lang of languages) {
+        const existing = await storage.getSeoDefaultByLanguage(lang);
+        if (!existing) {
+          const created = await storage.createSeoDefault({
+            language: lang,
+            defaultTitle: 'HP Chiptuningfiles',
+            defaultDescription: 'Professional chip tuning files for your vehicle',
+            titleSuffix: ' | HP Chiptuningfiles',
+            twitterSite: '@hpchiptuning'
+          });
+          results.push(created);
+        } else {
+          results.push(existing);
+        }
+      }
+      res.json(results);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // SEO Sitemaps CRUD
+  app.get("/api/admin/seo/sitemaps", isAdmin, async (req, res) => {
+    try {
+      const sitemaps = await storage.getAllSeoSitemaps();
+      res.json(sitemaps);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/seo/sitemaps/:id", isAdmin, async (req, res) => {
+    try {
+      const sitemap = await storage.getSeoSitemap(parseInt(req.params.id));
+      if (!sitemap) {
+        return res.status(404).json({ message: "Sitemap not found" });
+      }
+      res.json(sitemap);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/seo/sitemaps", isAdmin, async (req, res) => {
+    try {
+      const { language, autoGenerate, includeImages, includeNews } = req.body;
+      if (!language) {
+        return res.status(400).json({ message: "Language is required" });
+      }
+      const sitemap = await storage.createSeoSitemap({
+        language,
+        autoGenerate: autoGenerate !== false,
+        includeImages: includeImages !== false,
+        includeNews: includeNews !== false
+      });
+      res.status(201).json(sitemap);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/seo/sitemaps/:id", isAdmin, async (req, res) => {
+    try {
+      const sitemap = await storage.updateSeoSitemap(parseInt(req.params.id), req.body);
+      if (!sitemap) {
+        return res.status(404).json({ message: "Sitemap not found" });
+      }
+      res.json(sitemap);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/seo/sitemaps/:id", isAdmin, async (req, res) => {
+    try {
+      await storage.deleteSeoSitemap(parseInt(req.params.id));
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Initialize sitemaps for all languages
+  app.post("/api/admin/seo/sitemaps/initialize", isAdmin, async (req, res) => {
+    try {
+      const languages = ['en', 'de', 'nl', 'fr', 'tr', 'bs', 'sr'];
+      const results = [];
+      for (const lang of languages) {
+        const existing = await storage.getSeoSitemapByLanguage(lang);
+        if (!existing) {
+          const created = await storage.createSeoSitemap({
+            language: lang,
+            autoGenerate: true,
+            includeImages: true,
+            includeNews: true
+          });
+          results.push(created);
+        } else {
+          results.push(existing);
+        }
+      }
+      res.json(results);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Generate sitemap for language (trigger regeneration)
+  app.post("/api/admin/seo/sitemaps/:id/generate", isAdmin, async (req, res) => {
+    try {
+      const sitemap = await storage.getSeoSitemap(parseInt(req.params.id));
+      if (!sitemap) {
+        return res.status(404).json({ message: "Sitemap not found" });
+      }
+      await storage.updateSeoSitemap(sitemap.id, { lastGenerated: new Date() });
+      // Clear sitemap cache to force regeneration
+      sitemapCache = null;
+      res.json({ success: true, message: `Sitemap for ${sitemap.language} marked for regeneration` });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // SEO Sitemap Entries
+  app.get("/api/admin/seo/sitemaps/:sitemapId/entries", isAdmin, async (req, res) => {
+    try {
+      const entries = await storage.getSeoSitemapEntries(parseInt(req.params.sitemapId));
+      res.json(entries);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/seo/sitemap-entries", isAdmin, async (req, res) => {
+    try {
+      const { sitemapId, url, priority, changeFreq, isIncluded, pageType } = req.body;
+      if (!sitemapId || !url) {
+        return res.status(400).json({ message: "sitemapId and url are required" });
+      }
+      const entry = await storage.createSeoSitemapEntry({
+        sitemapId,
+        url,
+        priority: priority || "0.5",
+        changeFreq: changeFreq || 'weekly',
+        isIncluded: isIncluded !== false,
+        pageType: pageType || 'page'
+      });
+      res.status(201).json(entry);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/seo/sitemap-entries/:id", isAdmin, async (req, res) => {
+    try {
+      const entry = await storage.updateSeoSitemapEntry(parseInt(req.params.id), req.body);
+      if (!entry) {
+        return res.status(404).json({ message: "Sitemap entry not found" });
+      }
+      res.json(entry);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/seo/sitemap-entries/:id", isAdmin, async (req, res) => {
+    try {
+      await storage.deleteSeoSitemapEntry(parseInt(req.params.id));
+      res.json({ success: true });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Bulk update sitemap entries
+  app.post("/api/admin/seo/sitemap-entries/bulk-update", isAdmin, async (req, res) => {
+    try {
+      const { entries } = req.body;
+      if (!entries || !Array.isArray(entries)) {
+        return res.status(400).json({ message: "Entries array required" });
+      }
+      await storage.bulkUpdateSitemapEntries(entries);
+      res.json({ success: true, updated: entries.length });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // SEO Robots.txt
+  app.get("/api/admin/seo/robots", isAdmin, async (req, res) => {
+    try {
+      const robots = await storage.getSeoRobots();
+      res.json(robots || { content: '', isActive: false });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/admin/seo/robots", isAdmin, async (req, res) => {
+    try {
+      const { content, isActive } = req.body;
+      const robots = await storage.updateSeoRobots({ content, isActive });
+      res.json(robots);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Public SEO API for frontend (get page SEO data by key)
+  app.get("/api/seo/page/:pageKey", async (req, res) => {
+    try {
+      const page = await storage.getSeoPageByKey(req.params.pageKey);
+      if (!page || !page.isActive) {
+        return res.status(404).json({ message: "SEO page not found" });
+      }
+      res.json(page);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Public SEO defaults by language
+  app.get("/api/seo/defaults/:language", async (req, res) => {
+    try {
+      const defaults = await storage.getSeoDefaultByLanguage(req.params.language);
+      if (!defaults) {
+        const enDefaults = await storage.getSeoDefaultByLanguage('en');
+        return res.json(enDefaults || null);
+      }
+      res.json(defaults);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Public SEO rich snippets for a page
+  app.get("/api/seo/rich-snippets/:pageKey", async (req, res) => {
+    try {
+      const snippets = await storage.getAllSeoRichSnippets();
+      const activeSnippets = snippets.filter(s => 
+        s.isActive && (s.applyToPages.includes(req.params.pageKey) || s.applyToPages.includes('*'))
+      );
+      res.json(activeSnippets);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
   });
 
   return httpServer;
