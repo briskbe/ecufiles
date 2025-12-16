@@ -943,8 +943,8 @@ export default function LandingPage() {
 
               {/* Title */}
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
-                <span className="text-white">{t("nr1TuningTitle").split("FROM")[0]}</span>
-                <span className="text-primary">FROM EUROPE</span>
+                <span className="text-white">{t("nr1TuningTitleMain")} </span>
+                <span className="text-primary">{t("nr1TuningTitleHighlight")}</span>
               </h2>
 
               {/* Description */}
@@ -1013,9 +1013,9 @@ export default function LandingPage() {
 
               {/* Title */}
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
-                <span className="text-white">{t("qualityTuningTitle").split("ENGINEERS")[0]}</span>
-                <span className="text-primary">ENGINEERS </span>
-                <span className="text-white">{t("qualityTuningTitle").split("ENGINEERS")[1]}</span>
+                <span className="text-white">{t("qualityTuningTitlePart1")} </span>
+                <span className="text-primary">{t("qualityTuningTitleHighlight")} </span>
+                <span className="text-white">{t("qualityTuningTitlePart2")}</span>
               </h2>
 
               {/* Description */}
@@ -1164,9 +1164,9 @@ export default function LandingPage() {
               <span className="text-sm font-medium text-gray-300">{t("showcaseTrustedBy")}</span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4">
-              <span className="text-white">{t("showcaseTitle").split("RESULTS")[0]}</span>
-              <span className="text-primary">RESULTS</span>
-              <span className="text-white">{t("showcaseTitle").split("RESULTS")[1]}</span>
+              <span className="text-white">{t("showcaseTitlePart1")} </span>
+              <span className="text-primary">{t("showcaseTitleHighlight")} </span>
+              <span className="text-white">{t("showcaseTitlePart2")}</span>
             </h2>
             <p className="text-gray-400 text-lg max-w-2xl mx-auto">{t("showcaseSubtitle")}</p>
           </div>
