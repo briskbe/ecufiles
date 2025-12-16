@@ -1333,11 +1333,15 @@ export async function registerRoutes(
       }
 
       // Upload file to Object Storage
+      // Read file from disk since we're using diskStorage (not memoryStorage)
+      const fileBuffer = fs.readFileSync(req.file.path);
       const originalFileUrl = await objectStorageService.uploadBuffer(
-        req.file.buffer,
+        fileBuffer,
         "original-files",
         req.file.originalname
       );
+      // Clean up local temp file
+      fs.unlinkSync(req.file.path);
 
       // Use actual decimal credits (no rounding)
       const creditsToDeduct = creditsRequired;
@@ -2405,7 +2409,9 @@ export async function registerRoutes(
       }
       
       const XLSX = await import("xlsx");
-      const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
+      const fileBuffer = fs.readFileSync(req.file.path);
+      const workbook = XLSX.read(fileBuffer, { type: "buffer" });
+      fs.unlinkSync(req.file.path);
       const sheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
@@ -2444,7 +2450,9 @@ export async function registerRoutes(
       const mapping = typeof columnMapping === 'string' ? JSON.parse(columnMapping) : columnMapping;
       
       const XLSX = await import("xlsx");
-      const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
+      const fileBuffer = fs.readFileSync(req.file.path);
+      const workbook = XLSX.read(fileBuffer, { type: "buffer" });
+      fs.unlinkSync(req.file.path);
       const sheetName = workbook.SheetNames[0];
       const worksheet = workbook.Sheets[sheetName];
       const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
@@ -2610,11 +2618,13 @@ export async function registerRoutes(
 
       let modifiedFileUrl: string | undefined;
       if (req.file) {
+        const fileBuffer = fs.readFileSync(req.file.path);
         modifiedFileUrl = await objectStorageService.uploadBuffer(
-          req.file.buffer,
+          fileBuffer,
           "modified-files",
           req.file.originalname
         );
+        fs.unlinkSync(req.file.path);
       }
       const order = await storage.updateFileOrderStatus(parseInt(req.params.id), status, modifiedFileUrl);
       
@@ -2654,11 +2664,13 @@ export async function registerRoutes(
       const wasNotCompleted = existingOrder.status !== 'completed';
       
       // Upload file to Object Storage
+      const fileBuffer = fs.readFileSync(req.file.path);
       uploadedFileUrl = await objectStorageService.uploadBuffer(
-        req.file.buffer,
+        fileBuffer,
         "modified-files",
         req.file.originalname
       );
+      fs.unlinkSync(req.file.path);
       
       // Update order with modified file
       const order = await storage.updateFileOrderAdminData(orderId, {
@@ -2762,11 +2774,13 @@ export async function registerRoutes(
       }
       
       // Upload file to Object Storage
+      const fileBuffer = fs.readFileSync(req.file.path);
       uploadedFileUrl = await objectStorageService.uploadBuffer(
-        req.file.buffer,
+        fileBuffer,
         "extra-files",
         req.file.originalname
       );
+      fs.unlinkSync(req.file.path);
       
       const existingFiles = (existingOrder.extraFiles as { name: string; url: string }[]) || [];
       const newFile = { name: req.file.originalname, url: uploadedFileUrl };
@@ -2850,11 +2864,13 @@ export async function registerRoutes(
       }
       
       // Upload file to Object Storage
+      const fileBuffer = fs.readFileSync(req.file.path);
       uploadedFileUrl = await objectStorageService.uploadBuffer(
-        req.file.buffer,
+        fileBuffer,
         "dynographs",
         req.file.originalname
       );
+      fs.unlinkSync(req.file.path);
       
       const order = await storage.updateFileOrderAdminData(parseInt(req.params.id), {
         dynographUrl: uploadedFileUrl,
@@ -3044,11 +3060,13 @@ export async function registerRoutes(
       }
       
       // Upload to object storage instead of local filesystem
+      const fileBuffer = fs.readFileSync(req.file.path);
       const imageUrl = await objectStorageService.uploadBuffer(
-        req.file.buffer,
+        fileBuffer,
         "system-update-images",
         req.file.originalname
       );
+      fs.unlinkSync(req.file.path);
       
       const update = await storage.updateSystemUpdate(parseInt(req.params.id), { imageUrl });
       if (!update) {
@@ -4793,11 +4811,13 @@ export async function registerRoutes(
       console.log(`[Mollie] Creating payment with file for baseUrl: ${baseUrl}`);
 
       // Upload file to Object Storage before creating payment
+      const fileBuffer = fs.readFileSync(req.file.path);
       originalFileUrl = await objectStorageService.uploadBuffer(
-        req.file.buffer,
+        fileBuffer,
         "original-files",
         req.file.originalname
       );
+      fs.unlinkSync(req.file.path);
 
       const payment = await mollieClient.payments.create({
         amount: {
@@ -9931,11 +9951,13 @@ Guidelines:
         return res.status(400).json({ message: "No file uploaded" });
       }
       
+      const fileBuffer = fs.readFileSync(req.file.path);
       const imageUrl = await objectStorageService.uploadBuffer(
-        req.file.buffer,
+        fileBuffer,
         "news-images",
         req.file.originalname
       );
+      fs.unlinkSync(req.file.path);
       
       res.json({ url: imageUrl });
     } catch (error) {
