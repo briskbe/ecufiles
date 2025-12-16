@@ -585,6 +585,27 @@ export default function AuthPage() {
             </div>
           )}
 
+          {/* Migration info banner */}
+          {authStep === 'migration' && (
+            <div className="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4" data-testid="migration-banner">
+              <div className="flex items-start gap-3">
+                <div className="flex-shrink-0 w-10 h-10 rounded-full bg-amber-500/20 flex items-center justify-center">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-amber-500" viewBox="0 0 20 20" fill="currentColor">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                  </svg>
+                </div>
+                <div className="flex-1">
+                  <h3 className="font-semibold text-amber-500 mb-1">
+                    {t("migrationPasswordRequired") || "Password Setup Required"}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    {t("migrationPasswordExplanation") || "Your account has been migrated to our new platform. For security reasons, please create a new password to continue using your account."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
           <form onSubmit={handleSubmit} className="space-y-4">
             {isRegister && (
               <>
@@ -1073,42 +1094,44 @@ export default function AuthPage() {
             </Button>
           </form>
 
-          <div className="relative">
-            <div className="absolute inset-0 flex items-center">
-              <span className="w-full border-t border-border" />
-            </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-background px-2 text-muted-foreground">Or</span>
-            </div>
-          </div>
-
-          {/* Toggle section - hide during migration step */}
+          {/* Or divider and toggle section - hide during migration step */}
           {authStep !== 'migration' && (
-            <div className="text-center text-sm">
-              {isRegister ? (
-                <>
-                  {t("alreadyHaveAccount")}{" "}
-                  <button 
-                    onClick={() => { setIsRegister(false); setAuthStep('email'); resetForm(); }}
-                    className="text-primary hover:underline font-medium"
-                    data-testid="link-login"
-                  >
-                    {t("signIn")}
-                  </button>
-                </>
-              ) : (
-                <>
-                  {t("dontHaveAccount")}{" "}
-                  <button 
-                    onClick={() => { setIsRegister(true); setAuthStep('register'); resetForm(); }}
-                    className="text-primary hover:underline font-medium"
-                    data-testid="link-register"
-                  >
-                    {t("registerNow")}
-                  </button>
-                </>
-              )}
-            </div>
+            <>
+              <div className="relative">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t border-border" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">Or</span>
+                </div>
+              </div>
+
+              <div className="text-center text-sm">
+                {isRegister ? (
+                  <>
+                    {t("alreadyHaveAccount")}{" "}
+                    <button 
+                      onClick={() => { setIsRegister(false); setAuthStep('email'); resetForm(); }}
+                      className="text-primary hover:underline font-medium"
+                      data-testid="link-login"
+                    >
+                      {t("signIn")}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    {t("dontHaveAccount")}{" "}
+                    <button 
+                      onClick={() => { setIsRegister(true); setAuthStep('register'); resetForm(); }}
+                      className="text-primary hover:underline font-medium"
+                      data-testid="link-register"
+                    >
+                      {t("registerNow")}
+                    </button>
+                  </>
+                )}
+              </div>
+            </>
           )}
         </div>
       </div>
