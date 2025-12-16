@@ -118,6 +118,7 @@ export interface IStorage {
   createCompany(company: InsertCompany): Promise<Company>;
   updateCompanyCredits(id: number, newBalance: number): Promise<Company | undefined>;
   getAllCompanies(): Promise<Company[]>;
+  getAllCompaniesWithLastPurchase(): Promise<(Omit<Company, 'password'> & { lastCreditPurchase: Date | null })[]>;
   updateCompanyStatus(id: number, status: string): Promise<Company | undefined>;
   updateCompanyProfile(id: number, data: Partial<Omit<Company, 'id' | 'password' | 'createdAt'>>): Promise<Company | undefined>;
   deleteCompany(id: number): Promise<boolean>;
@@ -370,6 +371,25 @@ export class DatabaseStorage implements IStorage {
 
   async getAllCompanies(): Promise<Company[]> {
     return await db.select().from(companies).orderBy(desc(companies.createdAt));
+  }
+
+  async getAllCompaniesWithLastPurchase(): Promise<(Omit<Company, 'password'> & { lastCreditPurchase: Date | null })[]> {
+    const result = await db.execute(sql`
+      SELECT 
+        c.id, c.name, c.email, c."firstName", c."lastName", c.phone, 
+        c.country, c.street, c."houseNumber", c."postalCode", c.city,
+        c."vatNumber", c."isAdmin", c."creditBalance", c."createdAt", c.status,
+        c."customerType", c."evcCustomerNumber", c."preferredLanguage",
+        c."requiresPasswordSetup",
+        (
+          SELECT MAX(ct."createdAt") 
+          FROM credit_transactions ct 
+          WHERE ct.company_id = c.id AND ct.amount > 0
+        ) as "lastCreditPurchase"
+      FROM companies c
+      ORDER BY c."createdAt" DESC
+    `);
+    return result.rows as any;
   }
 
   async updateCompanyStatus(id: number, status: string): Promise<Company | undefined> {

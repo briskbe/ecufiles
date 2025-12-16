@@ -1763,17 +1763,7 @@ export async function registerRoutes(
 
   app.get("/api/admin/companies", isAdmin, async (req, res) => {
     try {
-      const companies = await storage.getAllCompanies();
-      
-      // Get last credit purchase for each company
-      const companiesWithActivity = await Promise.all(
-        companies.map(async ({ password, ...c }) => {
-          const transactions = await storage.getCompanyTransactions(c.id, 1);
-          const lastCreditPurchase = transactions.length > 0 ? transactions[0].createdAt : null;
-          return { ...c, lastCreditPurchase };
-        })
-      );
-      
+      const companiesWithActivity = await storage.getAllCompaniesWithLastPurchase();
       res.json(companiesWithActivity);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
