@@ -14,6 +14,9 @@ const COMPANY_DETAILS = {
 
 const LOGO_PATH = path.join(process.cwd(), "client", "public", "logo-invoice.png");
 
+const FONT_REGULAR = "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf";
+const FONT_BOLD = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf";
+
 export async function generateInvoicePdf(invoice: Invoice): Promise<string> {
   return new Promise((resolve, reject) => {
     const uploadsDir = path.join(process.cwd(), "uploads", "invoices");
@@ -32,32 +35,35 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<string> {
     const textColor = "#333333";
     const lightGray = "#666666";
 
+    doc.registerFont("Regular", FONT_REGULAR);
+    doc.registerFont("Bold", FONT_BOLD);
+
     // Add logo if it exists
     if (fs.existsSync(LOGO_PATH)) {
       doc.image(LOGO_PATH, 50, 40, { width: 180 });
     }
 
-    doc.fontSize(10).fillColor(lightGray).font("Helvetica");
+    doc.fontSize(10).fillColor(lightGray).font("Regular");
     doc.text(COMPANY_DETAILS.name, 50, 75);
     doc.text(COMPANY_DETAILS.address, 50, 87);
     doc.text(COMPANY_DETAILS.city, 50, 99);
     doc.text(`VAT: ${COMPANY_DETAILS.vatNumber}`, 50, 111);
     doc.text(COMPANY_DETAILS.email, 50, 123);
 
-    doc.fontSize(28).fillColor(textColor).font("Helvetica-Bold");
+    doc.fontSize(28).fillColor(textColor).font("Bold");
     doc.text("INVOICE", 400, 50, { align: "right" });
 
-    doc.fontSize(10).fillColor(lightGray).font("Helvetica");
+    doc.fontSize(10).fillColor(lightGray).font("Regular");
     doc.text(`Invoice Number: ${invoice.invoiceNumber}`, 350, 90, { align: "right" });
     doc.text(`Date: ${new Date(invoice.createdAt).toLocaleDateString("en-GB")}`, 350, 104, { align: "right" });
     doc.text(`Status: ${invoice.status.toUpperCase()}`, 350, 118, { align: "right" });
 
     doc.moveTo(50, 150).lineTo(545, 150).strokeColor(primaryColor).lineWidth(2).stroke();
 
-    doc.fontSize(12).fillColor(textColor).font("Helvetica-Bold");
+    doc.fontSize(12).fillColor(textColor).font("Bold");
     doc.text("Bill To:", 50, 170);
 
-    doc.fontSize(10).fillColor(textColor).font("Helvetica");
+    doc.fontSize(10).fillColor(textColor).font("Regular");
     doc.text(invoice.customerName, 50, 188);
     const addressLines = invoice.customerAddress.split("\n");
     let yPos = 200;
@@ -76,14 +82,14 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<string> {
     const tableTop = 280;
     doc.rect(50, tableTop, 495, 25).fillColor("#f5f5f5").fill();
 
-    doc.fontSize(10).fillColor(textColor).font("Helvetica-Bold");
+    doc.fontSize(10).fillColor(textColor).font("Bold");
     doc.text("Description", 60, tableTop + 8);
     doc.text("Qty", 300, tableTop + 8, { width: 50, align: "center" });
     doc.text("Unit Price", 360, tableTop + 8, { width: 80, align: "right" });
     doc.text("Amount", 460, tableTop + 8, { width: 80, align: "right" });
 
     const itemY = tableTop + 35;
-    doc.font("Helvetica").fillColor(textColor);
+    doc.font("Regular").fillColor(textColor);
     const itemDescription = invoice.description || `HP Chiptuningfiles Credits`;
     doc.text(itemDescription, 60, itemY);
     // Parse credits as number and format cleanly (show "1" instead of "1.00")
@@ -102,7 +108,7 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<string> {
     doc.moveTo(50, itemY + 30).lineTo(545, itemY + 30).strokeColor("#e0e0e0").lineWidth(1).stroke();
 
     const summaryY = itemY + 50;
-    doc.fontSize(10).font("Helvetica");
+    doc.fontSize(10).font("Regular");
     doc.text("Subtotal:", 360, summaryY, { width: 80, align: "right" });
     doc.text(`EUR ${subtotal.toFixed(2)}`, 460, summaryY, { width: 80, align: "right" });
 
@@ -116,14 +122,14 @@ export async function generateInvoicePdf(invoice: Invoice): Promise<string> {
 
     doc.moveTo(360, summaryY + 38).lineTo(545, summaryY + 38).strokeColor(primaryColor).lineWidth(2).stroke();
 
-    doc.fontSize(12).font("Helvetica-Bold").fillColor(textColor);
+    doc.fontSize(12).font("Bold").fillColor(textColor);
     doc.text("Total:", 360, summaryY + 48, { width: 80, align: "right" });
     doc.fillColor(primaryColor).text(`EUR ${total.toFixed(2)}`, 460, summaryY + 48, { width: 80, align: "right" });
 
     const footerY = 700;
     doc.moveTo(50, footerY).lineTo(545, footerY).strokeColor("#e0e0e0").lineWidth(1).stroke();
 
-    doc.fontSize(9).fillColor(lightGray).font("Helvetica");
+    doc.fontSize(9).fillColor(lightGray).font("Regular");
     doc.text("Thank you for your business!", 50, footerY + 15, { align: "center", width: 495 });
     doc.text(`${COMPANY_DETAILS.name} | ${COMPANY_DETAILS.address}, ${COMPANY_DETAILS.city}`, 50, footerY + 30, { align: "center", width: 495 });
     doc.text(`VAT: ${COMPANY_DETAILS.vatNumber} | ${COMPANY_DETAILS.email}`, 50, footerY + 42, { align: "center", width: 495 });
@@ -158,31 +164,34 @@ export async function generateInvoicePdfBuffer(invoice: Invoice): Promise<Buffer
     const textColor = "#333333";
     const lightGray = "#666666";
 
+    doc.registerFont("Regular", FONT_REGULAR);
+    doc.registerFont("Bold", FONT_BOLD);
+
     if (fs.existsSync(LOGO_PATH)) {
       doc.image(LOGO_PATH, 50, 40, { width: 180 });
     }
 
-    doc.fontSize(10).fillColor(lightGray).font("Helvetica");
+    doc.fontSize(10).fillColor(lightGray).font("Regular");
     doc.text(COMPANY_DETAILS.name, 50, 75);
     doc.text(COMPANY_DETAILS.address, 50, 87);
     doc.text(COMPANY_DETAILS.city, 50, 99);
     doc.text(`VAT: ${COMPANY_DETAILS.vatNumber}`, 50, 111);
     doc.text(COMPANY_DETAILS.email, 50, 123);
 
-    doc.fontSize(28).fillColor(textColor).font("Helvetica-Bold");
+    doc.fontSize(28).fillColor(textColor).font("Bold");
     doc.text("INVOICE", 400, 50, { align: "right" });
 
-    doc.fontSize(10).fillColor(lightGray).font("Helvetica");
+    doc.fontSize(10).fillColor(lightGray).font("Regular");
     doc.text(`Invoice Number: ${invoice.invoiceNumber}`, 350, 90, { align: "right" });
     doc.text(`Date: ${new Date(invoice.createdAt).toLocaleDateString("en-GB")}`, 350, 104, { align: "right" });
     doc.text(`Status: ${invoice.status.toUpperCase()}`, 350, 118, { align: "right" });
 
     doc.moveTo(50, 150).lineTo(545, 150).strokeColor(primaryColor).lineWidth(2).stroke();
 
-    doc.fontSize(12).fillColor(textColor).font("Helvetica-Bold");
+    doc.fontSize(12).fillColor(textColor).font("Bold");
     doc.text("Bill To:", 50, 170);
 
-    doc.fontSize(10).fillColor(textColor).font("Helvetica");
+    doc.fontSize(10).fillColor(textColor).font("Regular");
     doc.text(invoice.customerName, 50, 188);
     const addressLines = invoice.customerAddress.split("\n");
     let yPos = 200;
@@ -201,14 +210,14 @@ export async function generateInvoicePdfBuffer(invoice: Invoice): Promise<Buffer
     const tableTop = 280;
     doc.rect(50, tableTop, 495, 25).fillColor("#f5f5f5").fill();
 
-    doc.fontSize(10).fillColor(textColor).font("Helvetica-Bold");
+    doc.fontSize(10).fillColor(textColor).font("Bold");
     doc.text("Description", 60, tableTop + 8);
     doc.text("Qty", 300, tableTop + 8, { width: 50, align: "center" });
     doc.text("Unit Price", 360, tableTop + 8, { width: 80, align: "right" });
     doc.text("Amount", 460, tableTop + 8, { width: 80, align: "right" });
 
     const itemY = tableTop + 35;
-    doc.font("Helvetica").fillColor(textColor);
+    doc.font("Regular").fillColor(textColor);
     const itemDescription = invoice.description || `HP Chiptuningfiles Credits`;
     doc.text(itemDescription, 60, itemY);
     // Parse credits as number and format cleanly (show "1" instead of "1.00")
@@ -227,7 +236,7 @@ export async function generateInvoicePdfBuffer(invoice: Invoice): Promise<Buffer
     doc.moveTo(50, itemY + 30).lineTo(545, itemY + 30).strokeColor("#e0e0e0").lineWidth(1).stroke();
 
     const summaryY = itemY + 50;
-    doc.fontSize(10).font("Helvetica");
+    doc.fontSize(10).font("Regular");
     doc.text("Subtotal:", 360, summaryY, { width: 80, align: "right" });
     doc.text(`EUR ${subtotal.toFixed(2)}`, 460, summaryY, { width: 80, align: "right" });
 
@@ -241,14 +250,14 @@ export async function generateInvoicePdfBuffer(invoice: Invoice): Promise<Buffer
 
     doc.moveTo(360, summaryY + 38).lineTo(545, summaryY + 38).strokeColor(primaryColor).lineWidth(2).stroke();
 
-    doc.fontSize(12).font("Helvetica-Bold").fillColor(textColor);
+    doc.fontSize(12).font("Bold").fillColor(textColor);
     doc.text("Total:", 360, summaryY + 48, { width: 80, align: "right" });
     doc.fillColor(primaryColor).text(`EUR ${total.toFixed(2)}`, 460, summaryY + 48, { width: 80, align: "right" });
 
     const footerY = 700;
     doc.moveTo(50, footerY).lineTo(545, footerY).strokeColor("#e0e0e0").lineWidth(1).stroke();
 
-    doc.fontSize(9).fillColor(lightGray).font("Helvetica");
+    doc.fontSize(9).fillColor(lightGray).font("Regular");
     doc.text("Thank you for your business!", 50, footerY + 15, { align: "center", width: 495 });
     doc.text(`${COMPANY_DETAILS.name} | ${COMPANY_DETAILS.address}, ${COMPANY_DETAILS.city}`, 50, footerY + 30, { align: "center", width: 495 });
     doc.text(`VAT: ${COMPANY_DETAILS.vatNumber} | ${COMPANY_DETAILS.email}`, 50, footerY + 42, { align: "center", width: 495 });
