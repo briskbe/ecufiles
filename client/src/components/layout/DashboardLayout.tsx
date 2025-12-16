@@ -47,7 +47,8 @@ import {
   Sparkles,
   FileCheck,
   BellRing,
-  Newspaper
+  Newspaper,
+  Search
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -610,6 +611,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavItem href="/admin/sent-mails" icon={<Send />} label={t("sentMails")} active={location === "/admin/sent-mails"} testId="nav-admin-sent-mails" onNavigate={closeSidebar} />
                   <NavItem href="/admin/news-articles" icon={<Newspaper />} label={t("newsArticles")} active={location === "/admin/news-articles"} testId="nav-admin-news-articles" onNavigate={closeSidebar} />
                   <NavItem href="/admin/dtc-database" icon={<AlertTriangle />} label={t("dtcDatabase")} active={location === "/admin/dtc-database"} testId="nav-admin-dtc-database" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/seo" icon={<Search />} label={t("seoManagement")} active={location === "/admin/seo"} testId="nav-admin-seo" onNavigate={closeSidebar} />
                   <NavItem href="/admin/admin-accounts" icon={<Users />} label={t("adminAccounts")} active={location === "/admin/admin-accounts"} testId="nav-admin-accounts" onNavigate={closeSidebar} />
                 </>
               ) : (
