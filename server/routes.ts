@@ -9623,9 +9623,158 @@ Guidelines:
   };
 
   let sitemapCache: { xml: string; generatedAt: Date } | null = null;
+  let languageSitemapCache: Map<string, { xml: string; generatedAt: Date }> = new Map();
   const SITEMAP_CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours in ms
   let sitemapGenerationPromise: Promise<string> | null = null;
 
+  // All static pages with language-specific paths
+  const STATIC_PAGES = [
+    { path: "/", priority: "1.0", changefreq: "daily" },
+    { path: "/auth", priority: "0.6", changefreq: "monthly" },
+    { path: "/subscriptions", priority: "0.8", changefreq: "weekly" },
+    { path: "/pricing", priority: "0.9", changefreq: "weekly" },
+    { path: "/contact", priority: "0.7", changefreq: "monthly" },
+    { path: "/about", priority: "0.7", changefreq: "monthly" },
+    { path: "/news", priority: "0.8", changefreq: "daily" },
+    { path: "/reseller", priority: "0.7", changefreq: "monthly" },
+    { path: "/tuner-websites", priority: "0.6", changefreq: "monthly" },
+    { path: "/payment-methods", priority: "0.5", changefreq: "monthly" },
+    { path: "/terms", priority: "0.3", changefreq: "yearly" },
+    { path: "/privacy", priority: "0.3", changefreq: "yearly" },
+  ];
+
+  // Generate sitemap for a specific language
+  async function generateLanguageSitemap(lang: string): Promise<string> {
+    const baseUrl = "https://hp-chiptuningfiles.com";
+    const today = new Date().toISOString().split('T')[0];
+    const langPrefix = lang === "en" ? "" : `/${lang}`;
+    const pathSegment = CHIPTUNING_PATHS[lang];
+    
+    let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
+
+    // Add static pages for this language
+    for (const page of STATIC_PAGES) {
+      const locUrl = `${baseUrl}${langPrefix}${page.path}`;
+      xml += '  <url>\n';
+      xml += `    <loc>${locUrl}</loc>\n`;
+      xml += `    <lastmod>${today}</lastmod>\n`;
+      xml += `    <changefreq>${page.changefreq}</changefreq>\n`;
+      xml += `    <priority>${page.priority}</priority>\n`;
+      // Add hreflang alternates
+      for (const altLang of SITEMAP_LANGUAGES) {
+        const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+        xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}${page.path}"/>\n`;
+      }
+      xml += '  </url>\n';
+    }
+
+    // Add overview page for this language
+    xml += '  <url>\n';
+    xml += `    <loc>${baseUrl}${langPrefix}/${pathSegment}</loc>\n`;
+    xml += `    <lastmod>${today}</lastmod>\n`;
+    xml += `    <changefreq>daily</changefreq>\n`;
+    xml += `    <priority>0.9</priority>\n`;
+    for (const altLang of SITEMAP_LANGUAGES) {
+      const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+      const altPath = CHIPTUNING_PATHS[altLang];
+      xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}"/>\n`;
+    }
+    xml += '  </url>\n';
+
+    // Add vehicle pages from Dyno API
+    const makes = await dynoApi.getMakes();
+    
+    for (const make of makes) {
+      const makePath = `${langPrefix}/${pathSegment}/${make.urlname}`;
+      xml += '  <url>\n';
+      xml += `    <loc>${baseUrl}${makePath}</loc>\n`;
+      xml += `    <lastmod>${today}</lastmod>\n`;
+      xml += `    <changefreq>weekly</changefreq>\n`;
+      xml += `    <priority>0.8</priority>\n`;
+      for (const altLang of SITEMAP_LANGUAGES) {
+        const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+        const altPath = CHIPTUNING_PATHS[altLang];
+        xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}"/>\n`;
+      }
+      xml += '  </url>\n';
+
+      const models = await dynoApi.getModels(make.id);
+      
+      for (const model of models) {
+        const modelPath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}`;
+        xml += '  <url>\n';
+        xml += `    <loc>${baseUrl}${modelPath}</loc>\n`;
+        xml += `    <lastmod>${today}</lastmod>\n`;
+        xml += `    <changefreq>weekly</changefreq>\n`;
+        xml += `    <priority>0.7</priority>\n`;
+        for (const altLang of SITEMAP_LANGUAGES) {
+          const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+          const altPath = CHIPTUNING_PATHS[altLang];
+          xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}"/>\n`;
+        }
+        xml += '  </url>\n';
+
+        const generations = await dynoApi.getGenerations(model.id);
+        
+        for (const generation of generations) {
+          const genPath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}/${generation.urlname}`;
+          xml += '  <url>\n';
+          xml += `    <loc>${baseUrl}${genPath}</loc>\n`;
+          xml += `    <lastmod>${today}</lastmod>\n`;
+          xml += `    <changefreq>weekly</changefreq>\n`;
+          xml += `    <priority>0.7</priority>\n`;
+          for (const altLang of SITEMAP_LANGUAGES) {
+            const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+            const altPath = CHIPTUNING_PATHS[altLang];
+            xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}/${generation.urlname}"/>\n`;
+          }
+          xml += '  </url>\n';
+
+          const engines = await dynoApi.getEngines(generation.id);
+          
+          for (const engine of engines) {
+            const enginePath = `${langPrefix}/${pathSegment}/${make.urlname}/${model.urlname}/${generation.urlname}/${engine.urlname}`;
+            xml += '  <url>\n';
+            xml += `    <loc>${baseUrl}${enginePath}</loc>\n`;
+            xml += `    <lastmod>${today}</lastmod>\n`;
+            xml += `    <changefreq>monthly</changefreq>\n`;
+            xml += `    <priority>0.9</priority>\n`;
+            for (const altLang of SITEMAP_LANGUAGES) {
+              const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+              const altPath = CHIPTUNING_PATHS[altLang];
+              xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}/${make.urlname}/${model.urlname}/${generation.urlname}/${engine.urlname}"/>\n`;
+            }
+            xml += '  </url>\n';
+          }
+        }
+      }
+    }
+
+    // Add news articles
+    try {
+      const articles = await storage.getPublishedNewsArticles();
+      for (const article of articles) {
+        xml += '  <url>\n';
+        xml += `    <loc>${baseUrl}${langPrefix}/news/${article.slug}</loc>\n`;
+        xml += `    <lastmod>${article.updatedAt ? new Date(article.updatedAt).toISOString().split('T')[0] : today}</lastmod>\n`;
+        xml += `    <changefreq>monthly</changefreq>\n`;
+        xml += `    <priority>0.6</priority>\n`;
+        for (const altLang of SITEMAP_LANGUAGES) {
+          const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+          xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/news/${article.slug}"/>\n`;
+        }
+        xml += '  </url>\n';
+      }
+    } catch (e) {
+      console.log("[SITEMAP] Could not fetch news articles:", e);
+    }
+
+    xml += '</urlset>';
+    return xml;
+  }
+
+  // Generate combined sitemap (all languages)
   async function generateSitemap(): Promise<string> {
     const baseUrl = "https://hp-chiptuningfiles.com";
     const today = new Date().toISOString().split('T')[0];
@@ -9633,21 +9782,37 @@ Guidelines:
     let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
     xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n';
 
-    const staticPages = [
-      { path: "/", priority: "1.0", changefreq: "daily" },
-      { path: "/auth", priority: "0.8", changefreq: "monthly" },
-      { path: "/subscriptions", priority: "0.8", changefreq: "weekly" },
-    ];
-
-    for (const page of staticPages) {
-      xml += '  <url>\n';
-      xml += `    <loc>${baseUrl}${page.path}</loc>\n`;
-      xml += `    <lastmod>${today}</lastmod>\n`;
-      xml += `    <changefreq>${page.changefreq}</changefreq>\n`;
-      xml += `    <priority>${page.priority}</priority>\n`;
+    // Add static pages for all languages
+    for (const page of STATIC_PAGES) {
       for (const lang of SITEMAP_LANGUAGES) {
         const langPrefix = lang === "en" ? "" : `/${lang}`;
-        xml += `    <xhtml:link rel="alternate" hreflang="${lang}" href="${baseUrl}${langPrefix}${page.path}"/>\n`;
+        const locUrl = `${baseUrl}${langPrefix}${page.path}`;
+        xml += '  <url>\n';
+        xml += `    <loc>${locUrl}</loc>\n`;
+        xml += `    <lastmod>${today}</lastmod>\n`;
+        xml += `    <changefreq>${page.changefreq}</changefreq>\n`;
+        xml += `    <priority>${page.priority}</priority>\n`;
+        for (const altLang of SITEMAP_LANGUAGES) {
+          const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+          xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}${page.path}"/>\n`;
+        }
+        xml += '  </url>\n';
+      }
+    }
+
+    // Add overview pages for all languages
+    for (const lang of SITEMAP_LANGUAGES) {
+      const langPrefix = lang === "en" ? "" : `/${lang}`;
+      const pathSegment = CHIPTUNING_PATHS[lang];
+      xml += '  <url>\n';
+      xml += `    <loc>${baseUrl}${langPrefix}/${pathSegment}</loc>\n`;
+      xml += `    <lastmod>${today}</lastmod>\n`;
+      xml += `    <changefreq>daily</changefreq>\n`;
+      xml += `    <priority>0.9</priority>\n`;
+      for (const altLang of SITEMAP_LANGUAGES) {
+        const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+        const altPath = CHIPTUNING_PATHS[altLang];
+        xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/${altPath}"/>\n`;
       }
       xml += '  </url>\n';
     }
@@ -9738,6 +9903,28 @@ Guidelines:
           }
         }
       }
+    }
+
+    // Add news articles
+    try {
+      const articles = await storage.getPublishedNewsArticles();
+      for (const article of articles) {
+        for (const lang of SITEMAP_LANGUAGES) {
+          const langPrefix = lang === "en" ? "" : `/${lang}`;
+          xml += '  <url>\n';
+          xml += `    <loc>${baseUrl}${langPrefix}/news/${article.slug}</loc>\n`;
+          xml += `    <lastmod>${article.updatedAt ? new Date(article.updatedAt).toISOString().split('T')[0] : today}</lastmod>\n`;
+          xml += `    <changefreq>monthly</changefreq>\n`;
+          xml += `    <priority>0.6</priority>\n`;
+          for (const altLang of SITEMAP_LANGUAGES) {
+            const altPrefix = altLang === "en" ? "" : `/${altLang}`;
+            xml += `    <xhtml:link rel="alternate" hreflang="${altLang}" href="${baseUrl}${altPrefix}/news/${article.slug}"/>\n`;
+          }
+          xml += '  </url>\n';
+        }
+      }
+    } catch (e) {
+      console.log("[SITEMAP] Could not fetch news articles:", e);
     }
 
     xml += '</urlset>';
