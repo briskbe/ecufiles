@@ -902,3 +902,180 @@ export const insertUserSessionSchema = createInsertSchema(userSessions).omit({
 export type InsertUserSession = z.infer<typeof insertUserSessionSchema>;
 export type UserSession = typeof userSessions.$inferSelect;
 export type UserSessionWithCompany = UserSession & { company: { id: number; name: string | null; email: string; firstName: string; lastName: string; isAdmin: boolean } };
+
+// SEO Pages - main SEO configuration per page/route
+export const seoPages = pgTable("seo_pages", {
+  id: serial("id").primaryKey(),
+  pageKey: text("page_key").notNull().unique(),
+  route: text("route").notNull(),
+  pageGroup: text("page_group").default("general").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSeoPageSchema = createInsertSchema(seoPages).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSeoPage = z.infer<typeof insertSeoPageSchema>;
+export type SeoPage = typeof seoPages.$inferSelect;
+
+// SEO Page Translations - per-language SEO settings
+export const seoPageTranslations = pgTable("seo_page_translations", {
+  id: serial("id").primaryKey(),
+  seoPageId: integer("seo_page_id").notNull().references(() => seoPages.id, { onDelete: "cascade" }),
+  language: text("language").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  keywords: text("keywords"),
+  canonicalUrl: text("canonical_url"),
+  robots: text("robots").default("index, follow"),
+  ogTitle: text("og_title"),
+  ogDescription: text("og_description"),
+  ogImage: text("og_image"),
+  ogType: text("og_type").default("website"),
+  twitterTitle: text("twitter_title"),
+  twitterDescription: text("twitter_description"),
+  twitterImage: text("twitter_image"),
+  twitterCard: text("twitter_card").default("summary_large_image"),
+  customHead: text("custom_head"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const seoPageTranslationsRelations = relations(seoPageTranslations, ({ one }) => ({
+  seoPage: one(seoPages, {
+    fields: [seoPageTranslations.seoPageId],
+    references: [seoPages.id],
+  }),
+}));
+
+export const insertSeoPageTranslationSchema = createInsertSchema(seoPageTranslations).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSeoPageTranslation = z.infer<typeof insertSeoPageTranslationSchema>;
+export type SeoPageTranslation = typeof seoPageTranslations.$inferSelect;
+export type SeoPageWithTranslations = SeoPage & { translations: SeoPageTranslation[] };
+
+// SEO Rich Snippets - JSON-LD schema configurations
+export const seoRichSnippets = pgTable("seo_rich_snippets", {
+  id: serial("id").primaryKey(),
+  snippetType: text("snippet_type").notNull(),
+  name: text("name").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  schemaData: jsonb("schema_data").$type<Record<string, any>>().notNull(),
+  applyToPages: text("apply_to_pages").array().default([]).notNull(),
+  priority: integer("priority").default(0).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSeoRichSnippetSchema = createInsertSchema(seoRichSnippets).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSeoRichSnippet = z.infer<typeof insertSeoRichSnippetSchema>;
+export type SeoRichSnippet = typeof seoRichSnippets.$inferSelect;
+
+// SEO Defaults - per-language default meta settings
+export const seoDefaults = pgTable("seo_defaults", {
+  id: serial("id").primaryKey(),
+  language: text("language").notNull().unique(),
+  defaultTitle: text("default_title").notNull(),
+  defaultDescription: text("default_description").notNull(),
+  defaultKeywords: text("default_keywords"),
+  defaultOgImage: text("default_og_image"),
+  defaultTwitterImage: text("default_twitter_image"),
+  titleSuffix: text("title_suffix").default(" | HP Chiptuningfiles"),
+  twitterSite: text("twitter_site").default("@hpchiptuning"),
+  facebookAppId: text("facebook_app_id"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSeoDefaultSchema = createInsertSchema(seoDefaults).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSeoDefault = z.infer<typeof insertSeoDefaultSchema>;
+export type SeoDefault = typeof seoDefaults.$inferSelect;
+
+// SEO Sitemaps - sitemap configuration per language
+export const seoSitemaps = pgTable("seo_sitemaps", {
+  id: serial("id").primaryKey(),
+  language: text("language").notNull().unique(),
+  lastGenerated: timestamp("last_generated"),
+  autoGenerate: boolean("auto_generate").default(true).notNull(),
+  includeImages: boolean("include_images").default(true).notNull(),
+  includeNews: boolean("include_news").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSeoSitemapSchema = createInsertSchema(seoSitemaps).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSeoSitemap = z.infer<typeof insertSeoSitemapSchema>;
+export type SeoSitemap = typeof seoSitemaps.$inferSelect;
+
+// SEO Sitemap Entries - individual URLs in sitemaps
+export const seoSitemapEntries = pgTable("seo_sitemap_entries", {
+  id: serial("id").primaryKey(),
+  sitemapId: integer("sitemap_id").notNull().references(() => seoSitemaps.id, { onDelete: "cascade" }),
+  url: text("url").notNull(),
+  priority: numeric("priority", { precision: 2, scale: 1 }).default("0.5").notNull(),
+  changeFreq: text("change_freq").default("weekly").notNull(),
+  lastModified: timestamp("last_modified"),
+  isIncluded: boolean("is_included").default(true).notNull(),
+  pageType: text("page_type").default("page").notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const seoSitemapEntriesRelations = relations(seoSitemapEntries, ({ one }) => ({
+  sitemap: one(seoSitemaps, {
+    fields: [seoSitemapEntries.sitemapId],
+    references: [seoSitemaps.id],
+  }),
+}));
+
+export const insertSeoSitemapEntrySchema = createInsertSchema(seoSitemapEntries).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSeoSitemapEntry = z.infer<typeof insertSeoSitemapEntrySchema>;
+export type SeoSitemapEntry = typeof seoSitemapEntries.$inferSelect;
+export type SeoSitemapWithEntries = SeoSitemap & { entries: SeoSitemapEntry[] };
+
+// SEO Robots - robots.txt configuration
+export const seoRobots = pgTable("seo_robots", {
+  id: serial("id").primaryKey(),
+  content: text("content").notNull(),
+  isActive: boolean("is_active").default(true).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertSeoRobotsSchema = createInsertSchema(seoRobots).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertSeoRobots = z.infer<typeof insertSeoRobotsSchema>;
+export type SeoRobots = typeof seoRobots.$inferSelect;
