@@ -7221,6 +7221,17 @@ Guidelines:
       }
 
       const updated = await storage.updateCompanyProfile(userId, updateData);
+      
+      // Refresh the session with updated user data so /api/auth/me returns fresh data
+      const freshUser = await storage.getCompany(userId);
+      if (freshUser) {
+        req.login(freshUser, (err) => {
+          if (err) {
+            console.error("Failed to refresh session after profile update:", err);
+          }
+        });
+      }
+      
       res.json(updated);
     } catch (error) {
       console.error("Error updating profile:", error);
@@ -7264,6 +7275,16 @@ Guidelines:
         } catch (emailError) {
           console.error("Failed to send VAT change email:", emailError);
         }
+      }
+
+      // Refresh the session with updated user data so /api/auth/me returns fresh data
+      const freshUser = await storage.getCompany(userId);
+      if (freshUser) {
+        req.login(freshUser, (err) => {
+          if (err) {
+            console.error("Failed to refresh session after billing update:", err);
+          }
+        });
       }
 
       res.json(updated);
