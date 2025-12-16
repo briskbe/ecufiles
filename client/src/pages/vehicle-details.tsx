@@ -73,6 +73,13 @@ interface DynoEngine {
   dynograph?: { thumb?: string; preview?: string; big?: string } | string;
 }
 
+interface DynoEcu {
+  id: number;
+  name: string;
+  manufacturer?: string;
+  ecu_type?: string;
+}
+
 function AnimatedNumber({ value, suffix = "", className = "" }: { value: number; suffix?: string; className?: string }) {
   const [displayValue, setDisplayValue] = useState(0);
   
@@ -302,6 +309,19 @@ export default function VehicleDetailsPage() {
     selectedEngine?.read_methods?.map(m => m.name) || [],
     [selectedEngine]
   );
+
+  // Fetch ECU details for this engine
+  const { data: engineEcus = [] } = useQuery<DynoEcu[]>({
+    queryKey: ["/api/dyno/engines", selectedEngine?.id, "ecus"],
+    queryFn: async () => {
+      if (!selectedEngine?.id) return [];
+      const res = await fetch(`/api/dyno/engines/${selectedEngine.id}/ecus`, { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to load ECUs");
+      return res.json();
+    },
+    enabled: !!selectedEngine?.id,
+    staleTime: 1000 * 60 * 60, // Cache for 1 hour
+  });
 
   // Fetch AI-generated car hero image using Gemini 2.5 Flash Image
   const { data: carImageData, isLoading: carImageLoading } = useQuery<{ imageUrl: string }>({
@@ -902,6 +922,35 @@ export default function VehicleDetailsPage() {
                       >
                         {method}
                       </span>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* ECU Details */}
+              {engineEcus.length > 0 && (
+                <div className="mt-8">
+                  <h3 className="text-xl font-semibold mb-4 flex items-center gap-2">
+                    <Cpu className="h-5 w-5 text-primary" />
+                    {t("ecuDetails")}
+                  </h3>
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {engineEcus.map((ecu, index) => (
+                      <motion.div
+                        key={ecu.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.4, delay: index * 0.05 }}
+                        className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-4"
+                      >
+                        <p className="text-lg font-semibold text-white mb-1">{ecu.name}</p>
+                        {ecu.manufacturer && (
+                          <p className="text-sm text-gray-400">{t("manufacturer")}: {ecu.manufacturer}</p>
+                        )}
+                        {ecu.ecu_type && (
+                          <p className="text-sm text-gray-400">{t("ecuType")}: {ecu.ecu_type}</p>
+                        )}
+                      </motion.div>
                     ))}
                   </div>
                 </div>
