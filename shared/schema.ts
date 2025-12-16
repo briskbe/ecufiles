@@ -514,6 +514,8 @@ export const EMAIL_TYPES = [
   "evc_credit_purchase_customer",
   "evc_credit_purchase_admin",
   "subscription_cancelled_nonpayment",
+  "migration_completed_customer",
+  "migration_completed_admin",
 ] as const;
 
 export type EmailType = typeof EMAIL_TYPES[number];
@@ -566,6 +568,8 @@ export const EMAIL_TYPE_VARIABLES: Record<EmailType, string[]> = {
   evc_credit_purchase_customer: ["customerName", "credits", "evcCustomerNumber", "amount", "invoiceNumber", "paymentMethod"],
   evc_credit_purchase_admin: ["customerName", "customerEmail", "credits", "evcCustomerNumber", "amount", "invoiceNumber", "paymentMethod"],
   subscription_cancelled_nonpayment: ["customerName", "subscriptionName", "creditsRemoved", "amount"],
+  migration_completed_customer: ["customerName", "loginLink"],
+  migration_completed_admin: ["customerName", "customerEmail", "migratedAt"],
 };
 
 export const emailTemplates = pgTable("email_templates", {

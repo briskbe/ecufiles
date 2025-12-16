@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, useRef } from "react";
 import { Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,9 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Users, Search, Eye, Building2, UserCircle, TrendingUp, TrendingDown, Minus, CreditCard, Calendar, X, CalendarDays, ChevronDown, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Users, Search, Eye, Building2, UserCircle, TrendingUp, TrendingDown, Minus, CreditCard, Calendar, X, CalendarDays, ChevronDown, ArrowUpDown, ArrowUp, ArrowDown, Upload, FileSpreadsheet, Check, AlertCircle, Loader2 } from "lucide-react";
 import { useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -98,6 +100,32 @@ export default function AdminCompanies() {
   const [datePopoverOpen, setDatePopoverOpen] = useState(false);
   const [sortColumn, setSortColumn] = useState<SortColumn>("createdAt");
   const [sortDirection, setSortDirection] = useState<SortDirection>("desc");
+  
+  const [importDialogOpen, setImportDialogOpen] = useState(false);
+  const [importStep, setImportStep] = useState<"upload" | "mapping" | "importing" | "complete">("upload");
+  const [importFile, setImportFile] = useState<File | null>(null);
+  const [importPreview, setImportPreview] = useState<{ headers: string[]; previewRows: any[][]; totalRows: number } | null>(null);
+  const [columnMapping, setColumnMapping] = useState<Record<string, number>>({});
+  const [importResult, setImportResult] = useState<{ imported: number; skipped: number; errors: { row: number; email: string; error: string }[] } | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const availableFields = [
+    { key: "email", label: "Email", required: true },
+    { key: "name", label: "Company Name" },
+    { key: "vatNumber", label: "VAT Number" },
+    { key: "firstName", label: "First Name" },
+    { key: "lastName", label: "Last Name" },
+    { key: "contactPerson", label: "Contact Person" },
+    { key: "phone", label: "Phone" },
+    { key: "street", label: "Street" },
+    { key: "houseNumber", label: "House Number" },
+    { key: "postalCode", label: "Postal Code" },
+    { key: "city", label: "City" },
+    { key: "country", label: "Country" },
+    { key: "creditBalance", label: "Credit Balance" },
+    { key: "preferredLanguage", label: "Preferred Language" },
+  ];
 
   const handleSort = (column: SortColumn) => {
     if (sortColumn === column) {
@@ -130,21 +158,21 @@ export default function AdminCompanies() {
 
   usePageMeta({ titleKey: "pageTitleAdminCompanies", indexable: false });
 
-  useEffect(() => {
-    const fetchCompanies = async () => {
-      try {
-        const res = await fetch("/api/admin/companies", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          setCompanies(data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch companies:", error);
-      } finally {
-        setIsLoading(false);
+  const fetchCompanies = async () => {
+    try {
+      const res = await fetch("/api/admin/companies", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        setCompanies(data);
       }
-    };
+    } catch (error) {
+      console.error("Failed to fetch companies:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchCompanies();
   }, []);
 
@@ -336,6 +364,97 @@ export default function AdminCompanies() {
 
   const hasActiveFilters = activeStatFilter !== "all" || datePreset !== "all" || searchTerm !== "";
 
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setImportFile(file);
+    setIsUploading(true);
+    
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      
+      const response = await fetch("/api/admin/companies/import-preview", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Failed to parse file");
+      }
+      
+      const data = await response.json();
+      setImportPreview(data);
+      
+      const initialMapping: Record<string, number> = {};
+      availableFields.forEach(field => {
+        const matchIndex = data.headers.findIndex((h: string) => 
+          h.toLowerCase().replace(/[^a-z0-9]/g, "").includes(field.key.toLowerCase().replace(/[^a-z0-9]/g, ""))
+        );
+        if (matchIndex !== -1) {
+          initialMapping[field.key] = matchIndex;
+        }
+      });
+      setColumnMapping(initialMapping);
+      setImportStep("mapping");
+    } catch (err: any) {
+      alert(err.message || "Failed to parse file");
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  const handleStartImport = async () => {
+    if (!importFile || !columnMapping.email === undefined) {
+      alert("Please map the email column");
+      return;
+    }
+    
+    setImportStep("importing");
+    
+    try {
+      const formData = new FormData();
+      formData.append("file", importFile);
+      formData.append("columnMapping", JSON.stringify(columnMapping));
+      
+      const response = await fetch("/api/admin/companies/import", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || "Import failed");
+      }
+      
+      const result = await response.json();
+      setImportResult(result);
+      setImportStep("complete");
+      
+      if (result.imported > 0) {
+        fetchCompanies();
+      }
+    } catch (err: any) {
+      alert(err.message || "Import failed");
+      setImportStep("mapping");
+    }
+  };
+
+  const resetImportDialog = () => {
+    setImportStep("upload");
+    setImportFile(null);
+    setImportPreview(null);
+    setColumnMapping({});
+    setImportResult(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
   const ChangeIndicator = ({ value }: { value: number }) => {
     if (value === 0) return (
       <div className="flex items-center gap-1 text-muted-foreground text-sm">
@@ -433,6 +552,221 @@ export default function AdminCompanies() {
               {t("clearFilter")}
             </Button>
           )}
+          <Dialog open={importDialogOpen} onOpenChange={(open) => {
+            setImportDialogOpen(open);
+            if (!open) resetImportDialog();
+          }}>
+            <DialogTrigger asChild>
+              <Button variant="outline" className="gap-2" data-testid="button-import-customers">
+                <Upload className="h-4 w-4" />
+                Import Customers
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="max-w-3xl max-h-[85vh] overflow-y-auto">
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2">
+                  <FileSpreadsheet className="h-5 w-5" />
+                  Import Customers from Excel
+                </DialogTitle>
+                <DialogDescription>
+                  Import existing customers with their credit balances. They will be prompted to create a password on first login.
+                </DialogDescription>
+              </DialogHeader>
+              
+              {importStep === "upload" && (
+                <div className="space-y-4">
+                  <div className="border-2 border-dashed border-muted-foreground/25 rounded-lg p-8 text-center">
+                    <FileSpreadsheet className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
+                    <p className="text-sm text-muted-foreground mb-4">
+                      Upload an Excel file (.xlsx, .xls) with customer data
+                    </p>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".xlsx,.xls"
+                      onChange={handleFileUpload}
+                      className="hidden"
+                      id="import-file"
+                    />
+                    <Button 
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={isUploading}
+                      data-testid="button-select-file"
+                    >
+                      {isUploading ? (
+                        <>
+                          <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                          Processing...
+                        </>
+                      ) : (
+                        <>
+                          <Upload className="h-4 w-4 mr-2" />
+                          Select File
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {importStep === "mapping" && importPreview && (
+                <div className="space-y-4">
+                  <div className="bg-muted/50 rounded-lg p-4">
+                    <p className="text-sm font-medium">
+                      File: {importFile?.name} ({importPreview.totalRows} customers)
+                    </p>
+                  </div>
+                  
+                  <div className="space-y-3">
+                    <Label className="text-base font-medium">Map Columns</Label>
+                    <p className="text-sm text-muted-foreground">
+                      Match your Excel columns to customer fields. Email is required.
+                    </p>
+                    <div className="grid gap-3 max-h-[300px] overflow-y-auto pr-2">
+                      {availableFields.map(field => (
+                        <div key={field.key} className="flex items-center gap-3">
+                          <Label className="w-40 text-sm">
+                            {field.label}
+                            {field.required && <span className="text-destructive ml-1">*</span>}
+                          </Label>
+                          <Select
+                            value={columnMapping[field.key]?.toString() || "-1"}
+                            onValueChange={(value) => {
+                              setColumnMapping(prev => ({
+                                ...prev,
+                                [field.key]: parseInt(value)
+                              }));
+                            }}
+                          >
+                            <SelectTrigger className="flex-1" data-testid={`select-mapping-${field.key}`}>
+                              <SelectValue placeholder="-- Not mapped --" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="-1">-- Not mapped --</SelectItem>
+                              {importPreview.headers.map((header, idx) => (
+                                <SelectItem key={idx} value={idx.toString()}>
+                                  {header || `Column ${idx + 1}`}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-2">
+                    <Label className="text-base font-medium">Preview (first 5 rows)</Label>
+                    <div className="border rounded-lg overflow-x-auto">
+                      <Table>
+                        <TableHeader>
+                          <TableRow>
+                            {importPreview.headers.map((header, idx) => (
+                              <TableHead key={idx} className="text-xs whitespace-nowrap">
+                                {header || `Col ${idx + 1}`}
+                              </TableHead>
+                            ))}
+                          </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                          {importPreview.previewRows.map((row, rowIdx) => (
+                            <TableRow key={rowIdx}>
+                              {row.map((cell, cellIdx) => (
+                                <TableCell key={cellIdx} className="text-xs whitespace-nowrap">
+                                  {String(cell || "").substring(0, 30)}
+                                </TableCell>
+                              ))}
+                            </TableRow>
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-between pt-4">
+                    <Button variant="outline" onClick={resetImportDialog}>
+                      Back
+                    </Button>
+                    <Button 
+                      onClick={handleStartImport}
+                      disabled={columnMapping.email === undefined || columnMapping.email === -1}
+                      data-testid="button-start-import"
+                    >
+                      Import {importPreview.totalRows} Customers
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {importStep === "importing" && (
+                <div className="py-12 text-center">
+                  <Loader2 className="h-12 w-12 mx-auto animate-spin text-primary mb-4" />
+                  <p className="text-lg font-medium">Importing customers...</p>
+                  <p className="text-sm text-muted-foreground">This may take a few moments</p>
+                </div>
+              )}
+
+              {importStep === "complete" && importResult && (
+                <div className="space-y-4">
+                  <div className="py-8 text-center">
+                    <div className="w-16 h-16 rounded-full bg-green-100 dark:bg-green-900/30 mx-auto flex items-center justify-center mb-4">
+                      <Check className="h-8 w-8 text-green-600" />
+                    </div>
+                    <h3 className="text-xl font-bold mb-2">Import Complete!</h3>
+                    <p className="text-muted-foreground">
+                      Successfully imported {importResult.imported} customers
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-4">
+                    <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4 text-center">
+                      <p className="text-2xl font-bold text-green-600">{importResult.imported}</p>
+                      <p className="text-sm text-green-700 dark:text-green-400">Imported</p>
+                    </div>
+                    <div className="bg-amber-50 dark:bg-amber-900/20 rounded-lg p-4 text-center">
+                      <p className="text-2xl font-bold text-amber-600">{importResult.skipped}</p>
+                      <p className="text-sm text-amber-700 dark:text-amber-400">Skipped</p>
+                    </div>
+                  </div>
+
+                  {importResult.errors.length > 0 && (
+                    <div className="space-y-2">
+                      <Label className="text-sm font-medium flex items-center gap-2">
+                        <AlertCircle className="h-4 w-4 text-amber-500" />
+                        Errors ({importResult.errors.length})
+                      </Label>
+                      <div className="border rounded-lg max-h-[150px] overflow-y-auto">
+                        <Table>
+                          <TableHeader>
+                            <TableRow>
+                              <TableHead className="text-xs">Row</TableHead>
+                              <TableHead className="text-xs">Email</TableHead>
+                              <TableHead className="text-xs">Error</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {importResult.errors.slice(0, 20).map((error, idx) => (
+                              <TableRow key={idx}>
+                                <TableCell className="text-xs">{error.row}</TableCell>
+                                <TableCell className="text-xs">{error.email}</TableCell>
+                                <TableCell className="text-xs text-destructive">{error.error}</TableCell>
+                              </TableRow>
+                            ))}
+                          </TableBody>
+                        </Table>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="flex justify-end pt-4">
+                    <Button onClick={() => setImportDialogOpen(false)} data-testid="button-close-import">
+                      Done
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </DialogContent>
+          </Dialog>
         </div>
       </div>
 

@@ -585,6 +585,52 @@ export async function registerRoutes(
             console.error("[AUTH] Failed to create session:", sessionErr);
           }
           
+          // Send migration completion emails
+          try {
+            const customerName = updatedCompany.firstName || updatedCompany.name || "Customer";
+            const isProduction = process.env.NODE_ENV === 'production';
+            const baseUrl = isProduction 
+              ? 'https://hp-chiptuningfiles.com'
+              : (process.env.REPLIT_DEV_DOMAIN ? `https://${process.env.REPLIT_DEV_DOMAIN}` : 'https://hp-chiptuningfiles.com');
+            
+            // Send welcome email to customer
+            await sendTemplatedEmail(
+              "migration_completed_customer",
+              updatedCompany.email,
+              customerName,
+              {
+                customerName,
+                loginLink: `${baseUrl}/auth`,
+              },
+              updatedCompany.preferredLanguage || "en",
+              "Go to Dashboard",
+              `${baseUrl}/dashboard`,
+              updatedCompany.id
+            );
+            
+            // Send notification to admin
+            const adminEmail = "info@hp-chiptuningfiles.com";
+            await sendTemplatedEmail(
+              "migration_completed_admin",
+              adminEmail,
+              "Admin",
+              {
+                customerName,
+                customerEmail: updatedCompany.email,
+                migratedAt: new Date().toISOString(),
+              },
+              "en",
+              "View Customer",
+              `${baseUrl}/admin/companies`,
+              undefined
+            );
+            
+            console.log("[AUTH] Migration completion emails sent");
+          } catch (emailErr) {
+            console.error("[AUTH] Failed to send migration emails:", emailErr);
+            // Don't fail the migration if emails fail
+          }
+          
           const { password: _, ...safeUser } = updatedCompany;
           res.json({ message: "Password set successfully", user: safeUser });
         });
@@ -2334,6 +2380,182 @@ export async function registerRoutes(
       }
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Excel import for customer migration
+  app.post("/api/admin/companies/import-preview", isAdmin, upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+      
+      const XLSX = await import("xlsx");
+      const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
+      
+      if (jsonData.length < 2) {
+        return res.status(400).json({ message: "Excel file must have at least a header row and one data row" });
+      }
+      
+      const headers = jsonData[0] as string[];
+      const previewRows = jsonData.slice(1, 6); // First 5 rows for preview
+      const totalRows = jsonData.length - 1;
+      
+      res.json({ 
+        headers, 
+        previewRows,
+        totalRows,
+        availableSheets: workbook.SheetNames
+      });
+    } catch (error: any) {
+      console.error("[IMPORT] Preview error:", error);
+      res.status(500).json({ message: error.message || "Failed to parse Excel file" });
+    }
+  });
+
+  app.post("/api/admin/companies/import", isAdmin, upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+      
+      const { columnMapping } = req.body;
+      if (!columnMapping) {
+        return res.status(400).json({ message: "Column mapping is required" });
+      }
+      
+      const mapping = typeof columnMapping === 'string' ? JSON.parse(columnMapping) : columnMapping;
+      
+      const XLSX = await import("xlsx");
+      const workbook = XLSX.read(req.file.buffer, { type: "buffer" });
+      const sheetName = workbook.SheetNames[0];
+      const worksheet = workbook.Sheets[sheetName];
+      const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 }) as any[][];
+      
+      if (jsonData.length < 2) {
+        return res.status(400).json({ message: "No data rows found" });
+      }
+      
+      const headers = jsonData[0] as string[];
+      const dataRows = jsonData.slice(1);
+      
+      const results = {
+        imported: 0,
+        skipped: 0,
+        errors: [] as { row: number; email: string; error: string }[],
+      };
+      
+      for (let i = 0; i < dataRows.length; i++) {
+        const row = dataRows[i];
+        try {
+          // Extract values based on column mapping
+          const getValue = (field: string): string => {
+            const colIndex = mapping[field];
+            if (colIndex === undefined || colIndex === null || colIndex === -1) return "";
+            return String(row[colIndex] || "").trim();
+          };
+          
+          const email = getValue("email").toLowerCase();
+          if (!email) {
+            results.skipped++;
+            continue;
+          }
+          
+          // Check if email already exists
+          const existingCompany = await storage.getCompanyByEmail(email);
+          if (existingCompany) {
+            results.errors.push({ 
+              row: i + 2, 
+              email, 
+              error: "Email already exists" 
+            });
+            results.skipped++;
+            continue;
+          }
+          
+          // Parse credit balance
+          let creditBalance = 0;
+          const creditStr = getValue("creditBalance");
+          if (creditStr) {
+            const parsed = parseFloat(creditStr.replace(/[^0-9.-]/g, ""));
+            if (!isNaN(parsed)) {
+              creditBalance = parsed;
+            }
+          }
+          
+          // Determine customer type
+          const companyName = getValue("name");
+          const vatNumber = getValue("vatNumber");
+          const customerType = companyName || vatNumber ? "business" : "private";
+          
+          // Get field values with proper defaults for required fields
+          const firstName = getValue("firstName") || getValue("contactPerson") || "Customer";
+          const lastName = getValue("lastName") || " "; // Single space to satisfy not-null
+          const country = getValue("country") || "NL";
+          const street = getValue("street") || "N/A";
+          const houseNumber = getValue("houseNumber") || "0";
+          const postalCode = getValue("postalCode") || "0000";
+          const city = getValue("city") || "N/A";
+          const phone = getValue("phone") || null;
+          const contactPerson = getValue("contactPerson") || null;
+          const preferredLang = getValue("preferredLanguage");
+          const preferredLanguage = ["en", "de", "nl", "fr", "tr", "bs", "sr"].includes(preferredLang) ? preferredLang : "en";
+          
+          // Create the migrated customer
+          const newCompany = await storage.createCompany({
+            customerType,
+            name: companyName || null,
+            vatNumber: vatNumber || null,
+            email,
+            password: null as any, // No password - migration user
+            firstName,
+            lastName,
+            country,
+            street,
+            houseNumber,
+            postalCode,
+            city,
+            phone,
+            contactPerson,
+            preferredLanguage,
+            isAdmin: false,
+            status: "active",
+            creditBalance: String(creditBalance),
+            requiresPasswordSetup: true,
+            migratedAt: new Date(),
+          });
+          
+          // Create initial credit transaction if there's a balance
+          if (creditBalance > 0) {
+            await storage.createCreditTransaction({
+              companyId: newCompany.id,
+              amount: String(creditBalance),
+              type: "migration_initial",
+              description: "Migrated credit balance from previous system",
+              balanceAfter: String(creditBalance),
+            });
+          }
+          
+          results.imported++;
+        } catch (err: any) {
+          console.error(`[IMPORT] Error on row ${i + 2}:`, err);
+          results.errors.push({ 
+            row: i + 2, 
+            email: String(dataRows[i][mapping.email] || "unknown"), 
+            error: err.message || "Import failed" 
+          });
+          results.skipped++;
+        }
+      }
+      
+      console.log(`[IMPORT] Complete: ${results.imported} imported, ${results.skipped} skipped`);
+      res.json(results);
+    } catch (error: any) {
+      console.error("[IMPORT] Import error:", error);
+      res.status(500).json({ message: error.message || "Import failed" });
     }
   });
 
