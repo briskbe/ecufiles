@@ -1975,7 +1975,18 @@ export default function LandingPage() {
           {/* View All Link */}
           <div className="text-center mt-10">
             <Link 
-              href={language === "en" ? "/chiptuning-files" : `/${language}/chiptuning-files`}
+              href={(() => {
+                const slugs: Record<string, string> = {
+                  en: "/chiptuning-files",
+                  de: "/de/chiptuning-dateien",
+                  nl: "/nl/chiptuning-bestanden",
+                  fr: "/fr/fichiers-chiptuning",
+                  tr: "/tr/chiptuning-dosyalari",
+                  bs: "/bs/chiptuning-datoteke",
+                  sr: "/sr/chiptuning-datoteke"
+                };
+                return slugs[language] || "/chiptuning-files";
+              })()}
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary/10 border border-primary/30 text-primary font-semibold hover:bg-primary/20 hover:border-primary/50 transition-all duration-300"
             >
               {t("viewAllBrands") || "View All Brands"}
