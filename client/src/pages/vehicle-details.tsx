@@ -200,9 +200,21 @@ export default function VehicleDetailsPage() {
   // Get display names from the selected entities
   const make = selectedMake?.name || makeSlug;
   
-  // Get vehicle type for pricing page pre-selection (car, truck, agriculture)
-  const vehicleType = selectedMake?.vehicle_type || "car";
-  const pricingUrl = `/pricing?vehicleType=${encodeURIComponent(vehicleType)}`;
+  // Normalize vehicle type for pricing page pre-selection (car, truck, agriculture)
+  // Dyno API may return variants like "cars", "trucks", "Cars", etc.
+  const pricingUrl = useMemo(() => {
+    if (!selectedMake?.vehicle_type) return "/pricing";
+    const rawType = selectedMake.vehicle_type.toLowerCase().trim();
+    let normalizedType = "car";
+    if (rawType === "car" || rawType === "cars") {
+      normalizedType = "car";
+    } else if (rawType === "truck" || rawType === "trucks") {
+      normalizedType = "truck";
+    } else if (rawType === "agriculture" || rawType === "agricultural" || rawType === "tractor" || rawType === "tractors") {
+      normalizedType = "agriculture";
+    }
+    return `/pricing?vehicleType=${normalizedType}`;
+  }, [selectedMake?.vehicle_type]);
 
   // Fetch models
   const { data: dynoModels = [] } = useQuery<DynoModel[]>({
