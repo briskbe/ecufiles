@@ -26,6 +26,13 @@ import {
   newsCategories,
   newsArticles,
   userSessions,
+  seoPages,
+  seoPageTranslations,
+  seoRichSnippets,
+  seoDefaults,
+  seoSitemaps,
+  seoSitemapEntries,
+  seoRobots,
   type Company, 
   type InsertCompany,
   type PasswordResetToken,
@@ -84,7 +91,23 @@ import {
   type NewsArticleWithCategory,
   type UserSession,
   type InsertUserSession,
-  type UserSessionWithCompany
+  type UserSessionWithCompany,
+  type SeoPage,
+  type InsertSeoPage,
+  type SeoPageTranslation,
+  type InsertSeoPageTranslation,
+  type SeoPageWithTranslations,
+  type SeoRichSnippet,
+  type InsertSeoRichSnippet,
+  type SeoDefault,
+  type InsertSeoDefault,
+  type SeoSitemap,
+  type InsertSeoSitemap,
+  type SeoSitemapEntry,
+  type InsertSeoSitemapEntry,
+  type SeoSitemapWithEntries,
+  type SeoRobots,
+  type InsertSeoRobots
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, gt, lte, isNull, ilike, sql } from "drizzle-orm";
@@ -272,6 +295,49 @@ export interface IStorage {
   getActiveSessions(): Promise<UserSessionWithCompany[]>;
   endSession(sessionId: string): Promise<void>;
   endAllSessionsForCompany(companyId: number): Promise<void>;
+  
+  // SEO Pages
+  getAllSeoPages(): Promise<SeoPageWithTranslations[]>;
+  getSeoPage(id: number): Promise<SeoPageWithTranslations | undefined>;
+  getSeoPageByKey(pageKey: string): Promise<SeoPageWithTranslations | undefined>;
+  createSeoPage(page: InsertSeoPage, translations: Omit<InsertSeoPageTranslation, 'seoPageId'>[]): Promise<SeoPageWithTranslations>;
+  updateSeoPage(id: number, data: Partial<InsertSeoPage>, translations?: Omit<InsertSeoPageTranslation, 'seoPageId'>[]): Promise<SeoPageWithTranslations | undefined>;
+  deleteSeoPage(id: number): Promise<boolean>;
+  bulkUpdateSeoTranslations(updates: { seoPageId: number; language: string; data: Partial<InsertSeoPageTranslation> }[]): Promise<void>;
+  
+  // SEO Rich Snippets
+  getAllSeoRichSnippets(): Promise<SeoRichSnippet[]>;
+  getSeoRichSnippet(id: number): Promise<SeoRichSnippet | undefined>;
+  createSeoRichSnippet(snippet: InsertSeoRichSnippet): Promise<SeoRichSnippet>;
+  updateSeoRichSnippet(id: number, data: Partial<InsertSeoRichSnippet>): Promise<SeoRichSnippet | undefined>;
+  deleteSeoRichSnippet(id: number): Promise<boolean>;
+  
+  // SEO Defaults
+  getAllSeoDefaults(): Promise<SeoDefault[]>;
+  getSeoDefault(id: number): Promise<SeoDefault | undefined>;
+  getSeoDefaultByLanguage(language: string): Promise<SeoDefault | undefined>;
+  createSeoDefault(defaults: InsertSeoDefault): Promise<SeoDefault>;
+  updateSeoDefault(id: number, data: Partial<InsertSeoDefault>): Promise<SeoDefault | undefined>;
+  deleteSeoDefault(id: number): Promise<boolean>;
+  
+  // SEO Sitemaps
+  getAllSeoSitemaps(): Promise<SeoSitemapWithEntries[]>;
+  getSeoSitemap(id: number): Promise<SeoSitemapWithEntries | undefined>;
+  getSeoSitemapByLanguage(language: string): Promise<SeoSitemapWithEntries | undefined>;
+  createSeoSitemap(sitemap: InsertSeoSitemap): Promise<SeoSitemap>;
+  updateSeoSitemap(id: number, data: Partial<InsertSeoSitemap>): Promise<SeoSitemap | undefined>;
+  deleteSeoSitemap(id: number): Promise<boolean>;
+  
+  // SEO Sitemap Entries
+  getSeoSitemapEntries(sitemapId: number): Promise<SeoSitemapEntry[]>;
+  createSeoSitemapEntry(entry: InsertSeoSitemapEntry): Promise<SeoSitemapEntry>;
+  updateSeoSitemapEntry(id: number, data: Partial<InsertSeoSitemapEntry>): Promise<SeoSitemapEntry | undefined>;
+  deleteSeoSitemapEntry(id: number): Promise<boolean>;
+  bulkUpdateSitemapEntries(entries: { id: number; data: Partial<InsertSeoSitemapEntry> }[]): Promise<void>;
+  
+  // SEO Robots
+  getSeoRobots(): Promise<SeoRobots | undefined>;
+  updateSeoRobots(data: Partial<InsertSeoRobots>): Promise<SeoRobots | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1557,6 +1623,205 @@ export class DatabaseStorage implements IStorage {
       .update(userSessions)
       .set({ isActive: false, logoutAt: new Date() })
       .where(and(eq(userSessions.companyId, companyId), eq(userSessions.isActive, true)));
+  }
+
+  // SEO Pages
+  async getAllSeoPages(): Promise<SeoPageWithTranslations[]> {
+    const pages = await db.select().from(seoPages).orderBy(desc(seoPages.createdAt));
+    const result: SeoPageWithTranslations[] = [];
+    for (const page of pages) {
+      const translations = await db.select().from(seoPageTranslations).where(eq(seoPageTranslations.seoPageId, page.id));
+      result.push({ ...page, translations });
+    }
+    return result;
+  }
+
+  async getSeoPage(id: number): Promise<SeoPageWithTranslations | undefined> {
+    const [page] = await db.select().from(seoPages).where(eq(seoPages.id, id));
+    if (!page) return undefined;
+    const translations = await db.select().from(seoPageTranslations).where(eq(seoPageTranslations.seoPageId, id));
+    return { ...page, translations };
+  }
+
+  async getSeoPageByKey(pageKey: string): Promise<SeoPageWithTranslations | undefined> {
+    const [page] = await db.select().from(seoPages).where(eq(seoPages.pageKey, pageKey));
+    if (!page) return undefined;
+    const translations = await db.select().from(seoPageTranslations).where(eq(seoPageTranslations.seoPageId, page.id));
+    return { ...page, translations };
+  }
+
+  async createSeoPage(page: InsertSeoPage, translations: Omit<InsertSeoPageTranslation, 'seoPageId'>[]): Promise<SeoPageWithTranslations> {
+    const [created] = await db.insert(seoPages).values(page).returning();
+    const translationsWithPageId = translations.map(t => ({ ...t, seoPageId: created.id }));
+    const createdTranslations = await db.insert(seoPageTranslations).values(translationsWithPageId).returning();
+    return { ...created, translations: createdTranslations };
+  }
+
+  async updateSeoPage(id: number, data: Partial<InsertSeoPage>, translations?: Omit<InsertSeoPageTranslation, 'seoPageId'>[]): Promise<SeoPageWithTranslations | undefined> {
+    const [updated] = await db.update(seoPages).set({ ...data, updatedAt: new Date() }).where(eq(seoPages.id, id)).returning();
+    if (!updated) return undefined;
+    
+    if (translations) {
+      await db.delete(seoPageTranslations).where(eq(seoPageTranslations.seoPageId, id));
+      const translationsWithPageId = translations.map(t => ({ ...t, seoPageId: id }));
+      if (translationsWithPageId.length > 0) {
+        await db.insert(seoPageTranslations).values(translationsWithPageId);
+      }
+    }
+    
+    const updatedTranslations = await db.select().from(seoPageTranslations).where(eq(seoPageTranslations.seoPageId, id));
+    return { ...updated, translations: updatedTranslations };
+  }
+
+  async deleteSeoPage(id: number): Promise<boolean> {
+    await db.delete(seoPages).where(eq(seoPages.id, id));
+    return true;
+  }
+
+  async bulkUpdateSeoTranslations(updates: { seoPageId: number; language: string; data: Partial<InsertSeoPageTranslation> }[]): Promise<void> {
+    for (const update of updates) {
+      await db.update(seoPageTranslations)
+        .set({ ...update.data, updatedAt: new Date() })
+        .where(and(eq(seoPageTranslations.seoPageId, update.seoPageId), eq(seoPageTranslations.language, update.language)));
+    }
+  }
+
+  // SEO Rich Snippets
+  async getAllSeoRichSnippets(): Promise<SeoRichSnippet[]> {
+    return await db.select().from(seoRichSnippets).orderBy(desc(seoRichSnippets.priority));
+  }
+
+  async getSeoRichSnippet(id: number): Promise<SeoRichSnippet | undefined> {
+    const [snippet] = await db.select().from(seoRichSnippets).where(eq(seoRichSnippets.id, id));
+    return snippet || undefined;
+  }
+
+  async createSeoRichSnippet(snippet: InsertSeoRichSnippet): Promise<SeoRichSnippet> {
+    const [created] = await db.insert(seoRichSnippets).values(snippet).returning();
+    return created;
+  }
+
+  async updateSeoRichSnippet(id: number, data: Partial<InsertSeoRichSnippet>): Promise<SeoRichSnippet | undefined> {
+    const [updated] = await db.update(seoRichSnippets).set({ ...data, updatedAt: new Date() }).where(eq(seoRichSnippets.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteSeoRichSnippet(id: number): Promise<boolean> {
+    await db.delete(seoRichSnippets).where(eq(seoRichSnippets.id, id));
+    return true;
+  }
+
+  // SEO Defaults
+  async getAllSeoDefaults(): Promise<SeoDefault[]> {
+    return await db.select().from(seoDefaults).orderBy(seoDefaults.language);
+  }
+
+  async getSeoDefault(id: number): Promise<SeoDefault | undefined> {
+    const [result] = await db.select().from(seoDefaults).where(eq(seoDefaults.id, id));
+    return result || undefined;
+  }
+
+  async getSeoDefaultByLanguage(language: string): Promise<SeoDefault | undefined> {
+    const [result] = await db.select().from(seoDefaults).where(eq(seoDefaults.language, language));
+    return result || undefined;
+  }
+
+  async createSeoDefault(defaults: InsertSeoDefault): Promise<SeoDefault> {
+    const [created] = await db.insert(seoDefaults).values(defaults).returning();
+    return created;
+  }
+
+  async updateSeoDefault(id: number, data: Partial<InsertSeoDefault>): Promise<SeoDefault | undefined> {
+    const [updated] = await db.update(seoDefaults).set({ ...data, updatedAt: new Date() }).where(eq(seoDefaults.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteSeoDefault(id: number): Promise<boolean> {
+    await db.delete(seoDefaults).where(eq(seoDefaults.id, id));
+    return true;
+  }
+
+  // SEO Sitemaps
+  async getAllSeoSitemaps(): Promise<SeoSitemapWithEntries[]> {
+    const sitemaps = await db.select().from(seoSitemaps).orderBy(seoSitemaps.language);
+    const result: SeoSitemapWithEntries[] = [];
+    for (const sitemap of sitemaps) {
+      const entries = await db.select().from(seoSitemapEntries).where(eq(seoSitemapEntries.sitemapId, sitemap.id));
+      result.push({ ...sitemap, entries });
+    }
+    return result;
+  }
+
+  async getSeoSitemap(id: number): Promise<SeoSitemapWithEntries | undefined> {
+    const [sitemap] = await db.select().from(seoSitemaps).where(eq(seoSitemaps.id, id));
+    if (!sitemap) return undefined;
+    const entries = await db.select().from(seoSitemapEntries).where(eq(seoSitemapEntries.sitemapId, id));
+    return { ...sitemap, entries };
+  }
+
+  async getSeoSitemapByLanguage(language: string): Promise<SeoSitemapWithEntries | undefined> {
+    const [sitemap] = await db.select().from(seoSitemaps).where(eq(seoSitemaps.language, language));
+    if (!sitemap) return undefined;
+    const entries = await db.select().from(seoSitemapEntries).where(eq(seoSitemapEntries.sitemapId, sitemap.id));
+    return { ...sitemap, entries };
+  }
+
+  async createSeoSitemap(sitemap: InsertSeoSitemap): Promise<SeoSitemap> {
+    const [created] = await db.insert(seoSitemaps).values(sitemap).returning();
+    return created;
+  }
+
+  async updateSeoSitemap(id: number, data: Partial<InsertSeoSitemap>): Promise<SeoSitemap | undefined> {
+    const [updated] = await db.update(seoSitemaps).set({ ...data, updatedAt: new Date() }).where(eq(seoSitemaps.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteSeoSitemap(id: number): Promise<boolean> {
+    await db.delete(seoSitemaps).where(eq(seoSitemaps.id, id));
+    return true;
+  }
+
+  // SEO Sitemap Entries
+  async getSeoSitemapEntries(sitemapId: number): Promise<SeoSitemapEntry[]> {
+    return await db.select().from(seoSitemapEntries).where(eq(seoSitemapEntries.sitemapId, sitemapId)).orderBy(desc(seoSitemapEntries.priority));
+  }
+
+  async createSeoSitemapEntry(entry: InsertSeoSitemapEntry): Promise<SeoSitemapEntry> {
+    const [created] = await db.insert(seoSitemapEntries).values(entry).returning();
+    return created;
+  }
+
+  async updateSeoSitemapEntry(id: number, data: Partial<InsertSeoSitemapEntry>): Promise<SeoSitemapEntry | undefined> {
+    const [updated] = await db.update(seoSitemapEntries).set({ ...data, updatedAt: new Date() }).where(eq(seoSitemapEntries.id, id)).returning();
+    return updated || undefined;
+  }
+
+  async deleteSeoSitemapEntry(id: number): Promise<boolean> {
+    await db.delete(seoSitemapEntries).where(eq(seoSitemapEntries.id, id));
+    return true;
+  }
+
+  async bulkUpdateSitemapEntries(entries: { id: number; data: Partial<InsertSeoSitemapEntry> }[]): Promise<void> {
+    for (const entry of entries) {
+      await db.update(seoSitemapEntries).set({ ...entry.data, updatedAt: new Date() }).where(eq(seoSitemapEntries.id, entry.id));
+    }
+  }
+
+  // SEO Robots
+  async getSeoRobots(): Promise<SeoRobots | undefined> {
+    const [result] = await db.select().from(seoRobots).where(eq(seoRobots.isActive, true));
+    return result || undefined;
+  }
+
+  async updateSeoRobots(data: Partial<InsertSeoRobots>): Promise<SeoRobots | undefined> {
+    const existing = await this.getSeoRobots();
+    if (existing) {
+      const [updated] = await db.update(seoRobots).set({ ...data, updatedAt: new Date() }).where(eq(seoRobots.id, existing.id)).returning();
+      return updated || undefined;
+    } else {
+      const [created] = await db.insert(seoRobots).values({ content: data.content || '', isActive: true }).returning();
+      return created;
+    }
   }
 }
 
