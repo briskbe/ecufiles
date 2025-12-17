@@ -32,10 +32,28 @@ export function formatDate(dateStr: string | Date | null): string {
   });
 }
 
+/**
+ * Parse a date string as a local date (not UTC).
+ * YYYY-MM-DD strings are treated as local midnight, not UTC midnight.
+ * This prevents timezone-related off-by-one day errors.
+ */
+function parseAsLocalDate(dateStr: string): Date {
+  // Check if it's a date-only string (YYYY-MM-DD format)
+  const dateOnlyMatch = dateStr.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (dateOnlyMatch) {
+    const year = parseInt(dateOnlyMatch[1], 10);
+    const month = parseInt(dateOnlyMatch[2], 10) - 1; // JavaScript months are 0-indexed
+    const day = parseInt(dateOnlyMatch[3], 10);
+    return new Date(year, month, day);
+  }
+  // For other formats (with time/timezone), use standard parsing
+  return new Date(dateStr);
+}
+
 export function formatDateShort(dateStr: string | Date | null): string {
   if (!dateStr) return '-';
   
-  const date = typeof dateStr === 'string' ? new Date(dateStr) : dateStr;
+  const date = typeof dateStr === 'string' ? parseAsLocalDate(dateStr) : dateStr;
   const locale = getUserLocale();
   
   return date.toLocaleDateString(locale, {

@@ -166,6 +166,14 @@ export default function AdminDashboard() {
     });
   }, [orders, normalizedDateRange]);
 
+  // Helper function to get local date string (YYYY-MM-DD) without UTC conversion
+  const getLocalDateString = (date: Date): string => {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
   const fileServicesChartData = useMemo(() => {
     if (!dateRange?.from) return [];
     const data: { date: string; count: number }[] = [];
@@ -176,12 +184,15 @@ export default function AdminDashboard() {
     for (let i = 0; i < daysDiff; i++) {
       const date = new Date(from);
       date.setDate(date.getDate() + i);
-      const dateStr = date.toISOString().split('T')[0];
+      // Use local date string to avoid UTC timezone shift
+      const dateStr = getLocalDateString(date);
       const displayDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       
       const count = orders.filter(o => {
-        const orderDate = new Date(o.createdAt).toISOString().split('T')[0];
-        return orderDate === dateStr;
+        // Compare using local dates to avoid UTC timezone issues
+        const orderDate = new Date(o.createdAt);
+        const orderDateStr = getLocalDateString(orderDate);
+        return orderDateStr === dateStr;
       }).length;
       
       data.push({ date: displayDate, count });
@@ -202,14 +213,17 @@ export default function AdminDashboard() {
     for (let i = 0; i < daysDiff; i++) {
       const date = new Date(from);
       date.setDate(date.getDate() + i);
-      const dateStr = date.toISOString().split('T')[0];
+      // Use local date string to avoid UTC timezone shift
+      const dateStr = getLocalDateString(date);
       const displayDate = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
       
       // Calculate revenue from paid invoices on this day
       const dayRevenue = paidInvoices
         .filter(inv => {
-          const invDate = new Date(inv.createdAt).toISOString().split('T')[0];
-          return invDate === dateStr;
+          // Compare using local dates to avoid UTC timezone issues
+          const invDate = new Date(inv.createdAt);
+          const invDateStr = getLocalDateString(invDate);
+          return invDateStr === dateStr;
         })
         .reduce((sum, inv) => sum + parseFloat(inv.totalAmount), 0);
       
