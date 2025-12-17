@@ -1085,3 +1085,106 @@ export const insertSeoRobotsSchema = createInsertSchema(seoRobots).omit({
 
 export type InsertSeoRobots = z.infer<typeof insertSeoRobotsSchema>;
 export type SeoRobots = typeof seoRobots.$inferSelect;
+
+// Analytics - Sessions for tracking visitors
+export const analyticsSessions = pgTable("analytics_sessions", {
+  id: serial("id").primaryKey(),
+  sessionId: text("session_id").notNull().unique(),
+  visitorId: text("visitor_id").notNull(),
+  companyId: integer("company_id").references(() => companies.id),
+  ipAddress: text("ip_address"),
+  country: text("country"),
+  countryCode: text("country_code"),
+  city: text("city"),
+  userAgent: text("user_agent"),
+  language: text("language"),
+  referrer: text("referrer"),
+  utmSource: text("utm_source"),
+  utmMedium: text("utm_medium"),
+  utmCampaign: text("utm_campaign"),
+  deviceType: text("device_type"),
+  browser: text("browser"),
+  os: text("os"),
+  isActive: boolean("is_active").default(true).notNull(),
+  lastActivityAt: timestamp("last_activity_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAnalyticsSessionSchema = createInsertSchema(analyticsSessions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertAnalyticsSession = z.infer<typeof insertAnalyticsSessionSchema>;
+export type AnalyticsSession = typeof analyticsSessions.$inferSelect;
+
+// Analytics - Page Views and Events
+export const analyticsEvents = pgTable("analytics_events", {
+  id: serial("id").primaryKey(),
+  sessionId: text("session_id").notNull(),
+  eventType: text("event_type").notNull(),
+  pagePath: text("page_path"),
+  pageTitle: text("page_title"),
+  referrer: text("referrer"),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertAnalyticsEventSchema = createInsertSchema(analyticsEvents).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertAnalyticsEvent = z.infer<typeof insertAnalyticsEventSchema>;
+export type AnalyticsEvent = typeof analyticsEvents.$inferSelect;
+
+// Analytics - Pricing Flow Events (for funnel tracking)
+export const pricingFlowEvents = pgTable("pricing_flow_events", {
+  id: serial("id").primaryKey(),
+  sessionId: text("session_id").notNull(),
+  companyId: integer("company_id").references(() => companies.id),
+  flowType: text("flow_type").notNull(),
+  stepName: text("step_name").notNull(),
+  stepNumber: integer("step_number").notNull(),
+  action: text("action").notNull(),
+  bundleId: integer("bundle_id"),
+  bundleName: text("bundle_name"),
+  bundleCredits: numeric("bundle_credits", { precision: 10, scale: 2 }),
+  bundlePrice: numeric("bundle_price", { precision: 10, scale: 2 }),
+  metadata: jsonb("metadata"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertPricingFlowEventSchema = createInsertSchema(pricingFlowEvents).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertPricingFlowEvent = z.infer<typeof insertPricingFlowEventSchema>;
+export type PricingFlowEvent = typeof pricingFlowEvents.$inferSelect;
+
+// Analytics - Daily aggregates for performance
+export const analyticsDailyStats = pgTable("analytics_daily_stats", {
+  id: serial("id").primaryKey(),
+  date: timestamp("date").notNull(),
+  totalVisitors: integer("total_visitors").default(0).notNull(),
+  totalPageViews: integer("total_page_views").default(0).notNull(),
+  totalPricingStarts: integer("total_pricing_starts").default(0).notNull(),
+  totalCheckoutStarts: integer("total_checkout_starts").default(0).notNull(),
+  totalPurchases: integer("total_purchases").default(0).notNull(),
+  topPages: jsonb("top_pages"),
+  topCountries: jsonb("top_countries"),
+  topLanguages: jsonb("top_languages"),
+  topBundles: jsonb("top_bundles"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertAnalyticsDailyStatsSchema = createInsertSchema(analyticsDailyStats).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertAnalyticsDailyStats = z.infer<typeof insertAnalyticsDailyStatsSchema>;
+export type AnalyticsDailyStats = typeof analyticsDailyStats.$inferSelect;
