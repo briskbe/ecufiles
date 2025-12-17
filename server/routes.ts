@@ -6090,6 +6090,13 @@ export async function registerRoutes(
               `${company.postalCode} ${company.city}`,
             ].join("\n");
             
+            // Get credit package info for description
+            const creditPackage = await storage.getCreditPackageByCredits(credits);
+            let description = `${credits} Credits`;
+            if (creditPackage && creditPackage.discountPercent > 0) {
+              description = `${credits} Credits (${creditPackage.discountPercent}% discount)`;
+            }
+            
             const invoice = await storage.createInvoice({
               invoiceNumber,
               companyId: company.id,
@@ -6106,6 +6113,7 @@ export async function registerRoutes(
               customerVatNumber: company.vatNumber,
               customerCountry: company.country,
               status: "paid",
+              description,
             });
             
             // Generate PDF for storage

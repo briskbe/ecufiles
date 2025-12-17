@@ -172,6 +172,7 @@ export interface IStorage {
   getAllCreditPackages(): Promise<CreditPackage[]>;
   getActiveCreditPackages(): Promise<CreditPackage[]>;
   getCreditPackage(id: number): Promise<CreditPackage | undefined>;
+  getCreditPackageByCredits(credits: number): Promise<CreditPackage | undefined>;
   createCreditPackage(pkg: InsertCreditPackage): Promise<CreditPackage>;
   updateCreditPackage(id: number, data: Partial<InsertCreditPackage>): Promise<CreditPackage | undefined>;
   deleteCreditPackage(id: number): Promise<boolean>;
@@ -701,6 +702,11 @@ export class DatabaseStorage implements IStorage {
 
   async getCreditPackage(id: number): Promise<CreditPackage | undefined> {
     const [pkg] = await db.select().from(creditPackages).where(eq(creditPackages.id, id));
+    return pkg || undefined;
+  }
+
+  async getCreditPackageByCredits(credits: number): Promise<CreditPackage | undefined> {
+    const [pkg] = await db.select().from(creditPackages).where(eq(creditPackages.credits, credits));
     return pkg || undefined;
   }
 
