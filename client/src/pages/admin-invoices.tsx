@@ -32,7 +32,8 @@ import {
   Wallet,
   Pencil,
   RefreshCw,
-  Plus
+  Plus,
+  Wrench
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
@@ -137,6 +138,37 @@ export default function AdminInvoices() {
       setCreateAmount("");
       setCreateDescription("");
       setCreateMolliePaymentId("");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const backfillInvoicesMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/admin/invoices/backfill", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) {
+        const resData = await res.json().catch(() => ({}));
+        throw new Error(resData.message || "Failed to run backfill");
+      }
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/invoices"] });
+      const msg = `Backfill complete: ${data.created?.length || 0} created, ${data.skipped?.length || 0} skipped, ${data.errors?.length || 0} errors`;
+      if (data.created?.length > 0) {
+        toast.success(msg);
+      } else if (data.errors?.length > 0) {
+        toast.warning(msg);
+      } else {
+        toast.info(msg);
+      }
+      if (data.sequenceSync?.synced) {
+        toast.info(`Invoice sequence synced: ${data.sequenceSync.previousValue} → ${data.sequenceSync.newValue}`);
+      }
     },
     onError: (error: Error) => {
       toast.error(error.message);
@@ -759,6 +791,20 @@ export default function AdminInvoices() {
                 >
                   <Plus className="h-4 w-4 mr-2" />
                   Create Invoice
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => backfillInvoicesMutation.mutate()}
+                  disabled={backfillInvoicesMutation.isPending}
+                  data-testid="button-backfill-invoices"
+                >
+                  {backfillInvoicesMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <Wrench className="h-4 w-4 mr-2" />
+                  )}
+                  Backfill Missing
                 </Button>
               </div>
             </div>
