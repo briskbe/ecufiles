@@ -1798,6 +1798,19 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/admin/companies/fix-country-codes", isAdmin, async (req, res) => {
+    try {
+      const result = await storage.fixCompanyCountryCodes();
+      res.json({
+        message: `Fixed ${result.fixed} companies with 2-letter country codes`,
+        ...result
+      });
+    } catch (error: any) {
+      console.error("[ADMIN] Fix country codes error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/admin/companies/:id", isAdmin, async (req, res) => {
     try {
       const company = await storage.getCompany(parseInt(req.params.id));

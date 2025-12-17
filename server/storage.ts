@@ -111,6 +111,7 @@ import {
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, gt, lte, isNull, ilike, sql } from "drizzle-orm";
+import { normalizeCountry, isTwoLetterCountryCode, countryCodeToName } from "@shared/countries";
 
 export interface IStorage {
   getCompany(id: number): Promise<Company | undefined>;
@@ -122,6 +123,7 @@ export interface IStorage {
   updateCompanyStatus(id: number, status: string): Promise<Company | undefined>;
   updateCompanyProfile(id: number, data: Partial<Omit<Company, 'id' | 'password' | 'createdAt'>>): Promise<Company | undefined>;
   deleteCompany(id: number): Promise<boolean>;
+  fixCompanyCountryCodes(): Promise<{ fixed: number; companies: { id: number; email: string; oldCountry: string; newCountry: string }[] }>;
   
   createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction>;
   getCompanyTransactions(companyId: number, limit?: number): Promise<CreditTransaction[]>;
@@ -355,9 +357,13 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createCompany(insertCompany: InsertCompany): Promise<Company> {
+    const normalizedCompany = {
+      ...insertCompany,
+      country: normalizeCountry(insertCompany.country),
+    };
     const [company] = await db
       .insert(companies)
-      .values(insertCompany)
+      .values(normalizedCompany)
       .returning();
     return company;
   }
@@ -421,9 +427,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateCompanyProfile(id: number, data: Partial<Omit<Company, 'id' | 'password' | 'createdAt'>>): Promise<Company | undefined> {
+    const normalizedData = data.country 
+      ? { ...data, country: normalizeCountry(data.country) }
+      : data;
     const [company] = await db
       .update(companies)
-      .set(data)
+      .set(normalizedData)
       .where(eq(companies.id, id))
       .returning();
     return company || undefined;
@@ -435,6 +444,32 @@ export class DatabaseStorage implements IStorage {
     await db.delete(notifications).where(eq(notifications.companyId, id));
     const result = await db.delete(companies).where(eq(companies.id, id)).returning();
     return result.length > 0;
+  }
+
+  async fixCompanyCountryCodes(): Promise<{ fixed: number; companies: { id: number; email: string; oldCountry: string; newCountry: string }[] }> {
+    const allCompanies = await db.select().from(companies);
+    const fixedCompanies: { id: number; email: string; oldCountry: string; newCountry: string }[] = [];
+    
+    for (const company of allCompanies) {
+      if (isTwoLetterCountryCode(company.country)) {
+        const newCountry = countryCodeToName(company.country);
+        if (newCountry) {
+          await db
+            .update(companies)
+            .set({ country: newCountry })
+            .where(eq(companies.id, company.id))
+            .returning();
+          fixedCompanies.push({
+            id: company.id,
+            email: company.email,
+            oldCountry: company.country,
+            newCountry: newCountry,
+          });
+        }
+      }
+    }
+    
+    return { fixed: fixedCompanies.length, companies: fixedCompanies };
   }
 
   async createCreditTransaction(insertTransaction: InsertCreditTransaction): Promise<CreditTransaction> {
