@@ -7444,16 +7444,23 @@ export async function registerRoutes(
     try {
       console.log("[Admin] Starting invoice backfill process...");
       
+      // First, sync invoice number sequence to avoid duplicate key errors
+      const syncResult = await storage.syncInvoiceSequence();
+      if (syncResult.synced) {
+        console.log(`[Admin] Invoice sequence synced: was ${syncResult.previousValue}, now ${syncResult.newValue}`);
+      }
+      
       // Get all pending payments that were processed (credits added)
       const allPendingPayments = await storage.getAllPendingPayments();
       const processedPayments = allPendingPayments.filter(p => p.status === "processed");
       
       console.log(`[Admin] Found ${processedPayments.length} processed payments to check`);
       
-      const results: { created: any[], skipped: any[], errors: any[] } = {
+      const results: { created: any[], skipped: any[], errors: any[], sequenceSync: typeof syncResult } = {
         created: [],
         skipped: [],
-        errors: []
+        errors: [],
+        sequenceSync: syncResult
       };
       
       for (const pendingPayment of processedPayments) {

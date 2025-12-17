@@ -263,6 +263,7 @@ export interface IStorage {
   getCompanyInvoices(companyId: number): Promise<Invoice[]>;
   getAllInvoices(): Promise<Invoice[]>;
   getNextInvoiceNumber(): Promise<string>;
+  syncInvoiceSequence(): Promise<{ synced: boolean; previousValue: number; newValue: number }>;
   updateInvoicePdfUrl(id: number, pdfUrl: string): Promise<Invoice | undefined>;
   updateInvoicePdfStatus(id: number, status: string, error?: string): Promise<Invoice | undefined>;
   getInvoicesPendingPdf(): Promise<Invoice[]>;
@@ -1281,6 +1282,29 @@ export class DatabaseStorage implements IStorage {
     const result = await db.execute(sql`SELECT NEXTVAL('invoice_number_seq') as next_number`);
     const nextNumber = (result.rows[0] as any)?.next_number || 1;
     return `INV-${String(nextNumber).padStart(6, '0')}`;
+  }
+
+  async syncInvoiceSequence(): Promise<{ synced: boolean; previousValue: number; newValue: number }> {
+    // Get current sequence value
+    const seqResult = await db.execute(sql`SELECT last_value FROM invoice_number_seq`);
+    const previousValue = parseInt((seqResult.rows[0] as any)?.last_value || '1');
+    
+    // Get max invoice number from existing invoices
+    const maxResult = await db.execute(sql`
+      SELECT COALESCE(MAX(CAST(SUBSTRING(invoice_number FROM 5) AS INTEGER)), 0) as max_num 
+      FROM invoices 
+      WHERE invoice_number LIKE 'INV-%'
+    `);
+    const maxInvoiceNum = parseInt((maxResult.rows[0] as any)?.max_num || '0');
+    
+    // If sequence is behind, sync it
+    if (previousValue <= maxInvoiceNum) {
+      const newValue = maxInvoiceNum + 1;
+      await db.execute(sql`SELECT setval('invoice_number_seq', ${newValue}, false)`);
+      return { synced: true, previousValue, newValue };
+    }
+    
+    return { synced: false, previousValue, newValue: previousValue };
   }
 
   async updateInvoicePdfUrl(id: number, pdfUrl: string): Promise<Invoice | undefined> {
