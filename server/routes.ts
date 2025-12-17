@@ -7666,40 +7666,6 @@ Guidelines:
     }
   });
 
-  app.get("/api/invoices/:id/download", isAuthenticated, async (req, res) => {
-    try {
-      const company = req.user as Company;
-      const invoiceId = parseInt(req.params.id);
-      const invoice = await storage.getInvoice(invoiceId);
-      
-      if (!invoice || invoice.companyId !== company.id) {
-        return res.status(404).json({ message: "Invoice not found" });
-      }
-
-      const PDFDocument = (await import("pdfkit")).default;
-      const doc = new PDFDocument({ margin: 50 });
-      
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", `attachment; filename=invoice-${invoice.invoiceNumber}.pdf`);
-      
-      doc.pipe(res);
-      
-      doc.fontSize(20).text("INVOICE", { align: "center" });
-      doc.moveDown();
-      doc.fontSize(12).text(`Invoice Number: ${invoice.invoiceNumber}`);
-      doc.text(`Date: ${new Date(invoice.createdAt).toLocaleDateString()}`);
-      doc.text(`Amount: €${parseFloat(invoice.totalAmount).toFixed(2)}`);
-      doc.text(`Status: ${invoice.status}`);
-      doc.moveDown();
-      doc.text(`Credits: ${invoice.credits}`);
-      
-      doc.end();
-    } catch (error) {
-      console.error("Error downloading invoice:", error);
-      res.status(500).json({ message: "Failed to download invoice" });
-    }
-  });
-
   app.get("/api/subscription-invoices", isAuthenticated, async (req, res) => {
     try {
       const company = req.user as Company;
