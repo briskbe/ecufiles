@@ -360,11 +360,14 @@ export default function VehicleDetailsPage() {
   // JSON-LD Structured Data for SEO
   const structuredData = useMemo(() => {
     if (!selectedEngine) return null;
+    const priceValidUntil = new Date();
+    priceValidUntil.setFullYear(priceValidUntil.getFullYear() + 1);
     return {
       "@context": "https://schema.org",
       "@type": "Product",
       "name": `${make} ${model} ${engineName} Chiptuning File`,
       "description": `Professional ECU tuning file for ${make} ${model} ${generation}. Original: ${originalHp}HP / ${originalNm}Nm. Stage 1: ${stage1Hp}HP / ${stage1Nm}Nm.`,
+      "image": "https://hp-chiptuningfiles.com/og-image.png",
       "brand": {
         "@type": "Brand",
         "name": "HP Chiptuningfiles"
@@ -375,8 +378,43 @@ export default function VehicleDetailsPage() {
         "price": "149.00",
         "priceCurrency": "EUR",
         "availability": "https://schema.org/InStock",
-        "priceValidUntil": new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0],
-        "url": window.location.href
+        "priceValidUntil": priceValidUntil.toISOString().split('T')[0],
+        "url": window.location.href,
+        "shippingDetails": {
+          "@type": "OfferShippingDetails",
+          "shippingRate": {
+            "@type": "MonetaryAmount",
+            "value": "0",
+            "currency": "EUR"
+          },
+          "shippingDestination": {
+            "@type": "DefinedRegion",
+            "addressCountry": "NL"
+          },
+          "deliveryTime": {
+            "@type": "ShippingDeliveryTime",
+            "handlingTime": {
+              "@type": "QuantitativeValue",
+              "minValue": 0,
+              "maxValue": 0,
+              "unitCode": "h"
+            },
+            "transitTime": {
+              "@type": "QuantitativeValue",
+              "minValue": 0,
+              "maxValue": 1,
+              "unitCode": "h"
+            }
+          }
+        },
+        "hasMerchantReturnPolicy": {
+          "@type": "MerchantReturnPolicy",
+          "applicableCountry": "NL",
+          "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow",
+          "merchantReturnDays": 30,
+          "returnMethod": "https://schema.org/ReturnByMail",
+          "returnFees": "https://schema.org/FreeReturn"
+        }
       },
       "aggregateRating": {
         "@type": "AggregateRating",
