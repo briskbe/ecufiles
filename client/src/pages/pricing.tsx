@@ -32,6 +32,7 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Link } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
+import { trackPricingFlow } from "@/lib/analytics";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { PageSEO, SEOHead, ProductSchema } from "@/components/SEOHead";
 import { useAuth } from "@/lib/auth";
@@ -569,8 +570,24 @@ export default function PricingPage() {
         .then(data => {
           if (data.success) {
             setPaymentStatus("success");
+            // Track successful payment completion
+            trackPricingFlow({
+              flowType: 'credit_purchase',
+              stepName: 'complete',
+              stepNumber: 4,
+              action: 'complete',
+              metadata: { paymentSuccess: true }
+            });
           } else {
             setPaymentStatus("failed");
+            // Track failed/cancelled payment
+            trackPricingFlow({
+              flowType: 'credit_purchase',
+              stepName: 'complete',
+              stepNumber: 4,
+              action: 'bounce',
+              metadata: { paymentFailed: true }
+            });
           }
         })
         .catch(() => {
@@ -578,6 +595,29 @@ export default function PricingPage() {
         });
     }
   }, [currentStep, returnCompanyId]);
+
+  // Track pricing flow steps
+  useEffect(() => {
+    const stepNames = ['tuning', 'options', 'checkout', 'complete'];
+    const stepName = stepNames[currentStep - 1] || 'unknown';
+    
+    trackPricingFlow({
+      flowType: 'credit_purchase',
+      stepName,
+      stepNumber: currentStep,
+      action: 'view',
+      bundleId: selectedCreditBundle?.id,
+      bundleName: selectedCreditBundle ? `${selectedCreditBundle.credits} Credits` : undefined,
+      bundleCredits: selectedCreditBundle?.credits,
+      bundlePrice: selectedCreditBundle ? parseFloat(selectedCreditBundle.totalPrice) : undefined,
+      metadata: {
+        vehicleType,
+        selectedGroupIds,
+        selectedOptionIds,
+        total: currentStep >= 3 ? total : undefined
+      }
+    });
+  }, [currentStep]);
 
   const bundlePrice = selectedCreditBundle ? parseFloat(selectedCreditBundle.totalPrice) : 0;
   const groupsTotal = selectedGroups.reduce((sum, group) => sum + parseFloat(group.priceEuro), 0);
