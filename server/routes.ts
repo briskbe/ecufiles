@@ -2233,42 +2233,92 @@ export async function registerRoutes(
         return res.status(403).json({ message: "Access denied" });
       }
       
-      if (!invoice.pdfUrl) {
-        // Regenerate PDF if not available
-        const pdfUrl = await generateInvoicePdf(invoice);
-        await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
-        invoice.pdfUrl = pdfUrl;
+      // Helper to generate PDF and return buffer directly (avoids eventual consistency issues)
+      const generateAndReturnBuffer = async (): Promise<Buffer> => {
+        console.log(`[Invoice] Generating PDF buffer for ${invoice.invoiceNumber}`);
+        const pdfBuffer = await generateInvoicePdfBuffer(invoice);
+        
+        // Also upload to object storage in background for future downloads
+        (async () => {
+          try {
+            const filename = `invoice-${invoice.invoiceNumber}.pdf`;
+            const objectPath = await objectStorageService.uploadBuffer(pdfBuffer, "invoices", filename);
+            await storage.updateInvoicePdfUrl(invoice.id, objectPath);
+            console.log(`[Invoice] Successfully stored ${invoice.invoiceNumber} to object storage: ${objectPath}`);
+          } catch (uploadErr) {
+            console.error(`[Invoice] Background upload failed for ${invoice.invoiceNumber}:`, uploadErr);
+            // Don't throw - the user still gets their PDF
+          }
+        })();
+        
+        return pdfBuffer;
+      };
+      
+      // Determine if we need to regenerate/migrate the PDF
+      const needsRegeneration = !invoice.pdfUrl || invoice.pdfUrl.startsWith("/uploads/");
+      let pdfBuffer: Buffer | null = null;
+      
+      if (needsRegeneration) {
+        console.log(`[Invoice] Migrating ${invoice.invoiceNumber} from legacy storage to object storage`);
+        pdfBuffer = await generateAndReturnBuffer();
+      } else if (invoice.pdfUrl?.startsWith("/objects/")) {
+        // Try to get from object storage
+        try {
+          const file = await objectStorageService.getFile(invoice.pdfUrl);
+          const [metadata] = await file.getMetadata();
+          
+          // Set headers and stream from object storage
+          res.setHeader("Content-Type", "application/pdf");
+          res.setHeader("Content-Disposition", `attachment; filename="invoice-${invoice.invoiceNumber}.pdf"`);
+          if (metadata.size) {
+            res.setHeader("Content-Length", metadata.size);
+          }
+          
+          // Use pipeline for proper error handling
+          const { pipeline } = await import("stream/promises");
+          try {
+            await pipeline(file.createReadStream(), res);
+            return; // Successfully streamed
+          } catch (streamErr) {
+            console.error(`[Invoice] Stream error for ${invoice.invoiceNumber}:`, streamErr);
+            // If headers already sent, we can only destroy
+            if (res.headersSent) {
+              res.destroy();
+              return;
+            }
+            // Fall through to regeneration
+          }
+        } catch (objError) {
+          if (objError instanceof ObjectNotFoundError) {
+            console.log(`[Invoice] Object not found for ${invoice.invoiceNumber}, regenerating...`);
+          } else {
+            console.error(`[Invoice] Object storage error for ${invoice.invoiceNumber}:`, objError);
+          }
+          // Fall through to regeneration
+        }
+        
+        // If we reach here, regenerate the PDF
+        pdfBuffer = await generateAndReturnBuffer();
+      } else {
+        // Unknown path format - regenerate
+        console.log(`[Invoice] Unknown path format for ${invoice.invoiceNumber}, regenerating...`);
+        pdfBuffer = await generateAndReturnBuffer();
       }
       
-      // Sanitize the path - ensure it starts with /uploads/invoices/
-      const safePdfUrl = invoice.pdfUrl;
-      if (!safePdfUrl.startsWith("/uploads/invoices/")) {
-        return res.status(400).json({ message: "Invalid invoice path" });
-      }
-      
-      const pdfPath = path.join(process.cwd(), safePdfUrl);
-      const uploadsDir = path.join(process.cwd(), "uploads", "invoices");
-      
-      // Ensure the resolved path is within the uploads/invoices directory
-      if (!pdfPath.startsWith(uploadsDir)) {
-        return res.status(400).json({ message: "Invalid invoice path" });
-      }
-      
-      if (!fs.existsSync(pdfPath)) {
-        // Regenerate if file doesn't exist
-        const pdfUrl = await generateInvoicePdf(invoice);
-        await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
-        const newPdfPath = path.join(process.cwd(), pdfUrl);
+      // Send the buffer directly if we have one
+      if (pdfBuffer) {
         res.setHeader("Content-Type", "application/pdf");
         res.setHeader("Content-Disposition", `attachment; filename="invoice-${invoice.invoiceNumber}.pdf"`);
-        return res.sendFile(newPdfPath);
+        res.setHeader("Content-Length", pdfBuffer.length);
+        res.send(pdfBuffer);
       }
-      
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader("Content-Disposition", `attachment; filename="invoice-${invoice.invoiceNumber}.pdf"`);
-      res.sendFile(pdfPath);
     } catch (error: any) {
-      res.status(500).json({ message: error.message });
+      console.error(`[Invoice] Unexpected download error:`, error);
+      if (!res.headersSent) {
+        res.status(500).json({ message: "Failed to download invoice" });
+      } else {
+        res.destroy();
+      }
     }
   });
 
