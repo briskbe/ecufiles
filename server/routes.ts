@@ -42,7 +42,7 @@ import { generateInvoicePdf, generateInvoicePdfBuffer } from "./invoice-pdf";
 import type { EmailAttachment } from "./gmail";
 import * as evcApi from "./evc-api";
 import { dynoApi } from "./dyno-api";
-import { objectStorageService, ObjectNotFoundError } from "./objectStorage";
+import { objectStorageService, ObjectNotFoundError, ObjectStorageNotConfiguredError } from "./objectStorage";
 
 import { Socket } from "socket.io";
 
@@ -1507,6 +1507,9 @@ export async function registerRoutes(
       if (error instanceof ObjectNotFoundError) {
         return res.status(404).json({ message: "File not found" });
       }
+      if (error instanceof ObjectStorageNotConfiguredError) {
+        return res.status(503).json({ message: "File storage is temporarily unavailable" });
+      }
       res.status(500).json({ message: error.message });
     }
   });
@@ -1541,6 +1544,9 @@ export async function registerRoutes(
     } catch (error: any) {
       if (error instanceof ObjectNotFoundError) {
         return res.status(404).json({ message: "File not found" });
+      }
+      if (error instanceof ObjectStorageNotConfiguredError) {
+        return res.status(503).json({ message: "File storage is temporarily unavailable" });
       }
       res.status(500).json({ message: error.message });
     }
@@ -1582,6 +1588,9 @@ export async function registerRoutes(
       if (error instanceof ObjectNotFoundError) {
         return res.status(404).json({ message: "File not found" });
       }
+      if (error instanceof ObjectStorageNotConfiguredError) {
+        return res.status(503).json({ message: "File storage is temporarily unavailable" });
+      }
       res.status(500).json({ message: error.message });
     }
   });
@@ -1616,6 +1625,9 @@ export async function registerRoutes(
     } catch (error: any) {
       if (error instanceof ObjectNotFoundError) {
         return res.status(404).json({ message: "File not found" });
+      }
+      if (error instanceof ObjectStorageNotConfiguredError) {
+        return res.status(503).json({ message: "File storage is temporarily unavailable" });
       }
       res.status(500).json({ message: error.message });
     }
@@ -2299,6 +2311,8 @@ export async function registerRoutes(
         } catch (objError) {
           if (objError instanceof ObjectNotFoundError) {
             console.log(`[Invoice] Object not found for ${invoice.invoiceNumber}, regenerating...`);
+          } else if (objError instanceof ObjectStorageNotConfiguredError) {
+            console.log(`[Invoice] Object storage not configured, generating ${invoice.invoiceNumber} on-demand...`);
           } else {
             console.error(`[Invoice] Object storage error for ${invoice.invoiceNumber}:`, objError);
           }
@@ -3168,6 +3182,9 @@ export async function registerRoutes(
     } catch (error) {
       if (error instanceof ObjectNotFoundError) {
         return res.status(404).json({ message: "Image not found" });
+      }
+      if (error instanceof ObjectStorageNotConfiguredError) {
+        return res.status(503).json({ message: "Image storage is temporarily unavailable" });
       }
       console.error("Error serving system update image:", error);
       res.status(500).json({ message: "Failed to serve image" });

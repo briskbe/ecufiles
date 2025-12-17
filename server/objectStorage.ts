@@ -30,16 +30,28 @@ export class ObjectNotFoundError extends Error {
   }
 }
 
+export class ObjectStorageNotConfiguredError extends Error {
+  constructor() {
+    super("Object storage is not configured");
+    this.name = "ObjectStorageNotConfiguredError";
+    Object.setPrototypeOf(this, ObjectStorageNotConfiguredError.prototype);
+  }
+}
+
 export class ObjectStorageService {
   constructor() {}
+
+  /**
+   * Check if object storage is configured and available
+   */
+  isConfigured(): boolean {
+    return !!process.env.PRIVATE_OBJECT_DIR;
+  }
 
   getPrivateObjectDir(): string {
     const rawDir = process.env.PRIVATE_OBJECT_DIR || "";
     if (!rawDir) {
-      throw new Error(
-        "PRIVATE_OBJECT_DIR not set. Create a bucket in 'Object Storage' " +
-          "tool and set PRIVATE_OBJECT_DIR env var."
-      );
+      throw new ObjectStorageNotConfiguredError();
     }
     
     let dir = rawDir;
