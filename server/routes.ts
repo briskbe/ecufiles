@@ -11372,5 +11372,263 @@ Sitemap: ${baseUrl}/sitemap_sr.xml
     }
   });
 
+  // ==================== ANALYTICS ROUTES ====================
+  
+  // Helper function to parse user agent
+  function parseUserAgent(userAgent: string): { browser: string; os: string; deviceType: string } {
+    let browser = 'Unknown';
+    let os = 'Unknown';
+    let deviceType = 'desktop';
+
+    // Browser detection
+    if (userAgent.includes('Firefox')) browser = 'Firefox';
+    else if (userAgent.includes('Edg')) browser = 'Edge';
+    else if (userAgent.includes('Chrome')) browser = 'Chrome';
+    else if (userAgent.includes('Safari')) browser = 'Safari';
+    else if (userAgent.includes('Opera') || userAgent.includes('OPR')) browser = 'Opera';
+
+    // OS detection
+    if (userAgent.includes('Windows')) os = 'Windows';
+    else if (userAgent.includes('Mac OS')) os = 'macOS';
+    else if (userAgent.includes('Linux')) os = 'Linux';
+    else if (userAgent.includes('Android')) os = 'Android';
+    else if (userAgent.includes('iOS') || userAgent.includes('iPhone') || userAgent.includes('iPad')) os = 'iOS';
+
+    // Device type detection
+    if (userAgent.includes('Mobile') || userAgent.includes('Android')) deviceType = 'mobile';
+    else if (userAgent.includes('Tablet') || userAgent.includes('iPad')) deviceType = 'tablet';
+
+    return { browser, os, deviceType };
+  }
+
+  // Track analytics event (public endpoint for frontend tracking)
+  app.post("/api/analytics/track", async (req, res) => {
+    try {
+      const { sessionId, visitorId, eventType, pagePath, pageTitle, referrer, metadata, language } = req.body;
+      
+      if (!sessionId || !visitorId || !eventType) {
+        return res.status(400).json({ message: "sessionId, visitorId, and eventType are required" });
+      }
+
+      const userAgent = req.headers['user-agent'] || '';
+      const { browser, os, deviceType } = parseUserAgent(userAgent);
+      const ipAddress = req.ip || req.headers['x-forwarded-for'] as string || 'unknown';
+
+      // Check if session exists
+      let session = await storage.getAnalyticsSession(sessionId);
+      
+      if (!session) {
+        // Create new session
+        session = await storage.createAnalyticsSession({
+          sessionId,
+          visitorId,
+          companyId: (req.user as any)?.id || null,
+          ipAddress,
+          userAgent,
+          language: language || req.headers['accept-language']?.split(',')[0] || 'en',
+          referrer: referrer || req.headers['referer'] || null,
+          deviceType,
+          browser,
+          os,
+          isActive: true,
+          lastActivityAt: new Date(),
+        });
+      } else {
+        // Update session activity
+        await storage.updateAnalyticsSession(sessionId, {
+          lastActivityAt: new Date(),
+          companyId: (req.user as any)?.id || session.companyId,
+        });
+      }
+
+      // Create the event
+      await storage.createAnalyticsEvent({
+        sessionId,
+        eventType,
+        pagePath: pagePath || null,
+        pageTitle: pageTitle || null,
+        referrer: referrer || null,
+        metadata: metadata || null,
+      });
+
+      // Broadcast to admin analytics channel if we have active listeners
+      if (io) {
+        const realtimeCount = await storage.getRealTimeVisitorCount();
+        io.to('admin-analytics').emit('analytics-update', {
+          type: 'event',
+          realtimeVisitors: realtimeCount,
+          event: { eventType, pagePath, timestamp: new Date() }
+        });
+      }
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Analytics] Track error:', error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Track pricing flow event
+  app.post("/api/analytics/pricing-flow", async (req, res) => {
+    try {
+      const { sessionId, flowType, stepName, stepNumber, action, bundleId, bundleName, bundleCredits, bundlePrice, metadata } = req.body;
+      
+      if (!sessionId || !flowType || !stepName || stepNumber === undefined || !action) {
+        return res.status(400).json({ message: "sessionId, flowType, stepName, stepNumber, and action are required" });
+      }
+
+      await storage.createPricingFlowEvent({
+        sessionId,
+        companyId: (req.user as any)?.id || null,
+        flowType,
+        stepName,
+        stepNumber,
+        action,
+        bundleId: bundleId || null,
+        bundleName: bundleName || null,
+        bundleCredits: bundleCredits?.toString() || null,
+        bundlePrice: bundlePrice?.toString() || null,
+        metadata: metadata || null,
+      });
+
+      // Broadcast to admin analytics channel
+      if (io) {
+        io.to('admin-analytics').emit('analytics-update', {
+          type: 'pricing-flow',
+          event: { flowType, stepName, stepNumber, action, timestamp: new Date() }
+        });
+      }
+
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error('[Analytics] Pricing flow error:', error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Admin: Get analytics summary
+  app.get("/api/admin/analytics/summary", isAdmin, async (req, res) => {
+    try {
+      const period = req.query.period as string || '24h';
+      let since: Date;
+      
+      switch (period) {
+        case '1h': since = new Date(Date.now() - 60 * 60 * 1000); break;
+        case '24h': since = new Date(Date.now() - 24 * 60 * 60 * 1000); break;
+        case '7d': since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000); break;
+        case '30d': since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000); break;
+        default: since = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      }
+
+      const [
+        realtimeVisitors,
+        topPages,
+        countries,
+        languages,
+        devices,
+        browsers,
+        pricingFlowStats,
+        bundleStats,
+        fileServiceStats,
+        hourlyStats
+      ] = await Promise.all([
+        storage.getRealTimeVisitorCount(),
+        storage.getPageViewCounts(since),
+        storage.getCountryStats(since),
+        storage.getLanguageStats(since),
+        storage.getDeviceStats(since),
+        storage.getBrowserStats(since),
+        storage.getPricingFlowStats(since),
+        storage.getBundlePurchaseStats(since),
+        storage.getFileServiceStats(since),
+        storage.getHourlyVisitorStats(since)
+      ]);
+
+      res.json({
+        realtimeVisitors,
+        period,
+        topPages,
+        countries,
+        languages,
+        devices,
+        browsers,
+        pricingFlow: pricingFlowStats,
+        bundleStats,
+        fileServiceStats,
+        hourlyStats
+      });
+    } catch (error: any) {
+      console.error('[Analytics] Summary error:', error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Admin: Get pricing flow funnel
+  app.get("/api/admin/analytics/funnel", isAdmin, async (req, res) => {
+    try {
+      const period = req.query.period as string || '7d';
+      let since: Date;
+      
+      switch (period) {
+        case '24h': since = new Date(Date.now() - 24 * 60 * 60 * 1000); break;
+        case '7d': since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000); break;
+        case '30d': since = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000); break;
+        default: since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+      }
+
+      const funnel = await storage.getPricingFlowFunnel(since);
+      res.json({ period, funnel });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Admin: Get active sessions (real-time visitors list)
+  app.get("/api/admin/analytics/active-sessions", isAdmin, async (req, res) => {
+    try {
+      const sessions = await storage.getActiveSessionsList();
+      res.json(sessions);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Socket.io: Admin analytics room
+  if (io) {
+    io.on('connection', (socket) => {
+      socket.on('join-admin-analytics', async () => {
+        const session = (socket.request as any).session;
+        if (session?.passport?.user) {
+          const user = await storage.getCompany(session.passport.user);
+          if (user?.isAdmin) {
+            socket.join('admin-analytics');
+            console.log(`[Analytics] Admin ${user.email} joined analytics room`);
+            
+            // Send initial data
+            const realtimeCount = await storage.getRealTimeVisitorCount();
+            socket.emit('analytics-update', { type: 'init', realtimeVisitors: realtimeCount });
+          }
+        }
+      });
+
+      socket.on('leave-admin-analytics', () => {
+        socket.leave('admin-analytics');
+      });
+    });
+  }
+
+  // Periodic cleanup of inactive sessions (mark as inactive after 10 minutes)
+  setInterval(async () => {
+    try {
+      const tenMinutesAgo = new Date(Date.now() - 10 * 60 * 1000);
+      const count = await storage.markInactiveSessions(tenMinutesAgo);
+      if (count > 0) {
+        console.log(`[Analytics] Marked ${count} sessions as inactive`);
+      }
+    } catch (error) {
+      console.error('[Analytics] Cleanup error:', error);
+    }
+  }, 60000); // Run every minute
+
   return httpServer;
 }
