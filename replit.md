@@ -61,9 +61,17 @@ Preferred communication style: Simple, everyday language.
 
 **File Storage**
 - **Multer** for multipart/form-data file uploads
-- Local file system storage in `./uploads` directory
+- Local file system storage in `./uploads` directory for temporary files
 - File naming with timestamp + random suffix for uniqueness
 - 50MB file size limit
+
+**Invoice PDF Storage (Object Storage)**
+- Invoice PDFs are stored in **Replit Object Storage** (not local filesystem)
+- This ensures invoices persist across deployments and are never overwritten
+- PDFs are generated in-memory using `generateInvoicePdfBuffer()`
+- Uploaded to object storage via `objectStorageService.uploadBuffer()`
+- Legacy invoices (stored in `/uploads/invoices/`) are automatically migrated on first download
+- `uploads/invoices/` is in `.gitignore` to prevent deployment conflicts
 
 **Security & Session Management**
 - Password hashing with **bcrypt**
