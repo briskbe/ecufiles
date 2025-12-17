@@ -308,11 +308,14 @@ export function ProductSchema({
   if (sku) schema.sku = sku;
 
   if (offers) {
+    const priceValidUntil = new Date();
+    priceValidUntil.setFullYear(priceValidUntil.getFullYear() + 1);
     schema.offers = {
       "@type": "Offer",
       "price": offers.price,
       "priceCurrency": offers.priceCurrency || "EUR",
-      "availability": offers.availability || "https://schema.org/InStock"
+      "availability": offers.availability || "https://schema.org/InStock",
+      "priceValidUntil": priceValidUntil.toISOString().split('T')[0]
     };
   }
 

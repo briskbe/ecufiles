@@ -372,8 +372,11 @@ export default function VehicleDetailsPage() {
       "category": "Automotive ECU Tuning",
       "offers": {
         "@type": "Offer",
+        "price": "149.00",
         "priceCurrency": "EUR",
-        "availability": "https://schema.org/InStock"
+        "availability": "https://schema.org/InStock",
+        "priceValidUntil": new Date(new Date().setFullYear(new Date().getFullYear() + 1)).toISOString().split('T')[0],
+        "url": window.location.href
       },
       "aggregateRating": {
         "@type": "AggregateRating",
