@@ -383,6 +383,86 @@ export default function LandingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
       />
 
+      {/* Hidden SEO Content - Visible to search engines but not to users */}
+      <div className="sr-only" aria-hidden="true">
+        <h1>Professional Chiptuning File Service – Custom Dyno-Tested ECU Files</h1>
+        <p>Europe's leading tuning file service delivering premium chiptuning files in 30 minutes. Trusted by 4,000+ workshops worldwide for Stage 1, Stage 2, and custom ECU tuning files.</p>
+        
+        <h2>Premium ECU Tuning Files for Professional Workshops</h2>
+        <p>At HP Chiptuning Files, we specialize in providing professional chiptuning file service for automotive workshops, dealers, and tuning specialists across Europe and beyond. Our custom ECU tuning files are developed by engineers with over 20 years of experience in the chiptuning industry.</p>
+        <p>Whether you need Stage 1 tuning files for performance enhancement, ECO tuning for fuel efficiency, or dyno chiptuning solutions, we deliver reliable, tested files that meet the highest quality standards.</p>
+        <p>What Makes Our Tuning File Service Different: Dyno-Tested Quality - Every chiptuning file is tested on our 4x4 dynamometer. Fast Delivery - Receive your custom tuning files within 30 minutes. Multi-Engine Support - Diesel, petrol, hybrid, and electric vehicle solutions. Professional Support - 24/7 WhatsApp and email assistance. Flexible Pricing - Credit-based system with bulk discounts.</p>
+        <p>Our chiptuning files include comprehensive modifications for power optimization, torque enhancement, fuel economy improvements, and emission control system adjustments.</p>
+        
+        <h2>How Our Chiptuning File Service Works – 4 Simple Steps</h2>
+        <p>Step 1: Register and Get Credits - Create your free account and purchase tuning file credits. New customers receive 1 bonus credit with their first purchase.</p>
+        <p>Step 2: Upload Your Original File - Upload your vehicle's stock ECU file through our secure platform. Support for all major ECU types including Bosch, Siemens, Delphi, and more.</p>
+        <p>Step 3: Receive Dyno-Tested Chiptuning Files - Our engineers analyze your original file and create a custom ECU tuning file optimized for your specific vehicle. Each file undergoes rigorous dyno testing.</p>
+        <p>Step 4: Download and Flash - Download your modified tuning file within 30 minutes and flash it to the vehicle. Lifetime support included for any adjustments needed.</p>
+        <p>Why Professional Workshops Choose Our Tuning File Service: Unlike automated chiptuning solutions, every file from our chiptuning file service is manually checked and optimized. We don't use generic maps – each ECU tuning file is customized based on the vehicle's original calibration, ensuring safe power gains and optimal drivability.</p>
+        
+        <h2>Complete Range of ECU Tuning Files and Chiptuning Services</h2>
+        <p>Stage 1 Tuning Files: Our most popular chiptuning files for power enhancement without hardware modifications. Stage 1 tuning typically delivers 15-30% power gains and improved torque characteristics while maintaining factory reliability. Performance Benefits: Increased horsepower and torque, Better throttle response, Improved fuel efficiency under normal driving, Optimized power delivery across RPM range.</p>
+        <p>Dyno Chiptuning and Testing: Every tuning file from our service undergoes professional dyno testing on our 4x4 rolling road. This ensures safe air-fuel ratios, proper ignition timing, and optimal boost pressure across the entire power band. Quality Assurance: Pre and post-dyno runs documented, AFR monitoring and correction, Boost pressure verification, Transmission behavior testing for automatic gearboxes.</p>
+        <p>ECO Tuning Files: Specialized ECU tuning files focused on fuel economy rather than maximum performance. Perfect for fleet vehicles and commercial applications.</p>
+        <p>Stage 2 and Stage 3 Tuning: Advanced chiptuning files for vehicles with performance hardware upgrades. Stage 2 requires exhaust modifications. Stage 3 requires turbo or supercharger upgrades.</p>
+        <p>Emission Control Solutions: Professional solutions for workshops dealing with emission system failures including DPF removal files, EGR delete files, AdBlue SCR system modifications, and O2 sensor eliminations.</p>
+        <p>Gearbox and TCU Tuning: Transmission control unit modifications to complement ECU tuning including shift point optimization, torque limiter removal, and launch control programming.</p>
+        
+        <h2>Why HP Chiptuning Files is Europe's Leading Tuning File Service</h2>
+        <p>Experience and Expertise: With over 20 years in the automotive tuning industry, our chiptuning file service has developed files for more than 100,000 vehicles. Our engineering team includes former OEM calibration specialists who understand ECU architecture at the deepest level.</p>
+        <p>Dyno-Tested Reliability: Unlike many tuning file services that rely on theoretical calculations, we physically test our chiptuning files on our in-house dynamometer. This verification process catches potential issues before files reach customers.</p>
+        <p>Fast Professional Service: We understand workshops need quick turnaround times. Our average delivery time is under 30 minutes for standard ECU tuning files, with complex custom requests completed within 2-4 hours.</p>
+        <p>Global Reach, Local Support: Serving 4,000+ professional workshops across 100+ countries, our tuning file service provides multilingual support in English, German, French, Dutch, and Turkish. 24/7 WhatsApp support ensures you're never stuck.</p>
+        <p>Transparent Pricing: No hidden fees or subscriptions. Our credit-based system means you only pay for the chiptuning files you need. Bulk discounts available for high-volume workshops.</p>
+        <p>Continuous Updates: ECU software constantly evolves. We regularly update our tuning file database to support the latest vehicle models and ECU versions, including new vehicle releases, ECU software updates, and emerging technologies like 48V mild hybrids and plug-in hybrids.</p>
+        <p>Quality Guarantee: If a tuning file from our service doesn't meet your expectations, we revise it free of charge until you're completely satisfied.</p>
+        
+        <h2>Comprehensive Chiptuning Files for All Major Brands</h2>
+        <p>Our tuning file service covers virtually every automotive manufacturer and model. Premium European Brands: Audi, BMW, Mercedes-Benz, Volkswagen, Porsche, Land Rover, Volvo. Popular Mainstream Brands: Ford, Opel, Peugeot, Renault, Citroën, Fiat, Seat, Skoda. Asian Manufacturers: Toyota, Honda, Nissan, Mazda, Hyundai, Kia, Mitsubishi. American Vehicles: Ford, Chevrolet, Dodge, RAM, Jeep, Cadillac. Commercial and Agricultural: Mercedes Sprinter, Ford Transit, Iveco, MAN, DAF, Scania, John Deere, Case IH.</p>
+        
+        <h2>Professional ECU Tuning Files for All Major Control Units</h2>
+        <p>Our chiptuning file service supports all major ECU manufacturers and protocols. Supported ECU Types: Bosch EDC15, EDC16, EDC17, MED17, MEDC17, ME7, ME9, MG1. Siemens Continental SID201, SID803, SID807, EMS3110, EMS3120. Delphi DCM3.5, DCM6.2, MT05.2, MT80, MT92. Magneti Marelli MJD6, MJD8, IAW5, IAW6. Denso various diesel and petrol variants. Keihin, Hitachi, Mitsubishi and other Asian ECUs.</p>
+        <p>Reading Methods Supported: Our ECU tuning files are compatible with files read via OBD programming, Bench reading with BDM JTAG, Boot mode reading, and Clone tool extractions.</p>
+        <p>File Formats Accepted: Binary .bin, Intel Hex .hex, Motorola S-Record .s19, and Compressed archives .zip .rar.</p>
+        <p>ECU Remapping Software Compatibility: We work with all major tuning platforms including WinOLS projects, ECM Titanium, Alientech software, CMD Flash, and BitBox.</p>
+        
+        <h2>Transparent Pricing for Professional Tuning File Service</h2>
+        <p>Single File Pricing: Standard chiptuning files 55 euros per credit. Complex ECU tuning files 2-3 credits. Gearbox TCU tuning 2 credits.</p>
+        <p>Bulk Credit Packages: 5 credits 265 euros save 10 euros. 10 credits 510 euros save 40 euros. 25 credits 1200 euros save 175 euros. 50 credits 2250 euros save 500 euros.</p>
+        <p>Special Promotion: New customers receive 1 bonus credit with their first purchase – try our chiptuning file service risk-free!</p>
+        <p>What's Included: Custom dyno-tested tuning file, Unlimited revisions if needed, Original file backup service, 24/7 technical support, Lifetime file storage in your account.</p>
+        <p>No Hidden Fees: No monthly subscriptions, No setup charges, No expiry on credits, No minimum order requirements.</p>
+        <p>Payment Methods: PayPal, Credit Card Visa Mastercard, Bank Transfer.</p>
+        
+        <h2>Trusted by Professional Workshops Worldwide</h2>
+        <p>Real Reviews from Our Tuning File Service Clients: We've been using HP Chiptuning Files for 3 years. The quality of their ECU tuning files is consistently excellent, and the 30-minute turnaround means we can serve customers same-day. Marcus Schmidt, Auto Performance GmbH Germany.</p>
+        <p>Switched from another tuning file service last year and haven't looked back. The dyno testing makes a real difference – customers notice the smooth power delivery. Jean-Pierre Dubois, Performance Solutions France.</p>
+        <p>Best chiptuning file service we've worked with. Support is incredibly responsive, and they've solved ECU issues other providers couldn't handle. Ahmed Yilmaz, Turbo Garage Netherlands.</p>
+        <p>By the Numbers: 4.9 out of 5 average rating. 4,000+ active workshop clients. 100+ countries served. 30-minute average delivery time. 100,000+ vehicles tuned with our files.</p>
+        <p>Industry Recognition: Certified EVC Engine Validation Center partner. Official WinOLS training provider. Member of European Tuning Association.</p>
+        
+        <h2>Frequently Asked Questions About Our Chiptuning File Service</h2>
+        <h3>What is a chiptuning file service?</h3>
+        <p>A chiptuning file service provides modified ECU software files to automotive workshops and tuning specialists. Instead of developing tuning files in-house, workshops can upload their customer's original ECU file and receive a professionally optimized tuning file created by experienced calibration engineers.</p>
+        <h3>How fast can I receive ECU tuning files?</h3>
+        <p>Our standard chiptuning files are delivered within 30 minutes during business hours. Complex custom requests or rare ECU types may take 2-4 hours. We offer 24/7 service, so files ordered outside business hours are typically processed within 1-2 hours.</p>
+        <h3>Are your tuning files really dyno tested?</h3>
+        <p>Yes, absolutely. Unlike automated tuning services, every ECU tuning file we create undergoes verification on our 4x4 dynamometer. We document before and after power runs, monitor air-fuel ratios, and verify safe operating parameters.</p>
+        <h3>What file formats do you accept?</h3>
+        <p>Our tuning file service accepts all standard ECU file formats including .bin, .hex, .s19, and compressed archives. Files can be read via OBD, bench, or boot mode.</p>
+        <h3>Can I get revisions if needed?</h3>
+        <p>Absolutely. If the initial tuning file doesn't meet expectations, we provide unlimited free revisions. Simply describe the issue like rough idle or boost problems and we'll adjust the calibration.</p>
+        <h3>Do you offer custom tuning beyond Stage 1?</h3>
+        <p>Yes, our chiptuning file service includes Stage 2, Stage 3, and fully custom calibrations for modified engines. We also provide gearbox tuning, launch control, and race-spec files.</p>
+        <h3>What vehicles do your chiptuning files support?</h3>
+        <p>We cover virtually all European, Asian, and American vehicles from 1996 onwards. Our database includes passenger cars, commercial vehicles, motorcycles, agricultural machinery, and marine engines.</p>
+        <h3>Is chiptuning legal in my country?</h3>
+        <p>ECU tuning legality varies by region. Our tuning file service is intended for professional workshops who are responsible for ensuring compliance with local regulations. We recommend customers check their local laws regarding emissions and vehicle modifications.</p>
+        <h3>How do I get started?</h3>
+        <p>Simply register for a free account, purchase your first credit package which includes 1 bonus credit, and upload your first file. Our team is available 24/7 via WhatsApp for any questions.</p>
+      </div>
+
       {/* Hero Section */}
       <section className="relative min-h-fit lg:min-h-[calc(100vh-104px)] flex flex-col">
         {/* Background Image */}
