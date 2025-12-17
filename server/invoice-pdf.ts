@@ -3,6 +3,7 @@ import fs from "fs";
 import path from "path";
 import type { Invoice } from "@shared/schema";
 import { Readable } from "stream";
+import { objectStorageService } from "./objectStorage";
 
 const COMPANY_DETAILS = {
   name: "ECU Group BV",
