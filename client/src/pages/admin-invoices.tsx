@@ -66,21 +66,46 @@ export default function AdminInvoices() {
   const [statsDateRange, setStatsDateRange] = useState<DateRange | undefined>(undefined);
   const [editingInvoice, setEditingInvoice] = useState<Invoice | null>(null);
   const [editCredits, setEditCredits] = useState("");
+  const [editCustomerName, setEditCustomerName] = useState("");
+  const [editCustomerEmail, setEditCustomerEmail] = useState("");
+  const [editCustomerAddress, setEditCustomerAddress] = useState("");
+  const [editCustomerVatNumber, setEditCustomerVatNumber] = useState("");
+  const [editCustomerCountry, setEditCustomerCountry] = useState("");
+  const [editDescription, setEditDescription] = useState("");
   const [regeneratePdf, setRegeneratePdf] = useState(true);
 
   usePageMeta({ titleKey: "pageTitleAdminInvoices", indexable: false });
 
   const updateInvoiceMutation = useMutation({
-    mutationFn: async ({ id, credits, regeneratePdf }: { id: number; credits: string; regeneratePdf: boolean }) => {
-      const res = await fetch(`/api/admin/invoices/${id}`, {
+    mutationFn: async (data: { 
+      id: number; 
+      credits: string; 
+      customerName: string;
+      customerEmail: string;
+      customerAddress: string;
+      customerVatNumber: string;
+      customerCountry: string;
+      description: string;
+      regeneratePdf: boolean;
+    }) => {
+      const res = await fetch(`/api/admin/invoices/${data.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ credits, regeneratePdf }),
+        body: JSON.stringify({
+          credits: data.credits,
+          customerName: data.customerName,
+          customerEmail: data.customerEmail,
+          customerAddress: data.customerAddress,
+          customerVatNumber: data.customerVatNumber || null,
+          customerCountry: data.customerCountry,
+          description: data.description,
+          regeneratePdf: data.regeneratePdf,
+        }),
       });
       if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
-        throw new Error(data.message || "Failed to update invoice");
+        const resData = await res.json().catch(() => ({}));
+        throw new Error(resData.message || "Failed to update invoice");
       }
       return res.json();
     },
@@ -97,6 +122,12 @@ export default function AdminInvoices() {
   const handleEditInvoice = (invoice: Invoice) => {
     setEditingInvoice(invoice);
     setEditCredits(String(parseFloat(String(invoice.credits))));
+    setEditCustomerName(invoice.customerName || "");
+    setEditCustomerEmail(invoice.customerEmail || "");
+    setEditCustomerAddress(invoice.customerAddress || "");
+    setEditCustomerVatNumber(invoice.customerVatNumber || "");
+    setEditCustomerCountry(invoice.customerCountry || "");
+    setEditDescription((invoice as any).description || "");
     setRegeneratePdf(true);
   };
 
@@ -105,6 +136,12 @@ export default function AdminInvoices() {
     updateInvoiceMutation.mutate({
       id: editingInvoice.id,
       credits: editCredits,
+      customerName: editCustomerName,
+      customerEmail: editCustomerEmail,
+      customerAddress: editCustomerAddress,
+      customerVatNumber: editCustomerVatNumber,
+      customerCountry: editCustomerCountry,
+      description: editDescription,
       regeneratePdf,
     });
   };
@@ -805,20 +842,14 @@ export default function AdminInvoices() {
       </div>
 
       <Dialog open={!!editingInvoice} onOpenChange={() => setEditingInvoice(null)}>
-        <DialogContent>
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>Edit Invoice {editingInvoice?.invoiceNumber}</DialogTitle>
             <DialogDescription>
-              Correct the credits value and regenerate the PDF if needed.
+              Update invoice details and regenerate the PDF.
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-4 py-4">
-            <div className="space-y-2">
-              <Label>Customer</Label>
-              <p className="text-sm text-muted-foreground">
-                {editingInvoice?.customerName} ({editingInvoice?.customerEmail})
-              </p>
-            </div>
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
                 <Label>Subtotal</Label>
@@ -829,22 +860,91 @@ export default function AdminInvoices() {
                 <p className="text-sm font-mono">€{parseFloat(editingInvoice?.totalAmount || "0").toFixed(2)}</p>
               </div>
             </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit-credits">Credits (Qty)</Label>
-              <Input
-                id="edit-credits"
-                type="number"
-                step="0.01"
-                min="0"
-                value={editCredits}
-                onChange={(e) => setEditCredits(e.target.value)}
-                data-testid="input-edit-credits"
-              />
-              <p className="text-xs text-muted-foreground">
-                This will update the quantity shown on the invoice PDF
-              </p>
+            
+            <div className="border-t pt-4">
+              <h4 className="text-sm font-medium mb-3">Customer Details</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-customer-name">Customer Name</Label>
+                  <Input
+                    id="edit-customer-name"
+                    value={editCustomerName}
+                    onChange={(e) => setEditCustomerName(e.target.value)}
+                    data-testid="input-edit-customer-name"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-customer-email">Customer Email</Label>
+                  <Input
+                    id="edit-customer-email"
+                    type="email"
+                    value={editCustomerEmail}
+                    onChange={(e) => setEditCustomerEmail(e.target.value)}
+                    data-testid="input-edit-customer-email"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2 mt-3">
+                <Label htmlFor="edit-customer-address">Customer Address</Label>
+                <textarea
+                  id="edit-customer-address"
+                  className="w-full min-h-[80px] rounded-md border border-input bg-background px-3 py-2 text-sm"
+                  value={editCustomerAddress}
+                  onChange={(e) => setEditCustomerAddress(e.target.value)}
+                  data-testid="input-edit-customer-address"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-4 mt-3">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-customer-country">Country</Label>
+                  <Input
+                    id="edit-customer-country"
+                    value={editCustomerCountry}
+                    onChange={(e) => setEditCustomerCountry(e.target.value)}
+                    data-testid="input-edit-customer-country"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-customer-vat">VAT Number</Label>
+                  <Input
+                    id="edit-customer-vat"
+                    value={editCustomerVatNumber}
+                    onChange={(e) => setEditCustomerVatNumber(e.target.value)}
+                    data-testid="input-edit-customer-vat"
+                    placeholder="Optional"
+                  />
+                </div>
+              </div>
             </div>
-            <div className="flex items-center space-x-2">
+            
+            <div className="border-t pt-4">
+              <h4 className="text-sm font-medium mb-3">Invoice Details</h4>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="edit-credits">Credits (Qty)</Label>
+                  <Input
+                    id="edit-credits"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    value={editCredits}
+                    onChange={(e) => setEditCredits(e.target.value)}
+                    data-testid="input-edit-credits"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="edit-description">Description</Label>
+                  <Input
+                    id="edit-description"
+                    value={editDescription}
+                    onChange={(e) => setEditDescription(e.target.value)}
+                    data-testid="input-edit-description"
+                  />
+                </div>
+              </div>
+            </div>
+            
+            <div className="flex items-center space-x-2 border-t pt-4">
               <Checkbox
                 id="regenerate-pdf"
                 checked={regeneratePdf}

@@ -7145,6 +7145,12 @@ export async function registerRoutes(
     credits: z.union([z.string(), z.number()]).optional().transform(val => 
       val !== undefined ? parseFloat(String(val)) : undefined
     ),
+    customerName: z.string().optional(),
+    customerEmail: z.string().email().optional(),
+    customerAddress: z.string().optional(),
+    customerVatNumber: z.string().optional().nullable(),
+    customerCountry: z.string().optional(),
+    description: z.string().optional(),
     regeneratePdf: z.boolean().optional().default(false),
   });
 
@@ -7157,7 +7163,7 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Invalid request body", errors: parseResult.error.errors });
       }
       
-      const { credits, regeneratePdf } = parseResult.data;
+      const { credits, customerName, customerEmail, customerAddress, customerVatNumber, customerCountry, description, regeneratePdf } = parseResult.data;
       
       const existing = await storage.getInvoice(invoiceId);
       if (!existing) {
@@ -7171,6 +7177,25 @@ export async function registerRoutes(
           return res.status(400).json({ message: "Invalid credits value" });
         }
         updates.credits = credits.toFixed(2);
+      }
+      
+      if (customerName !== undefined) {
+        updates.customerName = customerName;
+      }
+      if (customerEmail !== undefined) {
+        updates.customerEmail = customerEmail;
+      }
+      if (customerAddress !== undefined) {
+        updates.customerAddress = customerAddress;
+      }
+      if (customerVatNumber !== undefined) {
+        updates.customerVatNumber = customerVatNumber;
+      }
+      if (customerCountry !== undefined) {
+        updates.customerCountry = customerCountry;
+      }
+      if (description !== undefined) {
+        updates.description = description;
       }
       
       let updatedInvoice = existing;
