@@ -209,6 +209,7 @@ export interface IStorage {
   getPendingPaymentById(id: number): Promise<PendingPayment | undefined>;
   getLatestPendingPaymentByCompanyId(companyId: number): Promise<PendingPayment | undefined>;
   getPendingPaymentsByCompanyId(companyId: number): Promise<PendingPayment[]>;
+  getAllPendingPayments(): Promise<PendingPayment[]>;
   updatePendingPaymentMollieId(id: number, molliePaymentId: string): Promise<PendingPayment | undefined>;
   updatePendingPaymentStatus(molliePaymentId: string, status: string): Promise<PendingPayment | undefined>;
   updatePendingPaymentFileOrderId(molliePaymentId: string, fileOrderId: number): Promise<PendingPayment | undefined>;
@@ -251,6 +252,9 @@ export interface IStorage {
   getAllInvoices(): Promise<Invoice[]>;
   getNextInvoiceNumber(): Promise<string>;
   updateInvoicePdfUrl(id: number, pdfUrl: string): Promise<Invoice | undefined>;
+  updateInvoicePdfStatus(id: number, status: string, error?: string): Promise<Invoice | undefined>;
+  getInvoicesPendingPdf(): Promise<Invoice[]>;
+  getInvoiceByMolliePaymentId(molliePaymentId: string): Promise<Invoice | undefined>;
   updateInvoice(id: number, data: Partial<InsertInvoice>): Promise<Invoice | undefined>;
   
   getBillingSettings(): Promise<BillingSettings | undefined>;
@@ -903,6 +907,13 @@ export class DatabaseStorage implements IStorage {
       .orderBy(desc(pendingPayments.createdAt));
   }
 
+  async getAllPendingPayments(): Promise<PendingPayment[]> {
+    return await db
+      .select()
+      .from(pendingPayments)
+      .orderBy(desc(pendingPayments.createdAt));
+  }
+
   async updatePendingPaymentMollieId(id: number, molliePaymentId: string): Promise<PendingPayment | undefined> {
     const [updated] = await db
       .update(pendingPayments)
@@ -1253,33 +1264,43 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getNextInvoiceNumber(): Promise<string> {
-    // Get all invoices to find the highest invoice number
-    const allInvoices = await db
-      .select({ invoiceNumber: invoices.invoiceNumber })
-      .from(invoices);
-    
-    let maxNumber = 0;
-    for (const inv of allInvoices) {
-      const parts = inv.invoiceNumber.split('-');
-      if (parts.length === 2) {
-        const num = parseInt(parts[1], 10);
-        if (!isNaN(num) && num > maxNumber) {
-          maxNumber = num;
-        }
-      }
-    }
-    
-    const nextNumber = maxNumber + 1;
+    // Use a database sequence to guarantee unique invoice numbers
+    // NEXTVAL is atomic and concurrent-safe
+    const result = await db.execute(sql`SELECT NEXTVAL('invoice_number_seq') as next_number`);
+    const nextNumber = (result.rows[0] as any)?.next_number || 1;
     return `INV-${String(nextNumber).padStart(6, '0')}`;
   }
 
   async updateInvoicePdfUrl(id: number, pdfUrl: string): Promise<Invoice | undefined> {
     const [updated] = await db
       .update(invoices)
-      .set({ pdfUrl })
+      .set({ pdfUrl, pdfStatus: 'generated', pdfError: null })
       .where(eq(invoices.id, id))
       .returning();
     return updated || undefined;
+  }
+
+  async updateInvoicePdfStatus(id: number, status: string, error?: string): Promise<Invoice | undefined> {
+    const [updated] = await db
+      .update(invoices)
+      .set({ pdfStatus: status, pdfError: error || null })
+      .where(eq(invoices.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async getInvoicesPendingPdf(): Promise<Invoice[]> {
+    return await db.select().from(invoices).where(
+      or(
+        eq(invoices.pdfStatus, 'pending'),
+        eq(invoices.pdfStatus, 'failed')
+      )
+    );
+  }
+
+  async getInvoiceByMolliePaymentId(molliePaymentId: string): Promise<Invoice | undefined> {
+    const [invoice] = await db.select().from(invoices).where(eq(invoices.molliePaymentId, molliePaymentId));
+    return invoice || undefined;
   }
 
   async updateInvoice(id: number, data: Partial<InsertInvoice>): Promise<Invoice | undefined> {

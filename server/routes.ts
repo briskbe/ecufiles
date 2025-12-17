@@ -4376,19 +4376,22 @@ export async function registerRoutes(
   });
 
   // Shopping Wizard - Payment webhook
+  // CRITICAL: This webhook MUST create an invoice for every successful payment
+  // If invoice creation fails, we return 500 so Mollie retries the webhook
   app.post("/api/shopping/payment-webhook", async (req, res) => {
+    const paymentId = req.body.id;
+    
     try {
       if (!mollieApiKey) {
+        console.error(`[Shopping Webhook] Payment system not configured`);
         return res.status(500).json({ message: "Payment system not configured" });
       }
-      
-      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
-      const paymentId = req.body.id;
       
       if (!paymentId) {
         return res.status(400).json({ message: "Missing payment ID" });
       }
       
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
       const payment = await mollieClient.payments.get(paymentId);
       const pendingPayment = await storage.getPendingPaymentByMollieId(paymentId);
       
@@ -4397,187 +4400,242 @@ export async function registerRoutes(
         return res.status(200).send("OK");
       }
       
-      if (payment.status === "paid" && pendingPayment.status === "pending") {
-        const company = await storage.getCompany(pendingPayment.companyId);
-        if (!company) {
-          console.error(`[Shopping Webhook] Company ${pendingPayment.companyId} not found`);
-          return res.status(200).send("OK");
-        }
+      // Handle failed/canceled/expired payments
+      if (payment.status === "failed" || payment.status === "canceled" || payment.status === "expired") {
+        await storage.updatePendingPaymentStatus(paymentId, payment.status);
+        return res.status(200).send("OK");
+      }
+      
+      // Only process paid payments that are still pending
+      if (payment.status !== "paid" || pendingPayment.status !== "pending") {
+        return res.status(200).send("OK");
+      }
+      
+      const company = await storage.getCompany(pendingPayment.companyId);
+      if (!company) {
+        console.error(`[Shopping Webhook] Company ${pendingPayment.companyId} not found`);
+        return res.status(200).send("OK");
+      }
+      
+      // IDEMPOTENCY CHECK: Check if invoice already exists for this payment
+      const existingInvoice = await storage.getInvoiceByMolliePaymentId(paymentId);
+      if (existingInvoice) {
+        console.log(`[Shopping Webhook] Invoice ${existingInvoice.invoiceNumber} already exists for payment ${paymentId}`);
         
-        const credits = parseFloat(pendingPayment.credits);
-        console.log(`[Shopping Webhook] Processing payment ${paymentId}: pendingPayment.credits="${pendingPayment.credits}", parsed credits=${credits}, amount=${pendingPayment.amountEuros}`);
-        const currentBalance = parseFloat(company.creditBalance || "0");
-        const newBalance = currentBalance + credits;
-        
-        // Update company balance
-        await storage.updateCompanyCredits(company.id, parseFloat(newBalance.toFixed(2)));
-        
-        // Create credit transaction
-        await storage.createCreditTransaction({
-          companyId: company.id,
-          amount: credits.toFixed(2),
-          type: "purchase",
-          description: `Credit purchase via shopping wizard`,
-          balanceAfter: newBalance.toFixed(2),
-        });
-        
-        // Mark payment as processed
-        await storage.updatePendingPaymentStatus(paymentId, "processed");
-        
-        // Check if this was a new user registration
-        const metadata = payment.metadata as Record<string, string> | null;
-        const isNewUser = metadata?.isNewUser === "true";
-        const tuningGroupNames = metadata?.tuningGroupNames || "Credits";
-        const amountPaid = pendingPayment.amountEuros;
-        
-        // Create invoice for the purchase
-        try {
-          const invoiceNumber = await storage.getNextInvoiceNumber();
-          const totalAmountNum = parseFloat(amountPaid);
+        // If pending payment is still "pending", we need to add credits (they were missed)
+        if (pendingPayment.status === "pending") {
+          console.log(`[Shopping Webhook] Invoice exists but credits not added - completing transaction`);
+          const credits = parseFloat(pendingPayment.credits);
+          const currentBalance = parseFloat(company.creditBalance || "0");
+          const newBalance = currentBalance + credits;
           
-          const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
-          const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
-          const vatExempted = !isBelgian && hasValidVatNumber;
-          const vatPercentage = vatExempted ? "0" : "21";
-          
-          let subtotalAmount: number;
-          let vatAmount: number;
-          
-          if (vatExempted) {
-            subtotalAmount = totalAmountNum;
-            vatAmount = 0;
-          } else {
-            subtotalAmount = totalAmountNum / 1.21;
-            vatAmount = totalAmountNum - subtotalAmount;
-          }
-          
-          const customerAddress = [
-            company.street,
-            company.houseNumber ? company.street + " " + company.houseNumber : null,
-            company.postalCode + " " + company.city,
-          ].filter(Boolean).join("\n").replace(company.street + "\n" + company.street, company.street);
-          
-          console.log(`[Shopping Webhook] Creating invoice ${invoiceNumber} with credits=${credits.toFixed(2)}, subtotal=${subtotalAmount.toFixed(2)}, total=${totalAmountNum.toFixed(2)}`);
-          const invoice = await storage.createInvoice({
-            invoiceNumber,
+          await storage.updateCompanyCredits(company.id, parseFloat(newBalance.toFixed(2)));
+          await storage.createCreditTransaction({
             companyId: company.id,
-            molliePaymentId: paymentId,
-            credits: credits.toFixed(2),
-            subtotalAmount: subtotalAmount.toFixed(2),
-            vatPercentage,
-            vatAmount: vatAmount.toFixed(2),
-            totalAmount: totalAmountNum.toFixed(2),
-            vatExempted,
-            customerName: company.name || `${company.firstName} ${company.lastName}`,
-            customerEmail: company.email,
-            customerAddress,
-            customerVatNumber: company.vatNumber,
-            customerCountry: company.country,
-            status: "paid",
-            description: `${tuningGroupNames} - Credits Purchase`,
+            amount: credits.toFixed(2),
+            type: "purchase",
+            description: `Credit purchase via shopping wizard`,
+            balanceAfter: newBalance.toFixed(2),
           });
+          await storage.updatePendingPaymentStatus(paymentId, "processed");
           
-          const pdfUrl = await generateInvoicePdf(invoice);
-          await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
-          
-          // Generate invoice PDF buffer for email attachment
-          const pdfBuffer = await generateInvoicePdfBuffer(invoice);
-          const invoiceAttachment: EmailAttachment = {
-            filename: `invoice-${invoiceNumber}.pdf`,
-            content: pdfBuffer,
-            contentType: "application/pdf",
-          };
-          
-          // Send invoice email with PDF attachment
-          sendTemplatedEmail(
-            "invoice_email",
-            company.email,
-            company.name || company.email,
-            {
-              customerName: company.name || company.firstName || "Customer",
-              invoiceNumber: invoiceNumber,
-              amount: totalAmountNum.toFixed(2),
-              invoiceDate: new Date().toLocaleDateString("en-GB"),
-              dueDate: new Date().toLocaleDateString("en-GB"),
-            },
-            company.preferredLanguage || "en",
-            "View Invoice",
-            undefined,
-            company.id,
-            [invoiceAttachment]
-          ).catch(err => console.error("[EMAIL ERROR] Failed to send invoice_email:", err));
-          
-          console.log(`[Shopping Webhook] Invoice ${invoiceNumber} created for payment ${paymentId}`);
-        } catch (invoiceError) {
-          console.error("[Shopping Webhook] Failed to create invoice:", invoiceError);
+          console.log(`[Shopping Webhook] Credits added on retry: ${credits} to company ${company.id}`);
         }
         
-        // Send customer notification
-        await storage.createNotification({
-          companyId: company.id,
-          title: "Credits Added",
-          message: `${credits.toFixed(2)} credits have been added to your account.`,
-          type: "credit_purchase",
-        });
+        // Try to generate PDF if it's pending
+        if (existingInvoice.pdfStatus === 'pending' || existingInvoice.pdfStatus === 'failed') {
+          try {
+            const pdfUrl = await generateInvoicePdf(existingInvoice);
+            await storage.updateInvoicePdfUrl(existingInvoice.id, pdfUrl);
+            console.log(`[Shopping Webhook] PDF generated for existing invoice ${existingInvoice.invoiceNumber}`);
+          } catch (pdfError) {
+            console.error(`[Shopping Webhook] PDF generation failed for invoice ${existingInvoice.invoiceNumber}:`, pdfError);
+            await storage.updateInvoicePdfStatus(existingInvoice.id, 'failed', String(pdfError));
+          }
+        }
+        return res.status(200).send("OK");
+      }
+      
+      const credits = parseFloat(pendingPayment.credits);
+      const metadata = payment.metadata as Record<string, string> | null;
+      const isNewUser = metadata?.isNewUser === "true";
+      const tuningGroupNames = metadata?.tuningGroupNames || "Credits";
+      const amountPaid = pendingPayment.amountEuros;
+      
+      console.log(`[Shopping Webhook] Processing payment ${paymentId}: credits=${credits}, amount=${amountPaid}`);
+      
+      // STEP 1: Create invoice FIRST (this is the critical record)
+      const invoiceNumber = await storage.getNextInvoiceNumber();
+      const totalAmountNum = parseFloat(amountPaid);
+      
+      const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+      const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+      const vatExempted = !isBelgian && hasValidVatNumber;
+      const vatPercentage = vatExempted ? "0" : "21";
+      
+      let subtotalAmount: number;
+      let vatAmount: number;
+      
+      if (vatExempted) {
+        subtotalAmount = totalAmountNum;
+        vatAmount = 0;
+      } else {
+        subtotalAmount = totalAmountNum / 1.21;
+        vatAmount = totalAmountNum - subtotalAmount;
+      }
+      
+      const customerAddress = [
+        company.street,
+        company.houseNumber ? `${company.street} ${company.houseNumber}` : null,
+        `${company.postalCode || ''} ${company.city || ''}`.trim(),
+      ].filter(Boolean).join("\n").replace(company.street + "\n" + company.street, company.street || '');
+      
+      console.log(`[Shopping Webhook] Creating invoice ${invoiceNumber} with credits=${credits.toFixed(2)}, total=${totalAmountNum.toFixed(2)}`);
+      
+      const invoice = await storage.createInvoice({
+        invoiceNumber,
+        companyId: company.id,
+        molliePaymentId: paymentId,
+        credits: credits.toFixed(2),
+        subtotalAmount: subtotalAmount.toFixed(2),
+        vatPercentage,
+        vatAmount: vatAmount.toFixed(2),
+        totalAmount: totalAmountNum.toFixed(2),
+        vatExempted,
+        customerName: company.name || `${company.firstName} ${company.lastName}`,
+        customerEmail: company.email,
+        customerAddress,
+        customerVatNumber: company.vatNumber,
+        customerCountry: company.country || 'Unknown',
+        status: "paid",
+        description: `${tuningGroupNames} - Credits Purchase`,
+        pdfStatus: "pending",
+      });
+      
+      console.log(`[Shopping Webhook] Invoice ${invoiceNumber} created with ID ${invoice.id}`);
+      
+      // STEP 2: Now add credits (invoice is safely stored)
+      const currentBalance = parseFloat(company.creditBalance || "0");
+      const newBalance = currentBalance + credits;
+      
+      await storage.updateCompanyCredits(company.id, parseFloat(newBalance.toFixed(2)));
+      
+      await storage.createCreditTransaction({
+        companyId: company.id,
+        amount: credits.toFixed(2),
+        type: "purchase",
+        description: `Credit purchase via shopping wizard`,
+        balanceAfter: newBalance.toFixed(2),
+      });
+      
+      // STEP 3: Mark payment as processed
+      await storage.updatePendingPaymentStatus(paymentId, "processed");
+      
+      console.log(`[Shopping Webhook] Credits added: ${credits} to company ${company.id}, new balance: ${newBalance}`);
+      
+      // STEP 4: Generate PDF (non-blocking - if it fails, invoice still exists)
+      let pdfBuffer: Buffer | null = null;
+      try {
+        const pdfUrl = await generateInvoicePdf(invoice);
+        await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+        pdfBuffer = await generateInvoicePdfBuffer(invoice);
+        console.log(`[Shopping Webhook] PDF generated for invoice ${invoiceNumber}`);
+      } catch (pdfError) {
+        console.error(`[Shopping Webhook] PDF generation failed for invoice ${invoiceNumber}:`, pdfError);
+        await storage.updateInvoicePdfStatus(invoice.id, 'failed', String(pdfError));
+      }
+      
+      // STEP 5: Send emails (non-blocking)
+      if (pdfBuffer) {
+        const invoiceAttachment: EmailAttachment = {
+          filename: `invoice-${invoiceNumber}.pdf`,
+          content: pdfBuffer,
+          contentType: "application/pdf",
+        };
         
-        broadcastToCustomer(company.id, {
-          type: "credits_added",
-          credits: credits.toFixed(2),
-          newBalance: newBalance.toFixed(2),
-        });
-        
-        // Send confirmation email to customer
         sendTemplatedEmail(
-          "credit_purchase_customer",
+          "invoice_email",
           company.email,
           company.name || company.email,
           {
             customerName: company.name || company.firstName || "Customer",
+            invoiceNumber: invoiceNumber,
+            amount: totalAmountNum.toFixed(2),
+            invoiceDate: new Date().toLocaleDateString("en-GB"),
+            dueDate: new Date().toLocaleDateString("en-GB"),
+          },
+          company.preferredLanguage || "en",
+          "View Invoice",
+          undefined,
+          company.id,
+          [invoiceAttachment]
+        ).catch(err => console.error("[EMAIL ERROR] Failed to send invoice_email:", err));
+      }
+      
+      // Send customer notification
+      await storage.createNotification({
+        companyId: company.id,
+        title: "Credits Added",
+        message: `${credits.toFixed(2)} credits have been added to your account.`,
+        type: "credit_purchase",
+      });
+      
+      broadcastToCustomer(company.id, {
+        type: "credits_added",
+        credits: credits.toFixed(2),
+        newBalance: newBalance.toFixed(2),
+      });
+      
+      // Send confirmation email to customer
+      sendTemplatedEmail(
+        "credit_purchase_customer",
+        company.email,
+        company.name || company.email,
+        {
+          customerName: company.name || company.firstName || "Customer",
+          creditsAdded: credits.toFixed(2),
+          newBalance: newBalance.toFixed(2),
+          tuningGroupName: tuningGroupNames,
+          amountPaid,
+        },
+        company.preferredLanguage || "en",
+        "Go to Dashboard",
+        undefined,
+        company.id
+      ).catch(err => console.error("[EMAIL ERROR] Failed to send credit_purchase email:", err));
+      
+      // Send notification email to all admins
+      const allCompanies = await storage.getAllCompanies();
+      const adminUsers = allCompanies.filter((c: Company) => c.isAdmin && c.email);
+      
+      for (const admin of adminUsers) {
+        const adminEmailType = isNewUser ? "new_customer_credit_purchase_admin" : "credit_purchase_admin";
+        sendTemplatedEmail(
+          adminEmailType as any,
+          admin.email,
+          admin.name || admin.email,
+          {
+            customerName: company.name || company.firstName || "Customer",
+            customerEmail: company.email,
             creditsAdded: credits.toFixed(2),
             newBalance: newBalance.toFixed(2),
             tuningGroupName: tuningGroupNames,
             amountPaid,
+            isNewUser: isNewUser ? "Yes" : "No",
           },
-          company.preferredLanguage || "en",
-          "Go to Dashboard",
+          admin.preferredLanguage || "en",
+          "View Customer",
           undefined,
-          company.id
-        ).catch(err => console.error("[EMAIL ERROR] Failed to send credit_purchase email:", err));
-        
-        // Send notification email to all admins
-        const allCompanies = await storage.getAllCompanies();
-        const adminUsers = allCompanies.filter((c: Company) => c.isAdmin && c.email);
-        
-        for (const admin of adminUsers) {
-          const adminEmailType = isNewUser ? "new_customer_credit_purchase_admin" : "credit_purchase_admin";
-          sendTemplatedEmail(
-            adminEmailType as any,
-            admin.email,
-            admin.name || admin.email,
-            {
-              customerName: company.name || company.firstName || "Customer",
-              customerEmail: company.email,
-              creditsAdded: credits.toFixed(2),
-              newBalance: newBalance.toFixed(2),
-              tuningGroupName: tuningGroupNames,
-              amountPaid,
-              isNewUser: isNewUser ? "Yes" : "No",
-            },
-            admin.preferredLanguage || "en",
-            "View Customer",
-            undefined,
-            admin.id
-          ).catch(err => console.error(`[EMAIL ERROR] Failed to send admin notification:`, err));
-        }
-        
-        console.log(`[Shopping Webhook] Payment ${paymentId} processed, ${credits} credits added to company ${company.id}, isNewUser: ${isNewUser}`);
-      } else if (payment.status === "failed" || payment.status === "canceled" || payment.status === "expired") {
-        await storage.updatePendingPaymentStatus(paymentId, payment.status);
+          admin.id
+        ).catch(err => console.error(`[EMAIL ERROR] Failed to send admin notification:`, err));
       }
       
+      console.log(`[Shopping Webhook] Payment ${paymentId} fully processed, invoice ${invoiceNumber} created`);
       res.status(200).send("OK");
+      
     } catch (error: any) {
-      console.error("[Shopping Webhook] Error:", error);
+      // CRITICAL: Return 500 so Mollie will retry the webhook
+      console.error(`[Shopping Webhook] CRITICAL ERROR for payment ${paymentId}:`, error);
       res.status(500).json({ message: error.message });
     }
   });
@@ -7374,6 +7432,175 @@ export async function registerRoutes(
       res.json({ ...invoice, pdfUrl });
     } catch (error: any) {
       console.error("Create invoice error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Backfill missing invoices - finds processed payments without invoices and creates them
+  app.post("/api/admin/invoices/backfill", isAdmin, async (req, res) => {
+    try {
+      console.log("[Admin] Starting invoice backfill process...");
+      
+      // Get all pending payments that were processed (credits added)
+      const allPendingPayments = await storage.getAllPendingPayments();
+      const processedPayments = allPendingPayments.filter(p => p.status === "processed");
+      
+      console.log(`[Admin] Found ${processedPayments.length} processed payments to check`);
+      
+      const results: { created: any[], skipped: any[], errors: any[] } = {
+        created: [],
+        skipped: [],
+        errors: []
+      };
+      
+      for (const pendingPayment of processedPayments) {
+        try {
+          // Check if invoice already exists for this payment
+          const existingInvoice = pendingPayment.molliePaymentId 
+            ? await storage.getInvoiceByMolliePaymentId(pendingPayment.molliePaymentId)
+            : null;
+          
+          if (existingInvoice) {
+            results.skipped.push({
+              paymentId: pendingPayment.molliePaymentId,
+              companyId: pendingPayment.companyId,
+              reason: `Invoice ${existingInvoice.invoiceNumber} already exists`
+            });
+            continue;
+          }
+          
+          // Get company details
+          const company = await storage.getCompany(pendingPayment.companyId);
+          if (!company) {
+            results.errors.push({
+              paymentId: pendingPayment.molliePaymentId,
+              companyId: pendingPayment.companyId,
+              error: "Company not found"
+            });
+            continue;
+          }
+          
+          const credits = parseFloat(pendingPayment.credits);
+          const amountEuros = parseFloat(pendingPayment.amountEuros);
+          
+          const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+          const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+          const vatExempted = !isBelgian && hasValidVatNumber;
+          const vatPercentage = vatExempted ? "0" : "21";
+          
+          let subtotalAmount: number;
+          let vatAmount: number;
+          
+          if (vatExempted) {
+            subtotalAmount = amountEuros;
+            vatAmount = 0;
+          } else {
+            subtotalAmount = amountEuros / 1.21;
+            vatAmount = amountEuros - subtotalAmount;
+          }
+          
+          const invoiceNumber = await storage.getNextInvoiceNumber();
+          
+          const customerAddress = [
+            company.street,
+            company.houseNumber ? `${company.street} ${company.houseNumber}` : null,
+            `${company.postalCode || ''} ${company.city || ''}`.trim(),
+          ].filter(Boolean).join("\n").replace(company.street + "\n" + company.street, company.street || '');
+          
+          const invoice = await storage.createInvoice({
+            invoiceNumber,
+            companyId: company.id,
+            molliePaymentId: pendingPayment.molliePaymentId,
+            credits: credits.toFixed(2),
+            subtotalAmount: subtotalAmount.toFixed(2),
+            vatPercentage,
+            vatAmount: vatAmount.toFixed(2),
+            totalAmount: amountEuros.toFixed(2),
+            vatExempted,
+            customerName: company.name || `${company.firstName} ${company.lastName}`,
+            customerEmail: company.email,
+            customerAddress,
+            customerVatNumber: company.vatNumber,
+            customerCountry: company.country || 'Unknown',
+            status: "paid",
+            description: `Credits Purchase (Backfill)`,
+            pdfStatus: "pending",
+          });
+          
+          // Try to generate PDF
+          try {
+            const pdfUrl = await generateInvoicePdf(invoice);
+            await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+          } catch (pdfError) {
+            console.error(`[Admin Backfill] PDF generation failed for invoice ${invoiceNumber}:`, pdfError);
+            await storage.updateInvoicePdfStatus(invoice.id, 'failed', String(pdfError));
+          }
+          
+          results.created.push({
+            invoiceNumber,
+            companyId: company.id,
+            companyName: company.name || company.email,
+            credits,
+            amount: amountEuros,
+            paymentId: pendingPayment.molliePaymentId
+          });
+          
+          console.log(`[Admin Backfill] Created invoice ${invoiceNumber} for payment ${pendingPayment.molliePaymentId}`);
+          
+        } catch (err: any) {
+          results.errors.push({
+            paymentId: pendingPayment.molliePaymentId,
+            companyId: pendingPayment.companyId,
+            error: err.message
+          });
+        }
+      }
+      
+      console.log(`[Admin Backfill] Complete: ${results.created.length} created, ${results.skipped.length} skipped, ${results.errors.length} errors`);
+      
+      res.json({
+        message: `Backfill complete: ${results.created.length} invoices created`,
+        ...results
+      });
+      
+    } catch (error: any) {
+      console.error("Invoice backfill error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Retry PDF generation for invoices with failed or pending PDFs
+  app.post("/api/admin/invoices/retry-pdfs", isAdmin, async (req, res) => {
+    try {
+      const pendingInvoices = await storage.getInvoicesPendingPdf();
+      console.log(`[Admin] Retrying PDF generation for ${pendingInvoices.length} invoices`);
+      
+      const results: { success: any[], failed: any[] } = { success: [], failed: [] };
+      
+      for (const invoice of pendingInvoices) {
+        try {
+          const pdfUrl = await generateInvoicePdf(invoice);
+          await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+          results.success.push({
+            invoiceId: invoice.id,
+            invoiceNumber: invoice.invoiceNumber
+          });
+        } catch (err: any) {
+          await storage.updateInvoicePdfStatus(invoice.id, 'failed', err.message);
+          results.failed.push({
+            invoiceId: invoice.id,
+            invoiceNumber: invoice.invoiceNumber,
+            error: err.message
+          });
+        }
+      }
+      
+      res.json({
+        message: `Processed ${pendingInvoices.length} invoices: ${results.success.length} success, ${results.failed.length} failed`,
+        ...results
+      });
+    } catch (error: any) {
+      console.error("Retry PDFs error:", error);
       res.status(500).json({ message: error.message });
     }
   });

@@ -678,6 +678,8 @@ export const invoices = pgTable("invoices", {
   customerVatNumber: text("customer_vat_number"),
   customerCountry: text("customer_country").notNull(),
   pdfUrl: text("pdf_url"),
+  pdfStatus: text("pdf_status").default("pending").notNull(), // pending, generated, failed
+  pdfError: text("pdf_error"),
   status: text("status").default("paid").notNull(),
   description: text("description"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
