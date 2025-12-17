@@ -24,6 +24,7 @@ interface User {
   creditBalance: number;
   profilePicture: string | null;
   createdAt: string;
+  migratedAt: string | null;
 }
 
 interface AuthContextType {

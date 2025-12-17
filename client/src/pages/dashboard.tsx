@@ -27,7 +27,8 @@ import {
   CreditCard,
   Eye,
   Loader2,
-  ArrowRight
+  ArrowRight,
+  AlertTriangle
 } from "lucide-react";
 import { Link } from "wouter";
 import { gtmFileDownloaded } from "@/lib/gtm";
@@ -214,6 +215,40 @@ export default function Dashboard() {
           </Link>
         </div>
       </div>
+
+      {/* Migrated User Banner */}
+      {user?.migratedAt && (
+        <Card className="bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-red-500/15 border-amber-500/40 shadow-lg shadow-amber-500/10" data-testid="card-migrated-user-banner">
+          <CardContent className="p-4 md:p-6">
+            <div className="flex flex-col md:flex-row md:items-center gap-4">
+              <div className="flex items-start gap-4 flex-1">
+                <div className="h-12 w-12 md:h-14 md:w-14 rounded-full bg-amber-500/20 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="h-6 w-6 md:h-7 md:w-7 text-amber-500" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <h2 className="text-base md:text-lg font-bold text-foreground" data-testid="text-migrated-banner-title">
+                    {t("migratedUserBannerTitle")}
+                  </h2>
+                  <p className="text-sm text-muted-foreground mt-1" data-testid="text-migrated-banner-message">
+                    {t("migratedUserBannerMessage")}
+                  </p>
+                </div>
+              </div>
+              <a 
+                href="https://www.chiptuningwebsite.com" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="shrink-0"
+              >
+                <Button className="gap-2 bg-amber-500 hover:bg-amber-600 text-white w-full md:w-auto" data-testid="button-visit-old-platform">
+                  <ExternalLink className="h-4 w-4" />
+                  {t("migratedUserBannerButton")}
+                </Button>
+              </a>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {pendingFiles.length > 0 && (
         <Card className="bg-gradient-to-r from-orange-500/10 via-amber-500/10 to-yellow-500/10 border-orange-500/30 shadow-lg shadow-orange-500/10" data-testid="card-files-in-progress">

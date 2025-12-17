@@ -1791,6 +1791,11 @@ const translations = {
     pageTitleAdminEvcPackages: "HP Chiptuningfiles - EVC Credit Packages",
     pageTitleAdminProfile: "HP Chiptuningfiles - Admin Profile",
     
+    // Migrated user banner
+    migratedUserBannerTitle: "Get your old support tickets and files from the old platform",
+    migratedUserBannerMessage: "We have temporarily opened our previous platform so you can get all of your old files, tickets and more. DO NOT USE THIS PLATFORM TO BUY CREDITS OR MAKE NEW TICKETS. It is only open for you to get backups! We don't use the old platform anymore.",
+    migratedUserBannerButton: "Visit Old Platform",
+    
     // Pricing/Order Wizard
     wizardStepTuning: "Tuning",
     wizardStepPower: "Power",
@@ -4018,6 +4023,11 @@ const translations = {
     pageTitleAdminIframes: "HP Chiptuningfiles - API & iFrame-Einstellungen",
     pageTitleAdminEvcPackages: "HP Chiptuningfiles - EVC-Credit-Pakete",
     pageTitleAdminProfile: "HP Chiptuningfiles - Admin-Profil",
+    
+    // Migrated user banner
+    migratedUserBannerTitle: "Holen Sie Ihre alten Support-Tickets und Dateien von der alten Plattform",
+    migratedUserBannerMessage: "Wir haben unsere vorherige Plattform vorübergehend geöffnet, damit Sie alle Ihre alten Dateien, Tickets und mehr abrufen können. VERWENDEN SIE DIESE PLATTFORM NICHT, UM CREDITS ZU KAUFEN ODER NEUE TICKETS ZU ERSTELLEN. Sie ist nur für Sie geöffnet, um Backups zu erstellen! Wir nutzen die alte Plattform nicht mehr.",
+    migratedUserBannerButton: "Alte Plattform besuchen",
     
     // Pricing/Order Wizard
     wizardStepTuning: "Tuning",
@@ -6250,6 +6260,11 @@ const translations = {
     pageTitleAdminEvcPackages: "HP Chiptuningfiles - EVC Credit Pakketten",
     pageTitleAdminProfile: "HP Chiptuningfiles - Admin Profiel",
     
+    // Migrated user banner
+    migratedUserBannerTitle: "Haal uw oude support tickets en bestanden op van het oude platform",
+    migratedUserBannerMessage: "We hebben ons vorige platform tijdelijk geopend zodat u al uw oude bestanden, tickets en meer kunt ophalen. GEBRUIK DIT PLATFORM NIET OM CREDITS TE KOPEN OF NIEUWE TICKETS AAN TE MAKEN. Het is alleen geopend voor u om back-ups te maken! We gebruiken het oude platform niet meer.",
+    migratedUserBannerButton: "Bezoek Oud Platform",
+    
     // Pricing/Order Wizard
     wizardStepTuning: "Tuning",
     wizardStepPower: "Vermogen",
@@ -8480,6 +8495,11 @@ const translations = {
     pageTitleAdminIframes: "HP Chiptuningfiles - Paramètres API & iFrame",
     pageTitleAdminEvcPackages: "HP Chiptuningfiles - Packages Crédits EVC",
     pageTitleAdminProfile: "HP Chiptuningfiles - Profil Admin",
+    
+    // Migrated user banner
+    migratedUserBannerTitle: "Récupérez vos anciens tickets de support et fichiers de l'ancienne plateforme",
+    migratedUserBannerMessage: "Nous avons temporairement ouvert notre précédente plateforme pour que vous puissiez récupérer tous vos anciens fichiers, tickets et plus. N'UTILISEZ PAS CETTE PLATEFORME POUR ACHETER DES CRÉDITS OU CRÉER DE NOUVEAUX TICKETS. Elle est uniquement ouverte pour vous permettre de faire des sauvegardes! Nous n'utilisons plus l'ancienne plateforme.",
+    migratedUserBannerButton: "Visiter l'Ancienne Plateforme",
     
     // Pricing/Order Wizard
     wizardStepTuning: "Tuning",
@@ -10712,6 +10732,11 @@ const translations = {
     pageTitleAdminEvcPackages: "HP Chiptuningfiles - EVC Kredi Paketleri",
     pageTitleAdminProfile: "HP Chiptuningfiles - Yönetici Profili",
     
+    // Migrated user banner
+    migratedUserBannerTitle: "Eski destek taleplerinizi ve dosyalarınızı eski platformdan alın",
+    migratedUserBannerMessage: "Tüm eski dosyalarınızı, talepelerinizi ve daha fazlasını alabilmeniz için önceki platformumuzu geçici olarak açtık. KREDİ SATIN ALMAK VEYA YENİ TALEP OLUŞTURMAK İÇİN BU PLATFORMU KULLANMAYIN. Sadece yedekleme yapmanız için açıktır! Artık eski platformu kullanmıyoruz.",
+    migratedUserBannerButton: "Eski Platformu Ziyaret Et",
+    
     // Pricing/Order Wizard
     wizardStepTuning: "Tuning",
     wizardStepPower: "Güç",
@@ -12928,6 +12953,11 @@ const translations = {
     pageTitleAdminEvcPackages: "HP Chiptuningfiles - EVC Kreditni Paketi",
     pageTitleAdminProfile: "HP Chiptuningfiles - Admin Profil",
     
+    // Migrated user banner
+    migratedUserBannerTitle: "Preuzmite svoje stare tikete podrške i datoteke sa stare platforme",
+    migratedUserBannerMessage: "Privremeno smo otvorili našu prethodnu platformu tako da možete preuzeti sve svoje stare datoteke, tikete i više. NE KORISTITE OVU PLATFORMU ZA KUPOVINU KREDITA ILI KREIRANJE NOVIH TIKETA. Otvorena je samo za vas da napravite rezervne kopije! Više ne koristimo staru platformu.",
+    migratedUserBannerButton: "Posjeti Staru Platformu",
+    
     // Pricing/Order Wizard
     wizardStepTuning: "Tuning",
     wizardStepPower: "Snaga",
@@ -15142,6 +15172,11 @@ const translations = {
     pageTitleAdminIframes: "HP Chiptuningfiles - API & iFrame Подешавања",
     pageTitleAdminEvcPackages: "HP Chiptuningfiles - EVC Кредитни Пакети",
     pageTitleAdminProfile: "HP Chiptuningfiles - Админ Профил",
+    
+    // Migrated user banner
+    migratedUserBannerTitle: "Преузмите своје старе тикете подршке и датотеке са старе платформе",
+    migratedUserBannerMessage: "Привремено смо отворили нашу претходну платформу тако да можете преузети све своје старе датотеке, тикете и више. НЕ КОРИСТИТЕ ОВУ ПЛАТФОРМУ ЗА КУПОВИНУ КРЕДИТА ИЛИ КРЕИРАЊЕ НОВИХ ТИКЕТА. Отворена је само за вас да направите резервне копије! Више не користимо стару платформу.",
+    migratedUserBannerButton: "Посети Стару Платформу",
     
     // Pricing/Order Wizard
     wizardStepTuning: "Тунинг",
