@@ -235,7 +235,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <a 
-                href="https://www.chiptuningwebsite.com" 
+                href="https://chiptuningwebsite.com/account/en/login" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="shrink-0"
