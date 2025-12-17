@@ -73,6 +73,16 @@ Preferred communication style: Simple, everyday language.
 - Legacy invoices (stored in `/uploads/invoices/`) are automatically migrated on first download
 - `uploads/invoices/` is in `.gitignore` to prevent deployment conflicts
 
+**Invoice Reliability System (December 2024)**
+- Invoice numbers use PostgreSQL SEQUENCE (`invoice_number_seq`) for atomic, concurrent-safe numbering
+- Webhook processing is idempotent: if invoice exists but credits weren't added, retry completes the transaction
+- PDF generation is tracked separately with `pdfStatus` field ('pending', 'generated', 'failed')
+- Failed PDFs can be retried via admin endpoint without affecting invoice record
+- Webhooks return 500 on error to trigger Mollie automatic retry
+- Admin tools available:
+  - `/api/admin/invoices/backfill` - Detect and regenerate missing invoices
+  - `/api/admin/invoices/retry-pdfs` - Retry failed PDF generation
+
 **Security & Session Management**
 - Password hashing with **bcrypt**
 - Session storage in PostgreSQL for persistence
