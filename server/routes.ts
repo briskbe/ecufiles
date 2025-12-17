@@ -2236,23 +2236,28 @@ export async function registerRoutes(
         return res.status(403).json({ message: "Access denied" });
       }
       
+      // Check if object storage is configured
+      const objectStorageConfigured = !!process.env.PRIVATE_OBJECT_DIR;
+      
       // Helper to generate PDF and return buffer directly (avoids eventual consistency issues)
       const generateAndReturnBuffer = async (): Promise<Buffer> => {
         console.log(`[Invoice] Generating PDF buffer for ${invoice.invoiceNumber}`);
         const pdfBuffer = await generateInvoicePdfBuffer(invoice);
         
-        // Also upload to object storage in background for future downloads
-        (async () => {
-          try {
-            const filename = `invoice-${invoice.invoiceNumber}.pdf`;
-            const objectPath = await objectStorageService.uploadBuffer(pdfBuffer, "invoices", filename);
-            await storage.updateInvoicePdfUrl(invoice.id, objectPath);
-            console.log(`[Invoice] Successfully stored ${invoice.invoiceNumber} to object storage: ${objectPath}`);
-          } catch (uploadErr) {
-            console.error(`[Invoice] Background upload failed for ${invoice.invoiceNumber}:`, uploadErr);
-            // Don't throw - the user still gets their PDF
-          }
-        })();
+        // Also upload to object storage in background for future downloads (only if configured)
+        if (objectStorageConfigured) {
+          (async () => {
+            try {
+              const filename = `invoice-${invoice.invoiceNumber}.pdf`;
+              const objectPath = await objectStorageService.uploadBuffer(pdfBuffer, "invoices", filename);
+              await storage.updateInvoicePdfUrl(invoice.id, objectPath);
+              console.log(`[Invoice] Successfully stored ${invoice.invoiceNumber} to object storage: ${objectPath}`);
+            } catch (uploadErr) {
+              console.error(`[Invoice] Background upload failed for ${invoice.invoiceNumber}:`, uploadErr);
+              // Don't throw - the user still gets their PDF
+            }
+          })();
+        }
         
         return pdfBuffer;
       };
@@ -2264,8 +2269,8 @@ export async function registerRoutes(
       if (needsRegeneration) {
         console.log(`[Invoice] Migrating ${invoice.invoiceNumber} from legacy storage to object storage`);
         pdfBuffer = await generateAndReturnBuffer();
-      } else if (invoice.pdfUrl?.startsWith("/objects/")) {
-        // Try to get from object storage
+      } else if (invoice.pdfUrl?.startsWith("/objects/") && objectStorageConfigured) {
+        // Try to get from object storage (only if configured)
         try {
           const file = await objectStorageService.getFile(invoice.pdfUrl);
           const [metadata] = await file.getMetadata();
@@ -2301,6 +2306,10 @@ export async function registerRoutes(
         }
         
         // If we reach here, regenerate the PDF
+        pdfBuffer = await generateAndReturnBuffer();
+      } else if (invoice.pdfUrl?.startsWith("/objects/") && !objectStorageConfigured) {
+        // Object storage URL but not configured - regenerate without storing
+        console.log(`[Invoice] Object storage not configured for ${invoice.invoiceNumber}, generating PDF on-demand...`);
         pdfBuffer = await generateAndReturnBuffer();
       } else {
         // Unknown path format - regenerate

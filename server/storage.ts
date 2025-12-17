@@ -2167,14 +2167,14 @@ export class DatabaseStorage implements IStorage {
 
   async getFileServiceStats(since: Date): Promise<{ stage: string; count: number }[]> {
     const result = await db.execute(sql`
-      SELECT stage, COUNT(*) as count 
+      SELECT tuning_stage, COUNT(*) as count 
       FROM file_orders 
       WHERE created_at > ${since}
-      GROUP BY stage 
+      GROUP BY tuning_stage 
       ORDER BY count DESC
     `);
     return (result.rows as any[]).map(row => ({
-      stage: row.stage || 'Unknown',
+      stage: row.tuning_stage || 'Unknown',
       count: parseInt(row.count)
     }));
   }
