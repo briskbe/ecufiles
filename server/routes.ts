@@ -10786,6 +10786,62 @@ Sitemap: ${baseUrl}/sitemap_sr.xml
     }
   });
 
+  // Initialize SEO pages with default content for all languages
+  app.post("/api/admin/seo/pages/initialize", isAdmin, async (req, res) => {
+    try {
+      const languages = ['en', 'de', 'nl', 'fr', 'tr', 'bs', 'sr'];
+      const defaultPages = [
+        { pageKey: 'homepage', route: '/', pageGroup: 'main', title: 'HP Chiptuningfiles - Professional ECU Tuning Files', description: 'Professional ECU tuning files for all vehicle brands. Stage 1 & Stage 2 remapping, DPF/EGR/AdBlue solutions.' },
+        { pageKey: 'pricing', route: '/pricing', pageGroup: 'main', title: 'HP Chiptuningfiles - Pricing & Credits', description: 'View our transparent pricing for ECU tuning files. Purchase credits and get professional tuning services.' },
+        { pageKey: 'about', route: '/about', pageGroup: 'main', title: 'HP Chiptuningfiles - About Us', description: 'Learn about HP Chiptuningfiles - 20+ years of experience in professional ECU tuning.' },
+        { pageKey: 'contact', route: '/contact', pageGroup: 'main', title: 'HP Chiptuningfiles - Contact Us', description: 'Get in touch with our tuning experts. 24/7 support via WhatsApp, email, and phone.' },
+        { pageKey: 'faq', route: '/faq', pageGroup: 'content', title: 'HP Chiptuningfiles - FAQ', description: 'Frequently asked questions about our ECU tuning services and file delivery.' },
+        { pageKey: 'dtc', route: '/dtc', pageGroup: 'content', title: 'HP Chiptuningfiles - DTC Database', description: 'Search our comprehensive DTC (Diagnostic Trouble Code) database for error code solutions.' },
+        { pageKey: 'news', route: '/news', pageGroup: 'content', title: 'HP Chiptuningfiles - News', description: 'Stay updated with the latest chiptuning news and industry updates.' },
+        { pageKey: 'login', route: '/login', pageGroup: 'auth', title: 'HP Chiptuningfiles - Sign In', description: 'Sign in to access your HP Chiptuningfiles dashboard and tuning files.' },
+        { pageKey: 'register', route: '/register', pageGroup: 'auth', title: 'HP Chiptuningfiles - Register', description: 'Create your free HP Chiptuningfiles account to access professional ECU tuning files.' },
+      ];
+      
+      const results = [];
+      for (const pageDef of defaultPages) {
+        // Check if page already exists
+        const existingPages = await storage.getAllSeoPages();
+        const existing = existingPages.find(p => p.pageKey === pageDef.pageKey);
+        
+        if (!existing) {
+          // Create the page
+          const page = await storage.createSeoPage({
+            pageKey: pageDef.pageKey,
+            route: pageDef.route,
+            pageGroup: pageDef.pageGroup,
+            isActive: true
+          });
+          
+          // Create translations for all languages
+          for (const lang of languages) {
+            await storage.createSeoPageTranslation({
+              seoPageId: page.id,
+              language: lang,
+              title: pageDef.title,
+              description: pageDef.description,
+              keywords: 'chiptuning, ECU tuning, remapping, performance tuning',
+              robots: 'index, follow',
+              ogType: 'website',
+              twitterCard: 'summary_large_image'
+            });
+          }
+          
+          results.push(page);
+        }
+      }
+      
+      res.json({ initialized: results.length, message: `Initialized ${results.length} SEO pages with translations` });
+    } catch (error: any) {
+      console.error('Error initializing SEO pages:', error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Initialize defaults for all languages
   app.post("/api/admin/seo/defaults/initialize", isAdmin, async (req, res) => {
     try {

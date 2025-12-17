@@ -339,6 +339,20 @@ export default function AdminSeoPage() {
     }
   });
 
+  const initializePagesMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", "/api/admin/seo/pages/initialize");
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/seo/pages"] });
+      toast({ title: "Success", description: data.message || "SEO pages initialized successfully" });
+    },
+    onError: (err: Error) => {
+      toast({ title: "Error", description: err.message, variant: "destructive" });
+    }
+  });
+
   const regenerateSitemapMutation = useMutation({
     mutationFn: async (id: number) => {
       const res = await apiRequest("POST", `/api/admin/seo/sitemaps/${id}/generate`);
@@ -568,10 +582,21 @@ export default function AdminSeoPage() {
                   <CardTitle>SEO Pages</CardTitle>
                   <CardDescription>Manage SEO settings for individual pages</CardDescription>
                 </div>
-                <Button onClick={() => { resetPageForm(); setEditingPage(null); setPageDialogOpen(true); }} data-testid="btn-add-page">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add Page
-                </Button>
+                <div className="flex gap-2">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => initializePagesMutation.mutate()} 
+                    disabled={initializePagesMutation.isPending}
+                    data-testid="btn-init-pages"
+                  >
+                    <Plus className="h-4 w-4 mr-2" />
+                    {initializePagesMutation.isPending ? 'Initializing...' : 'Initialize Default Pages'}
+                  </Button>
+                  <Button onClick={() => { resetPageForm(); setEditingPage(null); setPageDialogOpen(true); }} data-testid="btn-add-page">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Add Page
+                  </Button>
+                </div>
               </CardHeader>
               <CardContent>
                 <div className="flex gap-4 mb-4">
