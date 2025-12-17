@@ -237,25 +237,28 @@ export async function registerRoutes(
     app.set("trust proxy", 1);
   }
 
-  app.use(
-    session({
-      store: new PgSession({
-        pool,
-        tableName: "session",
-        createTableIfMissing: true,
-      }),
-      secret: process.env.SESSION_SECRET || "hp-chiptuning-secret-key-change-in-production",
-      resave: false,
-      saveUninitialized: false,
-      proxy: process.env.NODE_ENV === "production",
-      cookie: {
-        secure: process.env.NODE_ENV === "production",
-        httpOnly: true,
-        sameSite: "lax",
-        maxAge: 24 * 60 * 60 * 1000,
-      },
-    })
-  );
+  const sessionMiddleware = session({
+    store: new PgSession({
+      pool,
+      tableName: "session",
+      createTableIfMissing: true,
+    }),
+    secret: process.env.SESSION_SECRET || "hp-chiptuning-secret-key-change-in-production",
+    resave: false,
+    saveUninitialized: false,
+    proxy: process.env.NODE_ENV === "production",
+    cookie: {
+      secure: process.env.NODE_ENV === "production",
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 24 * 60 * 60 * 1000,
+    },
+  });
+  
+  // Store session middleware for Socket.IO sharing
+  (app as any)._sessionMiddleware = sessionMiddleware;
+
+  app.use(sessionMiddleware);
 
   app.use(passport.initialize());
   app.use(passport.session());
@@ -7774,6 +7777,40 @@ export async function registerRoutes(
     },
     transports: ["websocket", "polling"]
   });
+  
+  // Share session and passport middleware with Socket.IO
+  const sessionMw = (app as any)._sessionMiddleware;
+  if (sessionMw) {
+    // Wrap Express session middleware for Socket.IO
+    io.use((socket, next) => {
+      sessionMw(socket.request as any, {} as any, next as any);
+    });
+    
+    // Wrap Passport initialize for Socket.IO
+    io.use((socket, next) => {
+      passport.initialize()(socket.request as any, {} as any, next as any);
+    });
+    
+    // Wrap Passport session for Socket.IO
+    io.use((socket, next) => {
+      passport.session()(socket.request as any, {} as any, next as any);
+    });
+    
+    // Deserialize user for Socket.IO (fallback for edge cases)
+    io.use((socket, next) => {
+      const req = socket.request as any;
+      if (!req.user && req.session?.passport?.user) {
+        storage.getCompany(req.session.passport.user)
+          .then(user => {
+            req.user = user;
+            next();
+          })
+          .catch(() => next());
+      } else {
+        next();
+      }
+    });
+  }
 
   // Admin namespace for admin notifications
   const adminNamespace = io.of("/admin");
@@ -11597,17 +11634,24 @@ Sitemap: ${baseUrl}/sitemap_sr.xml
   if (io) {
     io.on('connection', (socket) => {
       socket.on('join-admin-analytics', async () => {
-        const session = (socket.request as any).session;
-        if (session?.passport?.user) {
-          const user = await storage.getCompany(session.passport.user);
-          if (user?.isAdmin) {
-            socket.join('admin-analytics');
-            console.log(`[Analytics] Admin ${user.email} joined analytics room`);
-            
-            // Send initial data
-            const realtimeCount = await storage.getRealTimeVisitorCount();
-            socket.emit('analytics-update', { type: 'init', realtimeVisitors: realtimeCount });
-          }
+        const req = socket.request as any;
+        const user = req.user;
+        
+        // Fallback: try to get user from session if not populated by middleware
+        let adminUser = user;
+        if (!adminUser && req.session?.passport?.user) {
+          adminUser = await storage.getCompany(req.session.passport.user);
+        }
+        
+        if (adminUser?.isAdmin) {
+          socket.join('admin-analytics');
+          console.log(`[Analytics] Admin ${adminUser.email} joined analytics room`);
+          
+          // Send initial data
+          const realtimeCount = await storage.getRealTimeVisitorCount();
+          socket.emit('analytics-update', { type: 'init', realtimeVisitors: realtimeCount });
+        } else {
+          console.log(`[Analytics] Non-admin attempted to join analytics room`);
         }
       });
 
