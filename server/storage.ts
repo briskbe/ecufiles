@@ -1253,19 +1253,23 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getNextInvoiceNumber(): Promise<string> {
-    const year = new Date().getFullYear();
-    const [lastInvoice] = await db
-      .select()
-      .from(invoices)
-      .orderBy(desc(invoices.id))
-      .limit(1);
+    // Get all invoices to find the highest invoice number
+    const allInvoices = await db
+      .select({ invoiceNumber: invoices.invoiceNumber })
+      .from(invoices);
     
-    let nextNumber = 1;
-    if (lastInvoice) {
-      const lastNumber = lastInvoice.invoiceNumber.split('-')[1];
-      nextNumber = parseInt(lastNumber || '0', 10) + 1;
+    let maxNumber = 0;
+    for (const inv of allInvoices) {
+      const parts = inv.invoiceNumber.split('-');
+      if (parts.length === 2) {
+        const num = parseInt(parts[1], 10);
+        if (!isNaN(num) && num > maxNumber) {
+          maxNumber = num;
+        }
+      }
     }
     
+    const nextNumber = maxNumber + 1;
     return `INV-${String(nextNumber).padStart(6, '0')}`;
   }
 
