@@ -2131,23 +2131,28 @@ export class DatabaseStorage implements IStorage {
     }));
   }
 
-  async getPricingFlowStats(since: Date): Promise<{ totalStarts: number; totalCompletes: number; bounceRate: number }> {
+  async getPricingFlowStats(since: Date): Promise<{ started: number; completed: number; conversionRate: number; avgStepsCompleted: number }> {
     const result = await db.execute(sql`
       SELECT 
-        COUNT(*) FILTER (WHERE step_number = 1 AND action = 'view') as total_starts,
-        COUNT(*) FILTER (WHERE action = 'complete') as total_completes,
-        COUNT(DISTINCT session_id) FILTER (WHERE action = 'bounce') as total_bounces
-      FROM pricing_flow_events 
-      WHERE created_at > ${since}
+        COUNT(DISTINCT session_id) FILTER (WHERE step_number = 1 AND action = 'view') as total_starts,
+        COUNT(DISTINCT session_id) FILTER (WHERE action = 'complete') as total_completes,
+        AVG(max_step) as avg_steps
+      FROM (
+        SELECT session_id, MAX(step_number) as max_step
+        FROM pricing_flow_events 
+        WHERE created_at > ${since}
+        GROUP BY session_id
+      ) session_stats
     `);
     const row = result.rows[0] as any;
-    const totalStarts = parseInt(row?.total_starts || 0);
-    const totalCompletes = parseInt(row?.total_completes || 0);
-    const totalBounces = parseInt(row?.total_bounces || 0);
+    const started = parseInt(row?.total_starts || 0);
+    const completed = parseInt(row?.total_completes || 0);
+    const avgStepsCompleted = parseFloat(row?.avg_steps || 0);
     return {
-      totalStarts,
-      totalCompletes,
-      bounceRate: totalStarts > 0 ? (totalBounces / totalStarts) * 100 : 0
+      started,
+      completed,
+      conversionRate: started > 0 ? (completed / started) * 100 : 0,
+      avgStepsCompleted
     };
   }
 

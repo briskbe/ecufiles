@@ -11698,7 +11698,32 @@ Sitemap: ${baseUrl}/sitemap_sr.xml
         default: since = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
       }
 
-      const funnel = await storage.getPricingFlowFunnel(since);
+      const rawFunnel = await storage.getPricingFlowFunnel(since);
+      
+      // Step names for display
+      const stepLabels: Record<string, string> = {
+        'tuning': '1. Tuning Selection',
+        'options': '2. Options',
+        'checkout': '3. Checkout',
+        'complete': '4. Complete'
+      };
+      
+      // Calculate drop-offs between steps
+      const funnel = rawFunnel.map((step, index) => {
+        const nextStep = rawFunnel[index + 1];
+        const dropoff = nextStep ? Math.max(0, step.count - nextStep.count) : 0;
+        const dropoffRate = step.count > 0 ? (dropoff / step.count) * 100 : 0;
+        
+        return {
+          step: stepLabels[step.stepName] || step.stepName,
+          stepNumber: step.stepNumber,
+          count: step.count,
+          dropoff,
+          dropoffRate: Math.round(dropoffRate * 10) / 10,
+          bounceCount: step.bounceCount
+        };
+      });
+      
       res.json({ period, funnel });
     } catch (error: any) {
       res.status(500).json({ message: error.message });

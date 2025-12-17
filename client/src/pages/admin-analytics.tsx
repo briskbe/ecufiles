@@ -183,10 +183,11 @@ export default function AdminAnalytics() {
 
   const funnelChartData = useMemo(() => {
     if (!funnel?.funnel) return [];
-    return funnel.funnel.map(f => ({
+    return funnel.funnel.map((f: any) => ({
       step: f.step,
       users: f.count,
-      dropoff: f.dropoff
+      dropoff: f.dropoff,
+      dropoffRate: f.dropoffRate
     }));
   }, [funnel]);
 
@@ -441,17 +442,24 @@ export default function AdminAnalytics() {
                   <div className="h-[400px]">
                     {funnelChartData.length > 0 ? (
                       <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={funnelChartData}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#333" />
-                          <XAxis dataKey="step" stroke="#888" fontSize={12} angle={-45} textAnchor="end" height={80} />
-                          <YAxis stroke="#888" fontSize={12} />
+                        <BarChart data={funnelChartData} layout="vertical">
+                          <CartesianGrid strokeDasharray="3 3" stroke="#333" horizontal={true} vertical={false} />
+                          <XAxis type="number" stroke="#888" fontSize={12} />
+                          <YAxis type="category" dataKey="step" stroke="#888" fontSize={11} width={140} />
                           <Tooltip 
-                            contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333' }}
-                            formatter={(value: number, name: string) => [value, name === 'users' ? 'Users' : 'Drop-off']}
+                            contentStyle={{ backgroundColor: '#1a1a1a', border: '1px solid #333', borderRadius: '8px' }}
+                            formatter={(value: number, name: string, props: any) => {
+                              if (name === 'users') return [value, 'Users at this step'];
+                              if (name === 'dropoff') {
+                                const rate = props.payload?.dropoffRate || 0;
+                                return [`${value} (${rate}%)`, 'Dropped off'];
+                              }
+                              return [value, name];
+                            }}
                           />
                           <Legend />
-                          <Bar dataKey="users" fill="#22c55e" name="Users" radius={[4, 4, 0, 0]} />
-                          <Bar dataKey="dropoff" fill="#ef4444" name="Drop-off" radius={[4, 4, 0, 0]} />
+                          <Bar dataKey="users" fill="#22c55e" name="Users" radius={[0, 4, 4, 0]} stackId="stack" />
+                          <Bar dataKey="dropoff" fill="#ef4444" name="Drop-off" radius={[0, 4, 4, 0]} stackId="stack" />
                         </BarChart>
                       </ResponsiveContainer>
                     ) : (
