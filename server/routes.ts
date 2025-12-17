@@ -11,6 +11,10 @@ import bcrypt from "bcrypt";
 import multer from "multer";
 import path from "path";
 import fs from "fs";
+import zlib from "zlib";
+import { promisify } from "util";
+
+const gzip = promisify(zlib.gzip);
 import PDFDocument from "pdfkit";
 import { createMollieClient } from "@mollie/api-client";
 import OpenAI from "openai";
@@ -10329,6 +10333,28 @@ Guidelines:
     }
   });
 
+  // Helper function to send sitemap with optional gzip compression
+  async function sendSitemapResponse(res: Response, req: Request, xml: string, cacheType: string) {
+    res.set('Content-Type', 'application/xml');
+    res.set('Cache-Control', 'public, max-age=86400');
+    res.set('X-Sitemap-Cache', cacheType);
+    
+    // Check if client accepts gzip encoding
+    const acceptEncoding = req.headers['accept-encoding'] || '';
+    if (acceptEncoding.includes('gzip')) {
+      try {
+        const compressed = await gzip(Buffer.from(xml, 'utf-8'));
+        res.set('Content-Encoding', 'gzip');
+        res.set('Vary', 'Accept-Encoding');
+        return res.send(compressed);
+      } catch (err) {
+        console.error('[SITEMAP] Gzip compression failed, sending uncompressed:', err);
+      }
+    }
+    
+    return res.send(xml);
+  }
+
   // Individual language sitemaps (sitemap_en.xml, sitemap_de.xml, etc.)
   app.get("/sitemap_:lang.xml", async (req, res) => {
     try {
@@ -10343,20 +10369,14 @@ Guidelines:
       // Check in-memory cache first
       const memoryCached = languageSitemapCache.get(lang);
       if (memoryCached && (now.getTime() - memoryCached.generatedAt.getTime()) < SITEMAP_CACHE_DURATION) {
-        res.set('Content-Type', 'application/xml');
-        res.set('Cache-Control', 'public, max-age=86400');
-        res.set('X-Sitemap-Cache', 'HIT-MEMORY');
-        return res.send(memoryCached.xml);
+        return sendSitemapResponse(res, req, memoryCached.xml, 'HIT-MEMORY');
       }
       
       // Check file-based cache (persists across server restarts)
       const fileCached = getSitemapFromFile(lang);
       if (fileCached && (now.getTime() - fileCached.generatedAt.getTime()) < SITEMAP_CACHE_DURATION) {
         languageSitemapCache.set(lang, fileCached);
-        res.set('Content-Type', 'application/xml');
-        res.set('Cache-Control', 'public, max-age=86400');
-        res.set('X-Sitemap-Cache', 'HIT-FILE');
-        return res.send(fileCached.xml);
+        return sendSitemapResponse(res, req, fileCached.xml, 'HIT-FILE');
       }
       
       // Check if generation is already in progress
@@ -10364,10 +10384,7 @@ Guidelines:
       if (existingPromise) {
         console.log(`[SITEMAP] Waiting for existing generation for ${lang}...`);
         const xml = await existingPromise;
-        res.set('Content-Type', 'application/xml');
-        res.set('Cache-Control', 'public, max-age=86400');
-        res.set('X-Sitemap-Cache', 'HIT-PENDING');
-        return res.send(xml);
+        return sendSitemapResponse(res, req, xml, 'HIT-PENDING');
       }
       
       // Start new generation
@@ -10380,10 +10397,7 @@ Guidelines:
         languageSitemapCache.set(lang, { xml, generatedAt: now });
         saveSitemapToFile(lang, xml);
         
-        res.set('Content-Type', 'application/xml');
-        res.set('Cache-Control', 'public, max-age=86400');
-        res.set('X-Sitemap-Cache', 'MISS');
-        res.send(xml);
+        return sendSitemapResponse(res, req, xml, 'MISS');
       } finally {
         languageSitemapGenerationPromises.delete(lang);
       }
