@@ -31,7 +31,8 @@ import {
   ExternalLink,
   Wallet,
   Pencil,
-  RefreshCw
+  RefreshCw,
+  Plus
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
@@ -56,6 +57,15 @@ interface Invoice {
   createdAt: string;
 }
 
+interface Company {
+  id: number;
+  name: string;
+  email: string;
+  firstName?: string;
+  lastName?: string;
+  isAdmin: boolean;
+}
+
 export default function AdminInvoices() {
   const { t } = useI18n();
   const queryClient = useQueryClient();
@@ -73,8 +83,89 @@ export default function AdminInvoices() {
   const [editCustomerCountry, setEditCustomerCountry] = useState("");
   const [editDescription, setEditDescription] = useState("");
   const [regeneratePdf, setRegeneratePdf] = useState(true);
+  
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [createCompanyId, setCreateCompanyId] = useState<number | null>(null);
+  const [createCredits, setCreateCredits] = useState("");
+  const [createAmount, setCreateAmount] = useState("");
+  const [createDescription, setCreateDescription] = useState("");
+  const [createMolliePaymentId, setCreateMolliePaymentId] = useState("");
 
   usePageMeta({ titleKey: "pageTitleAdminInvoices", indexable: false });
+
+  const { data: companies = [] } = useQuery<Company[]>({
+    queryKey: ["/api/admin/companies"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/companies", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch companies");
+      return res.json();
+    },
+  });
+
+  const createInvoiceMutation = useMutation({
+    mutationFn: async (data: { 
+      companyId: number; 
+      credits: string; 
+      amountEuros: string;
+      description: string;
+      molliePaymentId?: string | null;
+    }) => {
+      const res = await fetch("/api/admin/invoices", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({
+          companyId: data.companyId,
+          credits: data.credits,
+          amountEuros: data.amountEuros,
+          description: data.description || undefined,
+          molliePaymentId: data.molliePaymentId || null,
+        }),
+      });
+      if (!res.ok) {
+        const resData = await res.json().catch(() => ({}));
+        throw new Error(resData.message || "Failed to create invoice");
+      }
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/invoices"] });
+      toast.success("Invoice created successfully");
+      setShowCreateDialog(false);
+      setCreateCompanyId(null);
+      setCreateCredits("");
+      setCreateAmount("");
+      setCreateDescription("");
+      setCreateMolliePaymentId("");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const handleCreateInvoice = () => {
+    if (!createCompanyId) {
+      toast.error("Please select a customer");
+      return;
+    }
+    if (!createCredits || parseFloat(createCredits) < 0) {
+      toast.error("Please enter valid credits");
+      return;
+    }
+    if (!createAmount || parseFloat(createAmount) <= 0) {
+      toast.error("Please enter a valid amount");
+      return;
+    }
+    createInvoiceMutation.mutate({
+      companyId: createCompanyId,
+      credits: createCredits,
+      amountEuros: createAmount,
+      description: createDescription,
+      molliePaymentId: createMolliePaymentId || null,
+    });
+  };
+
+  const customerCompanies = companies.filter(c => !c.isAdmin);
 
   const updateInvoiceMutation = useMutation({
     mutationFn: async (data: { 
@@ -661,6 +752,14 @@ export default function AdminInvoices() {
                   )}
                   {t("exportAll")}
                 </Button>
+                <Button
+                  size="sm"
+                  onClick={() => setShowCreateDialog(true)}
+                  data-testid="button-create-invoice"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Invoice
+                </Button>
               </div>
             </div>
           </CardHeader>
@@ -972,6 +1071,104 @@ export default function AdminInvoices() {
                 </>
               ) : (
                 "Save Changes"
+              )}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={showCreateDialog} onOpenChange={setShowCreateDialog}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Create Invoice</DialogTitle>
+            <DialogDescription>
+              Manually create an invoice for a customer (e.g., for failed automatic invoice generation).
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="create-company">Customer</Label>
+              <Select 
+                value={createCompanyId?.toString() || ""} 
+                onValueChange={(val) => setCreateCompanyId(parseInt(val))}
+              >
+                <SelectTrigger id="create-company" data-testid="select-create-company">
+                  <SelectValue placeholder="Select a customer" />
+                </SelectTrigger>
+                <SelectContent>
+                  {customerCompanies.map((company) => (
+                    <SelectItem key={company.id} value={company.id.toString()}>
+                      {company.name || company.firstName || company.email} ({company.email})
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="create-credits">Credits (Qty)</Label>
+                <Input
+                  id="create-credits"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={createCredits}
+                  onChange={(e) => setCreateCredits(e.target.value)}
+                  placeholder="e.g., 1"
+                  data-testid="input-create-credits"
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="create-amount">Amount (EUR incl. VAT)</Label>
+                <Input
+                  id="create-amount"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  value={createAmount}
+                  onChange={(e) => setCreateAmount(e.target.value)}
+                  placeholder="e.g., 5.45"
+                  data-testid="input-create-amount"
+                />
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="create-description">Description (optional)</Label>
+              <Input
+                id="create-description"
+                value={createDescription}
+                onChange={(e) => setCreateDescription(e.target.value)}
+                placeholder="e.g., 1 Credit"
+                data-testid="input-create-description"
+              />
+            </div>
+            <div className="space-y-2">
+              <Label htmlFor="create-mollie-id">Mollie Payment ID (optional)</Label>
+              <Input
+                id="create-mollie-id"
+                value={createMolliePaymentId}
+                onChange={(e) => setCreateMolliePaymentId(e.target.value)}
+                placeholder="e.g., tr_xxxxxxxxxx"
+                data-testid="input-create-mollie-id"
+              />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setShowCreateDialog(false)}>
+              Cancel
+            </Button>
+            <Button 
+              onClick={handleCreateInvoice}
+              disabled={createInvoiceMutation.isPending}
+              data-testid="button-confirm-create-invoice"
+            >
+              {createInvoiceMutation.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Creating...
+                </>
+              ) : (
+                "Create Invoice"
               )}
             </Button>
           </DialogFooter>

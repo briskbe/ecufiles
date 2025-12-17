@@ -7220,6 +7220,98 @@ export async function registerRoutes(
     }
   });
 
+  // Create Invoice (Admin only) - for manually creating missing invoices
+  const createInvoiceSchema = z.object({
+    companyId: z.number(),
+    credits: z.union([z.string(), z.number()]).transform(val => parseFloat(String(val))),
+    amountEuros: z.union([z.string(), z.number()]).transform(val => parseFloat(String(val))),
+    description: z.string().optional(),
+    molliePaymentId: z.string().optional().nullable(),
+  });
+
+  app.post("/api/admin/invoices", isAdmin, async (req, res) => {
+    try {
+      const parseResult = createInvoiceSchema.safeParse(req.body);
+      if (!parseResult.success) {
+        return res.status(400).json({ message: "Invalid request body", errors: parseResult.error.errors });
+      }
+      
+      const { companyId, credits, amountEuros, description, molliePaymentId } = parseResult.data;
+      
+      if (isNaN(credits) || credits < 0) {
+        return res.status(400).json({ message: "Invalid credits value" });
+      }
+      if (isNaN(amountEuros) || amountEuros < 0) {
+        return res.status(400).json({ message: "Invalid amount value" });
+      }
+      
+      const company = await storage.getCompany(companyId);
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      
+      // Determine VAT based on customer's country and VAT number
+      const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+      const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+      const vatExempted = !isBelgian && hasValidVatNumber;
+      const vatPercentage = vatExempted ? "0" : "21";
+      
+      // Calculate amounts
+      let subtotalAmount: number;
+      let vatAmount: number;
+      let totalAmount: number;
+      
+      if (vatExempted) {
+        totalAmount = amountEuros;
+        subtotalAmount = amountEuros;
+        vatAmount = 0;
+      } else {
+        totalAmount = amountEuros;
+        subtotalAmount = amountEuros / 1.21;
+        vatAmount = totalAmount - subtotalAmount;
+      }
+      
+      const invoiceNumber = await storage.getNextInvoiceNumber();
+      
+      const customerAddress = [
+        `${company.street || ''} ${company.houseNumber || ''}`.trim(),
+        `${company.postalCode || ''} ${company.city || ''}`.trim(),
+      ].filter(Boolean).join("\n") || "Address not provided";
+      
+      const invoiceDescription = description || `${credits} Credits`;
+      
+      const invoice = await storage.createInvoice({
+        invoiceNumber,
+        companyId: company.id,
+        molliePaymentId: molliePaymentId || null,
+        credits: credits.toFixed(2),
+        subtotalAmount: subtotalAmount.toFixed(2),
+        vatPercentage,
+        vatAmount: vatAmount.toFixed(2),
+        totalAmount: totalAmount.toFixed(2),
+        vatExempted,
+        customerName: company.name || `${company.firstName} ${company.lastName}`,
+        customerEmail: company.email,
+        customerAddress,
+        customerVatNumber: company.vatNumber || null,
+        customerCountry: company.country || "Unknown",
+        status: "paid",
+        description: invoiceDescription,
+      });
+      
+      // Generate PDF
+      const pdfUrl = await generateInvoicePdf(invoice);
+      await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+      
+      console.log(`[Admin] Manually created invoice ${invoiceNumber} for company ${company.id}`);
+      
+      res.json({ ...invoice, pdfUrl });
+    } catch (error: any) {
+      console.error("Create invoice error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Sent Mails (Admin only)
   // Helper to check if content is already wrapped (contains our email template signature)
   function isAlreadyWrapped(htmlContent: string): boolean {
