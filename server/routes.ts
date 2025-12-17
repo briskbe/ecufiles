@@ -6065,8 +6065,11 @@ export async function registerRoutes(
           let invoiceNumber: string = "";
           let totalAmount: number = 0;
           
+          console.log(`[INVOICE] Starting invoice creation for payment ${id}, company ${company.id}, credits: ${credits}`);
+          
           try {
             const amountEuros = parseFloat(pendingPayment.amountEuros);
+            console.log(`[INVOICE] Amount parsed: ${amountEuros}, country: ${company.country}, VAT: ${company.vatNumber}`);
             
             // Determine if VAT exempted based on customer's country and VAT number
             // All prices are EXCLUDING VAT
@@ -6110,6 +6113,8 @@ export async function registerRoutes(
               description = `${credits} Credits (${creditPackage.discountPercent}% discount)`;
             }
             
+            console.log(`[INVOICE] Creating invoice record: ${invoiceNumber}, credits: ${credits}, subtotal: ${subtotalAmount.toFixed(2)}, total: ${totalAmount.toFixed(2)}`);
+            
             const invoice = await storage.createInvoice({
               invoiceNumber,
               companyId: company.id,
@@ -6129,21 +6134,32 @@ export async function registerRoutes(
               description,
             });
             
+            console.log(`[INVOICE] Invoice record created in database: ${invoice.id}`);
+            
             // Generate PDF for storage
+            console.log(`[INVOICE] Generating PDF file for invoice ${invoiceNumber}`);
             const pdfUrl = await generateInvoicePdf(invoice);
             await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+            console.log(`[INVOICE] PDF stored at: ${pdfUrl}`);
             
             // Generate invoice PDF buffer for email attachment
+            console.log(`[INVOICE] Generating PDF buffer for email attachment`);
             const pdfBuffer = await generateInvoicePdfBuffer(invoice);
+            console.log(`[INVOICE] PDF buffer generated, size: ${pdfBuffer.length} bytes`);
             invoiceAttachment = {
               filename: `invoice-${invoiceNumber}.pdf`,
               content: pdfBuffer,
               contentType: "application/pdf",
             };
             
-            console.log(`Invoice ${invoiceNumber} created for company ${company.id}`);
+            console.log(`[INVOICE] Invoice ${invoiceNumber} created and PDF generated for company ${company.id}`);
           } catch (invoiceError) {
-            console.error("Failed to create invoice:", invoiceError);
+            console.error("[INVOICE] Failed to create invoice for payment:", id, "company:", company.id, "error:", invoiceError);
+            // Log more details for debugging
+            if (invoiceError instanceof Error) {
+              console.error("[INVOICE] Error name:", invoiceError.name, "message:", invoiceError.message);
+              console.error("[INVOICE] Stack:", invoiceError.stack);
+            }
             // Continue with email even if invoice fails
           }
           
