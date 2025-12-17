@@ -268,6 +268,7 @@ export interface IStorage {
   updateInvoicePdfStatus(id: number, status: string, error?: string): Promise<Invoice | undefined>;
   getInvoicesPendingPdf(): Promise<Invoice[]>;
   getInvoiceByMolliePaymentId(molliePaymentId: string): Promise<Invoice | undefined>;
+  getInvoiceByPdfUrl(pdfUrl: string): Promise<Invoice | undefined>;
   updateInvoice(id: number, data: Partial<InsertInvoice>): Promise<Invoice | undefined>;
   
   getBillingSettings(): Promise<BillingSettings | undefined>;
@@ -1336,6 +1337,11 @@ export class DatabaseStorage implements IStorage {
 
   async getInvoiceByMolliePaymentId(molliePaymentId: string): Promise<Invoice | undefined> {
     const [invoice] = await db.select().from(invoices).where(eq(invoices.molliePaymentId, molliePaymentId));
+    return invoice || undefined;
+  }
+
+  async getInvoiceByPdfUrl(pdfUrl: string): Promise<Invoice | undefined> {
+    const [invoice] = await db.select().from(invoices).where(eq(invoices.pdfUrl, pdfUrl));
     return invoice || undefined;
   }
 

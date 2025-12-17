@@ -10757,6 +10757,58 @@ Guidelines:
     }
   });
 
+  // Serve invoice PDFs from object storage
+  app.get("/objects/invoices/:filename", isAuthenticated, async (req, res) => {
+    try {
+      const { filename } = req.params;
+      const objectPath = `/objects/invoices/${filename}`;
+      
+      // Check if object storage is configured
+      if (!objectStorageService.isConfigured()) {
+        // Try to find the invoice by PDF URL and regenerate on-demand
+        const invoice = await storage.getInvoiceByPdfUrl(objectPath);
+        if (invoice) {
+          const company = await storage.getCompany(invoice.companyId);
+          if (company) {
+            const { generateInvoicePdfBuffer } = await import("./invoice-pdf");
+            const pdfBuffer = await generateInvoicePdfBuffer(invoice, company);
+            res.setHeader("Content-Type", "application/pdf");
+            res.setHeader("Content-Disposition", `inline; filename="${invoice.invoiceNumber}.pdf"`);
+            return res.send(pdfBuffer);
+          }
+        }
+        return res.status(503).json({ message: "Invoice storage is temporarily unavailable" });
+      }
+      
+      const file = await objectStorageService.getFile(objectPath);
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
+      await objectStorageService.downloadObject(file, res);
+    } catch (error) {
+      if (error instanceof ObjectNotFoundError) {
+        // Try to regenerate the PDF on-demand
+        const objectPath = `/objects/invoices/${req.params.filename}`;
+        const invoice = await storage.getInvoiceByPdfUrl(objectPath);
+        if (invoice) {
+          const company = await storage.getCompany(invoice.companyId);
+          if (company) {
+            const { generateInvoicePdfBuffer } = await import("./invoice-pdf");
+            const pdfBuffer = await generateInvoicePdfBuffer(invoice, company);
+            res.setHeader("Content-Type", "application/pdf");
+            res.setHeader("Content-Disposition", `inline; filename="${invoice.invoiceNumber}.pdf"`);
+            return res.send(pdfBuffer);
+          }
+        }
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+      if (error instanceof ObjectStorageNotConfiguredError) {
+        return res.status(503).json({ message: "Invoice storage is temporarily unavailable" });
+      }
+      console.error("Error serving invoice PDF:", error);
+      res.status(500).json({ message: "Failed to serve invoice" });
+    }
+  });
+
   // Public route to serve news images from object storage
   app.get("/objects/news-images/:filename", async (req, res) => {
     try {
