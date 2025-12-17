@@ -33,6 +33,10 @@ import {
   seoSitemaps,
   seoSitemapEntries,
   seoRobots,
+  analyticsSessions,
+  analyticsEvents,
+  pricingFlowEvents,
+  analyticsDailyStats,
   type Company, 
   type InsertCompany,
   type PasswordResetToken,
@@ -107,6 +111,14 @@ import {
   type InsertSeoSitemapEntry,
   type SeoSitemapWithEntries,
   type SeoRobots,
+  type AnalyticsSession,
+  type InsertAnalyticsSession,
+  type AnalyticsEvent,
+  type InsertAnalyticsEvent,
+  type PricingFlowEvent,
+  type InsertPricingFlowEvent,
+  type AnalyticsDailyStats,
+  type InsertAnalyticsDailyStats,
   type InsertSeoRobots
 } from "@shared/schema";
 import { db } from "./db";
@@ -1935,6 +1947,252 @@ export class DatabaseStorage implements IStorage {
       const [created] = await db.insert(seoRobots).values({ content: data.content || '', isActive: true }).returning();
       return created;
     }
+  }
+
+  // Analytics Sessions
+  async createAnalyticsSession(session: InsertAnalyticsSession): Promise<AnalyticsSession> {
+    const [created] = await db.insert(analyticsSessions).values(session).returning();
+    return created;
+  }
+
+  async getAnalyticsSession(sessionId: string): Promise<AnalyticsSession | undefined> {
+    const [session] = await db.select().from(analyticsSessions).where(eq(analyticsSessions.sessionId, sessionId));
+    return session || undefined;
+  }
+
+  async updateAnalyticsSession(sessionId: string, data: Partial<InsertAnalyticsSession>): Promise<AnalyticsSession | undefined> {
+    const [updated] = await db.update(analyticsSessions)
+      .set({ ...data, lastActivityAt: new Date() })
+      .where(eq(analyticsSessions.sessionId, sessionId))
+      .returning();
+    return updated || undefined;
+  }
+
+  async getActiveSessions(since: Date): Promise<AnalyticsSession[]> {
+    return await db.select().from(analyticsSessions)
+      .where(and(
+        eq(analyticsSessions.isActive, true),
+        gt(analyticsSessions.lastActivityAt, since)
+      ))
+      .orderBy(desc(analyticsSessions.lastActivityAt));
+  }
+
+  async markInactiveSessions(olderThan: Date): Promise<number> {
+    const result = await db.update(analyticsSessions)
+      .set({ isActive: false })
+      .where(and(
+        eq(analyticsSessions.isActive, true),
+        lte(analyticsSessions.lastActivityAt, olderThan)
+      ));
+    return result.rowCount || 0;
+  }
+
+  // Analytics Events
+  async createAnalyticsEvent(event: InsertAnalyticsEvent): Promise<AnalyticsEvent> {
+    const [created] = await db.insert(analyticsEvents).values(event).returning();
+    return created;
+  }
+
+  async getRecentEvents(since: Date, limit: number = 100): Promise<AnalyticsEvent[]> {
+    return await db.select().from(analyticsEvents)
+      .where(gt(analyticsEvents.createdAt, since))
+      .orderBy(desc(analyticsEvents.createdAt))
+      .limit(limit);
+  }
+
+  async getPageViewCounts(since: Date): Promise<{ pagePath: string; count: number }[]> {
+    const result = await db.execute(sql`
+      SELECT page_path, COUNT(*) as count 
+      FROM analytics_events 
+      WHERE event_type = 'page_view' AND created_at > ${since}
+      GROUP BY page_path 
+      ORDER BY count DESC 
+      LIMIT 20
+    `);
+    return (result.rows as any[]).map(row => ({
+      pagePath: row.page_path,
+      count: parseInt(row.count)
+    }));
+  }
+
+  async getCountryStats(since: Date): Promise<{ country: string; countryCode: string; count: number }[]> {
+    const result = await db.execute(sql`
+      SELECT country, country_code, COUNT(DISTINCT session_id) as count 
+      FROM analytics_sessions 
+      WHERE created_at > ${since} AND country IS NOT NULL
+      GROUP BY country, country_code 
+      ORDER BY count DESC 
+      LIMIT 20
+    `);
+    return (result.rows as any[]).map(row => ({
+      country: row.country || 'Unknown',
+      countryCode: row.country_code || 'XX',
+      count: parseInt(row.count)
+    }));
+  }
+
+  async getLanguageStats(since: Date): Promise<{ language: string; count: number }[]> {
+    const result = await db.execute(sql`
+      SELECT language, COUNT(DISTINCT session_id) as count 
+      FROM analytics_sessions 
+      WHERE created_at > ${since} AND language IS NOT NULL
+      GROUP BY language 
+      ORDER BY count DESC 
+      LIMIT 10
+    `);
+    return (result.rows as any[]).map(row => ({
+      language: row.language || 'Unknown',
+      count: parseInt(row.count)
+    }));
+  }
+
+  async getDeviceStats(since: Date): Promise<{ deviceType: string; count: number }[]> {
+    const result = await db.execute(sql`
+      SELECT device_type, COUNT(DISTINCT session_id) as count 
+      FROM analytics_sessions 
+      WHERE created_at > ${since} AND device_type IS NOT NULL
+      GROUP BY device_type 
+      ORDER BY count DESC
+    `);
+    return (result.rows as any[]).map(row => ({
+      deviceType: row.device_type || 'Unknown',
+      count: parseInt(row.count)
+    }));
+  }
+
+  async getBrowserStats(since: Date): Promise<{ browser: string; count: number }[]> {
+    const result = await db.execute(sql`
+      SELECT browser, COUNT(DISTINCT session_id) as count 
+      FROM analytics_sessions 
+      WHERE created_at > ${since} AND browser IS NOT NULL
+      GROUP BY browser 
+      ORDER BY count DESC 
+      LIMIT 10
+    `);
+    return (result.rows as any[]).map(row => ({
+      browser: row.browser || 'Unknown',
+      count: parseInt(row.count)
+    }));
+  }
+
+  // Pricing Flow Events
+  async createPricingFlowEvent(event: InsertPricingFlowEvent): Promise<PricingFlowEvent> {
+    const [created] = await db.insert(pricingFlowEvents).values(event).returning();
+    return created;
+  }
+
+  async getPricingFlowFunnel(since: Date): Promise<{ stepName: string; stepNumber: number; count: number; bounceCount: number }[]> {
+    const result = await db.execute(sql`
+      SELECT 
+        step_name, 
+        step_number, 
+        COUNT(*) FILTER (WHERE action = 'view') as view_count,
+        COUNT(*) FILTER (WHERE action = 'bounce') as bounce_count
+      FROM pricing_flow_events 
+      WHERE created_at > ${since}
+      GROUP BY step_name, step_number 
+      ORDER BY step_number ASC
+    `);
+    return (result.rows as any[]).map(row => ({
+      stepName: row.step_name,
+      stepNumber: parseInt(row.step_number),
+      count: parseInt(row.view_count || 0),
+      bounceCount: parseInt(row.bounce_count || 0)
+    }));
+  }
+
+  async getPricingFlowStats(since: Date): Promise<{ totalStarts: number; totalCompletes: number; bounceRate: number }> {
+    const result = await db.execute(sql`
+      SELECT 
+        COUNT(*) FILTER (WHERE step_number = 1 AND action = 'view') as total_starts,
+        COUNT(*) FILTER (WHERE action = 'complete') as total_completes,
+        COUNT(DISTINCT session_id) FILTER (WHERE action = 'bounce') as total_bounces
+      FROM pricing_flow_events 
+      WHERE created_at > ${since}
+    `);
+    const row = result.rows[0] as any;
+    const totalStarts = parseInt(row?.total_starts || 0);
+    const totalCompletes = parseInt(row?.total_completes || 0);
+    const totalBounces = parseInt(row?.total_bounces || 0);
+    return {
+      totalStarts,
+      totalCompletes,
+      bounceRate: totalStarts > 0 ? (totalBounces / totalStarts) * 100 : 0
+    };
+  }
+
+  async getBundlePurchaseStats(since: Date): Promise<{ bundleName: string; credits: string; price: string; count: number }[]> {
+    const result = await db.execute(sql`
+      SELECT 
+        bundle_name, 
+        bundle_credits,
+        bundle_price,
+        COUNT(*) as count
+      FROM pricing_flow_events 
+      WHERE created_at > ${since} AND action = 'complete' AND bundle_name IS NOT NULL
+      GROUP BY bundle_name, bundle_credits, bundle_price
+      ORDER BY count DESC
+    `);
+    return (result.rows as any[]).map(row => ({
+      bundleName: row.bundle_name || 'Unknown',
+      credits: row.bundle_credits || '0',
+      price: row.bundle_price || '0',
+      count: parseInt(row.count)
+    }));
+  }
+
+  async getFileServiceStats(since: Date): Promise<{ stage: string; count: number }[]> {
+    const result = await db.execute(sql`
+      SELECT stage, COUNT(*) as count 
+      FROM file_orders 
+      WHERE created_at > ${since}
+      GROUP BY stage 
+      ORDER BY count DESC
+    `);
+    return (result.rows as any[]).map(row => ({
+      stage: row.stage || 'Unknown',
+      count: parseInt(row.count)
+    }));
+  }
+
+  async getHourlyVisitorStats(since: Date): Promise<{ hour: string; visitors: number; pageViews: number }[]> {
+    const result = await db.execute(sql`
+      SELECT 
+        DATE_TRUNC('hour', created_at) as hour,
+        COUNT(DISTINCT session_id) as visitors,
+        COUNT(*) as page_views
+      FROM analytics_events 
+      WHERE event_type = 'page_view' AND created_at > ${since}
+      GROUP BY hour 
+      ORDER BY hour DESC
+      LIMIT 24
+    `);
+    return (result.rows as any[]).map(row => ({
+      hour: row.hour,
+      visitors: parseInt(row.visitors),
+      pageViews: parseInt(row.page_views)
+    }));
+  }
+
+  async getRealTimeVisitorCount(): Promise<number> {
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+    const result = await db.execute(sql`
+      SELECT COUNT(DISTINCT session_id) as count 
+      FROM analytics_sessions 
+      WHERE is_active = true AND last_activity_at > ${fiveMinutesAgo}
+    `);
+    return parseInt((result.rows[0] as any)?.count || 0);
+  }
+
+  async getActiveSessionsList(): Promise<AnalyticsSession[]> {
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
+    return await db.select().from(analyticsSessions)
+      .where(and(
+        eq(analyticsSessions.isActive, true),
+        gt(analyticsSessions.lastActivityAt, fiveMinutesAgo)
+      ))
+      .orderBy(desc(analyticsSessions.lastActivityAt))
+      .limit(50);
   }
 }
 
