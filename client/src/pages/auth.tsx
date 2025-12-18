@@ -451,25 +451,7 @@ export default function AuthPage() {
     setError("");
 
     try {
-      // Handle email step (login flow)
-      if (authStep === 'email') {
-        await handleIdentifyEmail();
-        return;
-      }
-      
-      // Handle migration step
-      if (authStep === 'migration') {
-        await handleCompleteMigration();
-        return;
-      }
-      
-      // Handle regular login (password step)
-      if (authStep === 'password') {
-        await login(email, password, rememberMe);
-        return;
-      }
-      
-      // Handle registration
+      // Handle registration first (takes priority over email step)
       if (isRegister || authStep === 'register') {
         if (!isPasswordValid) {
           throw new Error(t("passwordNotMeetRequirements") || "Password does not meet requirements");
@@ -493,8 +475,25 @@ export default function AuthPage() {
           phone: phone || undefined,
           evcCustomerNumber: evcCustomerNumber || undefined,
         });
-      } else {
+        return;
+      }
+      
+      // Handle email step (login flow)
+      if (authStep === 'email') {
+        await handleIdentifyEmail();
+        return;
+      }
+      
+      // Handle migration step
+      if (authStep === 'migration') {
+        await handleCompleteMigration();
+        return;
+      }
+      
+      // Handle regular login (password step)
+      if (authStep === 'password') {
         await login(email, password, rememberMe);
+        return;
       }
     } catch (err: any) {
       setError(err.message || t("somethingWentWrong") || "Something went wrong");
