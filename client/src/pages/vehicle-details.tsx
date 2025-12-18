@@ -323,20 +323,9 @@ export default function VehicleDetailsPage() {
     staleTime: 1000 * 60 * 60, // Cache for 1 hour
   });
 
-  // Fetch AI-generated car hero image using Gemini 2.5 Flash Image
-  const { data: carImageData, isLoading: carImageLoading } = useQuery<{ imageUrl: string }>({
-    queryKey: ["/api/car-image", make, model, generation],
-    queryFn: async () => {
-      const res = await fetch(`/api/car-image/${encodeURIComponent(make)}/${encodeURIComponent(model)}/${encodeURIComponent(generation)}`, { 
-        credentials: "include" 
-      });
-      if (!res.ok) throw new Error("Failed to generate car image");
-      return res.json();
-    },
-    enabled: !!make && !!model && !!generation && !isLoading,
-    staleTime: 1000 * 60 * 60 * 24, // Cache for 24 hours
-    retry: 1,
-  });
+  // AI image generation disabled to reduce costs
+  const carImageData = null;
+  const carImageLoading = false;
 
   // SEO: Update page title and meta
   useEffect(() => {

@@ -3683,42 +3683,10 @@ export async function registerRoutes(
     }
   });
 
-  // Generate car hero image using Gemini 2.5 Flash Image (nano banana)
+  // Car image generation DISABLED to reduce costs
+  // Images were being generated for every page view, causing high API costs
   app.get("/api/car-image/:make/:model/:generation", async (req, res) => {
-    try {
-      const { make, model, generation } = req.params;
-      
-      // Create a prompt for generating a professional car image
-      const prompt = `Create a high-quality, photorealistic studio photograph of a ${make} ${model} ${generation} car. The car should be positioned at a 3/4 front angle, showcasing its sleek design. Professional automotive photography with dramatic lighting, dark gradient background fading from charcoal to black. The car should be the hero element, perfectly lit to highlight its curves and design features. Ultra-detailed, 8K quality, showroom presentation style.`;
-      
-      console.log("[CAR IMAGE] Generating image for:", make, model, generation);
-      
-      const response = await geminiAI.models.generateContent({
-        model: "gemini-2.5-flash-image",
-        contents: [{ role: "user", parts: [{ text: prompt }] }],
-        config: {
-          responseModalities: [Modality.TEXT, Modality.IMAGE],
-        },
-      });
-
-      const candidate = response.candidates?.[0];
-      const imagePart = candidate?.content?.parts?.find((part: any) => part.inlineData);
-      
-      if (!imagePart?.inlineData?.data) {
-        console.log("[CAR IMAGE] No image data in response");
-        return res.status(404).json({ message: "Failed to generate image" });
-      }
-
-      const mimeType = imagePart.inlineData.mimeType || "image/png";
-      const dataUri = `data:${mimeType};base64,${imagePart.inlineData.data}`;
-      
-      console.log("[CAR IMAGE] Successfully generated image for:", make, model, generation);
-      
-      res.json({ imageUrl: dataUri });
-    } catch (error: any) {
-      console.error("[CAR IMAGE] Error generating car image:", error);
-      res.status(500).json({ message: error.message || "Failed to generate car image" });
-    }
+    res.status(410).json({ message: "Image generation disabled to reduce costs" });
   });
 
   // Credit Packages - Admin routes
