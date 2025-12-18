@@ -5,11 +5,18 @@ import { createServer } from "http";
 import path from "path";
 import { ensureTablesExist } from "./db";
 import { dynoApi } from "./dyno-api";
+import compression from "compression";
 
 const app = express();
 
-// Serve uploaded files
-app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads")));
+// Enable gzip compression for all responses (reduces data transfer by 60-80%)
+app.use(compression());
+
+// Serve uploaded files with caching
+app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads"), {
+  maxAge: '7d',
+  immutable: true
+}));
 const httpServer = createServer(app);
 
 declare module "http" {
