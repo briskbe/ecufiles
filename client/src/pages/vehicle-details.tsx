@@ -324,7 +324,7 @@ export default function VehicleDetailsPage() {
   });
 
   // AI image generation disabled to reduce costs
-  const carImageData = null;
+  const carImageData: { imageUrl: string } | null = null;
   const carImageLoading = false;
 
   // SEO: Update page title and meta
