@@ -563,16 +563,22 @@ export default function AuthPage() {
               <img src={logoUrl} alt="HP Chiptuning Files" className="h-8 w-auto object-contain" />
             </div>
             <h1 className="text-3xl font-bold tracking-tight" data-testid="auth-title">
-              {authStep === 'email' && (t("signIn") || "Sign In")}
-              {authStep === 'password' && (welcomeMessage || t("welcomeBack"))}
-              {authStep === 'migration' && (welcomeMessage || (t("welcomeNewPlatform") || "Welcome to the new platform!"))}
-              {(authStep === 'register' || isRegister) && t("createAccount")}
+              {(authStep === 'register' || isRegister) ? t("createAccount") : (
+                <>
+                  {authStep === 'email' && (t("signIn") || "Sign In")}
+                  {authStep === 'password' && (welcomeMessage || t("welcomeBack"))}
+                  {authStep === 'migration' && (welcomeMessage || (t("welcomeNewPlatform") || "Welcome to the new platform!"))}
+                </>
+              )}
             </h1>
             <p className="text-muted-foreground">
-              {authStep === 'email' && (t("enterEmailToContinue") || "Enter your email to continue")}
-              {authStep === 'password' && (t("enterPasswordToContinue") || "Enter your password to sign in")}
-              {authStep === 'migration' && (t("createNewPassword") || "Please create a new password for your account")}
-              {(authStep === 'register' || isRegister) && t("registerSubtitle")}
+              {(authStep === 'register' || isRegister) ? t("registerSubtitle") : (
+                <>
+                  {authStep === 'email' && (t("enterEmailToContinue") || "Enter your email to continue")}
+                  {authStep === 'password' && (t("enterPasswordToContinue") || "Enter your password to sign in")}
+                  {authStep === 'migration' && (t("createNewPassword") || "Please create a new password for your account")}
+                </>
+              )}
             </p>
           </div>
 
