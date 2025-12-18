@@ -13,8 +13,17 @@ import path from "path";
 import fs from "fs";
 import zlib from "zlib";
 import { promisify } from "util";
+import JSZip from "jszip";
 
 const gzip = promisify(zlib.gzip);
+
+// Helper function to create a ZIP archive with no compression (STORE mode)
+// This preserves the exact original file bytes
+async function createZipArchive(fileBuffer: Buffer, filename: string): Promise<Buffer> {
+  const zip = new JSZip();
+  zip.file(filename, fileBuffer, { compression: "STORE" }); // STORE = no compression
+  return await zip.generateAsync({ type: "nodebuffer", compression: "STORE" });
+}
 import PDFDocument from "pdfkit";
 import { createMollieClient } from "@mollie/api-client";
 import OpenAI from "openai";
@@ -1489,16 +1498,29 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Modified file not available" });
       }
       
+      const originalFilename = order.modifiedFileName || order.originalFileName || "modified-file.bin";
+      const zipFilename = originalFilename.replace(/\.[^/.]+$/, "") + ".zip";
+      
       // Handle Object Storage paths vs legacy local paths
       if (order.modifiedFileUrl.startsWith("/objects/")) {
         const file = await objectStorageService.getFile(order.modifiedFileUrl);
-        const filename = order.modifiedFileName || order.originalFileName || "modified-file.bin";
-        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-        await objectStorageService.downloadObject(file, res);
+        const [fileBuffer] = await file.download();
+        const zipBuffer = await createZipArchive(fileBuffer, originalFilename);
+        
+        res.setHeader("Content-Type", "application/zip");
+        res.setHeader("Content-Disposition", `attachment; filename="${zipFilename}"`);
+        res.setHeader("Content-Length", zipBuffer.length);
+        res.send(zipBuffer);
       } else {
         // Legacy local file path - check if file exists
         if (fs.existsSync(order.modifiedFileUrl)) {
-          res.download(order.modifiedFileUrl);
+          const fileBuffer = fs.readFileSync(order.modifiedFileUrl);
+          const zipBuffer = await createZipArchive(fileBuffer, originalFilename);
+          
+          res.setHeader("Content-Type", "application/zip");
+          res.setHeader("Content-Disposition", `attachment; filename="${zipFilename}"`);
+          res.setHeader("Content-Length", zipBuffer.length);
+          res.send(zipBuffer);
         } else {
           return res.status(404).json({ message: "File not found on server" });
         }
@@ -1526,17 +1548,29 @@ export async function registerRoutes(
       if (!order.originalFileUrl) {
         return res.status(400).json({ message: "Original file not available" });
       }
-      const filename = order.originalFileName || "original-file.bin";
+      const originalFilename = order.originalFileName || "original-file.bin";
+      const zipFilename = originalFilename.replace(/\.[^/.]+$/, "") + ".zip";
       
       // Handle Object Storage paths vs legacy local paths
       if (order.originalFileUrl.startsWith("/objects/")) {
         const file = await objectStorageService.getFile(order.originalFileUrl);
-        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-        await objectStorageService.downloadObject(file, res);
+        const [fileBuffer] = await file.download();
+        const zipBuffer = await createZipArchive(fileBuffer, originalFilename);
+        
+        res.setHeader("Content-Type", "application/zip");
+        res.setHeader("Content-Disposition", `attachment; filename="${zipFilename}"`);
+        res.setHeader("Content-Length", zipBuffer.length);
+        res.send(zipBuffer);
       } else {
         // Legacy local file path - check if file exists
         if (fs.existsSync(order.originalFileUrl)) {
-          res.download(order.originalFileUrl, filename);
+          const fileBuffer = fs.readFileSync(order.originalFileUrl);
+          const zipBuffer = await createZipArchive(fileBuffer, originalFilename);
+          
+          res.setHeader("Content-Type", "application/zip");
+          res.setHeader("Content-Disposition", `attachment; filename="${zipFilename}"`);
+          res.setHeader("Content-Length", zipBuffer.length);
+          res.send(zipBuffer);
         } else {
           return res.status(404).json({ message: "File not found on server" });
         }
@@ -1570,16 +1604,28 @@ export async function registerRoutes(
       }
       
       const extraFile = extraFiles[index];
-      const filename = extraFile.name || `extra-file-${index}.bin`;
+      const originalFilename = extraFile.name || `extra-file-${index}.bin`;
+      const zipFilename = originalFilename.replace(/\.[^/.]+$/, "") + ".zip";
       
       if (extraFile.url.startsWith("/objects/")) {
         const file = await objectStorageService.getFile(extraFile.url);
-        res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
-        await objectStorageService.downloadObject(file, res);
+        const [fileBuffer] = await file.download();
+        const zipBuffer = await createZipArchive(fileBuffer, originalFilename);
+        
+        res.setHeader("Content-Type", "application/zip");
+        res.setHeader("Content-Disposition", `attachment; filename="${zipFilename}"`);
+        res.setHeader("Content-Length", zipBuffer.length);
+        res.send(zipBuffer);
       } else {
         const filePath = extraFile.url.startsWith("/") ? extraFile.url.slice(1) : extraFile.url;
         if (fs.existsSync(filePath)) {
-          res.download(filePath, filename);
+          const fileBuffer = fs.readFileSync(filePath);
+          const zipBuffer = await createZipArchive(fileBuffer, originalFilename);
+          
+          res.setHeader("Content-Type", "application/zip");
+          res.setHeader("Content-Disposition", `attachment; filename="${zipFilename}"`);
+          res.setHeader("Content-Length", zipBuffer.length);
+          res.send(zipBuffer);
         } else {
           return res.status(404).json({ message: "File not found on server" });
         }
