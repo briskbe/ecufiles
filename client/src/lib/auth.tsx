@@ -174,18 +174,21 @@ export function useAuth() {
 export function RequireAuth({ children, adminOnly = false }: { children: ReactNode; adminOnly?: boolean }) {
   const { user, isLoading } = useAuth();
   const [, setLocation] = useLocation();
+  const [redirecting, setRedirecting] = useState(false);
 
   useEffect(() => {
     if (!isLoading) {
       if (!user) {
+        setRedirecting(true);
         setLocation("/");
       } else if (adminOnly && !user.isAdmin) {
+        setRedirecting(true);
         setLocation("/dashboard");
       }
     }
   }, [user, isLoading, adminOnly, setLocation]);
 
-  if (isLoading) {
+  if (isLoading || redirecting) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
@@ -194,7 +197,11 @@ export function RequireAuth({ children, adminOnly = false }: { children: ReactNo
   }
 
   if (!user || (adminOnly && !user.isAdmin)) {
-    return null;
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+      </div>
+    );
   }
 
   return <>{children}</>;
