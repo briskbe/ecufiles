@@ -10,7 +10,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
-import generatedImage from "@assets/dd_1765380850718.jpg";
+import generatedImage from "@assets/dd_1765380850718.webp";
 import logoUrl from '@assets/logoo_1765022925784.png';
 import tuningLogo from '@assets/generated_images/tuning_company_circular_logo.png';
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";

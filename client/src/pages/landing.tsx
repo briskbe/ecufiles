@@ -17,12 +17,12 @@ import {
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
-import heroImageUrl from "@assets/heroo_1765380346240.jpg";
-import engineersImageUrl from "@assets/her_1765452884879.png";
-import urusImageUrl from "@assets/car1_1765454808673.jpg";
-import rs6ImageUrl from "@assets/rs6_1765455075143.jpg";
-import m4ImageUrl from "@assets/lo_1765455258509.jpg";
-import amgImageUrl from "@assets/car2_1765455466704.jpg";
+import heroImageUrl from "@assets/heroo_1765380346240.webp";
+import engineersImageUrl from "@assets/her_1765452884879.webp";
+import urusImageUrl from "@assets/car1_1765454808673.webp";
+import rs6ImageUrl from "@assets/rs6_1765455075143.webp";
+import m4ImageUrl from "@assets/lo_1765455258509.webp";
+import amgImageUrl from "@assets/car2_1765455466704.webp";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SEOHead, FAQSchema, PageSEO, WebsiteSchema } from "@/components/SEOHead";
