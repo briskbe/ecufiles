@@ -812,8 +812,22 @@ export default function NewFile() {
       });
 
       if (!res.ok) {
-        const data = await res.json();
-        throw new Error(data.message || t("uploadFailed"));
+        let errorMessage = t("uploadFailed");
+        try {
+          const contentType = res.headers.get("content-type");
+          if (contentType?.includes("application/json")) {
+            const data = await res.json();
+            errorMessage = data.message || t("uploadFailed");
+          } else {
+            const text = await res.text();
+            if (text.toLowerCase().includes("service unavailable")) {
+              errorMessage = t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.";
+            }
+          }
+        } catch {
+          errorMessage = t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.";
+        }
+        throw new Error(errorMessage);
       }
 
       await refreshUser();
@@ -923,8 +937,22 @@ export default function NewFile() {
         const { checkoutUrl } = await res.json();
         window.location.href = checkoutUrl;
       } else {
-        const data = await res.json();
-        setError(data.message || "Payment initialization failed");
+        let errorMessage = "Payment initialization failed";
+        try {
+          const contentType = res.headers.get("content-type");
+          if (contentType?.includes("application/json")) {
+            const data = await res.json();
+            errorMessage = data.message || "Payment initialization failed";
+          } else {
+            const text = await res.text();
+            if (text.toLowerCase().includes("service unavailable")) {
+              errorMessage = t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.";
+            }
+          }
+        } catch {
+          errorMessage = t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.";
+        }
+        setError(errorMessage);
       }
     } catch (err: any) {
       setError(err.message || "Payment failed");
