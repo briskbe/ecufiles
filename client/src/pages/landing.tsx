@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
-import heroImageUrl from "@assets/hero-bmw-green.png";
+import heroImageUrl from "@assets/heroslide1_1766177994279.jpg";
 import evHeroImageUrl from "@assets/ev-tuning-hero.png";
 import engineersImageUrl from "@assets/her_1765452884879.webp";
 import urusImageUrl from "@assets/car1_1765454808673.webp";
