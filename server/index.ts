@@ -10,7 +10,15 @@ import compression from "compression";
 const app = express();
 
 // Enable gzip compression for all responses (reduces data transfer by 60-80%)
-app.use(compression());
+// Exclude /uploads to prevent issues with file downloads
+app.use(compression({
+  filter: (req, res) => {
+    if (req.path.startsWith('/uploads')) {
+      return false;
+    }
+    return compression.filter(req, res);
+  }
+}));
 
 // Serve uploaded files with caching
 app.use("/uploads", express.static(path.resolve(process.cwd(), "uploads"), {
