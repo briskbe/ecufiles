@@ -506,6 +506,53 @@ export default function LandingPage() {
           </div>
         ))}
 
+        {/* Hero Navigation Arrows */}
+        <button
+          onClick={() => setCurrentHeroSlide((prev) => (prev - 1 + heroImages.length) % heroImages.length)}
+          className="absolute left-2 sm:left-6 top-1/2 -translate-y-1/2 z-20 group"
+          aria-label="Previous slide"
+          data-testid="button-hero-prev"
+        >
+          <div className="relative">
+            <div className="absolute -inset-2 bg-white/10 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 backdrop-blur-sm border border-white/20 flex items-center justify-center group-hover:bg-black/60 group-hover:border-white/40 group-hover:scale-110 transition-all duration-300">
+              <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6 text-white/70 group-hover:text-white transition-colors" />
+            </div>
+          </div>
+        </button>
+        <button
+          onClick={() => setCurrentHeroSlide((prev) => (prev + 1) % heroImages.length)}
+          className="absolute right-2 sm:right-6 top-1/2 -translate-y-1/2 z-20 group"
+          aria-label="Next slide"
+          data-testid="button-hero-next"
+        >
+          <div className="relative">
+            <div className="absolute -inset-2 bg-white/10 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+            <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 backdrop-blur-sm border border-white/20 flex items-center justify-center group-hover:bg-black/60 group-hover:border-white/40 group-hover:scale-110 transition-all duration-300">
+              <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6 text-white/70 group-hover:text-white transition-colors" />
+            </div>
+          </div>
+        </button>
+
+        {/* Slide Indicators */}
+        <div className="absolute bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2">
+          {heroImages.map((_, index) => (
+            <button
+              key={index}
+              onClick={() => setCurrentHeroSlide(index)}
+              className={`group relative h-2 rounded-full transition-all duration-500 ${
+                index === currentHeroSlide ? 'w-8 bg-primary' : 'w-2 bg-white/30 hover:bg-white/50'
+              }`}
+              aria-label={`Go to slide ${index + 1}`}
+              data-testid={`button-hero-dot-${index}`}
+            >
+              {index === currentHeroSlide && (
+                <div className="absolute inset-0 rounded-full bg-primary animate-pulse" />
+              )}
+            </button>
+          ))}
+        </div>
+
         {/* Content with animated transitions */}
         <div className="relative flex-1 flex flex-col justify-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-12">
           <div className="max-w-2xl text-left">
