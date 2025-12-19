@@ -2238,25 +2238,23 @@ export default function NewFile() {
                 <Button variant="outline" onClick={() => setCurrentStep(5)} data-testid="button-back-step-6">
                   {t("previousStep")}
                 </Button>
-                {!isOptionsStepRequired && (
-                  <Button 
-                    onClick={handleSubmit}
-                    disabled={isSubmitting || !hasEnoughCredits || selectedGroups.length === 0}
-                    data-testid="button-submit-step-7"
-                  >
-                    {isSubmitting ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {t("uploading")}
-                      </>
-                    ) : (
-                      <>
-                        <Upload className="mr-2 h-4 w-4" />
-                        {t("submitRequest")}
-                      </>
-                    )}
-                  </Button>
-                )}
+                <Button 
+                  onClick={handleSubmit}
+                  disabled={isSubmitting || !hasEnoughCredits || selectedGroups.length === 0 || (isOptionsStepRequired && selectedOptions.length === 0)}
+                  data-testid="button-submit-step-7"
+                >
+                  {isSubmitting ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      {t("uploading")}
+                    </>
+                  ) : (
+                    <>
+                      <Upload className="mr-2 h-4 w-4" />
+                      {t("submitRequest")}
+                    </>
+                  )}
+                </Button>
               </CardFooter>
             </Card>
             )}
