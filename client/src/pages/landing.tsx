@@ -496,62 +496,118 @@ export default function LandingPage() {
         {/* Content */}
         <div className="relative flex-1 flex flex-col justify-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-12">
           <div className="max-w-2xl text-left">
-            {/* Rating */}
-            <div className="flex items-center gap-2 mb-6">
-              <div className="flex">
-                {[1, 2, 3, 4].map((i) => (
-                  <Star key={i} className="h-5 w-5 fill-primary text-primary" />
-                ))}
-                <Star className="h-5 w-5 fill-primary/50 text-primary" />
-              </div>
-              <span className="text-gray-300 text-sm">{t("landingHeroRating")}</span>
-            </div>
-
-            {/* Headline */}
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
-              {t("landingHeroTitle")}{" "}
-              <span className="text-primary">{t("landingHeroClients")}</span>
-            </h1>
-
-            {/* Description */}
-            <p className="text-lg text-gray-300 mb-8 leading-relaxed">
-              {t("landingHeroDesc1")}
-              <br />
-              {t("landingHeroDesc2")}
-            </p>
-
-            {/* CTA Buttons */}
-            <div className="flex flex-col gap-3 mb-8">
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Link href="/auth" asChild>
-                  <LandingButton 
-                    variant="secondary"
-                    data-testid="button-signin-hero"
-                  >
-                    {t("signIn")}
-                  </LandingButton>
-                </Link>
-                <Link href="/pricing" asChild>
-                  <LandingButton 
-                    variant="primary"
-                    glow
-                    data-testid="button-buy-tuning-hero"
-                  >
-                    {t("buyTuningFiles")}
-                  </LandingButton>
-                </Link>
-              </div>
-              <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 bg-gradient-to-r from-primary/20 to-orange-500/10 border border-primary/30 rounded-lg px-3 py-2 w-full sm:max-w-fit animate-pulse text-center sm:text-left">
-                <div className="flex items-center gap-2">
-                  <span className="flex h-2 w-2 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                  </span>
-                  <span className="text-xs font-semibold text-primary uppercase tracking-wide">{t("limitedTimeOffer")}</span>
+            {currentHeroSlide === 0 ? (
+              <>
+                {/* Rating */}
+                <div className="flex items-center gap-2 mb-6">
+                  <div className="flex">
+                    {[1, 2, 3, 4].map((i) => (
+                      <Star key={i} className="h-5 w-5 fill-primary text-primary" />
+                    ))}
+                    <Star className="h-5 w-5 fill-primary/50 text-primary" />
+                  </div>
+                  <span className="text-gray-300 text-sm">{t("landingHeroRating")}</span>
                 </div>
-                <span className="text-xs text-gray-300">{t("extraCreditsPromo")}</span>
-              </div>
-            </div>
+
+                {/* Headline */}
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                  {t("landingHeroTitle")}{" "}
+                  <span className="text-primary">{t("landingHeroClients")}</span>
+                </h1>
+
+                {/* Description */}
+                <p className="text-lg text-gray-300 mb-8 leading-relaxed">
+                  {t("landingHeroDesc1")}
+                  <br />
+                  {t("landingHeroDesc2")}
+                </p>
+
+                {/* CTA Buttons */}
+                <div className="flex flex-col gap-3 mb-8">
+                  <div className="flex flex-col sm:flex-row gap-3">
+                    <Link href="/auth" asChild>
+                      <LandingButton 
+                        variant="secondary"
+                        data-testid="button-signin-hero"
+                      >
+                        {t("signIn")}
+                      </LandingButton>
+                    </Link>
+                    <Link href="/pricing" asChild>
+                      <LandingButton 
+                        variant="primary"
+                        glow
+                        data-testid="button-buy-tuning-hero"
+                      >
+                        {t("buyTuningFiles")}
+                      </LandingButton>
+                    </Link>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 bg-gradient-to-r from-primary/20 to-orange-500/10 border border-primary/30 rounded-lg px-3 py-2 w-full sm:max-w-fit animate-pulse text-center sm:text-left">
+                    <div className="flex items-center gap-2">
+                      <span className="flex h-2 w-2 relative">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                      </span>
+                      <span className="text-xs font-semibold text-primary uppercase tracking-wide">{t("limitedTimeOffer")}</span>
+                    </div>
+                    <span className="text-xs text-gray-300">{t("extraCreditsPromo")}</span>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                {/* EV Tuning Slide - Special Effects */}
+                <div className="relative">
+                  {/* Electric glow effect behind content */}
+                  <div className="absolute -inset-4 bg-gradient-to-r from-cyan-500/20 via-blue-500/10 to-purple-500/20 blur-3xl rounded-3xl animate-pulse" />
+                  
+                  {/* NEW Badge */}
+                  <div className="relative inline-flex items-center gap-2 mb-4 px-4 py-2 bg-gradient-to-r from-cyan-500/30 to-blue-500/30 border border-cyan-400/50 rounded-full backdrop-blur-sm">
+                    <span className="flex h-2 w-2 relative">
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                      <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
+                    </span>
+                    <span className="text-sm font-bold text-cyan-300 uppercase tracking-wider">NEW - EV Tuning</span>
+                  </div>
+
+                  {/* Headline with electric effect */}
+                  <h1 className="relative text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                    <span className="bg-gradient-to-r from-white via-cyan-200 to-white bg-clip-text text-transparent">
+                      {t("evHeroTitle")}
+                    </span>
+                  </h1>
+
+                  {/* Description */}
+                  <p className="relative text-lg text-gray-300 mb-8 leading-relaxed">
+                    {t("evHeroSubtext")}
+                  </p>
+
+                  {/* CTA Buttons with electric styling */}
+                  <div className="relative flex flex-col sm:flex-row gap-3 mb-8">
+                    <Link href="/chiptuning-files" asChild>
+                      <LandingButton 
+                        variant="secondary"
+                        data-testid="button-calculate-ev"
+                        className="border-cyan-500/50 hover:border-cyan-400"
+                      >
+                        {t("evHeroButtonCalculate")}
+                      </LandingButton>
+                    </Link>
+                    <Link href="/pricing" asChild>
+                      <LandingButton 
+                        variant="primary"
+                        glow
+                        data-testid="button-buy-ev-tuning"
+                        className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/30"
+                      >
+                        {t("evHeroButtonBuy")}
+                      </LandingButton>
+                    </Link>
+                  </div>
+                </div>
+              </>
+            )}
           </div>
 
           {/* Futuristic Car Configurator */}
