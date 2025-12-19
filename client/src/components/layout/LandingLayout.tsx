@@ -76,7 +76,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
   ];
 
   return (
-    <div className={`min-h-screen bg-black text-white ${className}`}>
+    <div className={`min-h-screen bg-black text-white overflow-x-hidden ${className}`}>
       {/* EV Tuning Banner */}
       <div className="relative overflow-hidden bg-gradient-to-r from-emerald-600 via-green-500 to-emerald-600 animate-pulse">
         <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent)] animate-[shimmer_2s_infinite]" />
