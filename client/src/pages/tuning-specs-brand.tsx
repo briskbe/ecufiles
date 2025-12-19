@@ -437,7 +437,7 @@ export default function TuningSpecsBrand() {
                 transition={{ delay: 0.3 }}
                 className="flex flex-wrap gap-4 justify-center lg:justify-start"
               >
-                <Link href="/auth?register=true">
+                <Link href="/pricing">
                   <Button className="bg-gradient-to-r from-primary to-yellow-600 text-black font-semibold px-8 py-6 text-lg hover:scale-105 transition-transform">
                     {t("brandPageGetStarted")}
                     <ArrowRight className="ml-2 w-5 h-5" />
