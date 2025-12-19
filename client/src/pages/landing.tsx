@@ -18,6 +18,7 @@ import {
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
 import heroImageUrl from "@assets/heroo_1765380346240.webp";
+import heroSlide2Url from "@assets/hero-slide-2.png";
 import engineersImageUrl from "@assets/her_1765452884879.webp";
 import urusImageUrl from "@assets/car1_1765454808673.webp";
 import rs6ImageUrl from "@assets/rs6_1765455075143.webp";
@@ -74,6 +75,17 @@ export default function LandingPage() {
   const [, setLocation] = useLocation();
 
   usePageMeta({ titleKey: "pageTitleHome" });
+  
+  // Hero image slider
+  const heroImages = [heroImageUrl, heroSlide2Url];
+  const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
+  
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentHeroSlide((prev) => (prev + 1) % heroImages.length);
+    }, 5000);
+    return () => clearInterval(interval);
+  }, [heroImages.length]);
   
   const [vehicleType, setVehicleType] = useState("car");
   const [vehicleMake, setVehicleMake] = useState("");
@@ -465,16 +477,21 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <section className="relative min-h-fit lg:min-h-[calc(100vh-104px)] flex flex-col">
-        {/* Background Image */}
-        <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{
-            backgroundImage: `url(${heroImageUrl})`,
-          }}
-        >
-          {/* Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent"></div>
-        </div>
+        {/* Background Image Slider */}
+        {heroImages.map((img, index) => (
+          <div 
+            key={index}
+            className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-1000 ${
+              index === currentHeroSlide ? 'opacity-100' : 'opacity-0'
+            }`}
+            style={{
+              backgroundImage: `url(${img})`,
+            }}
+          >
+            {/* Gradient Overlay */}
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent"></div>
+          </div>
+        ))}
 
         {/* Content */}
         <div className="relative flex-1 flex flex-col justify-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-12">
