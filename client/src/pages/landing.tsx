@@ -19,6 +19,7 @@ import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
 import heroImageUrl from "@assets/heroslide1_1766177994279.jpg";
 import evHeroImageUrl from "@assets/ev-tuning-hero.png";
+import worldLeaderHeroUrl from "@assets/loo_1766178461792.jpg";
 import engineersImageUrl from "@assets/her_1765452884879.webp";
 import urusImageUrl from "@assets/car1_1765454808673.webp";
 import rs6ImageUrl from "@assets/rs6_1765455075143.webp";
@@ -77,7 +78,7 @@ export default function LandingPage() {
   usePageMeta({ titleKey: "pageTitleHome" });
   
   // Hero image slider
-  const heroImages = [heroImageUrl, evHeroImageUrl];
+  const heroImages = [heroImageUrl, evHeroImageUrl, worldLeaderHeroUrl];
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
   
   useEffect(() => {
@@ -567,7 +568,7 @@ export default function LandingPage() {
                   </div>
                 </div>
               </div>
-            ) : (
+            ) : currentHeroSlide === 1 ? (
               <div key="slide-1" className="animate-in fade-in zoom-in-95 duration-1000">
                 {/* EV Tuning Slide - Special Effects with staggered animations */}
                 <div className="relative">
@@ -614,6 +615,87 @@ export default function LandingPage() {
                         className="bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 shadow-lg shadow-cyan-500/30"
                       >
                         {t("evHeroButtonBuy")}
+                      </LandingButton>
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div key="slide-2" className="animate-in fade-in slide-in-from-right-12 duration-1000">
+                {/* World Leader Slide - Premium Effects */}
+                <div className="relative">
+                  {/* Epic glow effect behind content */}
+                  <div className="absolute -inset-8 bg-gradient-to-r from-emerald-500/30 via-green-400/20 to-lime-500/30 blur-3xl rounded-3xl opacity-60" />
+                  <div className="absolute -inset-4 bg-gradient-to-br from-green-500/10 to-transparent blur-2xl rounded-3xl animate-pulse" />
+                  
+                  {/* World Leader Badge - animated entrance */}
+                  <div className="relative inline-flex items-center gap-2 mb-4 px-4 py-2 bg-gradient-to-r from-emerald-500/30 via-green-500/20 to-lime-500/30 border border-emerald-400/50 rounded-full backdrop-blur-sm animate-in fade-in slide-in-from-top-8 duration-700 delay-100">
+                    <Globe className="h-4 w-4 text-emerald-400 animate-spin" style={{ animationDuration: '8s' }} />
+                    <span className="text-sm font-bold text-emerald-300 uppercase tracking-wider">{t("worldLeaderBadge")}</span>
+                  </div>
+
+                  {/* Headline with premium gradient effect */}
+                  <h1 className="relative text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
+                    <span className="bg-gradient-to-r from-white via-emerald-100 to-white bg-clip-text text-transparent drop-shadow-lg">
+                      {t("worldLeaderTitle")}
+                    </span>
+                  </h1>
+
+                  {/* Description with subtle animation */}
+                  <p className="relative text-lg text-gray-300 mb-6 leading-relaxed max-w-xl animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
+                    {t("worldLeaderSubtext")}
+                  </p>
+
+                  {/* USPs with animated checkmarks */}
+                  <div className="relative grid grid-cols-1 sm:grid-cols-2 gap-3 mb-8 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-400">
+                    {[
+                      { key: "worldLeaderUsp1", delay: 0 },
+                      { key: "worldLeaderUsp2", delay: 100 },
+                      { key: "worldLeaderUsp3", delay: 200 },
+                      { key: "worldLeaderUsp4", delay: 300 },
+                    ].map((usp, index) => (
+                      <div 
+                        key={usp.key}
+                        className="group flex items-center gap-3 px-4 py-3 rounded-xl bg-gradient-to-r from-white/5 to-white/[0.02] border border-white/10 backdrop-blur-sm hover:border-emerald-500/50 hover:from-emerald-500/10 hover:to-emerald-500/5 transition-all duration-500 animate-in fade-in slide-in-from-left-4"
+                        style={{ animationDelay: `${500 + usp.delay}ms` }}
+                      >
+                        {/* Animated check icon container */}
+                        <div className="relative flex-shrink-0">
+                          {/* Pulse ring effect */}
+                          <div className="absolute inset-0 rounded-full bg-emerald-500/30 animate-ping opacity-0 group-hover:opacity-75" style={{ animationDuration: '1.5s' }} />
+                          {/* Glow effect */}
+                          <div className="absolute -inset-1 rounded-full bg-emerald-500/40 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                          {/* Check circle with gradient */}
+                          <div className="relative w-7 h-7 rounded-full bg-gradient-to-br from-emerald-400 via-green-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 group-hover:scale-110 transition-transform duration-300">
+                            <Check className="h-4 w-4 text-white drop-shadow-md" strokeWidth={3} />
+                          </div>
+                        </div>
+                        <span className="text-sm font-medium text-gray-200 group-hover:text-white transition-colors duration-300">
+                          {t(usp.key as any)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  {/* CTA Buttons with premium styling */}
+                  <div className="relative flex flex-col sm:flex-row gap-3 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-700">
+                    <Link href="/chiptuning-files" asChild>
+                      <LandingButton 
+                        variant="secondary"
+                        data-testid="button-calculate-world"
+                        className="border-emerald-500/50 hover:border-emerald-400 hover:bg-emerald-500/10"
+                      >
+                        {t("worldLeaderButtonCalculate")}
+                      </LandingButton>
+                    </Link>
+                    <Link href="/pricing" asChild>
+                      <LandingButton 
+                        variant="primary"
+                        glow
+                        data-testid="button-buy-world"
+                        className="bg-gradient-to-r from-emerald-500 via-green-500 to-emerald-600 hover:from-emerald-400 hover:via-green-400 hover:to-emerald-500 shadow-lg shadow-emerald-500/40"
+                      >
+                        {t("worldLeaderButtonBuy")}
                       </LandingButton>
                     </Link>
                   </div>
