@@ -2,7 +2,7 @@ import { useState, useEffect, ReactNode } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, ChevronRight, Menu, X, Phone, Mail } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, X, Phone, Mail, Zap } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import { useI18n, LANGUAGES } from "@/lib/i18n";
 import { useCookieConsent } from "@/components/CookieConsent";
@@ -77,6 +77,17 @@ export default function LandingLayout({ children, showTopBar = true, className =
 
   return (
     <div className={`min-h-screen bg-black text-white ${className}`}>
+      {/* EV Tuning Banner */}
+      <div className="relative overflow-hidden bg-gradient-to-r from-emerald-600 via-green-500 to-emerald-600 animate-pulse">
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent)] animate-[shimmer_2s_infinite]" />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
+          <div className="flex items-center justify-center gap-2 text-white font-semibold text-sm sm:text-base">
+            <Zap className="w-4 h-4 sm:w-5 sm:h-5 animate-bounce" />
+            <span>{t("evTuningBanner")}</span>
+            <Zap className="w-4 h-4 sm:w-5 sm:h-5 animate-bounce" />
+          </div>
+        </div>
+      </div>
       {showTopBar && (
         <div className="bg-[#1a1a1a] border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
