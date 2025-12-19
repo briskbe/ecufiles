@@ -17,7 +17,7 @@ import {
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
-import heroImageUrl from "@assets/heroo_1765380346240.webp";
+import heroImageUrl from "@assets/hero-bmw-green.png";
 import evHeroImageUrl from "@assets/ev-tuning-hero.png";
 import engineersImageUrl from "@assets/her_1765452884879.webp";
 import urusImageUrl from "@assets/car1_1765454808673.webp";
@@ -83,7 +83,7 @@ export default function LandingPage() {
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentHeroSlide((prev) => (prev + 1) % heroImages.length);
-    }, 5000);
+    }, 8000);
     return () => clearInterval(interval);
   }, [heroImages.length]);
   
@@ -477,17 +477,29 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <section className="relative min-h-fit lg:min-h-[calc(100vh-104px)] flex flex-col">
-        {/* Background Image Slider */}
+        {/* Background Image Slider with cinematic transitions */}
         {heroImages.map((img, index) => (
           <div 
             key={index}
-            className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-opacity duration-1000 ${
-              index === currentHeroSlide ? 'opacity-100' : 'opacity-0'
+            className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-[1500ms] ease-out ${
+              index === currentHeroSlide 
+                ? 'opacity-100 scale-100 blur-0' 
+                : 'opacity-0 scale-110 blur-sm'
             }`}
             style={{
               backgroundImage: `url(${img})`,
+              transformOrigin: 'center center',
             }}
           >
+            {/* Ken Burns subtle zoom effect on active slide */}
+            <div 
+              className={`absolute inset-0 bg-cover bg-center transition-transform duration-[8000ms] ease-linear ${
+                index === currentHeroSlide ? 'scale-105' : 'scale-100'
+              }`}
+              style={{
+                backgroundImage: `url(${img})`,
+              }}
+            />
             {/* Gradient Overlay */}
             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent"></div>
           </div>
