@@ -18,7 +18,7 @@ import {
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
 import heroImageUrl from "@assets/heroo_1765380346240.webp";
-import heroSlide2Url from "@assets/hero-slide-2.png";
+import evHeroImageUrl from "@assets/ev-tuning-hero.png";
 import engineersImageUrl from "@assets/her_1765452884879.webp";
 import urusImageUrl from "@assets/car1_1765454808673.webp";
 import rs6ImageUrl from "@assets/rs6_1765455075143.webp";
@@ -77,7 +77,7 @@ export default function LandingPage() {
   usePageMeta({ titleKey: "pageTitleHome" });
   
   // Hero image slider
-  const heroImages = [heroImageUrl, heroSlide2Url];
+  const heroImages = [heroImageUrl, evHeroImageUrl];
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
   
   useEffect(() => {
@@ -2007,6 +2007,7 @@ export default function LandingPage() {
                 tr: "cip-tuning-dosyalari",
                 bs: "chiptuning-datoteke",
                 sr: "chiptuning-datoteke",
+                zh: "chiptuning-files",
               }[language] || "chiptuning-files";
               const brandUrl = language === "en" 
                 ? `/${pathSegment}/${make.urlname}` 
