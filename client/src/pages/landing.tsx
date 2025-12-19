@@ -505,13 +505,13 @@ export default function LandingPage() {
           </div>
         ))}
 
-        {/* Content */}
+        {/* Content with animated transitions */}
         <div className="relative flex-1 flex flex-col justify-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-12">
           <div className="max-w-2xl text-left">
             {currentHeroSlide === 0 ? (
-              <>
-                {/* Rating */}
-                <div className="flex items-center gap-2 mb-6">
+              <div key="slide-0" className="animate-in fade-in slide-in-from-left-8 duration-1000">
+                {/* Rating - staggered animation */}
+                <div className="flex items-center gap-2 mb-6 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
                   <div className="flex">
                     {[1, 2, 3, 4].map((i) => (
                       <Star key={i} className="h-5 w-5 fill-primary text-primary" />
@@ -521,21 +521,21 @@ export default function LandingPage() {
                   <span className="text-gray-300 text-sm">{t("landingHeroRating")}</span>
                 </div>
 
-                {/* Headline */}
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                {/* Headline - staggered animation */}
+                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-200">
                   {t("landingHeroTitle")}{" "}
                   <span className="text-primary">{t("landingHeroClients")}</span>
                 </h1>
 
-                {/* Description */}
-                <p className="text-lg text-gray-300 mb-8 leading-relaxed">
+                {/* Description - staggered animation */}
+                <p className="text-lg text-gray-300 mb-8 leading-relaxed animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
                   {t("landingHeroDesc1")}
                   <br />
                   {t("landingHeroDesc2")}
                 </p>
 
-                {/* CTA Buttons */}
-                <div className="flex flex-col gap-3 mb-8">
+                {/* CTA Buttons - staggered animation */}
+                <div className="flex flex-col gap-3 mb-8 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-500">
                   <div className="flex flex-col sm:flex-row gap-3">
                     <Link href="/auth" asChild>
                       <LandingButton 
@@ -566,16 +566,16 @@ export default function LandingPage() {
                     <span className="text-xs text-gray-300">{t("extraCreditsPromo")}</span>
                   </div>
                 </div>
-              </>
+              </div>
             ) : (
-              <>
-                {/* EV Tuning Slide - Special Effects */}
+              <div key="slide-1" className="animate-in fade-in zoom-in-95 duration-1000">
+                {/* EV Tuning Slide - Special Effects with staggered animations */}
                 <div className="relative">
                   {/* Electric glow effect behind content */}
                   <div className="absolute -inset-4 bg-gradient-to-r from-cyan-500/20 via-blue-500/10 to-purple-500/20 blur-3xl rounded-3xl animate-pulse" />
                   
-                  {/* NEW Badge */}
-                  <div className="relative inline-flex items-center gap-2 mb-4 px-4 py-2 bg-gradient-to-r from-cyan-500/30 to-blue-500/30 border border-cyan-400/50 rounded-full backdrop-blur-sm">
+                  {/* NEW Badge - animated entrance */}
+                  <div className="relative inline-flex items-center gap-2 mb-4 px-4 py-2 bg-gradient-to-r from-cyan-500/30 to-blue-500/30 border border-cyan-400/50 rounded-full backdrop-blur-sm animate-in fade-in slide-in-from-right-8 duration-700 delay-100">
                     <span className="flex h-2 w-2 relative">
                       <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
@@ -583,20 +583,20 @@ export default function LandingPage() {
                     <span className="text-sm font-bold text-cyan-300 uppercase tracking-wider">NEW - EV Tuning</span>
                   </div>
 
-                  {/* Headline with electric effect */}
-                  <h1 className="relative text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                  {/* Headline with electric effect - animated entrance */}
+                  <h1 className="relative text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
                     <span className="bg-gradient-to-r from-white via-cyan-200 to-white bg-clip-text text-transparent">
                       {t("evHeroTitle")}
                     </span>
                   </h1>
 
-                  {/* Description */}
-                  <p className="relative text-lg text-gray-300 mb-8 leading-relaxed">
+                  {/* Description - animated entrance */}
+                  <p className="relative text-lg text-gray-300 mb-8 leading-relaxed animate-in fade-in slide-in-from-bottom-6 duration-700 delay-400">
                     {t("evHeroSubtext")}
                   </p>
 
-                  {/* CTA Buttons with electric styling */}
-                  <div className="relative flex flex-col sm:flex-row gap-3 mb-8">
+                  {/* CTA Buttons with electric styling - animated entrance */}
+                  <div className="relative flex flex-col sm:flex-row gap-3 mb-8 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-600">
                     <Link href="/chiptuning-files" asChild>
                       <LandingButton 
                         variant="secondary"
@@ -618,7 +618,7 @@ export default function LandingPage() {
                     </Link>
                   </div>
                 </div>
-              </>
+              </div>
             )}
           </div>
 
