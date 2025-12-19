@@ -81,22 +81,10 @@ export default function LandingLayout({ children, showTopBar = true, className =
       <div className="relative overflow-hidden bg-gradient-to-r from-emerald-600 via-green-500 to-emerald-600 animate-pulse">
         <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent)] animate-[shimmer_2s_infinite]" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-          <div className="flex items-center justify-center gap-3 sm:gap-6 text-white font-semibold text-sm sm:text-base">
-            <img 
-              src="https://cdn-api.dyno-chiptuningfiles.com/2020/01/27/makes/image/thumb/chiptuning-porsche-53.jpg" 
-              alt="Porsche" 
-              className="h-6 sm:h-8 w-auto object-contain bg-white rounded-sm p-0.5"
-            />
-            <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 sm:w-5 sm:h-5 animate-bounce" />
-              <span>{t("evTuningBanner")}</span>
-              <Zap className="w-4 h-4 sm:w-5 sm:h-5 animate-bounce" />
-            </div>
-            <img 
-              src="https://cdn-api.dyno-chiptuningfiles.com/2020/01/27/makes/image/thumb/chiptuning-audi-35.jpg" 
-              alt="Audi" 
-              className="h-6 sm:h-8 w-auto object-contain bg-white rounded-sm p-0.5"
-            />
+          <div className="flex items-center justify-center gap-2 text-white font-semibold text-sm sm:text-base">
+            <Zap className="w-4 h-4 sm:w-5 sm:h-5 animate-bounce" />
+            <span>{t("evTuningBanner")}</span>
+            <Zap className="w-4 h-4 sm:w-5 sm:h-5 animate-bounce" />
           </div>
         </div>
       </div>
