@@ -347,10 +347,15 @@ export default function TicketDetail() {
                   {attachments.map((file, i) => (
                     <div
                       key={i}
-                      className="flex items-center gap-1 bg-muted px-2 py-1 rounded text-sm"
+                      className="flex items-center gap-2 bg-muted px-2 py-1.5 rounded text-sm"
                     >
                       <Paperclip className="h-3 w-3" />
-                      {file.name}
+                      <span className="truncate max-w-[150px]">{file.name}</span>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        {file.size < 1024 * 1024 
+                          ? `${(file.size / 1024).toFixed(1)} KB`
+                          : `${(file.size / (1024 * 1024)).toFixed(1)} MB`}
+                      </span>
                       <button
                         onClick={() => removeAttachment(i)}
                         className="ml-1 text-muted-foreground hover:text-foreground"

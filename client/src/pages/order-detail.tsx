@@ -764,8 +764,13 @@ export default function OrderDetail() {
                   {attachments.length > 0 && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       {attachments.map((file, index) => (
-                        <div key={index} className="flex items-center gap-2 bg-muted px-3 py-1 rounded-full text-sm">
+                        <div key={index} className="flex items-center gap-2 bg-muted px-3 py-1.5 rounded-full text-sm">
                           <span className="truncate max-w-[150px]">{file.name}</span>
+                          <span className="text-xs text-muted-foreground whitespace-nowrap">
+                            {file.size < 1024 * 1024 
+                              ? `${(file.size / 1024).toFixed(1)} KB`
+                              : `${(file.size / (1024 * 1024)).toFixed(1)} MB`}
+                          </span>
                           <button
                             type="button"
                             onClick={() => removeAttachment(index)}

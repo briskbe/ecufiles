@@ -446,8 +446,10 @@ export default function CreateTicket() {
                     <div key={index} className="flex items-center gap-3 p-3 bg-muted/50 rounded-lg">
                       <FileText className="h-5 w-5 text-muted-foreground" />
                       <span className="flex-1 truncate text-sm">{file.name}</span>
-                      <span className="text-xs text-muted-foreground">
-                        {(file.size / 1024).toFixed(1)} KB
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        {file.size < 1024 * 1024 
+                          ? `${(file.size / 1024).toFixed(1)} KB`
+                          : `${(file.size / (1024 * 1024)).toFixed(1)} MB`}
                       </span>
                       <Button
                         type="button"
