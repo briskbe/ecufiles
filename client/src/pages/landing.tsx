@@ -21,7 +21,7 @@ import heroImageUrl from "@assets/heroslide1_1766177994279.jpg";
 import evHeroImageUrl from "@assets/ev-tuning-hero.png";
 import worldLeaderHeroUrl from "@assets/loo_1766178461792.jpg";
 import engineersImageUrl from "@assets/her_1765452884879.webp";
-import porscheGT3ImageUrl from "@assets/Porsche_GT3_1766180053030.jpeg";
+import urusImageUrl from "@assets/Lamborghini_Urus_1766180144029.jpeg";
 import rs6ImageUrl from "@assets/Audi_RS6_1766180053029.jpeg";
 import m4ImageUrl from "@assets/M4_CSL_1766180053030.jpeg";
 import amgImageUrl from "@assets/Mercedes_C63_1766180053030.jpeg";
@@ -1475,13 +1475,13 @@ export default function LandingPage() {
                 className="flex transition-transform duration-700 ease-out"
                 style={{ transform: `translateX(-${carouselIndex * 100}%)` }}
               >
-                {/* Slide 1 - Porsche 911 GT3 */}
+                {/* Slide 1 - Lamborghini Urus */}
                 <div className="w-full flex-shrink-0">
                   <div className="group relative rounded-2xl overflow-hidden border border-white/10 mx-2">
                     <div className="absolute inset-0">
                       <img 
-                        src={porscheGT3ImageUrl}
-                        alt="Porsche 911 GT3 Tuning"
+                        src={urusImageUrl}
+                        alt="Lamborghini Urus Tuning"
                         className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20" />
@@ -1517,17 +1517,17 @@ export default function LandingPage() {
                           <span className="h-2.5 w-2.5 rounded-full bg-primary animate-pulse" />
                           <span className="text-sm font-bold text-primary uppercase tracking-wider">{t("featuredTuning")}</span>
                         </div>
-                        <h3 className="text-4xl sm:text-5xl font-bold text-white">Porsche 911 GT3</h3>
+                        <h3 className="text-4xl sm:text-5xl font-bold text-white">Lamborghini Urus</h3>
                         <p className="text-xl text-gray-300">{t("stage2PerformancePackage")}</p>
                         
                         {/* Stats */}
                         <div className="flex flex-row gap-3 sm:gap-4 pt-4">
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-primary/50 transition-colors">
-                            <span className="text-2xl sm:text-4xl font-bold text-primary">+35</span>
+                            <span className="text-2xl sm:text-4xl font-bold text-primary">+94</span>
                             <span className="text-xs sm:text-sm text-gray-400">HP</span>
                           </div>
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-orange-500/50 transition-colors">
-                            <span className="text-2xl sm:text-4xl font-bold text-orange-400">+42</span>
+                            <span className="text-2xl sm:text-4xl font-bold text-orange-400">+177</span>
                             <span className="text-xs sm:text-sm text-gray-400">Nm</span>
                           </div>
                         </div>
