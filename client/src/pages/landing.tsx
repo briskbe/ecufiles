@@ -534,25 +534,6 @@ export default function LandingPage() {
           </div>
         </button>
 
-        {/* Slide Indicators */}
-        <div className="absolute bottom-4 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 flex gap-2">
-          {heroImages.map((_, index) => (
-            <button
-              key={index}
-              onClick={() => setCurrentHeroSlide(index)}
-              className={`group relative h-2 rounded-full transition-all duration-500 ${
-                index === currentHeroSlide ? 'w-8 bg-primary' : 'w-2 bg-white/30 hover:bg-white/50'
-              }`}
-              aria-label={`Go to slide ${index + 1}`}
-              data-testid={`button-hero-dot-${index}`}
-            >
-              {index === currentHeroSlide && (
-                <div className="absolute inset-0 rounded-full bg-primary animate-pulse" />
-              )}
-            </button>
-          ))}
-        </div>
-
         {/* Content with animated transitions */}
         <div className="relative flex-1 flex flex-col justify-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-12">
           <div className="max-w-2xl text-left">
@@ -1078,6 +1059,27 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Slide Indicators - Below Vehicle Selector */}
+        <div className="relative w-full flex justify-center py-4 z-20">
+          <div className="flex gap-2">
+            {heroImages.map((_, index) => (
+              <button
+                key={index}
+                onClick={() => setCurrentHeroSlide(index)}
+                className={`group relative h-2.5 rounded-full transition-all duration-500 ${
+                  index === currentHeroSlide ? 'w-10 bg-primary shadow-lg shadow-primary/50' : 'w-2.5 bg-white/30 hover:bg-white/50'
+                }`}
+                aria-label={`Go to slide ${index + 1}`}
+                data-testid={`button-hero-dot-${index}`}
+              >
+                {index === currentHeroSlide && (
+                  <div className="absolute inset-0 rounded-full bg-primary animate-pulse" />
+                )}
+              </button>
+            ))}
           </div>
         </div>
 
