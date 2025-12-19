@@ -186,8 +186,8 @@ export default function BuyCredits() {
     setError("");
     setSuccess(null);
 
-    gtmAddToCart(`credit-pkg-${pkg.id}`, `${pkg.credits} Credits`, pkg.price);
-    gtmBeginCheckout(`credit-pkg-${pkg.id}`, `${pkg.credits} Credits`, pkg.credits, pkg.price);
+    gtmAddToCart(`credit-pkg-${pkg.id}`, `${pkg.credits} Credits`, parseFloat(pkg.totalPrice));
+    gtmBeginCheckout(`credit-pkg-${pkg.id}`, `${pkg.credits} Credits`, pkg.credits, parseFloat(pkg.totalPrice));
 
     try {
       const res = await fetch("/api/credits/purchase", {
