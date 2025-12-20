@@ -9,7 +9,7 @@ export default function WhatsAppButton() {
 
   if (!user) return null;
 
-  const whatsappNumber = "+32470123456";
+  const whatsappNumber = "+32486699937";
   const whatsappUrl = `https://wa.me/${whatsappNumber.replace(/[^0-9]/g, "")}`;
 
   return (
