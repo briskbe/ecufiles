@@ -460,7 +460,7 @@ export default function FileservicePlatformPage() {
             ))}
           </motion.div>
 
-          {/* Admin Screenshot Mockup */}
+          {/* Admin Screenshot */}
           <motion.div 
             className="mt-16 relative"
             initial={{ opacity: 0, y: 40 }}
@@ -468,7 +468,7 @@ export default function FileservicePlatformPage() {
             viewport={{ once: true }}
             transition={{ duration: 0.6 }}
           >
-            <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-1 shadow-2xl shadow-blue-500/10">
+            <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-1 shadow-2xl shadow-blue-500/20">
               <div className="bg-gray-900 rounded-xl overflow-hidden">
                 <div className="flex items-center gap-2 px-4 py-3 bg-gray-800 border-b border-gray-700">
                   <div className="w-3 h-3 rounded-full bg-red-500" />
@@ -476,29 +476,67 @@ export default function FileservicePlatformPage() {
                   <div className="w-3 h-3 rounded-full bg-green-500" />
                   <div className="ml-4 text-sm text-gray-400">admin.yourplatform.com</div>
                 </div>
-                <div className="p-8">
-                  <div className="grid grid-cols-4 gap-4 mb-6">
-                    {[
-                      { label: t("fspMockupTotalCustomers") || "Total Customers", value: "2,847", icon: Users, color: "blue" },
-                      { label: t("fspMockupPendingOrders") || "Pending Orders", value: "23", icon: FileCode, color: "yellow" },
-                      { label: t("fspMockupRevenue") || "Monthly Revenue", value: "€12,450", icon: TrendingUp, color: "green" },
-                      { label: t("fspMockupOpenTickets") || "Open Tickets", value: "5", icon: Ticket, color: "purple" }
-                    ].map((stat, i) => (
-                      <div key={i} className="p-4 bg-gray-800/50 rounded-lg border border-gray-700">
-                        <div className="flex items-center justify-between mb-2">
-                          <span className="text-gray-400 text-xs">{stat.label}</span>
-                          <stat.icon className={`h-4 w-4 text-${stat.color}-500`} />
-                        </div>
-                        <div className="text-2xl font-bold text-white">{stat.value}</div>
-                      </div>
-                    ))}
-                  </div>
-                  <div className="h-32 bg-gray-800/30 rounded-lg flex items-center justify-center border border-gray-700 border-dashed">
-                    <span className="text-gray-500">{t("fspMockupChartPlaceholder") || "Revenue Charts & Analytics"}</span>
-                  </div>
-                </div>
+                <img 
+                  src="/platform/admin_dashboard_interface_mockup.png" 
+                  alt="Admin Dashboard Interface"
+                  className="w-full h-auto"
+                  data-testid="img-admin-dashboard-screenshot"
+                />
               </div>
             </div>
+          </motion.div>
+
+          {/* Additional Admin Screenshots */}
+          <motion.div 
+            className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6"
+            initial="initial"
+            whileInView="animate"
+            viewport={{ once: true }}
+            variants={staggerContainer}
+          >
+            <motion.div variants={scaleIn} className="relative group">
+              <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-1 shadow-xl">
+                <div className="bg-gray-900 rounded-lg overflow-hidden">
+                  <div className="flex items-center gap-2 px-3 py-2 bg-gray-800 border-b border-gray-700">
+                    <div className="w-2 h-2 rounded-full bg-red-500" />
+                    <div className="w-2 h-2 rounded-full bg-yellow-500" />
+                    <div className="w-2 h-2 rounded-full bg-green-500" />
+                  </div>
+                  <img 
+                    src="/platform/file_upload_form_interface.png" 
+                    alt="File Upload Interface"
+                    className="w-full h-auto"
+                    data-testid="img-file-upload-screenshot"
+                  />
+                </div>
+              </div>
+              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 to-transparent">
+                <h4 className="text-white font-semibold">{t("fspScreenshotFileUpload") || "File Upload System"}</h4>
+                <p className="text-gray-400 text-sm">{t("fspScreenshotFileUploadDesc") || "Easy ECU file submission with vehicle details"}</p>
+              </div>
+            </motion.div>
+
+            <motion.div variants={scaleIn} className="relative group">
+              <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl p-1 shadow-xl">
+                <div className="bg-gray-900 rounded-lg overflow-hidden">
+                  <div className="flex items-center gap-2 px-3 py-2 bg-gray-800 border-b border-gray-700">
+                    <div className="w-2 h-2 rounded-full bg-red-500" />
+                    <div className="w-2 h-2 rounded-full bg-yellow-500" />
+                    <div className="w-2 h-2 rounded-full bg-green-500" />
+                  </div>
+                  <img 
+                    src="/platform/invoice_management_interface.png" 
+                    alt="Invoice Management Interface"
+                    className="w-full h-auto"
+                    data-testid="img-invoice-management-screenshot"
+                  />
+                </div>
+              </div>
+              <div className="absolute bottom-0 left-0 right-0 p-4 bg-gradient-to-t from-black/90 to-transparent">
+                <h4 className="text-white font-semibold">{t("fspScreenshotInvoices") || "Invoice Management"}</h4>
+                <p className="text-gray-400 text-sm">{t("fspScreenshotInvoicesDesc") || "Automatic PDF generation and payment tracking"}</p>
+              </div>
+            </motion.div>
           </motion.div>
         </div>
       </section>
@@ -559,7 +597,7 @@ export default function FileservicePlatformPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.6 }}
             >
-              <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-1 shadow-2xl shadow-green-500/10">
+              <div className="bg-gradient-to-br from-gray-800 to-gray-900 rounded-2xl p-1 shadow-2xl shadow-green-500/20">
                 <div className="bg-gray-900 rounded-xl overflow-hidden">
                   <div className="flex items-center gap-2 px-4 py-3 bg-gray-800 border-b border-gray-700">
                     <div className="w-3 h-3 rounded-full bg-red-500" />
@@ -567,29 +605,12 @@ export default function FileservicePlatformPage() {
                     <div className="w-3 h-3 rounded-full bg-green-500" />
                     <div className="ml-4 text-sm text-gray-400">portal.yourplatform.com/dashboard</div>
                   </div>
-                  <div className="p-6">
-                    <div className="flex items-center justify-between mb-6">
-                      <div>
-                        <h4 className="text-white font-semibold">{t("fspMockupWelcome") || "Welcome back, SpeedTech Tuning"}</h4>
-                        <p className="text-gray-500 text-sm">{t("fspMockupBalance") || "Credit Balance: 145 credits"}</p>
-                      </div>
-                      <div className="px-4 py-2 bg-primary rounded-lg text-white text-sm font-medium">
-                        {t("fspMockupUpload") || "Upload New File"}
-                      </div>
-                    </div>
-                    <div className="space-y-3">
-                      {[
-                        { vehicle: "BMW 335i - Stage 2", status: t("fspMockupStatusComplete") || "Completed", color: "green" },
-                        { vehicle: "Audi RS6 - DPF Off", status: t("fspMockupStatusProcessing") || "Processing", color: "yellow" },
-                        { vehicle: "Mercedes C63 - Stage 1", status: t("fspMockupStatusPending") || "Pending", color: "gray" }
-                      ].map((order, i) => (
-                        <div key={i} className="flex items-center justify-between p-3 bg-gray-800/50 rounded-lg">
-                          <span className="text-white text-sm">{order.vehicle}</span>
-                          <span className={`text-${order.color}-500 text-xs font-medium`}>{order.status}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                  <img 
+                    src="/platform/customer_portal_dashboard_mockup.png" 
+                    alt="Customer Portal Dashboard"
+                    className="w-full h-auto"
+                    data-testid="img-customer-portal-screenshot"
+                  />
                 </div>
               </div>
             </motion.div>
