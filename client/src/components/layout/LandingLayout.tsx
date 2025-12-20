@@ -89,6 +89,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
               
               <div className="flex items-center gap-4 sm:gap-6">
               <Link href="/tuner-websites" className="hidden sm:inline text-gray-400 hover:text-primary transition-colors" data-testid="link-tuner-websites-header">{t("websiteForTuners")}</Link>
+              <Link href="/fileservice-platform" className="hidden sm:inline text-gray-400 hover:text-primary transition-colors" data-testid="link-fileservice-platform-header">{t("fileservicePlatformNav")}</Link>
               
               <div className="relative">
                 <button

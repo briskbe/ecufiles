@@ -73,6 +73,7 @@ import NewsArticlePage from "@/pages/news-article";
 import AboutPage from "@/pages/about";
 import ResellerPage from "@/pages/reseller";
 import TunerWebsitesPage from "@/pages/tuner-websites";
+import FileservicePlatformPage from "@/pages/fileservice-platform";
 import PaymentMethodsPage from "@/pages/payment-methods";
 import TermsPage from "@/pages/terms";
 import PrivacyPage from "@/pages/privacy";
@@ -204,6 +205,7 @@ function Router() {
       <Route path="/payment-methods" component={PaymentMethodsPage} />
       <Route path="/reseller" component={ResellerPage} />
       <Route path="/tuner-websites" component={TunerWebsitesPage} />
+      <Route path="/fileservice-platform" component={FileservicePlatformPage} />
       <Route path="/terms" component={TermsPage} />
       <Route path="/privacy" component={PrivacyPage} />
       
