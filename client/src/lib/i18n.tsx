@@ -16467,6 +16467,8 @@ const translations = {
     navTransactions: "交易",
     navBuyCredits: "购买积分",
     navOrders: "订单",
+    subscriptions: "订阅",
+    payPerMonth: "按月付款",
     navFileservice: "文件服务",
     navUploadNewFile: "上传新文件",
     navHistory: "历史",
