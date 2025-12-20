@@ -477,7 +477,7 @@ export default function FileservicePlatformPage() {
                   <div className="ml-4 text-sm text-gray-400">admin.yourplatform.com</div>
                 </div>
                 <img 
-                  src="/platform/admin_dashboard_interface_mockup.png" 
+                  src="/platform/admin-dashboard.png" 
                   alt="Admin Dashboard Interface"
                   className="w-full h-auto"
                   data-testid="img-admin-dashboard-screenshot"
@@ -503,7 +503,7 @@ export default function FileservicePlatformPage() {
                     <div className="w-2 h-2 rounded-full bg-green-500" />
                   </div>
                   <img 
-                    src="/platform/file_upload_form_interface.png" 
+                    src="/platform/customer-file-upload.png" 
                     alt="File Upload Interface"
                     className="w-full h-auto"
                     data-testid="img-file-upload-screenshot"
@@ -525,7 +525,7 @@ export default function FileservicePlatformPage() {
                     <div className="w-2 h-2 rounded-full bg-green-500" />
                   </div>
                   <img 
-                    src="/platform/invoice_management_interface.png" 
+                    src="/platform/admin-invoices.png" 
                     alt="Invoice Management Interface"
                     className="w-full h-auto"
                     data-testid="img-invoice-management-screenshot"
@@ -606,7 +606,7 @@ export default function FileservicePlatformPage() {
                     <div className="ml-4 text-sm text-gray-400">portal.yourplatform.com/dashboard</div>
                   </div>
                   <img 
-                    src="/platform/customer_portal_dashboard_mockup.png" 
+                    src="/platform/customer-dashboard.png" 
                     alt="Customer Portal Dashboard"
                     className="w-full h-auto"
                     data-testid="img-customer-portal-screenshot"

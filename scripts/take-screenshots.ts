@@ -1,9 +1,22 @@
+/**
+ * Screenshot automation script for capturing real platform screenshots.
+ * 
+ * Required environment variables:
+ *   SCREENSHOT_ADMIN_EMAIL - Admin account email for authentication
+ *   SCREENSHOT_ADMIN_PASSWORD - Admin account password for authentication
+ *   SCREENSHOT_BASE_URL - (optional) Base URL, defaults to http://localhost:5000
+ * 
+ * Usage:
+ *   SCREENSHOT_ADMIN_EMAIL=admin@example.com SCREENSHOT_ADMIN_PASSWORD=secret npx tsx scripts/take-screenshots.ts
+ */
 import puppeteer from 'puppeteer';
 import path from 'path';
 import fs from 'fs';
 
-const BASE_URL = 'http://localhost:5000';
+const BASE_URL = process.env.SCREENSHOT_BASE_URL || 'http://localhost:5000';
 const OUTPUT_DIR = path.join(process.cwd(), 'client/public/platform');
+const ADMIN_EMAIL = process.env.SCREENSHOT_ADMIN_EMAIL || '';
+const ADMIN_PASSWORD = process.env.SCREENSHOT_ADMIN_PASSWORD || '';
 
 const pages = [
   { url: '/admin', filename: 'admin-dashboard.png', name: 'Admin Dashboard' },
@@ -42,12 +55,16 @@ async function takeScreenshots() {
   try {
     console.log('Attempting to log in (multi-step auth)...');
     
+    if (!ADMIN_EMAIL || !ADMIN_PASSWORD) {
+      throw new Error('SCREENSHOT_ADMIN_EMAIL and SCREENSHOT_ADMIN_PASSWORD environment variables are required');
+    }
+    
     // Step 1: Enter email
     await page.waitForSelector('[data-testid="input-email"]', { timeout: 5000 });
     const emailInput = await page.$('[data-testid="input-email"]');
     if (emailInput) {
       await emailInput.click({ clickCount: 3 });
-      await emailInput.type('info@hp-chiptuningfiles.com');
+      await emailInput.type(ADMIN_EMAIL);
       console.log('Email entered');
     }
     
@@ -67,7 +84,7 @@ async function takeScreenshots() {
     const passwordInput = await page.$('[data-testid="input-password"]');
     if (passwordInput) {
       await passwordInput.click();
-      await passwordInput.type('ScreenshotAdmin123!');
+      await passwordInput.type(ADMIN_PASSWORD);
       console.log('Password entered');
     }
     
