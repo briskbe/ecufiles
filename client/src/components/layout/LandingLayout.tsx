@@ -82,10 +82,9 @@ export default function LandingLayout({ children, showTopBar = true, className =
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between gap-4 sm:gap-6 h-10 text-sm">
               {/* EV Tuning Banner - integrated into top bar */}
-              <div className="flex items-center gap-2 text-green-400 font-medium text-xs sm:text-sm">
-                <Zap className="w-3 h-3 sm:w-4 sm:h-4 text-green-500 animate-pulse" />
-                <span className="hidden xs:inline">{t("evTuningBanner")}</span>
-                <span className="xs:hidden text-[10px]">{t("evTuningBanner")}</span>
+              <div className="flex items-center gap-2 text-green-400 font-medium text-sm">
+                <Zap className="w-4 h-4 text-green-500 animate-pulse" />
+                <span>{t("evTuningBanner")}</span>
               </div>
               
               <div className="flex items-center gap-4 sm:gap-6">
