@@ -77,21 +77,18 @@ export default function LandingLayout({ children, showTopBar = true, className =
 
   return (
     <div className={`min-h-screen bg-black text-white overflow-x-hidden ${className}`}>
-      {/* EV Tuning Banner */}
-      <div className="relative overflow-hidden bg-gradient-to-r from-emerald-600 via-green-500 to-emerald-600 animate-pulse">
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.3),transparent)] animate-[shimmer_2s_infinite]" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2">
-          <div className="flex items-center justify-center gap-2 text-white font-semibold text-sm sm:text-base">
-            <Zap className="w-4 h-4 sm:w-5 sm:h-5 animate-bounce" />
-            <span>{t("evTuningBanner")}</span>
-            <Zap className="w-4 h-4 sm:w-5 sm:h-5 animate-bounce" />
-          </div>
-        </div>
-      </div>
       {showTopBar && (
         <div className="bg-[#1a1a1a] border-b border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex items-center justify-end gap-4 sm:gap-6 h-10 text-sm">
+            <div className="flex items-center justify-between gap-4 sm:gap-6 h-10 text-sm">
+              {/* EV Tuning Banner - integrated into top bar */}
+              <div className="flex items-center gap-2 text-green-400 font-medium text-xs sm:text-sm">
+                <Zap className="w-3 h-3 sm:w-4 sm:h-4 text-green-500 animate-pulse" />
+                <span className="hidden xs:inline">{t("evTuningBanner")}</span>
+                <span className="xs:hidden text-[10px]">{t("evTuningBanner")}</span>
+              </div>
+              
+              <div className="flex items-center gap-4 sm:gap-6">
               <Link href="/tuner-websites" className="hidden sm:inline text-gray-400 hover:text-primary transition-colors" data-testid="link-tuner-websites-header">{t("websiteForTuners")}</Link>
               
               <div className="relative">
@@ -143,6 +140,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
                   </div>
                 </div>
               </a>
+              </div>
             </div>
           </div>
         </div>
