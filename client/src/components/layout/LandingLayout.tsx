@@ -334,6 +334,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
               <h4 className="font-semibold text-white mb-5">{t("footerTools") || "Tools"}</h4>
               <ul className="space-y-3">
                 <li><Link href="/tuner-websites" className="text-gray-400 hover:text-primary transition-colors text-sm" data-testid="link-tuner-websites-footer">{t("websiteForTuners")}</Link></li>
+                <li><Link href="/fileservice-platform" className="text-gray-400 hover:text-primary transition-colors text-sm" data-testid="link-fileservice-platform-footer">{t("fileservicePlatformNav") || "Fileservice Platform"}</Link></li>
                 <li><Link href="/pricing" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerBuyFiles") || "Buy chiptuning files"}</Link></li>
                 <li><Link href="/contact" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerContact") || "Contact us"}</Link></li>
                 <li><Link href="/about" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerAbout") || "About us"}</Link></li>
