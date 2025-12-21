@@ -2402,6 +2402,9 @@ const translations = {
     readyToBoostPerformance: "Ready to boost your vehicle's performance?",
     joinThousandsTuners: "Join thousands of professional tuners who trust HP Chiptuningfiles for their chiptuning needs.",
     moreNews: "More News",
+    googleReviews: "Google Reviews",
+    whatOurClientsSay: "What Our Clients Say",
+    viewOnGoogle: "View All Reviews on Google",
   },
   de: {
     // Landing page
@@ -4761,6 +4764,9 @@ const translations = {
     readyToBoostPerformance: "Bereit, die Leistung Ihres Fahrzeugs zu steigern?",
     joinThousandsTuners: "Schließen Sie sich Tausenden von professionellen Tunern an, die HP Chiptuningfiles für ihre Chiptuning-Bedürfnisse vertrauen.",
     moreNews: "Mehr Neuigkeiten",
+    googleReviews: "Google Bewertungen",
+    whatOurClientsSay: "Was unsere Kunden sagen",
+    viewOnGoogle: "Alle Bewertungen auf Google ansehen",
   },
   nl: {
     // Landing page
@@ -7123,6 +7129,9 @@ const translations = {
     readyToBoostPerformance: "Klaar om de prestaties van uw voertuig te verbeteren?",
     joinThousandsTuners: "Sluit u aan bij duizenden professionele tuners die HP Chiptuningfiles vertrouwen voor hun chiptuning-behoeften.",
     moreNews: "Meer Nieuws",
+    googleReviews: "Google Reviews",
+    whatOurClientsSay: "Wat onze klanten zeggen",
+    viewOnGoogle: "Bekijk alle reviews op Google",
   },
   fr: {
     // Landing page
@@ -9485,6 +9494,9 @@ const translations = {
     readyToBoostPerformance: "Prêt à améliorer les performances de votre véhicule?",
     joinThousandsTuners: "Rejoignez des milliers de tuners professionnels qui font confiance à HP Chiptuningfiles pour leurs besoins en chiptuning.",
     moreNews: "Plus d'Actualités",
+    googleReviews: "Avis Google",
+    whatOurClientsSay: "Ce que disent nos clients",
+    viewOnGoogle: "Voir tous les avis sur Google",
   },
   tr: {
     // Landing page
@@ -11847,6 +11859,9 @@ const translations = {
     readyToBoostPerformance: "Aracınızın performansını artırmaya hazır mısınız?",
     joinThousandsTuners: "Chiptuning ihtiyaçları için HP Chiptuningfiles'a güvenen binlerce profesyonel tunera katılın.",
     moreNews: "Daha Fazla Haber",
+    googleReviews: "Google Yorumları",
+    whatOurClientsSay: "Müşterilerimiz Ne Diyor",
+    viewOnGoogle: "Tüm Yorumları Google'da Görüntüle",
   },
   bs: {
     // Landing page
@@ -14194,6 +14209,9 @@ const translations = {
     readyToBoostPerformance: "Spremni poboljšati performanse svog vozila?",
     joinThousandsTuners: "Pridružite se hiljadama profesionalnih tunera koji vjeruju HP Chiptuningfiles za svoje chiptuning potrebe.",
     moreNews: "Više Vijesti",
+    googleReviews: "Google Recenzije",
+    whatOurClientsSay: "Šta kažu naši klijenti",
+    viewOnGoogle: "Pogledajte sve recenzije na Googleu",
   },
   sr: {
     // Landing page
@@ -16540,6 +16558,9 @@ const translations = {
     readyToBoostPerformance: "Спремни да побољшате перформансе свог возила?",
     joinThousandsTuners: "Придружите се хиљадама професионалних тунера који верују HP Chiptuningfiles за своје chiptuning потребе.",
     moreNews: "Више Вести",
+    googleReviews: "Google Рецензије",
+    whatOurClientsSay: "Шта кажу наши клијенти",
+    viewOnGoogle: "Погледајте све рецензије на Google-у",
   },
   zh: {
     // Landing page
@@ -17972,6 +17993,9 @@ const translations = {
     readyToBoostPerformance: "准备提升您车辆的性能？",
     joinThousandsTuners: "加入数千名信任HP Chiptuningfiles满足其芯片调校需求的专业调校师。",
     moreNews: "更多新闻",
+    googleReviews: "Google 评论",
+    whatOurClientsSay: "客户评价",
+    viewOnGoogle: "在Google上查看所有评论",
   },
 };
 
