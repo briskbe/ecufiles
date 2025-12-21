@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
-import { Search, Filter, Download, Eye, FileText, Plus, CheckCircle, Sparkles } from "lucide-react";
+import { Search, Filter, Download, Eye, FileText, Plus, CheckCircle, Sparkles, Loader2 } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { useTuningGroupResolver } from "@/lib/tuning-utils";
 import { getCarLogoUrl } from "@/lib/car-logos";
@@ -45,6 +45,42 @@ export default function FileHistory() {
   const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [showPaymentSuccess, setShowPaymentSuccess] = useState(false);
+  const [downloadingId, setDownloadingId] = useState<number | null>(null);
+
+  const handleDownload = async (fileId: number) => {
+    setDownloadingId(fileId);
+    try {
+      const response = await fetch(`/api/files/${fileId}/download`, {
+        credentials: "include",
+      });
+      
+      if (!response.ok) {
+        console.error("Download failed:", response.status);
+        return;
+      }
+      
+      const contentDisposition = response.headers.get("Content-Disposition");
+      let filename = "download.zip";
+      if (contentDisposition) {
+        const match = contentDisposition.match(/filename="?([^";\n]+)"?/);
+        if (match) filename = match[1];
+      }
+      
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("Download error:", error);
+    } finally {
+      setDownloadingId(null);
+    }
+  };
 
   usePageMeta({ titleKey: "pageTitleOrders", indexable: false });
 
@@ -269,11 +305,19 @@ export default function FileHistory() {
                           </Button>
                         </Link>
                         {file.status === "completed" && file.modifiedFileUrl && (
-                          <a href={`/api/files/${file.id}/download`} download>
-                            <Button size="sm" variant="outline" data-testid={`button-download-${file.id}`}>
+                          <Button 
+                            size="sm" 
+                            variant="outline" 
+                            onClick={() => handleDownload(file.id)}
+                            disabled={downloadingId === file.id}
+                            data-testid={`button-download-${file.id}`}
+                          >
+                            {downloadingId === file.id ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
                               <Download className="h-4 w-4" />
-                            </Button>
-                          </a>
+                            )}
+                          </Button>
                         )}
                       </div>
                     </TableCell>
