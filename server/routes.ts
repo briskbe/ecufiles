@@ -343,6 +343,7 @@ export async function registerRoutes(
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
+          'Referer': 'https://hpchiptuningfiles.com/',
         },
       });
 
