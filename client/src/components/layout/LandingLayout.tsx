@@ -345,20 +345,20 @@ export default function LandingLayout({ children, showTopBar = true, className =
                   <a href="https://www.alientech-tools.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
                     <img src="/assets/alientech-logo.jpeg" alt="Alientech" className="h-6 w-auto" />
                   </a>
-                  <a href="https://www.autotuner-tool.com/" target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 transition-opacity">
-                    <img src="https://www.speedweaver.co.uk/static/media/autotuner.83788871.png" alt="Autotuner" className="h-6 w-auto brightness-0 invert" />
+                  <a href="https://www.autotuner-tool.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
+                    <img src="https://www.speedweaver.co.uk/static/media/autotuner.83788871.png" alt="Autotuner" className="h-6 w-auto" />
                   </a>
-                  <a href="https://www.bflash.eu/" target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 transition-opacity">
-                    <img src="https://www.speedweaver.co.uk/static/media/bflash.47792ed5.png" alt="bFlash" className="h-6 w-auto brightness-0 invert" />
+                  <a href="https://www.bflash.eu/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
+                    <img src="https://www.speedweaver.co.uk/static/media/bflash.47792ed5.png" alt="bFlash" className="h-6 w-auto" />
                   </a>
-                  <a href="https://www.flashtec.ch/" target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 transition-opacity">
-                    <img src="https://www.speedweaver.co.uk/static/media/cmd.71925259.png" alt="CMD" className="h-6 w-auto brightness-0 invert" />
+                  <a href="https://www.flashtec.ch/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
+                    <img src="https://www.speedweaver.co.uk/static/media/cmd.71925259.png" alt="CMD" className="h-6 w-auto" />
                   </a>
-                  <a href="https://www.dimsport.it/en/" target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 transition-opacity">
-                    <img src="https://www.speedweaver.co.uk/static/media/dimsport.a59142de.png" alt="Dimsport" className="h-6 w-auto brightness-0 invert" />
+                  <a href="https://www.dimsport.it/en/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
+                    <img src="https://www.speedweaver.co.uk/static/media/dimsport.a59142de.png" alt="Dimsport" className="h-6 w-auto" />
                   </a>
-                  <a href="https://www.magicmotorsport.com/" target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 transition-opacity">
-                    <img src="https://www.speedweaver.co.uk/static/media/magic.31050656.png" alt="Magic Motorsport" className="h-6 w-auto brightness-0 invert" />
+                  <a href="https://www.magicmotorsport.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
+                    <img src="https://www.speedweaver.co.uk/static/media/magic.31050656.png" alt="Magic Motorsport" className="h-6 w-auto" />
                   </a>
                 </div>
               </div>
