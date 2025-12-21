@@ -340,7 +340,6 @@ export default function LandingLayout({ children, showTopBar = true, className =
                 <li><Link href="/about" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerAbout") || "About us"}</Link></li>
               </ul>
               <div className="mt-6">
-                <h5 className="text-gray-400 text-xs mb-3 uppercase tracking-wider">{t("supportedTools") || "Supported Tools"}</h5>
                 <div className="flex flex-wrap gap-3 items-center">
                   <a href="https://www.alientech-tools.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
                     <img src="/assets/alientech-logo.jpeg" alt="Alientech" className="h-6 w-auto" />
