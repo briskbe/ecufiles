@@ -269,7 +269,7 @@ export default function FileHistory() {
                           </Button>
                         </Link>
                         {file.status === "completed" && file.modifiedFileUrl && (
-                          <a href={`/api/files/${file.id}/download`}>
+                          <a href={`/api/files/${file.id}/download`} download>
                             <Button size="sm" variant="outline" data-testid={`button-download-${file.id}`}>
                               <Download className="h-4 w-4" />
                             </Button>
