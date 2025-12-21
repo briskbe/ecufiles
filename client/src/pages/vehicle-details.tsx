@@ -1036,10 +1036,10 @@ export default function VehicleDetailsPage() {
                 <Link href={pricingUrl}>
                   <Button 
                     size="lg"
-                    className="bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-bold text-lg px-10 py-6"
+                    className="bg-gradient-to-r from-primary to-amber-500 hover:from-primary/90 hover:to-amber-500/90 text-black font-bold text-sm sm:text-lg px-6 sm:px-10 py-4 sm:py-6"
                   >
                     {t("createAccountAndOrder")}
-                    <ArrowRight className="ml-2 h-5 w-5" />
+                    <ArrowRight className="ml-2 h-4 w-4 sm:h-5 sm:w-5" />
                   </Button>
                 </Link>
               </div>
