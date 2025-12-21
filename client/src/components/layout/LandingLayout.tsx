@@ -342,8 +342,8 @@ export default function LandingLayout({ children, showTopBar = true, className =
               <div className="mt-6">
                 <h5 className="text-gray-400 text-xs mb-3 uppercase tracking-wider">{t("supportedTools") || "Supported Tools"}</h5>
                 <div className="flex flex-wrap gap-3 items-center">
-                  <a href="https://www.alientech-tools.com/" target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 transition-opacity">
-                    <img src="/assets/alientech-logo.jpeg" alt="Alientech" className="h-6 w-auto brightness-0 invert" />
+                  <a href="https://www.alientech-tools.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
+                    <img src="/assets/alientech-logo.jpeg" alt="Alientech" className="h-6 w-auto" />
                   </a>
                   <a href="https://www.autotuner-tool.com/" target="_blank" rel="noopener noreferrer" className="opacity-70 hover:opacity-100 transition-opacity">
                     <img src="https://www.speedweaver.co.uk/static/media/autotuner.83788871.png" alt="Autotuner" className="h-6 w-auto brightness-0 invert" />
