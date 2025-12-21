@@ -152,6 +152,8 @@ export default function NewFile() {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [canRetry, setCanRetry] = useState(false);
+  const [retryAction, setRetryAction] = useState<"submit" | "buyCredits" | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [additionalFiles, setAdditionalFiles] = useState<File[]>([]);
   const [showSuccessDialog, setShowSuccessDialog] = useState(false);
@@ -753,6 +755,51 @@ export default function NewFile() {
     URL.revokeObjectURL(url);
   };
 
+  const fetchWithRetry = async (
+    url: string,
+    optionsFactory: () => RequestInit,
+    maxRetries = 3,
+    initialDelay = 2000
+  ): Promise<Response> => {
+    let lastError: Error | null = null;
+    
+    for (let attempt = 0; attempt <= maxRetries; attempt++) {
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
+      try {
+        const controller = new AbortController();
+        timeoutId = setTimeout(() => controller.abort(), 60000);
+        
+        const options = optionsFactory();
+        const response = await fetch(url, {
+          ...options,
+          signal: controller.signal,
+        });
+        
+        clearTimeout(timeoutId);
+        
+        if (response.status === 503 || response.status === 502 || response.status === 504) {
+          if (attempt < maxRetries) {
+            const delay = initialDelay * Math.pow(2, attempt);
+            await new Promise(resolve => setTimeout(resolve, delay));
+            continue;
+          }
+        }
+        
+        return response;
+      } catch (err: any) {
+        if (timeoutId) clearTimeout(timeoutId);
+        lastError = err;
+        if (err.name === 'AbortError' || attempt >= maxRetries) {
+          break;
+        }
+        const delay = initialDelay * Math.pow(2, attempt);
+        await new Promise(resolve => setTimeout(resolve, delay));
+      }
+    }
+    
+    throw lastError || new Error('Request failed after retries');
+  };
+
   const handleSubmit = async () => {
     if (!vehicleMake || !vehicleModel || selectedGroups.length === 0) {
       setError(t("fillRequiredFields"));
@@ -776,43 +823,51 @@ export default function NewFile() {
     const finalEngine = engine === OTHER_VALUE ? customEngine : (vehicleMake === OTHER_VALUE ? customEngine : engine);
     const finalEcu = ecuType === OTHER_VALUE ? customEcu : ecuType;
 
-    const formData = new FormData();
-    formData.append("file", selectedFile);
-    formData.append("vehicleMake", finalMake);
-    formData.append("vehicleModel", finalModel);
-    formData.append("vehicleGeneration", finalGeneration);
-    formData.append("engine", finalEngine);
-    formData.append("vin", vin);
-    formData.append("ecuType", finalEcu);
-    formData.append("tuningStage", JSON.stringify(selectedGroups));
-    formData.append("options", JSON.stringify(selectedOptions));
-    formData.append("additionalComments", additionalComments);
-    formData.append("engineHP", engineHP);
-    formData.append("engineKW", engineKW);
-    formData.append("vehicleYear", vehicleYear);
-    formData.append("gearbox", gearbox);
-    formData.append("licensePlate", licensePlate);
-    formData.append("fuelType", fuelType);
     const finalReadMethod = readMethod === OTHER_VALUE ? customReadMethod : readMethod;
-    formData.append("readMethod", finalReadMethod);
-    formData.append("hardwareNumber", hardwareNumber);
-    formData.append("softwareNumber", softwareNumber);
-    formData.append("serviceTimeframe", serviceTimeframe);
-    formData.append("onDyno", onDyno);
-    formData.append("serviceInfo", serviceInfo);
-    additionalFiles.forEach((file, index) => {
-      formData.append(`additionalFile${index}`, file);
-    });
+
+    const createFormData = () => {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("vehicleMake", finalMake);
+      formData.append("vehicleModel", finalModel);
+      formData.append("vehicleGeneration", finalGeneration);
+      formData.append("engine", finalEngine);
+      formData.append("vin", vin);
+      formData.append("ecuType", finalEcu);
+      formData.append("tuningStage", JSON.stringify(selectedGroups));
+      formData.append("options", JSON.stringify(selectedOptions));
+      formData.append("additionalComments", additionalComments);
+      formData.append("engineHP", engineHP);
+      formData.append("engineKW", engineKW);
+      formData.append("vehicleYear", vehicleYear);
+      formData.append("gearbox", gearbox);
+      formData.append("licensePlate", licensePlate);
+      formData.append("fuelType", fuelType);
+      formData.append("readMethod", finalReadMethod);
+      formData.append("hardwareNumber", hardwareNumber);
+      formData.append("softwareNumber", softwareNumber);
+      formData.append("serviceTimeframe", serviceTimeframe);
+      formData.append("onDyno", onDyno);
+      formData.append("serviceInfo", serviceInfo);
+      additionalFiles.forEach((file, index) => {
+        formData.append(`additionalFile${index}`, file);
+      });
+      return formData;
+    };
+
+    setCanRetry(false);
+    setRetryAction(null);
 
     try {
-      const res = await fetch("/api/files/upload", {
+      const res = await fetchWithRetry("/api/files/upload", () => ({
         method: "POST",
-        credentials: "include",
-        body: formData,
-      });
+        credentials: "include" as RequestCredentials,
+        body: createFormData(),
+      }));
 
       if (!res.ok) {
         let errorMessage = t("uploadFailed");
+        let isServerError = false;
         try {
           const contentType = res.headers.get("content-type");
           if (contentType?.includes("application/json")) {
@@ -820,12 +875,18 @@ export default function NewFile() {
             errorMessage = data.message || t("uploadFailed");
           } else {
             const text = await res.text();
-            if (text.toLowerCase().includes("service unavailable")) {
+            if (text.toLowerCase().includes("service unavailable") || res.status >= 500) {
               errorMessage = t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.";
+              isServerError = true;
             }
           }
         } catch {
           errorMessage = t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.";
+          isServerError = true;
+        }
+        if (isServerError || res.status >= 500) {
+          setCanRetry(true);
+          setRetryAction("submit");
         }
         throw new Error(errorMessage);
       }
@@ -837,10 +898,8 @@ export default function NewFile() {
       const tuningStageForGtm = selectedGroups.join(", ");
       gtmFileUpload(finalMakeForGtm, finalModelForGtm, tuningStageForGtm, 0);
       
-      // Show success dialog with confetti
       setShowSuccessDialog(true);
       
-      // Trigger confetti animation
       const duration = 3000;
       const animationEnd = Date.now() + duration;
       const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
@@ -867,7 +926,13 @@ export default function NewFile() {
       }, 250);
 
     } catch (err: any) {
-      setError(err.message);
+      if (err.name === 'AbortError' || err.message?.includes('timeout')) {
+        setError(t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.");
+        setCanRetry(true);
+        setRetryAction("submit");
+      } else {
+        setError(err.message);
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -897,47 +962,54 @@ export default function NewFile() {
     const finalEcu = ecuType === OTHER_VALUE ? customEcu : ecuType;
     const finalReadMethod = readMethod === OTHER_VALUE ? customReadMethod : readMethod;
 
-    const formData = new FormData();
-    formData.append("file", selectedFile);
-    formData.append("vehicleMake", finalMake);
-    formData.append("vehicleModel", finalModel);
-    formData.append("vehicleGeneration", finalGeneration);
-    formData.append("engine", finalEngine);
-    formData.append("vin", vin);
-    formData.append("ecuType", finalEcu);
-    formData.append("toolUsed", finalReadMethod);
-    formData.append("tuningStage", JSON.stringify(selectedGroups));
-    formData.append("options", JSON.stringify(selectedOptions));
-    formData.append("additionalComments", additionalComments);
-    formData.append("engineHP", engineHP);
-    formData.append("engineKW", engineKW);
-    formData.append("vehicleYear", vehicleYear);
-    formData.append("gearbox", gearbox);
-    formData.append("licensePlate", licensePlate);
-    formData.append("fuelType", fuelType);
-    formData.append("readMethod", finalReadMethod);
-    formData.append("hardwareNumber", hardwareNumber);
-    formData.append("softwareNumber", softwareNumber);
-    formData.append("serviceTimeframe", serviceTimeframe);
-    formData.append("onDyno", onDyno);
-    formData.append("serviceInfo", serviceInfo);
-    formData.append("tuningGroupIds", JSON.stringify(selectedGroups));
-    formData.append("tuningOptionIds", JSON.stringify(selectedOptions));
-    additionalFiles.forEach((file, index) => {
-      formData.append(`additionalFile${index}`, file);
-    });
+    const createFormData = () => {
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      formData.append("vehicleMake", finalMake);
+      formData.append("vehicleModel", finalModel);
+      formData.append("vehicleGeneration", finalGeneration);
+      formData.append("engine", finalEngine);
+      formData.append("vin", vin);
+      formData.append("ecuType", finalEcu);
+      formData.append("toolUsed", finalReadMethod);
+      formData.append("tuningStage", JSON.stringify(selectedGroups));
+      formData.append("options", JSON.stringify(selectedOptions));
+      formData.append("additionalComments", additionalComments);
+      formData.append("engineHP", engineHP);
+      formData.append("engineKW", engineKW);
+      formData.append("vehicleYear", vehicleYear);
+      formData.append("gearbox", gearbox);
+      formData.append("licensePlate", licensePlate);
+      formData.append("fuelType", fuelType);
+      formData.append("readMethod", finalReadMethod);
+      formData.append("hardwareNumber", hardwareNumber);
+      formData.append("softwareNumber", softwareNumber);
+      formData.append("serviceTimeframe", serviceTimeframe);
+      formData.append("onDyno", onDyno);
+      formData.append("serviceInfo", serviceInfo);
+      formData.append("tuningGroupIds", JSON.stringify(selectedGroups));
+      formData.append("tuningOptionIds", JSON.stringify(selectedOptions));
+      additionalFiles.forEach((file, index) => {
+        formData.append(`additionalFile${index}`, file);
+      });
+      return formData;
+    };
+
+    setCanRetry(false);
+    setRetryAction(null);
 
     try {
-      const res = await fetch("/api/payments/create-with-file", {
+      const res = await fetchWithRetry("/api/payments/create-with-file", () => ({
         method: "POST",
-        credentials: "include",
-        body: formData,
-      });
+        credentials: "include" as RequestCredentials,
+        body: createFormData(),
+      }));
       if (res.ok) {
         const { checkoutUrl } = await res.json();
         window.location.href = checkoutUrl;
       } else {
         let errorMessage = "Payment initialization failed";
+        let isServerError = false;
         try {
           const contentType = res.headers.get("content-type");
           if (contentType?.includes("application/json")) {
@@ -945,17 +1017,29 @@ export default function NewFile() {
             errorMessage = data.message || "Payment initialization failed";
           } else {
             const text = await res.text();
-            if (text.toLowerCase().includes("service unavailable")) {
+            if (text.toLowerCase().includes("service unavailable") || res.status >= 500) {
               errorMessage = t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.";
+              isServerError = true;
             }
           }
         } catch {
           errorMessage = t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.";
+          isServerError = true;
+        }
+        if (isServerError || res.status >= 500) {
+          setCanRetry(true);
+          setRetryAction("buyCredits");
         }
         setError(errorMessage);
       }
     } catch (err: any) {
-      setError(err.message || "Payment failed");
+      if (err.name === 'AbortError' || err.message?.includes('timeout')) {
+        setError(t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.");
+        setCanRetry(true);
+        setRetryAction("buyCredits");
+      } else {
+        setError(err.message || "Payment failed");
+      }
     } finally {
       setIsSubmitting(false);
     }
@@ -970,8 +1054,28 @@ export default function NewFile() {
         </div>
 
         {error && (
-          <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-md text-sm mb-6" data-testid="error-message">
-            {error}
+          <div className="bg-destructive/10 border border-destructive/20 text-destructive px-4 py-3 rounded-md text-sm mb-6 flex items-center justify-between gap-4" data-testid="error-message">
+            <span>{error}</span>
+            {canRetry && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setError("");
+                  setCanRetry(false);
+                  if (retryAction === "submit") {
+                    handleSubmit();
+                  } else if (retryAction === "buyCredits") {
+                    handleBuyCredits();
+                  }
+                }}
+                disabled={isSubmitting}
+                data-testid="button-retry"
+              >
+                {isSubmitting ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                {t("retry") || "Retry"}
+              </Button>
+            )}
           </div>
         )}
 
