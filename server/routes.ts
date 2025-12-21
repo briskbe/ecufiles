@@ -318,6 +318,67 @@ export async function registerRoutes(
     res.status(200).json({ status: "ok", timestamp: Date.now() });
   });
 
+  // Google Reviews endpoint - fetches reviews from Google Places API
+  let cachedGoogleReviews: { data: any; timestamp: number } | null = null;
+  const GOOGLE_REVIEWS_CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
+
+  app.get("/api/google-reviews", async (_req, res) => {
+    try {
+      const apiKey = process.env.GOOGLE_PLACES_API_KEY;
+      const placeId = process.env.GOOGLE_PLACE_ID;
+
+      if (!apiKey || !placeId) {
+        return res.status(500).json({ error: "Google Places API not configured" });
+      }
+
+      // Check cache
+      if (cachedGoogleReviews && Date.now() - cachedGoogleReviews.timestamp < GOOGLE_REVIEWS_CACHE_DURATION) {
+        return res.json(cachedGoogleReviews.data);
+      }
+
+      // Fetch from Google Places API (New)
+      const url = `https://places.googleapis.com/v1/places/${placeId}?fields=displayName,rating,userRatingCount,reviews&key=${apiKey}`;
+      
+      const response = await fetch(url, {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        const errorText = await response.text();
+        console.error("Google Places API error:", response.status, errorText);
+        return res.status(500).json({ error: "Failed to fetch reviews" });
+      }
+
+      const data = await response.json();
+      
+      // Format the response
+      const formattedData = {
+        businessName: data.displayName?.text || "HP Chiptuningfiles",
+        rating: data.rating || 0,
+        totalReviews: data.userRatingCount || 0,
+        reviews: (data.reviews || []).map((review: any) => ({
+          authorName: review.authorAttribution?.displayName || "Anonymous",
+          authorPhoto: review.authorAttribution?.photoUri || null,
+          rating: review.rating || 0,
+          text: review.text?.text || "",
+          relativeTime: review.relativePublishTimeDescription || "",
+          publishTime: review.publishTime || null,
+        })),
+      };
+
+      // Cache the result
+      cachedGoogleReviews = { data: formattedData, timestamp: Date.now() };
+      
+      res.json(formattedData);
+    } catch (error) {
+      console.error("Error fetching Google reviews:", error);
+      res.status(500).json({ error: "Failed to fetch reviews" });
+    }
+  });
+
   // VIES VAT number validation endpoint
   app.post("/api/validate-vat", async (req, res) => {
     try {
