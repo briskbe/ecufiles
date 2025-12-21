@@ -339,6 +339,17 @@ export default function LandingLayout({ children, showTopBar = true, className =
                 <li><Link href="/contact" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerContact") || "Contact us"}</Link></li>
                 <li><Link href="/about" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerAbout") || "About us"}</Link></li>
               </ul>
+              <div className="mt-6">
+                <h5 className="text-gray-400 text-xs mb-3 uppercase tracking-wider">{t("supportedTools") || "Supported Tools"}</h5>
+                <div className="flex flex-wrap gap-2">
+                  <span className="px-2 py-1 bg-white/10 rounded text-xs text-gray-300 font-medium">Alientech</span>
+                  <span className="px-2 py-1 bg-white/10 rounded text-xs text-gray-300 font-medium">Autotuner</span>
+                  <span className="px-2 py-1 bg-white/10 rounded text-xs text-gray-300 font-medium">bFlash</span>
+                  <span className="px-2 py-1 bg-white/10 rounded text-xs text-gray-300 font-medium">CMD</span>
+                  <span className="px-2 py-1 bg-white/10 rounded text-xs text-gray-300 font-medium">Dimsport</span>
+                  <span className="px-2 py-1 bg-white/10 rounded text-xs text-gray-300 font-medium">Magic Motorsport</span>
+                </div>
+              </div>
             </div>
 
             <div>
