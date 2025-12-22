@@ -2483,34 +2483,32 @@ export default function PricingPage() {
                 <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl animate-pulse" />
                 
                 <div className="relative">
-                  <div className="flex items-center gap-2 mb-3">
-                    <motion.div 
-                      animate={{ rotate: [0, 10, -10, 0] }}
-                      transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
-                      className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/30 to-green-500/30 border border-emerald-400/50 flex items-center justify-center shadow-lg shadow-emerald-500/20"
-                    >
-                      <Sparkles className="w-5 h-5 text-emerald-300" />
-                    </motion.div>
-                    <h4 className="font-bold text-lg text-white">{t("bundleAndSave")}</h4>
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/30 to-green-500/30 border border-emerald-400/50 flex items-center justify-center flex-shrink-0">
+                        <Sparkles className="w-4 h-4 text-emerald-300" />
+                      </div>
+                      <h4 className="font-bold text-white whitespace-nowrap">{t("bundleAndSave")}</h4>
+                    </div>
                     <motion.span 
                       animate={{ scale: [1, 1.05, 1] }}
                       transition={{ duration: 2, repeat: Infinity }}
-                      className="text-xs px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-green-500 text-white font-bold shadow-lg shadow-emerald-500/30"
+                      className="text-[10px] px-2 py-0.5 rounded-full bg-gradient-to-r from-emerald-500 to-green-500 text-white font-bold shadow-md flex-shrink-0"
                     >
                       {t("upToOff")}
                     </motion.span>
                   </div>
-                  <p className="text-sm text-white/70 mb-4 leading-relaxed">
+                  <p className="text-xs text-white/60 mb-4 leading-relaxed">
                     {t("bundleAndSaveDescription")}
                   </p>
                   <motion.button
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
+                    whileHover={{ scale: 1.02 }}
+                    whileTap={{ scale: 0.98 }}
                     onClick={() => setShowBundleModal(true)}
-                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50"
+                    className="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-500/25"
                     data-testid="button-view-bundles"
                   >
-                    <Gift className="w-5 h-5" />
+                    <Gift className="w-4 h-4" />
                     {selectedCreditBundle ? t("changeBundleButton") : t("viewCreditBundles")}
                   </motion.button>
                 </div>
