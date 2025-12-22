@@ -2471,35 +2471,46 @@ export default function PricingPage() {
               )}
 
               <motion.div 
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.4 }}
-                className="mt-4 p-5 rounded-xl bg-gradient-to-br from-emerald-500/10 via-green-500/5 to-amber-500/5 border border-emerald-500/20 backdrop-blur-sm relative overflow-hidden"
+                initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ delay: 0.4, type: "spring", stiffness: 200 }}
+                className="mt-4 p-5 rounded-xl bg-gradient-to-br from-emerald-500/15 via-green-500/10 to-amber-500/10 border-2 border-emerald-500/40 backdrop-blur-sm relative overflow-hidden shadow-lg shadow-emerald-500/10"
               >
-                <div className="absolute top-0 right-0 w-20 h-20 bg-gradient-to-br from-emerald-500/20 to-transparent rounded-bl-full blur-xl" />
-                <div className="absolute -bottom-4 -left-4 w-16 h-16 bg-gradient-to-tr from-amber-500/15 to-transparent rounded-tr-full blur-lg" />
+                {/* Animated glow effect */}
+                <div className="absolute inset-0 bg-gradient-to-r from-transparent via-emerald-500/10 to-transparent animate-pulse" />
+                <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-emerald-400/30 to-transparent rounded-bl-full blur-2xl animate-pulse" />
+                <div className="absolute -bottom-4 -left-4 w-20 h-20 bg-gradient-to-tr from-amber-500/25 to-transparent rounded-tr-full blur-xl" />
+                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 bg-emerald-500/10 rounded-full blur-3xl animate-pulse" />
                 
                 <div className="relative">
                   <div className="flex items-center gap-2 mb-3">
-                    <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500/20 to-green-500/20 border border-emerald-500/30 flex items-center justify-center">
-                      <Sparkles className="w-4 h-4 text-emerald-400" />
-                    </div>
-                    <h4 className="font-semibold text-white">{t("bundleAndSave")}</h4>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-medium">
+                    <motion.div 
+                      animate={{ rotate: [0, 10, -10, 0] }}
+                      transition={{ duration: 2, repeat: Infinity, repeatDelay: 3 }}
+                      className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500/30 to-green-500/30 border border-emerald-400/50 flex items-center justify-center shadow-lg shadow-emerald-500/20"
+                    >
+                      <Sparkles className="w-5 h-5 text-emerald-300" />
+                    </motion.div>
+                    <h4 className="font-bold text-lg text-white">{t("bundleAndSave")}</h4>
+                    <motion.span 
+                      animate={{ scale: [1, 1.05, 1] }}
+                      transition={{ duration: 2, repeat: Infinity }}
+                      className="text-xs px-3 py-1 rounded-full bg-gradient-to-r from-emerald-500 to-green-500 text-white font-bold shadow-lg shadow-emerald-500/30"
+                    >
                       {t("upToOff")}
-                    </span>
+                    </motion.span>
                   </div>
-                  <p className="text-xs text-white/50 mb-4 leading-relaxed">
+                  <p className="text-sm text-white/70 mb-4 leading-relaxed">
                     {t("bundleAndSaveDescription")}
                   </p>
                   <motion.button
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.98 }}
+                    whileHover={{ scale: 1.03 }}
+                    whileTap={{ scale: 0.97 }}
                     onClick={() => setShowBundleModal(true)}
-                    className="w-full py-2.5 px-4 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-emerald-500/30 text-white text-sm font-medium flex items-center justify-center gap-2 transition-all"
+                    className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-white text-sm font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-500/30 hover:shadow-emerald-500/50"
                     data-testid="button-view-bundles"
                   >
-                    <Gift className="w-4 h-4 text-emerald-400" />
+                    <Gift className="w-5 h-5" />
                     {selectedCreditBundle ? t("changeBundleButton") : t("viewCreditBundles")}
                   </motion.button>
                 </div>
