@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
+import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { LandingButton } from "@/components/ui/landing-button";
@@ -15,7 +16,9 @@ import {
   Search,
   ChevronsUpDown,
   Quote,
-  ExternalLink
+  ExternalLink,
+  Sparkles,
+  Flame
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
@@ -87,6 +90,49 @@ interface GoogleReviewsData {
   rating: number;
   totalReviews: number;
   reviews: GoogleReview[];
+}
+
+function CountdownTimer({ targetDate, t }: { targetDate: Date; t: any }) {
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const calculateTimeLeft = () => {
+      const now = new Date().getTime();
+      const target = targetDate.getTime();
+      const difference = target - now;
+
+      if (difference > 0) {
+        setTimeLeft({
+          days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+          hours: Math.floor((difference % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+          minutes: Math.floor((difference % (1000 * 60 * 60)) / (1000 * 60)),
+          seconds: Math.floor((difference % (1000 * 60)) / 1000)
+        });
+      }
+    };
+
+    calculateTimeLeft();
+    const timer = setInterval(calculateTimeLeft, 1000);
+    return () => clearInterval(timer);
+  }, [targetDate]);
+
+  return (
+    <div className="flex gap-1 sm:gap-2">
+      {[
+        { value: timeLeft.days, label: t("days") },
+        { value: timeLeft.hours, label: t("hours") },
+        { value: timeLeft.minutes, label: t("minutes") },
+        { value: timeLeft.seconds, label: t("seconds") }
+      ].map((item, i) => (
+        <div key={i} className="flex flex-col items-center">
+          <div className="bg-gradient-to-b from-red-600 to-red-800 text-white font-bold text-sm sm:text-xl px-2 sm:px-3 py-1 sm:py-2 rounded-lg shadow-lg min-w-[32px] sm:min-w-[48px] text-center">
+            {String(item.value).padStart(2, '0')} 
+          </div>
+          <span className="text-[8px] sm:text-[10px] text-gray-400 mt-0.5">{item.label}</span>
+        </div>
+      ))}
+    </div>
+  );
 }
 
 export default function LandingPage() {
@@ -568,8 +614,62 @@ export default function LandingPage() {
           <div className="max-w-2xl text-left">
             {currentHeroSlide === 0 ? (
               <div key="slide-0" className="animate-in fade-in slide-in-from-left-8 duration-1000">
+                {/* DOUBLE CREDITS Campaign Banner */}
+                <motion.div 
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.5 }}
+                  className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 p-[2px]"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 animate-pulse opacity-50" />
+                  <div className="relative bg-black/90 rounded-2xl p-4 sm:p-5 backdrop-blur-xl">
+                    <div className="absolute top-0 left-0 w-full h-full overflow-hidden rounded-2xl">
+                      <div className="absolute -top-20 -left-20 w-40 h-40 bg-red-500/20 rounded-full blur-3xl animate-pulse" />
+                      <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-yellow-500/20 rounded-full blur-2xl animate-pulse" style={{ animationDelay: '0.5s' }} />
+                    </div>
+                    
+                    <div className="relative flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
+                      <motion.div 
+                        className="flex-shrink-0"
+                        animate={{ scale: [1, 1.1, 1], rotate: [0, 5, -5, 0] }}
+                        transition={{ duration: 2, repeat: Infinity }}
+                      >
+                        <div className="relative">
+                          <div className="absolute inset-0 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl blur-lg opacity-60" />
+                          <div className="relative bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500 rounded-xl p-3">
+                            <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-black" />
+                          </div>
+                        </div>
+                      </motion.div>
+                      
+                      <div className="flex-1 text-center sm:text-left">
+                        <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
+                          <motion.span 
+                            className="text-[10px] sm:text-xs font-bold text-red-400 uppercase tracking-wider"
+                            animate={{ opacity: [1, 0.5, 1] }}
+                            transition={{ duration: 1, repeat: Infinity }}
+                          >
+                            🔥 {t("limitedTimeOffer")}
+                          </motion.span>
+                        </div>
+                        <h3 className="text-xl sm:text-2xl font-black bg-gradient-to-r from-yellow-300 via-orange-400 to-red-400 bg-clip-text text-transparent">
+                          {t("doubleCreditsTitle")}
+                        </h3>
+                        <p className="text-base sm:text-lg font-bold text-white">
+                          {t("doubleCreditsSubtitle")}
+                        </p>
+                      </div>
+                      
+                      <div className="flex flex-col items-center gap-1">
+                        <span className="text-[9px] text-gray-400 uppercase tracking-wider">{t("endsIn")}</span>
+                        <CountdownTimer targetDate={new Date('2025-12-31T23:59:59')} t={t} />
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+
                 {/* Rating - staggered animation */}
-                <div className="flex items-center gap-2 mb-6 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
+                <div className="flex items-center gap-2 mb-4 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
                   <div className="flex">
                     {[1, 2, 3, 4].map((i) => (
                       <Star key={i} className="h-5 w-5 fill-primary text-primary" />
@@ -580,49 +680,37 @@ export default function LandingPage() {
                 </div>
 
                 {/* Headline - staggered animation */}
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-200">
+                <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-4 animate-in fade-in slide-in-from-bottom-6 duration-700 delay-200">
                   {t("landingHeroTitle")}{" "}
                   <span className="text-primary">{t("landingHeroClients")}</span>
                 </h1>
 
                 {/* Description - staggered animation */}
-                <p className="text-lg text-gray-300 mb-8 leading-relaxed animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
+                <p className="text-sm sm:text-base text-gray-300 mb-6 leading-relaxed animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
                   {t("landingHeroDesc1")}
                   <br />
                   {t("landingHeroDesc2")}
                 </p>
 
                 {/* CTA Buttons - staggered animation */}
-                <div className="flex flex-col gap-3 mb-8 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-500">
-                  <div className="flex flex-col sm:flex-row gap-3">
-                    <Link href="/auth" asChild>
-                      <LandingButton 
-                        variant="secondary"
-                        data-testid="button-signin-hero"
-                      >
-                        {t("signIn")}
-                      </LandingButton>
-                    </Link>
-                    <Link href="/pricing" asChild>
-                      <LandingButton 
-                        variant="primary"
-                        glow
-                        data-testid="button-buy-tuning-hero"
-                      >
-                        {t("buyTuningFiles")}
-                      </LandingButton>
-                    </Link>
-                  </div>
-                  <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 bg-gradient-to-r from-primary/20 to-orange-500/10 border border-primary/30 rounded-lg px-3 py-2 w-full sm:max-w-fit animate-pulse text-center sm:text-left">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-2 w-2 relative">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                      </span>
-                      <span className="text-xs font-semibold text-primary uppercase tracking-wide">{t("limitedTimeOffer")}</span>
-                    </div>
-                    <span className="text-xs text-gray-300">{t("extraCreditsPromo")}</span>
-                  </div>
+                <div className="flex flex-col sm:flex-row gap-3 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-500">
+                  <Link href="/auth" asChild>
+                    <LandingButton 
+                      variant="secondary"
+                      data-testid="button-signin-hero"
+                    >
+                      {t("signIn")}
+                    </LandingButton>
+                  </Link>
+                  <Link href="/pricing" asChild>
+                    <LandingButton 
+                      variant="primary"
+                      glow
+                      data-testid="button-buy-tuning-hero"
+                    >
+                      {t("buyTuningFiles")}
+                    </LandingButton>
+                  </Link>
                 </div>
               </div>
             ) : currentHeroSlide === 1 ? (
