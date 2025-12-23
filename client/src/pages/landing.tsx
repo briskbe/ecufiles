@@ -623,37 +623,6 @@ export default function LandingPage() {
                     </div>
                     <span className="text-xs text-gray-300">{t("extraCreditsPromo")}</span>
                   </div>
-                  
-                  {/* Double Credits Promotion Block */}
-                  <Link href="/pricing" className="block w-full sm:max-w-fit mt-3">
-                    <div className="relative overflow-hidden flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-2 sm:gap-4 bg-gradient-to-r from-red-600/40 via-orange-500/30 to-yellow-500/40 border-2 border-red-500/60 rounded-xl px-4 sm:px-6 py-4 text-center sm:text-left shadow-xl shadow-red-500/30 hover:shadow-red-500/50 transition-all hover:scale-[1.02] cursor-pointer group">
-                      <div className="absolute inset-0 bg-gradient-to-r from-red-500/20 via-orange-500/20 to-yellow-500/20 animate-pulse" />
-                      <div className="absolute -inset-2 bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 opacity-30 blur-2xl animate-pulse" />
-                      
-                      <div className="relative flex items-center gap-3">
-                        <div className="relative">
-                          <span className="text-3xl sm:text-4xl">🔥</span>
-                          <span className="absolute -top-1 -right-1 flex h-3 w-3">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
-                          </span>
-                        </div>
-                        <div className="flex flex-col">
-                          <span className="text-lg sm:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-orange-400 to-yellow-300 uppercase tracking-wide leading-tight">
-                            {t("doubleCreditsTitle")}
-                          </span>
-                          <span className="text-xs sm:text-sm text-white/80 font-medium">
-                            {t("doubleCreditsSubtitle")}
-                          </span>
-                        </div>
-                      </div>
-                      
-                      <div className="relative flex items-center gap-2 bg-white/10 backdrop-blur-sm px-3 py-1.5 rounded-lg border border-white/20">
-                        <span className="text-sm sm:text-base font-bold text-white">{t("doubleCreditsEnds")}</span>
-                        <span className="text-sm sm:text-base font-black text-red-400 animate-pulse">31 DEC</span>
-                      </div>
-                    </div>
-                  </Link>
                 </div>
               </div>
             ) : currentHeroSlide === 1 ? (
