@@ -2727,54 +2727,49 @@ export default function PricingPage() {
         </DialogContent>
       </Dialog>
 
-      {/* Pre-Payment Upsell Modal with FOMO */}
+      {/* Pre-Payment Upsell Modal with FOMO - Compact & Responsive */}
       <Dialog open={showPrePaymentUpsell} onOpenChange={(open) => {
         setShowPrePaymentUpsell(open);
         if (!open) setHasSeenUpsell(true);
       }}>
-        <DialogContent className="max-w-lg p-0 overflow-hidden border-0 bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800">
-          {/* Header with urgency */}
-          <div className="relative p-6 pb-4 bg-gradient-to-r from-red-500/20 via-orange-500/10 to-yellow-500/20 border-b border-orange-500/20">
-            <div className="absolute inset-0 bg-gradient-to-r from-red-500/5 via-orange-500/5 to-yellow-500/5 animate-pulse" />
-            <div className="relative">
-              <div className="flex items-center justify-center gap-2 mb-3">
-                <motion.div
-                  animate={{ scale: [1, 1.1, 1] }}
-                  transition={{ duration: 1, repeat: Infinity }}
-                  className="w-10 h-10 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center shadow-lg shadow-red-500/30"
-                >
-                  <Clock className="w-5 h-5 text-white" />
-                </motion.div>
+        <DialogContent className="max-w-[340px] sm:max-w-md p-0 overflow-hidden border-0 bg-gradient-to-br from-gray-900 via-gray-900 to-gray-800 max-h-[90vh] overflow-y-auto">
+          {/* Compact Header */}
+          <div className="relative p-3 sm:p-4 bg-gradient-to-r from-red-500/20 via-orange-500/10 to-yellow-500/20 border-b border-orange-500/20">
+            <div className="flex items-center gap-3">
+              <motion.div
+                animate={{ scale: [1, 1.1, 1] }}
+                transition={{ duration: 1, repeat: Infinity }}
+                className="w-8 h-8 rounded-full bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center shadow-lg shadow-red-500/30 flex-shrink-0"
+              >
+                <Clock className="w-4 h-4 text-white" />
+              </motion.div>
+              <div>
+                <h2 className="text-base sm:text-lg font-bold text-white leading-tight">
+                  {t("waitBeforeYouGo")}
+                </h2>
+                <p className="text-orange-300 text-xs font-medium">
+                  {t("exclusiveOfferJustForYou")}
+                </p>
               </div>
-              <h2 className="text-xl font-bold text-center text-white mb-1">
-                {t("waitBeforeYouGo")}
-              </h2>
-              <p className="text-center text-orange-300 text-sm font-medium">
-                {t("exclusiveOfferJustForYou")}
-              </p>
             </div>
           </div>
 
-          {/* Main content */}
-          <div className="p-6 space-y-4">
-            {/* Urgency banner */}
-            <motion.div 
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="flex items-center justify-center gap-2 p-3 bg-gradient-to-r from-red-500/20 to-orange-500/20 border border-red-500/30 rounded-xl"
-            >
-              <Flame className="w-4 h-4 text-red-400" />
-              <span className="text-sm font-bold text-red-300">
+          {/* Compact Main content */}
+          <div className="p-3 sm:p-4 space-y-3">
+            {/* Compact Urgency banner */}
+            <div className="flex items-center justify-center gap-1.5 p-2 bg-gradient-to-r from-red-500/20 to-orange-500/20 border border-red-500/30 rounded-lg">
+              <Flame className="w-3.5 h-3.5 text-red-400" />
+              <span className="text-xs font-bold text-red-300">
                 {t("limitedTimeOffer")}
               </span>
-              <span className="text-xs text-white/60">|</span>
-              <span className="text-sm text-orange-300">
+              <span className="text-[10px] text-white/60">|</span>
+              <span className="text-xs text-orange-300">
                 {t("onlyAvailableNow")}
               </span>
-            </motion.div>
+            </div>
 
-            {/* Bundle options */}
-            <div className="space-y-3">
+            {/* Compact Bundle options */}
+            <div className="space-y-2">
               {sortedCreditPackages.slice(0, 3).map((pkg, index) => {
                 const isSelected = selectedCreditBundle?.id === pkg.id;
                 const originalPrice = (parseFloat(pkg.totalPrice) / (1 - pkg.discountPercent / 100));
@@ -2782,60 +2777,58 @@ export default function PricingPage() {
                 return (
                   <motion.div 
                     key={pkg.id}
-                    initial={{ opacity: 0, x: -20 }}
+                    initial={{ opacity: 0, x: -10 }}
                     animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: index * 0.1 }}
+                    transition={{ delay: index * 0.05 }}
                     className={cn(
-                      "relative p-4 rounded-xl border-2 transition-all cursor-pointer",
+                      "relative p-2.5 sm:p-3 rounded-lg border-2 transition-all cursor-pointer",
                       isSelected 
-                        ? "border-emerald-500 bg-emerald-500/10 shadow-lg shadow-emerald-500/20" 
+                        ? "border-emerald-500 bg-emerald-500/10" 
                         : "border-white/10 hover:border-emerald-500/50 bg-white/5",
-                      pkg.isPopular && "ring-2 ring-orange-500/50"
+                      pkg.isPopular && "ring-1 ring-orange-500/50"
                     )}
                     onClick={() => setSelectedCreditBundle(isSelected ? null : pkg)}
                     data-testid={`upsell-bundle-${pkg.id}`}
                   >
                     {pkg.isPopular && (
-                      <motion.div 
-                        animate={{ scale: [1, 1.05, 1] }}
-                        transition={{ duration: 2, repeat: Infinity }}
-                        className="absolute -top-3 left-1/2 -translate-x-1/2 flex items-center gap-1 px-3 py-1 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-xs font-bold rounded-full shadow-lg"
-                      >
-                        <Star className="w-3 h-3" />
+                      <div className="absolute -top-2.5 left-1/2 -translate-x-1/2 flex items-center gap-1 px-2 py-0.5 bg-gradient-to-r from-orange-500 to-amber-500 text-white text-[10px] font-bold rounded-full">
+                        <Star className="w-2.5 h-2.5" />
                         {t("bestValue")}
-                      </motion.div>
+                      </div>
                     )}
                     
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
+                      <div className="flex items-center gap-2">
                         <div className={cn(
-                          "w-12 h-12 rounded-xl flex items-center justify-center",
+                          "w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0",
                           pkg.isPopular 
                             ? "bg-gradient-to-br from-orange-500 to-amber-500" 
                             : "bg-gradient-to-br from-emerald-500/20 to-green-500/20"
                         )}>
                           <Gift className={cn(
-                            "w-6 h-6",
+                            "w-4 h-4",
                             pkg.isPopular ? "text-white" : "text-emerald-400"
                           )} />
                         </div>
                         <div>
-                          <p className="font-bold text-white text-lg">{pkg.credits} Credits</p>
-                          <p className="text-xs text-emerald-400">
+                          <p className="font-bold text-white text-sm">{pkg.credits} Credits</p>
+                          <p className="text-[10px] text-emerald-400">
                             €{pkg.pricePerCredit} {t("perCredit")}
                           </p>
                         </div>
                       </div>
                       
-                      <div className="text-right">
+                      <div className="text-right flex items-center gap-2">
+                        <div>
+                          {pkg.discountPercent > 0 && (
+                            <p className="text-[10px] text-white/40 line-through">
+                              €{originalPrice.toFixed(2)}
+                            </p>
+                          )}
+                          <p className="font-bold text-base sm:text-lg text-emerald-400">€{parseFloat(pkg.totalPrice).toFixed(2)}</p>
+                        </div>
                         {pkg.discountPercent > 0 && (
-                          <p className="text-xs text-white/40 line-through">
-                            €{originalPrice.toFixed(2)}
-                          </p>
-                        )}
-                        <p className="font-bold text-xl text-emerald-400">€{parseFloat(pkg.totalPrice).toFixed(2)}</p>
-                        {pkg.discountPercent > 0 && (
-                          <span className="inline-block px-2 py-0.5 bg-red-500/20 text-red-400 text-xs font-bold rounded-full">
+                          <span className="px-1.5 py-0.5 bg-red-500/20 text-red-400 text-[10px] font-bold rounded">
                             -{pkg.discountPercent}%
                           </span>
                         )}
@@ -2843,42 +2836,32 @@ export default function PricingPage() {
                     </div>
                     
                     {isSelected && (
-                      <motion.div 
-                        initial={{ scale: 0 }}
-                        animate={{ scale: 1 }}
-                        className="absolute top-2 right-2 w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center"
-                      >
-                        <Check className="w-4 h-4 text-white" />
-                      </motion.div>
+                      <div className="absolute top-1.5 right-1.5 w-5 h-5 bg-emerald-500 rounded-full flex items-center justify-center">
+                        <Check className="w-3 h-3 text-white" />
+                      </div>
                     )}
                   </motion.div>
                 );
               })}
             </div>
 
-            {/* Benefits reminder */}
-            <div className="p-3 bg-blue-500/10 border border-blue-500/20 rounded-xl">
-              <div className="flex items-center gap-2 mb-2">
-                <Sparkles className="w-4 h-4 text-blue-400" />
-                <span className="text-sm font-medium text-blue-300">{t("bundleBenefits")}</span>
+            {/* Compact Benefits */}
+            <div className="flex items-center justify-center gap-3 py-2 text-[10px] text-white/50">
+              <div className="flex items-center gap-1">
+                <Check className="w-3 h-3 text-emerald-400" />
+                {t("creditsNeverExpire")}
               </div>
-              <div className="grid grid-cols-2 gap-2 text-xs text-white/60">
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3 h-3 text-emerald-400" />
-                  {t("creditsNeverExpire")}
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <Check className="w-3 h-3 text-emerald-400" />
-                  {t("betterBulkPricing")}
-                </div>
+              <div className="flex items-center gap-1">
+                <Check className="w-3 h-3 text-emerald-400" />
+                {t("betterBulkPricing")}
               </div>
             </div>
 
-            {/* Action buttons */}
-            <div className="flex flex-col gap-2 pt-2">
+            {/* Compact Action buttons */}
+            <div className="flex flex-col gap-1.5">
               <motion.button
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
+                whileHover={{ scale: 1.01 }}
+                whileTap={{ scale: 0.99 }}
                 onClick={() => {
                   setShowPrePaymentUpsell(false);
                   setHasSeenUpsell(true);
@@ -2886,18 +2869,18 @@ export default function PricingPage() {
                 }}
                 disabled={!selectedCreditBundle || isProcessing}
                 className={cn(
-                  "w-full py-3.5 px-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 transition-all",
+                  "w-full py-2.5 px-3 rounded-lg font-bold text-sm flex items-center justify-center gap-2 transition-all",
                   selectedCreditBundle
-                    ? "bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-white shadow-lg shadow-emerald-500/30"
+                    ? "bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-white shadow-md shadow-emerald-500/20"
                     : "bg-white/10 text-white/50 cursor-not-allowed"
                 )}
                 data-testid="button-accept-upsell"
               >
                 {isProcessing ? (
-                  <Loader2 className="w-5 h-5 animate-spin" />
+                  <Loader2 className="w-4 h-4 animate-spin" />
                 ) : (
                   <>
-                    <Gift className="w-5 h-5" />
+                    <Gift className="w-4 h-4" />
                     {selectedCreditBundle 
                       ? `${t("addAndPay")} €${(parseFloat(selectedCreditBundle.totalPrice) + total).toFixed(2)}`
                       : t("selectABundleFirst")}
@@ -2912,7 +2895,7 @@ export default function PricingPage() {
                   proceedWithPayment();
                 }}
                 disabled={isProcessing}
-                className="w-full py-2.5 text-sm text-white/50 hover:text-white/70 transition-colors"
+                className="w-full py-2 text-xs text-white/40 hover:text-white/60 transition-colors"
                 data-testid="button-decline-upsell"
               >
                 {t("noThanksJustPay")} €{total.toFixed(2)}
