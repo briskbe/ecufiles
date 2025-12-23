@@ -125,7 +125,7 @@ function CountdownTimer({ targetDate, t }: { targetDate: Date; t: any }) {
         { value: timeLeft.seconds, label: t("seconds") }
       ].map((item, i) => (
         <div key={i} className="flex flex-col items-center">
-          <div className="bg-gradient-to-b from-red-600 to-red-800 text-white font-bold text-sm sm:text-xl px-2 sm:px-3 py-1 sm:py-2 rounded-lg shadow-lg min-w-[32px] sm:min-w-[48px] text-center">
+          <div className="bg-gradient-to-b from-emerald-600 to-cyan-700 text-white font-bold text-sm sm:text-xl px-2 sm:px-3 py-1 sm:py-2 rounded-lg shadow-lg min-w-[32px] sm:min-w-[48px] text-center">
             {String(item.value).padStart(2, '0')} 
           </div>
           <span className="text-[8px] sm:text-[10px] text-gray-400 mt-0.5">{item.label}</span>
@@ -619,14 +619,56 @@ export default function LandingPage() {
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ duration: 0.5 }}
-                  className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 p-[2px]"
+                  className="relative mb-6 overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-600 p-[2px]"
                 >
-                  <div className="absolute inset-0 bg-gradient-to-r from-red-600 via-orange-500 to-yellow-500 animate-pulse opacity-50" />
-                  <div className="relative bg-black/90 rounded-2xl p-4 sm:p-5 backdrop-blur-xl">
-                    <div className="absolute top-0 left-0 w-full h-full overflow-hidden rounded-2xl">
-                      <div className="absolute -top-20 -left-20 w-40 h-40 bg-red-500/20 rounded-full blur-3xl animate-pulse" />
-                      <div className="absolute -bottom-10 -right-10 w-32 h-32 bg-yellow-500/20 rounded-full blur-2xl animate-pulse" style={{ animationDelay: '0.5s' }} />
+                  <div className="absolute inset-0 bg-gradient-to-r from-emerald-500 via-cyan-500 to-blue-600 animate-pulse opacity-40" />
+                  <div className="relative bg-black/95 rounded-2xl p-4 sm:p-5 backdrop-blur-xl overflow-hidden">
+                    {/* Animated diagonal stripes pattern */}
+                    <div className="absolute inset-0 opacity-[0.07]">
+                      <motion.div
+                        className="absolute inset-0"
+                        style={{
+                          backgroundImage: 'repeating-linear-gradient(45deg, transparent, transparent 10px, white 10px, white 12px)',
+                          backgroundSize: '200% 200%'
+                        }}
+                        animate={{ 
+                          backgroundPosition: ['0% 0%', '100% 100%']
+                        }}
+                        transition={{ 
+                          duration: 20, 
+                          repeat: Infinity, 
+                          ease: 'linear' 
+                        }}
+                      />
                     </div>
+                    
+                    {/* Moving gradient orbs */}
+                    <motion.div 
+                      className="absolute -top-20 -left-20 w-40 h-40 bg-cyan-500/20 rounded-full blur-3xl"
+                      animate={{ 
+                        x: [0, 30, 0], 
+                        y: [0, 20, 0],
+                        opacity: [0.2, 0.4, 0.2]
+                      }}
+                      transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}
+                    />
+                    <motion.div 
+                      className="absolute -bottom-10 -right-10 w-32 h-32 bg-blue-500/20 rounded-full blur-2xl"
+                      animate={{ 
+                        x: [0, -20, 0], 
+                        y: [0, -15, 0],
+                        opacity: [0.2, 0.5, 0.2]
+                      }}
+                      transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut', delay: 0.5 }}
+                    />
+                    <motion.div 
+                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-60 h-60 bg-emerald-500/10 rounded-full blur-3xl"
+                      animate={{ 
+                        scale: [1, 1.2, 1],
+                        opacity: [0.1, 0.2, 0.1]
+                      }}
+                      transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
+                    />
                     
                     <div className="relative flex flex-col sm:flex-row items-center gap-3 sm:gap-4">
                       <motion.div 
@@ -635,9 +677,9 @@ export default function LandingPage() {
                         transition={{ duration: 2, repeat: Infinity }}
                       >
                         <div className="relative">
-                          <div className="absolute inset-0 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-xl blur-lg opacity-60" />
-                          <div className="relative bg-gradient-to-br from-yellow-400 via-orange-500 to-red-500 rounded-xl p-3">
-                            <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-black" />
+                          <div className="absolute inset-0 bg-gradient-to-br from-cyan-400 to-emerald-500 rounded-xl blur-lg opacity-60" />
+                          <div className="relative bg-gradient-to-br from-cyan-400 via-emerald-500 to-blue-500 rounded-xl p-3">
+                            <Sparkles className="w-7 h-7 sm:w-8 sm:h-8 text-white" />
                           </div>
                         </div>
                       </motion.div>
@@ -645,14 +687,14 @@ export default function LandingPage() {
                       <div className="flex-1 text-center sm:text-left">
                         <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
                           <motion.span 
-                            className="text-[10px] sm:text-xs font-bold text-red-400 uppercase tracking-wider"
+                            className="text-[10px] sm:text-xs font-bold text-cyan-400 uppercase tracking-wider"
                             animate={{ opacity: [1, 0.5, 1] }}
                             transition={{ duration: 1, repeat: Infinity }}
                           >
-                            🔥 {t("limitedTimeOffer")}
+                            ⚡ {t("limitedTimeOffer")}
                           </motion.span>
                         </div>
-                        <h3 className="text-xl sm:text-2xl font-black bg-gradient-to-r from-yellow-300 via-orange-400 to-red-400 bg-clip-text text-transparent">
+                        <h3 className="text-xl sm:text-2xl font-black bg-gradient-to-r from-cyan-300 via-emerald-300 to-blue-300 bg-clip-text text-transparent">
                           {t("doubleCreditsTitle")}
                         </h3>
                         <p className="text-base sm:text-lg font-bold text-white">
