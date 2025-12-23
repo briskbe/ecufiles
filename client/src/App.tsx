@@ -66,6 +66,7 @@ import AdminAnalytics from "@/pages/admin-analytics";
 import AdminNewsArticles from "@/pages/admin-news-articles";
 import AdminArticleEditor from "@/pages/admin-article-editor";
 import AdminSeo from "@/pages/admin-seo";
+import AdminMailerLite from "@/pages/admin-mailerlite";
 import PricingPage from "@/pages/pricing";
 import ContactPage from "@/pages/contact";
 import NewsPage from "@/pages/news";
@@ -356,6 +357,12 @@ function Router() {
       <Route path="/admin/seo">
         <RequireAuth adminOnly>
           <AdminSeo />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/mailerlite">
+        <RequireAuth adminOnly>
+          <AdminMailerLite />
         </RequireAuth>
       </Route>
 

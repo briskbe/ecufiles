@@ -52,6 +52,7 @@ import type { EmailAttachment } from "./gmail";
 import * as evcApi from "./evc-api";
 import { dynoApi } from "./dyno-api";
 import { objectStorageService, ObjectNotFoundError, ObjectStorageNotConfiguredError } from "./objectStorage";
+import { mailerliteService } from "./mailerlite";
 
 import { Socket } from "socket.io";
 
@@ -11859,6 +11860,131 @@ Sitemap: ${baseUrl}/sitemap_sr.xml
       console.error('[Analytics] Cleanup error:', error);
     }
   }, 60000); // Run every minute
+
+  // =============================================
+  // MailerLite Integration Routes
+  // =============================================
+
+  app.get("/api/admin/mailerlite/status", isAdmin, async (req, res) => {
+    try {
+      res.json({ 
+        configured: mailerliteService.isConfigured(),
+        message: mailerliteService.isConfigured() 
+          ? "MailerLite is connected" 
+          : "MailerLite API key not configured"
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/mailerlite/groups", isAdmin, async (req, res) => {
+    try {
+      if (!mailerliteService.isConfigured()) {
+        return res.status(400).json({ message: "MailerLite is not configured" });
+      }
+      const groups = await mailerliteService.getGroups();
+      res.json(groups);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/mailerlite/groups", isAdmin, async (req, res) => {
+    try {
+      if (!mailerliteService.isConfigured()) {
+        return res.status(400).json({ message: "MailerLite is not configured" });
+      }
+      const { name } = req.body;
+      if (!name) {
+        return res.status(400).json({ message: "Group name is required" });
+      }
+      const group = await mailerliteService.createGroup(name);
+      res.json(group);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/mailerlite/sync-all", isAdmin, async (req, res) => {
+    try {
+      if (!mailerliteService.isConfigured()) {
+        return res.status(400).json({ message: "MailerLite is not configured" });
+      }
+      const { groupId } = req.body;
+      
+      const companies = await storage.getAllCompanies();
+      const subscribers = companies
+        .filter(c => c.email && c.status === 'active')
+        .map(c => ({
+          email: c.email,
+          fields: {
+            name: (c.contactPerson || c.name) ?? undefined,
+            company: c.name ?? undefined,
+            phone: c.phone ?? undefined,
+          },
+        }));
+      
+      const result = await mailerliteService.bulkAddSubscribers(subscribers, groupId);
+      res.json({
+        message: `Synced ${result.success} customers to MailerLite`,
+        ...result
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/mailerlite/sync-single", isAdmin, async (req, res) => {
+    try {
+      if (!mailerliteService.isConfigured()) {
+        return res.status(400).json({ message: "MailerLite is not configured" });
+      }
+      const { companyId, groupId } = req.body;
+      
+      const company = await storage.getCompany(companyId);
+      if (!company) {
+        return res.status(404).json({ message: "Company not found" });
+      }
+      
+      const result = await mailerliteService.addSubscriber({
+        email: company.email,
+        fields: {
+          name: (company.contactPerson || company.name) ?? undefined,
+          company: company.name ?? undefined,
+          phone: company.phone ?? undefined,
+        },
+        groups: groupId ? [groupId] : undefined,
+      });
+      
+      res.json({ message: "Customer synced to MailerLite", result });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/mailerlite/export-preview", isAdmin, async (req, res) => {
+    try {
+      const companies = await storage.getAllCompanies();
+      const exportData = companies
+        .filter(c => c.email && c.status === 'active')
+        .map(c => ({
+          email: c.email,
+          name: c.contactPerson || c.name,
+          company: c.name,
+          phone: c.phone || '',
+          creditBalance: c.creditBalance,
+          createdAt: c.createdAt,
+        }));
+      
+      res.json({
+        count: exportData.length,
+        preview: exportData.slice(0, 10),
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
 
   return httpServer;
 }
