@@ -6,6 +6,7 @@ import { ChevronDown, ChevronRight, Menu, X, Phone, Mail, Zap } from "lucide-rea
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import { useI18n, LANGUAGES } from "@/lib/i18n";
 import { useCookieConsent } from "@/components/CookieConsent";
+import WhatsAppWidget from "@/components/WhatsAppWidget";
 
 interface OpeningHoursData {
   id?: number;
@@ -458,6 +459,8 @@ export default function LandingLayout({ children, showTopBar = true, className =
           </div>
         </div>
       </footer>
+
+      <WhatsAppWidget />
     </div>
   );
 }
