@@ -48,7 +48,8 @@ import {
   BellRing,
   Newspaper,
   Search,
-  BarChart3
+  BarChart3,
+  MailCheck
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -608,6 +609,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavItem href="/admin/subscriptions" icon={<Package />} label={t("subscriptions")} active={location === "/admin/subscriptions"} testId="nav-admin-subscriptions" onNavigate={closeSidebar} />
                   <NavItem href="/admin/email-templates" icon={<Mail />} label={t("emailTemplates")} active={location === "/admin/email-templates"} testId="nav-admin-email-templates" onNavigate={closeSidebar} />
                   <NavItem href="/admin/sent-mails" icon={<Send />} label={t("sentMails")} active={location === "/admin/sent-mails"} testId="nav-admin-sent-mails" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/mailerlite" icon={<MailCheck />} label="MailerLite" active={location === "/admin/mailerlite"} testId="nav-admin-mailerlite" onNavigate={closeSidebar} />
                   <NavItem href="/admin/news-articles" icon={<Newspaper />} label={t("newsArticles")} active={location === "/admin/news-articles"} testId="nav-admin-news-articles" onNavigate={closeSidebar} />
                   <NavItem href="/admin/dtc-database" icon={<AlertTriangle />} label={t("dtcDatabase")} active={location === "/admin/dtc-database"} testId="nav-admin-dtc-database" onNavigate={closeSidebar} />
                   <NavItem href="/admin/seo" icon={<Search />} label={t("seoManagement")} active={location === "/admin/seo"} testId="nav-admin-seo" onNavigate={closeSidebar} />
