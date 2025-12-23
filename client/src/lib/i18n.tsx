@@ -16079,7 +16079,6 @@ const translations = {
     addAndPay: "Додај пакет и плати",
     selectABundleFirst: "Прво изаберите пакет",
     noThanksJustPay: "Не хвала, само плати",
-    perCredit: "по кредиту",
     enterDetailsToFinish: "Унесите своје податке за завршетак",
     accountDetails: "Детаљи налога",
     emailAddress: "Е-маил адреса",
