@@ -613,15 +613,17 @@ export default function LandingPage() {
                       </LandingButton>
                     </Link>
                   </div>
-                  <div className="flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-1 sm:gap-2 bg-gradient-to-r from-primary/20 to-orange-500/10 border border-primary/30 rounded-lg px-3 py-2 w-full sm:max-w-fit animate-pulse text-center sm:text-left">
-                    <div className="flex items-center gap-2">
-                      <span className="flex h-2 w-2 relative">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
+                  <div className="relative overflow-hidden flex flex-col sm:flex-row items-center justify-center sm:justify-start gap-2 sm:gap-3 bg-gradient-to-r from-red-600/30 via-orange-500/20 to-yellow-500/30 border-2 border-red-500/50 rounded-xl px-4 py-3 w-full sm:max-w-fit text-center sm:text-left shadow-lg shadow-red-500/20">
+                    <div className="absolute inset-0 bg-gradient-to-r from-red-500/10 via-orange-500/10 to-yellow-500/10 animate-pulse" />
+                    <div className="absolute -inset-1 bg-gradient-to-r from-red-500 via-orange-500 to-yellow-500 opacity-20 blur-xl animate-pulse" />
+                    <div className="relative flex items-center gap-2">
+                      <span className="flex h-3 w-3 relative">
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75"></span>
+                        <span className="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
                       </span>
-                      <span className="text-xs font-semibold text-primary uppercase tracking-wide">{t("limitedTimeOffer")}</span>
+                      <span className="text-sm sm:text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-red-400 via-orange-400 to-yellow-400 uppercase tracking-wide">{t("limitedTimeOffer")}</span>
                     </div>
-                    <span className="text-xs text-gray-300">{t("extraCreditsPromo")}</span>
+                    <span className="relative text-sm sm:text-base font-semibold text-white">{t("extraCreditsPromo")}</span>
                   </div>
                 </div>
               </div>
