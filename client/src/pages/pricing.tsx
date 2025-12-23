@@ -1467,20 +1467,21 @@ export default function PricingPage() {
                               </div>
                               
                               {/* Price section */}
-                              <div className="text-right flex-shrink-0 pl-1">
-                                <div className="flex items-center justify-end gap-1.5 mb-1">
+                              <div className="text-right flex-shrink-0 pl-1 min-w-[60px] sm:min-w-[100px]">
+                                <div className="flex items-center justify-end mb-0.5 sm:mb-1">
                                   <div className={cn(
-                                    "flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-medium",
+                                    "flex items-center gap-0.5 sm:gap-1 px-1 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-xs font-medium",
                                     isSelected 
                                       ? `bg-gradient-to-r ${gradient.from} ${gradient.to} text-black` 
                                       : "bg-white/10 text-white/60"
                                   )}>
-                                    <CreditCard className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
-                                    {parseFloat(option.credits).toFixed(2)} Credits
+                                    <CreditCard className="w-2 h-2 sm:w-3 sm:h-3" />
+                                    <span className="hidden sm:inline">{parseFloat(option.credits).toFixed(2)} Credits</span>
+                                    <span className="sm:hidden">{parseFloat(option.credits).toFixed(2)} C</span>
                                   </div>
                                 </div>
                                 <div className={cn(
-                                  "text-sm sm:text-2xl font-bold transition-all whitespace-nowrap",
+                                  "text-xs sm:text-xl font-bold transition-all",
                                   isSelected 
                                     ? `bg-gradient-to-r ${gradient.from} ${gradient.to} bg-clip-text text-transparent` 
                                     : "text-white"
