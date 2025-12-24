@@ -744,9 +744,20 @@ function CompanyInfoCard() {
   };
 
   const checkIfOpen = () => {
+    // Use Amsterdam timezone for business hours comparison
     const now = new Date();
-    const currentDay = now.getDay();
-    const currentTimeStr = now.toTimeString().slice(0, 5);
+    const amsterdamOptions: Intl.DateTimeFormatOptions = { timeZone: 'Europe/Amsterdam', weekday: 'short', hour: '2-digit', minute: '2-digit', hour12: false };
+    const amsterdamFormatter = new Intl.DateTimeFormat('en-US', amsterdamOptions);
+    const parts = amsterdamFormatter.formatToParts(now);
+    
+    const weekdayPart = parts.find(p => p.type === 'weekday')?.value || '';
+    const hourPart = parts.find(p => p.type === 'hour')?.value || '00';
+    const minutePart = parts.find(p => p.type === 'minute')?.value || '00';
+    
+    // Convert weekday to day number (0 = Sunday, 1 = Monday, etc.)
+    const weekdayMap: Record<string, number> = { 'Sun': 0, 'Mon': 1, 'Tue': 2, 'Wed': 3, 'Thu': 4, 'Fri': 5, 'Sat': 6 };
+    const currentDay = weekdayMap[weekdayPart] ?? new Date().getDay();
+    const currentTimeStr = `${hourPart}:${minutePart}`;
     
     const todayData = hoursData.find(h => h.dayOfWeek === currentDay);
     if (!todayData || todayData.isClosed) {
