@@ -139,6 +139,7 @@ export interface IStorage {
   
   createCreditTransaction(transaction: InsertCreditTransaction): Promise<CreditTransaction>;
   getCompanyTransactions(companyId: number, limit?: number): Promise<CreditTransaction[]>;
+  getAllCreditTransactions(): Promise<CreditTransaction[]>;
   
   createFileOrder(order: InsertFileOrder): Promise<FileOrder>;
   getFileOrder(id: number): Promise<FileOrder | undefined>;
@@ -505,6 +506,13 @@ export class DatabaseStorage implements IStorage {
       .where(eq(creditTransactions.companyId, companyId))
       .orderBy(desc(creditTransactions.createdAt))
       .limit(limit);
+  }
+
+  async getAllCreditTransactions(): Promise<CreditTransaction[]> {
+    return await db
+      .select()
+      .from(creditTransactions)
+      .orderBy(desc(creditTransactions.createdAt));
   }
 
   async createFileOrder(insertOrder: InsertFileOrder): Promise<FileOrder> {

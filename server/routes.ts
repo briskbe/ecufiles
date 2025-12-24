@@ -7682,6 +7682,182 @@ export async function registerRoutes(
     }
   });
 
+  // Advanced backfill - checks credit transactions for payments without invoices
+  app.post("/api/admin/invoices/backfill-from-transactions", isAdmin, async (req, res) => {
+    try {
+      console.log("[Admin] Starting advanced invoice backfill from credit transactions...");
+      
+      // First, sync invoice number sequence
+      const syncResult = await storage.syncInvoiceSequence();
+      if (syncResult.synced) {
+        console.log(`[Admin] Invoice sequence synced: was ${syncResult.previousValue}, now ${syncResult.newValue}`);
+      }
+      
+      // Get all credit transactions that added credits (positive amounts from purchases)
+      const allTransactions = await storage.getAllCreditTransactions();
+      const creditPurchases = allTransactions.filter(t => 
+        parseFloat(t.amount) > 0 && 
+        (t.type === 'purchase' || t.type === 'credit_purchase' || t.description?.toLowerCase().includes('credit') || t.description?.toLowerCase().includes('purchase'))
+      );
+      
+      console.log(`[Admin] Found ${creditPurchases.length} credit purchase transactions to check`);
+      
+      // Get all existing invoices
+      const existingInvoices = await storage.getAllInvoices();
+      const invoicePaymentIds = new Set(existingInvoices.map(inv => inv.molliePaymentId).filter(Boolean));
+      
+      // Also build a set of company+amount+date combinations to detect duplicates
+      const existingCombos = new Set(existingInvoices.map(inv => 
+        `${inv.companyId}-${inv.credits}-${new Date(inv.createdAt).toDateString()}`
+      ));
+      
+      const results: { created: any[], skipped: any[], errors: any[], sequenceSync: typeof syncResult } = {
+        created: [],
+        skipped: [],
+        errors: [],
+        sequenceSync: syncResult
+      };
+      
+      for (const transaction of creditPurchases) {
+        try {
+          // Extract payment ID from description if available
+          const paymentIdMatch = transaction.description?.match(/tr_[a-zA-Z0-9]+/);
+          const paymentId = paymentIdMatch ? paymentIdMatch[0] : null;
+          
+          // Skip if we already have an invoice for this payment ID
+          if (paymentId && invoicePaymentIds.has(paymentId)) {
+            results.skipped.push({
+              transactionId: transaction.id,
+              companyId: transaction.companyId,
+              reason: `Invoice already exists for payment ${paymentId}`
+            });
+            continue;
+          }
+          
+          // Skip if we already have an invoice for this company+amount+date combination
+          const combo = `${transaction.companyId}-${transaction.amount}-${new Date(transaction.createdAt).toDateString()}`;
+          if (existingCombos.has(combo)) {
+            results.skipped.push({
+              transactionId: transaction.id,
+              companyId: transaction.companyId,
+              reason: `Invoice already exists for this company/amount/date combination`
+            });
+            continue;
+          }
+          
+          // Get company details
+          const company = await storage.getCompany(transaction.companyId);
+          if (!company) {
+            results.errors.push({
+              transactionId: transaction.id,
+              companyId: transaction.companyId,
+              error: "Company not found"
+            });
+            continue;
+          }
+          
+          const credits = parseFloat(transaction.amount);
+          
+          // Try to find the pending payment to get the amount in euros
+          let amountEuros = credits; // Default to credits = euros
+          if (paymentId) {
+            const pendingPayment = await storage.getPendingPaymentByMollieId(paymentId);
+            if (pendingPayment) {
+              amountEuros = parseFloat(pendingPayment.amountEuros);
+            }
+          }
+          
+          const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+          const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+          const vatExempted = !isBelgian && hasValidVatNumber;
+          const vatPercentage = vatExempted ? "0" : "21";
+          
+          let subtotalAmount: number;
+          let vatAmount: number;
+          
+          if (vatExempted) {
+            subtotalAmount = amountEuros;
+            vatAmount = 0;
+          } else {
+            subtotalAmount = amountEuros / 1.21;
+            vatAmount = amountEuros - subtotalAmount;
+          }
+          
+          const invoiceNumber = await storage.getNextInvoiceNumber();
+          
+          const customerAddress = [
+            company.street,
+            company.houseNumber ? `${company.street} ${company.houseNumber}` : null,
+            `${company.postalCode || ''} ${company.city || ''}`.trim(),
+          ].filter(Boolean).join("\n").replace(company.street + "\n" + company.street, company.street || '');
+          
+          const invoice = await storage.createInvoice({
+            invoiceNumber,
+            companyId: company.id,
+            molliePaymentId: paymentId,
+            credits: credits.toFixed(2),
+            subtotalAmount: subtotalAmount.toFixed(2),
+            vatPercentage,
+            vatAmount: vatAmount.toFixed(2),
+            totalAmount: amountEuros.toFixed(2),
+            vatExempted,
+            customerName: company.name || `${company.firstName} ${company.lastName}`,
+            customerEmail: company.email,
+            customerAddress,
+            customerVatNumber: company.vatNumber,
+            customerCountry: company.country || 'Unknown',
+            status: "paid",
+            description: `Credits Purchase (Backfill from Transaction #${transaction.id})`,
+            pdfStatus: "pending",
+          });
+          
+          // Add the combo to prevent duplicate processing in this batch
+          existingCombos.add(combo);
+          if (paymentId) invoicePaymentIds.add(paymentId);
+          
+          // Try to generate PDF
+          try {
+            const pdfUrl = await generateInvoicePdf(invoice);
+            await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+          } catch (pdfError) {
+            console.error(`[Admin Backfill] PDF generation failed for invoice ${invoiceNumber}:`, pdfError);
+            await storage.updateInvoicePdfStatus(invoice.id, 'failed', String(pdfError));
+          }
+          
+          results.created.push({
+            invoiceNumber,
+            companyId: company.id,
+            companyName: company.name || company.email,
+            credits,
+            amount: amountEuros,
+            transactionId: transaction.id,
+            paymentId
+          });
+          
+          console.log(`[Admin Backfill] Created invoice ${invoiceNumber} from transaction ${transaction.id}`);
+          
+        } catch (err: any) {
+          results.errors.push({
+            transactionId: transaction.id,
+            companyId: transaction.companyId,
+            error: err.message
+          });
+        }
+      }
+      
+      console.log(`[Admin Backfill] Complete: ${results.created.length} created, ${results.skipped.length} skipped, ${results.errors.length} errors`);
+      
+      res.json({
+        message: `Advanced backfill complete: ${results.created.length} invoices created from ${creditPurchases.length} credit transactions`,
+        ...results
+      });
+      
+    } catch (error: any) {
+      console.error("Advanced invoice backfill error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Retry PDF generation for invoices with failed or pending PDFs
   app.post("/api/admin/invoices/retry-pdfs", isAdmin, async (req, res) => {
     try {
