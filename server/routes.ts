@@ -7630,6 +7630,7 @@ export async function registerRoutes(
           
           // Also check for invoices by company+credits+approximate time (for non-Mollie invoices)
           // This prevents duplicating invoices that don't have Mollie payment IDs
+          // Using 24-hour window to catch manual invoices created later in the day
           const matchingInvoice = existingInvoices.find(inv => {
             if (inv.companyId !== transaction.companyId) return false;
             // Compare credits as numbers (database stores as numeric, may have different string format)
@@ -7638,8 +7639,8 @@ export async function registerRoutes(
             if (Math.abs(invCredits - txCredits) > 0.001) return false; // Use tolerance for float comparison
             const invTime = new Date(inv.createdAt).getTime();
             const txTime = transactionDate.getTime();
-            // Must be within 5 minutes
-            return Math.abs(invTime - txTime) < 5 * 60 * 1000;
+            // Must be within 24 hours (invoice might be created later same day)
+            return Math.abs(invTime - txTime) < 24 * 60 * 60 * 1000;
           });
           
           if (matchingInvoice) {
