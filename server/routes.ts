@@ -7542,7 +7542,8 @@ export async function registerRoutes(
     }
   });
 
-  // Backfill missing invoices - finds processed payments without invoices and creates them
+  // Backfill missing invoices - uses credit_transactions as source of truth
+  // then matches to pending_payments for billing data
   app.post("/api/admin/invoices/backfill", isAdmin, async (req, res) => {
     try {
       console.log("[Admin] Starting invoice backfill process...");
@@ -7553,11 +7554,53 @@ export async function registerRoutes(
         console.log(`[Admin] Invoice sequence synced: was ${syncResult.previousValue}, now ${syncResult.newValue}`);
       }
       
-      // Get all pending payments that were processed (credits added)
-      const allPendingPayments = await storage.getAllPendingPayments();
-      const processedPayments = allPendingPayments.filter(p => p.status === "processed");
+      // STEP 1: Get all credit transactions that added credits (positive amounts for purchases)
+      // Include all known purchase type variants used in production
+      const allTransactions = await storage.getAllCreditTransactions();
+      const creditPurchases = allTransactions.filter(t => {
+        const amount = parseFloat(t.amount);
+        if (amount <= 0) return false;
+        
+        const type = t.type?.toLowerCase() || '';
+        // Include all purchase variants
+        return type === 'purchase' || type === 'credit_purchase' || type === 'payment';
+      });
       
-      console.log(`[Admin] Found ${processedPayments.length} processed payments to check`);
+      console.log(`[Admin] Found ${creditPurchases.length} credit purchase transactions`);
+      
+      // STEP 2: Get all existing invoices  
+      const existingInvoices = await storage.getAllInvoices();
+      const invoicePaymentIds = new Set(existingInvoices.map(inv => inv.molliePaymentId).filter(Boolean));
+      
+      // Track which transactions already have invoices by Mollie payment ID
+      // (time-based matching for non-Mollie invoices is done in the loop)
+      
+      console.log(`[Admin] Existing invoices: ${existingInvoices.length}`);
+      
+      // STEP 3: Get all pending payments for billing info lookup
+      // ONLY use payments with 'processed' or 'paid' status (confirmed payments)
+      const allPendingPayments = await storage.getAllPendingPayments();
+      const completedPayments = allPendingPayments.filter(p => 
+        p.status === 'processed' || p.status === 'paid'
+      );
+      
+      console.log(`[Admin] Completed pending payments: ${completedPayments.length} (of ${allPendingPayments.length} total)`);
+      
+      // Create multiple indexes for matching
+      const paymentsByMollieId = new Map<string, typeof allPendingPayments[0]>();
+      const paymentsByCompanyAndCredits = new Map<string, typeof allPendingPayments[0][]>();
+      
+      for (const p of completedPayments) {
+        if (p.molliePaymentId) {
+          paymentsByMollieId.set(p.molliePaymentId, p);
+        }
+        // Index by company + credits for matching (full precision)
+        const key = `${p.companyId}-${p.credits}`;
+        if (!paymentsByCompanyAndCredits.has(key)) {
+          paymentsByCompanyAndCredits.set(key, []);
+        }
+        paymentsByCompanyAndCredits.get(key)!.push(p);
+      }
       
       const results: { created: any[], skipped: any[], errors: any[], sequenceSync: typeof syncResult } = {
         created: [],
@@ -7566,35 +7609,119 @@ export async function registerRoutes(
         sequenceSync: syncResult
       };
       
-      for (const pendingPayment of processedPayments) {
+      for (const transaction of creditPurchases) {
         try {
-          // Check if invoice already exists for this payment
-          const existingInvoice = pendingPayment.molliePaymentId 
-            ? await storage.getInvoiceByMolliePaymentId(pendingPayment.molliePaymentId)
-            : null;
+          const transactionCredits = parseFloat(transaction.amount);
+          const transactionDate = new Date(transaction.createdAt);
           
-          if (existingInvoice) {
+          // Try to extract Mollie payment ID from description
+          const paymentIdMatch = transaction.description?.match(/tr_[a-zA-Z0-9]+/);
+          const molliePaymentIdFromDesc = paymentIdMatch ? paymentIdMatch[0] : null;
+          
+          // Check if invoice already exists for this payment (by Mollie ID)
+          if (molliePaymentIdFromDesc && invoicePaymentIds.has(molliePaymentIdFromDesc)) {
             results.skipped.push({
-              paymentId: pendingPayment.molliePaymentId,
-              companyId: pendingPayment.companyId,
-              reason: `Invoice ${existingInvoice.invoiceNumber} already exists`
+              transactionId: transaction.id,
+              companyId: transaction.companyId,
+              reason: `Invoice already exists for payment ${molliePaymentIdFromDesc}`
+            });
+            continue;
+          }
+          
+          // Also check for invoices by company+credits+approximate time (for non-Mollie invoices)
+          // This prevents duplicating invoices that don't have Mollie payment IDs
+          const matchingInvoice = existingInvoices.find(inv => {
+            if (inv.companyId !== transaction.companyId) return false;
+            // Compare credits as numbers (database stores as numeric, may have different string format)
+            const invCredits = parseFloat(inv.credits);
+            const txCredits = parseFloat(transaction.amount);
+            if (Math.abs(invCredits - txCredits) > 0.001) return false; // Use tolerance for float comparison
+            const invTime = new Date(inv.createdAt).getTime();
+            const txTime = transactionDate.getTime();
+            // Must be within 5 minutes
+            return Math.abs(invTime - txTime) < 5 * 60 * 1000;
+          });
+          
+          if (matchingInvoice) {
+            results.skipped.push({
+              transactionId: transaction.id,
+              companyId: transaction.companyId,
+              reason: `Invoice ${matchingInvoice.invoiceNumber} matches by company, credits, and time`
+            });
+            continue;
+          }
+          
+          // STEP 4: Find the pending payment for billing data
+          let pendingPayment: typeof allPendingPayments[0] | undefined;
+          
+          // First try: match by Mollie payment ID
+          if (molliePaymentIdFromDesc) {
+            pendingPayment = paymentsByMollieId.get(molliePaymentIdFromDesc);
+          }
+          
+          // Second try: match by company + credits (numeric comparison), then pick the closest by date
+          if (!pendingPayment) {
+            const txCredits = parseFloat(transaction.amount);
+            
+            // Find all completed payments for this company
+            const companyPayments = completedPayments.filter(p => p.companyId === transaction.companyId);
+            
+            // Find the payment closest in time to the transaction with matching credits
+            let closestPayment: typeof allPendingPayments[0] | undefined;
+            let closestDiff = Infinity;
+            
+            for (const candidate of companyPayments) {
+              const candidateCredits = parseFloat(candidate.credits);
+              // Credits must match (with tolerance for float comparison)
+              if (Math.abs(candidateCredits - txCredits) > 0.001) continue;
+              
+              const paymentDate = new Date(candidate.createdAt);
+              const diff = Math.abs(transactionDate.getTime() - paymentDate.getTime());
+              // Must be within 1 hour
+              if (diff < 60 * 60 * 1000 && diff < closestDiff) {
+                closestDiff = diff;
+                closestPayment = candidate;
+              }
+            }
+            
+            pendingPayment = closestPayment;
+          }
+          
+          if (!pendingPayment) {
+            results.skipped.push({
+              transactionId: transaction.id,
+              companyId: transaction.companyId,
+              credits: transactionCredits,
+              reason: `No pending payment found (no billing data available)`
+            });
+            continue;
+          }
+          
+          // Skip if we already have an invoice for this pending payment
+          if (pendingPayment.molliePaymentId && invoicePaymentIds.has(pendingPayment.molliePaymentId)) {
+            results.skipped.push({
+              transactionId: transaction.id,
+              companyId: transaction.companyId,
+              reason: `Invoice already exists for matched payment ${pendingPayment.molliePaymentId}`
             });
             continue;
           }
           
           // Get company details
-          const company = await storage.getCompany(pendingPayment.companyId);
+          const company = await storage.getCompany(transaction.companyId);
           if (!company) {
             results.errors.push({
-              paymentId: pendingPayment.molliePaymentId,
-              companyId: pendingPayment.companyId,
+              transactionId: transaction.id,
+              companyId: transaction.companyId,
               error: "Company not found"
             });
             continue;
           }
           
+          // Use the pending payment for accurate billing info
           const credits = parseFloat(pendingPayment.credits);
           const amountEuros = parseFloat(pendingPayment.amountEuros);
+          const molliePaymentId = pendingPayment.molliePaymentId;
           
           const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
           const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
@@ -7623,7 +7750,7 @@ export async function registerRoutes(
           const invoice = await storage.createInvoice({
             invoiceNumber,
             companyId: company.id,
-            molliePaymentId: pendingPayment.molliePaymentId,
+            molliePaymentId: molliePaymentId,
             credits: credits.toFixed(2),
             subtotalAmount: subtotalAmount.toFixed(2),
             vatPercentage,
@@ -7636,9 +7763,15 @@ export async function registerRoutes(
             customerVatNumber: company.vatNumber,
             customerCountry: company.country || 'Unknown',
             status: "paid",
-            description: `Credits Purchase (Backfill)`,
+            description: `Credits Purchase (Backfill TX#${transaction.id})`,
             pdfStatus: "pending",
           });
+          
+          // Mark the payment ID as processed to avoid duplicates on rerun
+          if (molliePaymentId) {
+            invoicePaymentIds.add(molliePaymentId);
+            await storage.updatePendingPaymentStatus(molliePaymentId, "processed");
+          }
           
           // Try to generate PDF
           try {
@@ -7655,15 +7788,16 @@ export async function registerRoutes(
             companyName: company.name || company.email,
             credits,
             amount: amountEuros,
-            paymentId: pendingPayment.molliePaymentId
+            paymentId: molliePaymentId,
+            transactionId: transaction.id
           });
           
-          console.log(`[Admin Backfill] Created invoice ${invoiceNumber} for payment ${pendingPayment.molliePaymentId}`);
+          console.log(`[Admin Backfill] Created invoice ${invoiceNumber} for transaction ${transaction.id}`);
           
         } catch (err: any) {
           results.errors.push({
-            paymentId: pendingPayment.molliePaymentId,
-            companyId: pendingPayment.companyId,
+            transactionId: transaction.id,
+            companyId: transaction.companyId,
             error: err.message
           });
         }
@@ -7672,7 +7806,7 @@ export async function registerRoutes(
       console.log(`[Admin Backfill] Complete: ${results.created.length} created, ${results.skipped.length} skipped, ${results.errors.length} errors`);
       
       res.json({
-        message: `Backfill complete: ${results.created.length} invoices created`,
+        message: `Backfill complete: ${results.created.length} invoices created from ${creditPurchases.length} credit transactions`,
         ...results
       });
       
