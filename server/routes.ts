@@ -8699,6 +8699,19 @@ Guidelines:
     });
   });
 
+  // Preview Christmas email template
+  app.get("/api/public/email-preview/christmas-double-credits", async (req, res) => {
+    try {
+      const templatePath = path.join(process.cwd(), "server/email-templates/christmas-double-credits.html");
+      const htmlContent = await fs.promises.readFile(templatePath, "utf-8");
+      res.setHeader("Content-Type", "text/html");
+      res.send(htmlContent);
+    } catch (error) {
+      console.error("Error serving email preview:", error);
+      res.status(500).send("Error loading email template");
+    }
+  });
+
   app.post("/api/public/contact", async (req, res) => {
     try {
       const { name, email, company, phone, subject, message, honeypot, formTime } = req.body;
