@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Check, Zap, Loader2, Info, Shield, Clock, Flame, TrendingUp, Star, Users, Gift, Sparkles, Award, Coins, Package, ArrowRight, Cpu, Link2, Unlink, ExternalLink } from "lucide-react";
+import { Check, Zap, Loader2, Info, Shield, Clock, Flame, TrendingUp, Star, Users, Gift, Sparkles, Award, Coins, Package, ArrowRight, Cpu, Link2, Unlink, ExternalLink, PartyPopper } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -46,6 +46,16 @@ export default function BuyCredits() {
       if (!res.ok) throw new Error("Failed to fetch EVC status");
       return res.json();
     },
+  });
+  
+  const { data: promoStatus } = useQuery<{ isActive: boolean; promo: { name: string; multiplier: number; endsAt: string; message: string } | null }>({
+    queryKey: ["/api/public/promo-status"],
+    queryFn: async () => {
+      const res = await fetch("/api/public/promo-status");
+      if (!res.ok) return { isActive: false, promo: null };
+      return res.json();
+    },
+    staleTime: 60000,
   });
   
   const { data: evcPackages = [], isLoading: evcPackagesLoading } = useQuery<EvcCreditPackage[]>({
@@ -267,6 +277,53 @@ export default function BuyCredits() {
             </div>
           </div>
         </div>
+
+        {/* Christmas Double Credits Promotion Banner */}
+        {promoStatus?.isActive && promoStatus.promo && (
+          <div className="max-w-3xl mx-auto mb-8">
+            <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-red-600 via-red-500 to-green-600 p-[2px]">
+              <div className="relative rounded-2xl bg-gradient-to-r from-red-950/90 via-red-900/90 to-green-950/90 p-6 backdrop-blur-sm">
+                <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+                  <div className="absolute top-2 left-4 text-3xl animate-bounce" style={{ animationDelay: '0s' }}>🎄</div>
+                  <div className="absolute top-2 right-4 text-3xl animate-bounce" style={{ animationDelay: '0.5s' }}>🎁</div>
+                  <div className="absolute bottom-2 left-8 text-2xl animate-bounce" style={{ animationDelay: '0.3s' }}>❄️</div>
+                  <div className="absolute bottom-2 right-8 text-2xl animate-bounce" style={{ animationDelay: '0.7s' }}>⭐</div>
+                </div>
+                
+                <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center shadow-lg shadow-yellow-500/30">
+                      <span className="text-3xl font-bold text-red-900">2x</span>
+                    </div>
+                    <div className="text-center md:text-left">
+                      <h3 className="text-xl md:text-2xl font-bold text-white flex items-center gap-2">
+                        <PartyPopper className="h-6 w-6 text-yellow-400" />
+                        {promoStatus.promo.name}
+                      </h3>
+                      <p className="text-yellow-200/90 text-sm md:text-base mt-1">
+                        Buy credits now and get <span className="font-bold text-yellow-400">DOUBLE</span> the amount!
+                      </p>
+                    </div>
+                  </div>
+                  
+                  <div className="flex flex-col items-center md:items-end gap-1">
+                    <div className="px-4 py-2 rounded-xl bg-white/10 backdrop-blur border border-white/20">
+                      <p className="text-xs text-white/70 uppercase tracking-wide">Ends</p>
+                      <p className="text-lg font-bold text-white">
+                        {new Date(promoStatus.promo.endsAt).toLocaleDateString("en-US", { 
+                          month: "short", 
+                          day: "numeric",
+                          hour: "2-digit",
+                          minute: "2-digit"
+                        })}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
 
         <div className="max-w-3xl mx-auto mb-8">
           <div className="flex flex-col gap-4">
