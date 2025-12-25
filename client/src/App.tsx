@@ -71,6 +71,7 @@ import PricingPage from "@/pages/pricing";
 import ContactPage from "@/pages/contact";
 import NewsPage from "@/pages/news";
 import NewsArticlePage from "@/pages/news-article";
+import DemoEVTuning from "@/pages/demo-ev-tuning";
 import AboutPage from "@/pages/about";
 import ResellerPage from "@/pages/reseller";
 import TunerWebsitesPage from "@/pages/tuner-websites";
@@ -199,6 +200,7 @@ function Router() {
       <Route path="/pricing" component={PricingPage} />
       <Route path="/news" component={NewsPage} />
       <Route path="/news/:id" component={NewsArticlePage} />
+      <Route path="/demo/ev-tuning" component={DemoEVTuning} />
       
       <Route path="/subscriptions" component={SubscriptionsLanding} />
       <Route path="/contact" component={ContactPage} />
