@@ -265,6 +265,7 @@ export interface IStorage {
   getAllInvoices(): Promise<Invoice[]>;
   getNextInvoiceNumber(): Promise<string>;
   syncInvoiceSequence(): Promise<{ synced: boolean; previousValue: number; newValue: number }>;
+  setInvoiceSequence(nextValue: number): Promise<void>;
   updateInvoicePdfUrl(id: number, pdfUrl: string): Promise<Invoice | undefined>;
   updateInvoicePdfStatus(id: number, status: string, error?: string): Promise<Invoice | undefined>;
   getInvoicesPendingPdf(): Promise<Invoice[]>;
@@ -1314,6 +1315,10 @@ export class DatabaseStorage implements IStorage {
     }
     
     return { synced: false, previousValue, newValue: previousValue };
+  }
+
+  async setInvoiceSequence(nextValue: number): Promise<void> {
+    await db.execute(sql`SELECT setval('invoice_number_seq', ${nextValue}, false)`);
   }
 
   async updateInvoicePdfUrl(id: number, pdfUrl: string): Promise<Invoice | undefined> {

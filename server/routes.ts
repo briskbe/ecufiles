@@ -8358,7 +8358,7 @@ export async function registerRoutes(
       
       // Reset the sequence to the next available number
       const nextNumber = sortedInvoices.length + 1;
-      await db.execute(sql`SELECT setval('invoice_number_seq', ${nextNumber}, false)`);
+      await storage.setInvoiceSequence(nextNumber);
       console.log(`[Admin Renumber] Sequence reset to ${nextNumber}`);
       
       console.log(`[Admin Renumber] Complete: ${results.updated.length} updated, ${results.skipped.length} skipped, ${results.errors.length} errors`);
