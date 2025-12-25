@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Mail, Users, RefreshCw, Plus, CheckCircle, XCircle, Loader2, Send, AlertCircle } from "lucide-react";
+import { Mail, Users, RefreshCw, Plus, CheckCircle, XCircle, Loader2, Send, AlertCircle, Gift, Sparkles } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiRequest } from "@/lib/queryClient";
@@ -66,6 +66,8 @@ export default function AdminMailerLite() {
   const [showCreateGroupDialog, setShowCreateGroupDialog] = useState(false);
   const [newGroupName, setNewGroupName] = useState("");
   const [isCreatingGroup, setIsCreatingGroup] = useState(false);
+  const [isCreatingCampaign, setIsCreatingCampaign] = useState(false);
+  const [campaignResult, setCampaignResult] = useState<{ success: boolean; message: string } | null>(null);
 
   useEffect(() => {
     loadData();
@@ -157,6 +159,29 @@ export default function AdminMailerLite() {
       });
     } finally {
       setIsCreatingGroup(false);
+    }
+  };
+
+  const handleCreateChristmasCampaign = async () => {
+    setIsCreatingCampaign(true);
+    setCampaignResult(null);
+    try {
+      const res = await apiRequest("POST", "/api/admin/mailerlite/create-christmas-campaign");
+      const data = await res.json();
+      setCampaignResult({ success: true, message: data.message });
+      toast({
+        title: "Campaign Created!",
+        description: "Christmas Double Credits campaign is now in your MailerLite drafts",
+      });
+    } catch (error: any) {
+      setCampaignResult({ success: false, message: error.message || "Failed to create campaign" });
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create campaign",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCreatingCampaign(false);
     }
   };
 
@@ -306,6 +331,85 @@ export default function AdminMailerLite() {
                       <span className="block text-sm mt-1">
                         {syncResult.failed} failed. Errors: {syncResult.errors.slice(0, 3).join(", ")}
                         {syncResult.errors.length > 3 && ` and ${syncResult.errors.length - 3} more...`}
+                      </span>
+                    )}
+                  </AlertDescription>
+                </div>
+              </Alert>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="border-2 border-red-500/30 bg-gradient-to-br from-red-950/20 to-green-950/20">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-red-500 to-green-500 flex items-center justify-center">
+                <Gift className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  Christmas Double Credits Campaign
+                  <Sparkles className="h-4 w-4 text-yellow-500" />
+                </CardTitle>
+                <CardDescription>
+                  Push the Christmas promo email template to MailerLite as a draft campaign
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="p-4 rounded-lg bg-muted/50 border">
+              <p className="text-sm text-muted-foreground mb-2">This will create a draft campaign with:</p>
+              <ul className="text-sm space-y-1">
+                <li className="flex items-center gap-2"><CheckCircle className="h-3 w-3 text-green-500" /> Subject: "DOUBLE CREDITS - Our Christmas Gift to You!"</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-3 w-3 text-green-500" /> Full HTML template with all credit packages</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-3 w-3 text-green-500" /> Plain text version for compatibility</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-3 w-3 text-green-500" /> FOMO elements and urgency messaging</li>
+              </ul>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              <Button 
+                onClick={handleCreateChristmasCampaign}
+                disabled={isCreatingCampaign}
+                className="bg-gradient-to-r from-red-600 to-green-600 hover:from-red-700 hover:to-green-700"
+                data-testid="button-create-christmas-campaign"
+              >
+                {isCreatingCampaign ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  <>
+                    <Gift className="h-4 w-4 mr-2" />
+                    Push to MailerLite
+                  </>
+                )}
+              </Button>
+              <a 
+                href="/api/public/email-preview/christmas-double-credits" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                className="text-sm text-primary hover:underline"
+              >
+                Preview Template
+              </a>
+            </div>
+
+            {campaignResult && (
+              <Alert className={campaignResult.success ? "border-green-500" : "border-red-500"}>
+                <div className="flex items-center gap-2">
+                  {campaignResult.success ? (
+                    <CheckCircle className="h-4 w-4 text-green-500" />
+                  ) : (
+                    <XCircle className="h-4 w-4 text-red-500" />
+                  )}
+                  <AlertDescription>
+                    {campaignResult.message}
+                    {campaignResult.success && (
+                      <span className="block text-sm mt-1 text-muted-foreground">
+                        Go to MailerLite → Campaigns → Drafts to review and send
                       </span>
                     )}
                   </AlertDescription>
