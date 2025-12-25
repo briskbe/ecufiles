@@ -243,6 +243,15 @@ export default function AuthPage() {
   const [identifyResult, setIdentifyResult] = useState<IdentifyResult | null>(null);
   const [welcomeMessage, setWelcomeMessage] = useState("");
 
+  // Store redirect URL from query params for post-login redirect
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const redirectUrl = params.get('redirect');
+    if (redirectUrl) {
+      sessionStorage.setItem("authRedirectUrl", redirectUrl);
+    }
+  }, []);
+
   // Set SEO page title based on login/register mode
   useEffect(() => {
     document.title = isRegister ? t("pageTitleRegister") : t("pageTitleLogin");
