@@ -61,6 +61,41 @@ const customerSocketClients = new Map<number, Set<Socket>>();
 
 let io: SocketIOServer | null = null;
 
+// =====================
+// DOUBLE CREDITS PROMOTION - Christmas 2025
+// Valid from December 25, 2025 to December 28, 2025 (3 days)
+// =====================
+const DOUBLE_CREDITS_PROMO = {
+  enabled: true,
+  startDate: new Date('2025-12-25T00:00:00+01:00'), // Amsterdam timezone
+  endDate: new Date('2025-12-28T23:59:59+01:00'),   // Amsterdam timezone
+  multiplier: 2,
+  name: 'Christmas Double Credits',
+};
+
+function isDoubleCreditsPromoActive(): boolean {
+  if (!DOUBLE_CREDITS_PROMO.enabled) return false;
+  const now = new Date();
+  return now >= DOUBLE_CREDITS_PROMO.startDate && now <= DOUBLE_CREDITS_PROMO.endDate;
+}
+
+function getPromoCredits(baseCredits: number): { finalCredits: number; bonusCredits: number; isPromoActive: boolean } {
+  const isPromoActive = isDoubleCreditsPromoActive();
+  if (isPromoActive) {
+    const bonusCredits = baseCredits * (DOUBLE_CREDITS_PROMO.multiplier - 1);
+    return {
+      finalCredits: baseCredits * DOUBLE_CREDITS_PROMO.multiplier,
+      bonusCredits,
+      isPromoActive: true,
+    };
+  }
+  return {
+    finalCredits: baseCredits,
+    bonusCredits: 0,
+    isPromoActive: false,
+  };
+}
+
 function getOnlineUsersCount(): { totalConnections: number; uniqueCompanies: number; companyIds: number[] } {
   let totalConnections = 0;
   const companyIds: number[] = [];
@@ -4621,23 +4656,39 @@ export async function registerRoutes(
       console.log(`[Shopping Webhook] Invoice ${invoiceNumber} created with ID ${invoice.id}`);
       
       // STEP 2: Now add credits (invoice is safely stored)
+      // Apply double credits promotion if active
+      const { finalCredits, bonusCredits, isPromoActive } = getPromoCredits(credits);
+      
       const currentBalance = parseFloat(company.creditBalance || "0");
-      const newBalance = currentBalance + credits;
+      const newBalance = currentBalance + finalCredits;
       
       await storage.updateCompanyCredits(company.id, parseFloat(newBalance.toFixed(2)));
       
+      // Create transaction for base credits
       await storage.createCreditTransaction({
         companyId: company.id,
         amount: credits.toFixed(2),
         type: "purchase",
-        description: `Credit purchase via shopping wizard`,
-        balanceAfter: newBalance.toFixed(2),
+        description: `Credit purchase via shopping wizard (Payment: ${paymentId})`,
+        balanceAfter: (currentBalance + credits).toFixed(2),
       });
+      
+      // If promo active, create separate transaction for bonus credits
+      if (isPromoActive && bonusCredits > 0) {
+        await storage.createCreditTransaction({
+          companyId: company.id,
+          amount: bonusCredits.toFixed(2),
+          type: "bonus",
+          description: `🎄 Christmas Double Credits Bonus - FREE bonus credits!`,
+          balanceAfter: newBalance.toFixed(2),
+        });
+        console.log(`[Shopping Webhook] PROMO: Added ${bonusCredits} bonus credits for Christmas Double Credits promotion!`);
+      }
       
       // STEP 3: Mark payment as processed
       await storage.updatePendingPaymentStatus(paymentId, "processed");
       
-      console.log(`[Shopping Webhook] Credits added: ${credits} to company ${company.id}, new balance: ${newBalance}`);
+      console.log(`[Shopping Webhook] Credits added: ${finalCredits} (base: ${credits}, bonus: ${bonusCredits}) to company ${company.id}, new balance: ${newBalance}`);
       
       // STEP 4: Generate PDF (non-blocking - if it fails, invoice still exists)
       let pdfBuffer: Buffer | null = null;
@@ -4679,30 +4730,44 @@ export async function registerRoutes(
       }
       
       // Send customer notification
+      const notificationMessage = isPromoActive 
+        ? `🎄 ${credits.toFixed(2)} credits + ${bonusCredits.toFixed(2)} BONUS credits (Double Credits Promo) = ${finalCredits.toFixed(2)} total credits added!`
+        : `${credits.toFixed(2)} credits have been added to your account.`;
+      
       await storage.createNotification({
         companyId: company.id,
-        title: "Credits Added",
-        message: `${credits.toFixed(2)} credits have been added to your account.`,
+        title: isPromoActive ? "🎄 Double Credits Added!" : "Credits Added",
+        message: notificationMessage,
         type: "credit_purchase",
       });
       
       broadcastToCustomer(company.id, {
         type: "credits_added",
-        credits: credits.toFixed(2),
+        credits: finalCredits.toFixed(2),
+        bonusCredits: isPromoActive ? bonusCredits.toFixed(2) : "0",
         newBalance: newBalance.toFixed(2),
+        isPromoActive,
       });
       
       // Send confirmation email to customer
+      const emailCreditsText = isPromoActive 
+        ? `${credits.toFixed(2)} + ${bonusCredits.toFixed(2)} BONUS = ${finalCredits.toFixed(2)}`
+        : credits.toFixed(2);
+      
       sendTemplatedEmail(
         "credit_purchase_customer",
         company.email,
         company.name || company.email,
         {
           customerName: company.name || company.firstName || "Customer",
-          creditsAdded: credits.toFixed(2),
+          creditsAdded: emailCreditsText,
+          bonusCredits: bonusCredits.toFixed(2),
+          totalCredits: finalCredits.toFixed(2),
           newBalance: newBalance.toFixed(2),
           tuningGroupName: tuningGroupNames,
           amountPaid,
+          isPromoActive: isPromoActive ? "true" : "false",
+          promoMessage: isPromoActive ? "🎄 Christmas Double Credits Promotion Applied!" : "",
         },
         company.preferredLanguage || "en",
         "Go to Dashboard",
@@ -4723,11 +4788,14 @@ export async function registerRoutes(
           {
             customerName: company.name || company.firstName || "Customer",
             customerEmail: company.email,
-            creditsAdded: credits.toFixed(2),
+            creditsAdded: emailCreditsText,
+            bonusCredits: bonusCredits.toFixed(2),
+            totalCredits: finalCredits.toFixed(2),
             newBalance: newBalance.toFixed(2),
             tuningGroupName: tuningGroupNames,
             amountPaid,
             isNewUser: isNewUser ? "Yes" : "No",
+            isPromoActive: isPromoActive ? "Yes - Double Credits!" : "No",
           },
           admin.preferredLanguage || "en",
           "View Customer",
@@ -8587,6 +8655,20 @@ Guidelines:
       console.error("Error fetching subscription packages:", error);
       res.status(500).json({ message: "Failed to fetch subscription packages" });
     }
+  });
+
+  // Public endpoint to check if double credits promo is active
+  app.get("/api/public/promo-status", async (req, res) => {
+    const isActive = isDoubleCreditsPromoActive();
+    res.json({
+      isActive,
+      promo: isActive ? {
+        name: DOUBLE_CREDITS_PROMO.name,
+        multiplier: DOUBLE_CREDITS_PROMO.multiplier,
+        endsAt: DOUBLE_CREDITS_PROMO.endDate.toISOString(),
+        message: "🎄 DOUBLE CREDITS - Buy now and get 2x credits!",
+      } : null,
+    });
   });
 
   app.post("/api/public/contact", async (req, res) => {
