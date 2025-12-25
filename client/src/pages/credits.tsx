@@ -440,6 +440,8 @@ export default function BuyCredits() {
                 isVatExempted={isVatExempted}
                 triggerAnimation={triggerCardAnimation}
                 t={t}
+                promoActive={promoStatus?.isActive}
+                promoMultiplier={promoStatus?.promo?.multiplier}
               />
             ))}
           </div>
@@ -642,7 +644,9 @@ function PricingCard({
   isLoading,
   isVatExempted,
   triggerAnimation,
-  t
+  t,
+  promoActive,
+  promoMultiplier
 }: { 
   pkg: CreditPackage;
   index: number;
@@ -653,6 +657,8 @@ function PricingCard({
   isVatExempted: boolean;
   triggerAnimation: (e: React.MouseEvent) => void;
   t: ReturnType<typeof useI18n>["t"];
+  promoActive?: boolean;
+  promoMultiplier?: number;
 }) {
   const basePrice = parseFloat(pkg.totalPrice);
   const discountedPrice = pkg.discountPercent > 0 
@@ -724,12 +730,30 @@ function PricingCard({
           <div className="mt-6 relative">
             <div className="absolute inset-0 bg-gradient-to-b from-primary/5 to-transparent rounded-xl" />
             <div className="relative py-4">
-              <div className={cn(
-                "font-bold font-display transition-all duration-300",
-                pkg.isPopular ? "text-6xl" : "text-5xl"
-              )}>
-                {pkg.credits}
-              </div>
+              {promoActive && promoMultiplier ? (
+                <>
+                  <div className="flex items-center justify-center gap-2 mb-1">
+                    <span className="text-2xl text-muted-foreground line-through">{pkg.credits}</span>
+                    <span className="text-xl">→</span>
+                  </div>
+                  <div className={cn(
+                    "font-bold font-display transition-all duration-300 text-green-500",
+                    pkg.isPopular ? "text-6xl" : "text-5xl"
+                  )}>
+                    {pkg.credits * promoMultiplier}
+                  </div>
+                  <div className="inline-flex items-center gap-1 px-3 py-1 mt-2 rounded-full bg-gradient-to-r from-red-500/20 to-green-500/20 border border-green-500/30">
+                    <span className="text-xs font-bold text-green-400">🎄 2x BONUS!</span>
+                  </div>
+                </>
+              ) : (
+                <div className={cn(
+                  "font-bold font-display transition-all duration-300",
+                  pkg.isPopular ? "text-6xl" : "text-5xl"
+                )}>
+                  {pkg.credits}
+                </div>
+              )}
               <div className="text-sm uppercase tracking-widest text-muted-foreground font-medium mt-1">
                 {t("credits")}
               </div>
