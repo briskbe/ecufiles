@@ -34,7 +34,8 @@ import {
   RefreshCw,
   Plus,
   Wrench,
-  CreditCard
+  CreditCard,
+  ListOrdered
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
@@ -200,6 +201,34 @@ export default function AdminInvoices() {
       }
       if (data.sequenceSync?.synced) {
         toast.info(`Invoice sequence synced: ${data.sequenceSync.previousValue} → ${data.sequenceSync.newValue}`);
+      }
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const renumberMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/admin/invoices/renumber", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) {
+        const resData = await res.json().catch(() => ({}));
+        throw new Error(resData.message || "Failed to renumber invoices");
+      }
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/invoices"] });
+      const msg = `Renumbering: ${data.updated?.length || 0} updated, ${data.skipped?.length || 0} skipped, ${data.errors?.length || 0} errors`;
+      if (data.updated?.length > 0) {
+        toast.success(msg);
+      } else if (data.errors?.length > 0) {
+        toast.warning(msg);
+      } else {
+        toast.info("All invoices already have correct sequential numbers");
       }
     },
     onError: (error: Error) => {
@@ -851,6 +880,20 @@ export default function AdminInvoices() {
                     <CreditCard className="h-4 w-4 mr-2" />
                   )}
                   Sync from Mollie
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => renumberMutation.mutate()}
+                  disabled={renumberMutation.isPending}
+                  data-testid="button-renumber-invoices"
+                >
+                  {renumberMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <ListOrdered className="h-4 w-4 mr-2" />
+                  )}
+                  Fix Numbering
                 </Button>
               </div>
             </div>

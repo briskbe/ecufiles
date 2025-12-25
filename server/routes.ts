@@ -8280,6 +8280,101 @@ export async function registerRoutes(
     }
   });
 
+  // Renumber all invoices sequentially to remove gaps
+  app.post("/api/admin/invoices/renumber", isAdmin, async (req, res) => {
+    try {
+      console.log("[Admin] Starting invoice renumbering...");
+      
+      // Get all invoices ordered by creation date (oldest first)
+      const allInvoices = await storage.getAllInvoices();
+      const sortedInvoices = [...allInvoices].sort((a, b) => 
+        new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+      );
+      
+      console.log(`[Admin] Found ${sortedInvoices.length} invoices to renumber`);
+      
+      const results: { updated: any[], skipped: any[], errors: any[] } = {
+        updated: [],
+        skipped: [],
+        errors: []
+      };
+      
+      // Renumber sequentially starting from 1
+      for (let i = 0; i < sortedInvoices.length; i++) {
+        const invoice = sortedInvoices[i];
+        const newNumber = `INV-${String(i + 1).padStart(6, '0')}`;
+        
+        // Skip if already has the correct number
+        if (invoice.invoiceNumber === newNumber) {
+          results.skipped.push({
+            id: invoice.id,
+            invoiceNumber: newNumber,
+            reason: "Already correct"
+          });
+          continue;
+        }
+        
+        try {
+          const oldNumber = invoice.invoiceNumber;
+          
+          // Update the invoice number in database
+          await storage.updateInvoice(invoice.id, { invoiceNumber: newNumber });
+          
+          // Regenerate PDF with new invoice number
+          const updatedInvoice = await storage.getInvoice(invoice.id);
+          if (updatedInvoice) {
+            try {
+              const pdfUrl = await generateInvoicePdf(updatedInvoice);
+              await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+              
+              results.updated.push({
+                id: invoice.id,
+                oldNumber,
+                newNumber,
+                pdfRegenerated: true
+              });
+            } catch (pdfErr: any) {
+              await storage.updateInvoicePdfStatus(invoice.id, 'failed', pdfErr.message);
+              results.updated.push({
+                id: invoice.id,
+                oldNumber,
+                newNumber,
+                pdfRegenerated: false,
+                pdfError: pdfErr.message
+              });
+            }
+          }
+          
+          console.log(`[Admin Renumber] ${oldNumber} → ${newNumber}`);
+          
+        } catch (err: any) {
+          results.errors.push({
+            id: invoice.id,
+            invoiceNumber: invoice.invoiceNumber,
+            error: err.message
+          });
+        }
+      }
+      
+      // Reset the sequence to the next available number
+      const nextNumber = sortedInvoices.length + 1;
+      await db.execute(sql`SELECT setval('invoice_number_seq', ${nextNumber}, false)`);
+      console.log(`[Admin Renumber] Sequence reset to ${nextNumber}`);
+      
+      console.log(`[Admin Renumber] Complete: ${results.updated.length} updated, ${results.skipped.length} skipped, ${results.errors.length} errors`);
+      
+      res.json({
+        message: `Renumbering complete: ${results.updated.length} updated, ${results.skipped.length} already correct, ${results.errors.length} errors. Next invoice will be INV-${String(nextNumber).padStart(6, '0')}`,
+        nextSequenceNumber: nextNumber,
+        ...results
+      });
+      
+    } catch (error: any) {
+      console.error("Invoice renumbering error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Retry PDF generation for invoices with failed or pending PDFs
   app.post("/api/admin/invoices/retry-pdfs", isAdmin, async (req, res) => {
     try {
