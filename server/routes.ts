@@ -1359,11 +1359,19 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/files/upload", isAuthenticated, upload.single("file"), async (req, res) => {
+  app.post("/api/files/upload", isAuthenticated, upload.any(), async (req, res) => {
     try {
-      if (!req.file) {
+      // Handle multiple file uploads - find the main file and additional files
+      const files = req.files as Express.Multer.File[] | undefined;
+      const mainFile = files?.find(f => f.fieldname === "file");
+      const additionalFiles = files?.filter(f => f.fieldname.startsWith("additionalFile")) || [];
+      
+      if (!mainFile) {
         return res.status(400).json({ message: "No file uploaded" });
       }
+      
+      // Use mainFile instead of req.file for the rest of the handler
+      const req_file = mainFile;
 
       const {
         vehicleMake,
@@ -1447,16 +1455,35 @@ export async function registerRoutes(
         });
       }
 
-      // Upload file to Object Storage
+      // Upload main file to Object Storage
       // Read file from disk since we're using diskStorage (not memoryStorage)
-      const fileBuffer = fs.readFileSync(req.file.path);
+      const fileBuffer = fs.readFileSync(req_file.path);
       const originalFileUrl = await objectStorageService.uploadBuffer(
         fileBuffer,
         "original-files",
-        req.file.originalname
+        req_file.originalname
       );
       // Clean up local temp file
-      fs.unlinkSync(req.file.path);
+      fs.unlinkSync(req_file.path);
+      
+      // Upload additional files to Object Storage
+      const additionalFileUrls: string[] = [];
+      for (const additionalFile of additionalFiles) {
+        try {
+          const addFileBuffer = fs.readFileSync(additionalFile.path);
+          const addFileUrl = await objectStorageService.uploadBuffer(
+            addFileBuffer,
+            "original-files/additional",
+            additionalFile.originalname
+          );
+          additionalFileUrls.push(addFileUrl);
+          fs.unlinkSync(additionalFile.path);
+        } catch (err) {
+          console.error(`Failed to upload additional file ${additionalFile.originalname}:`, err);
+          // Clean up temp file even if upload fails
+          try { fs.unlinkSync(additionalFile.path); } catch {}
+        }
+      }
 
       // Use actual decimal credits (no rounding)
       const creditsToDeduct = creditsRequired;
@@ -1491,8 +1518,9 @@ export async function registerRoutes(
         tuningStage,
         options: parsedOptions,
         additionalComments: additionalComments || null,
-        originalFileName: req.file.originalname,
+        originalFileName: req_file.originalname,
         originalFileUrl,
+        additionalFileUrls: additionalFileUrls,
         modifiedFileUrl: null,
         status: "pending",
         creditsUsed: creditsToDeduct,

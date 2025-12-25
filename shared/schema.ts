@@ -131,6 +131,7 @@ export const fileOrders = pgTable("file_orders", {
   additionalComments: text("additional_comments"),
   originalFileName: text("original_file_name"),
   originalFileUrl: text("original_file_url"),
+  additionalFileUrls: jsonb("additional_file_urls").$type<string[]>().default([]),
   modifiedFileUrl: text("modified_file_url"),
   modifiedFileName: text("modified_file_name"),
   extraFiles: jsonb("extra_files").$type<{name: string, url: string}[]>().default([]),
