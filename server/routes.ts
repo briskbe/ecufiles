@@ -12420,5 +12420,75 @@ Sitemap: ${baseUrl}/sitemap_sr.xml
     }
   });
 
+  app.post("/api/admin/mailerlite/create-christmas-campaign", isAdmin, async (req, res) => {
+    try {
+      if (!mailerliteService.isConfigured()) {
+        return res.status(400).json({ message: "MailerLite is not configured" });
+      }
+      
+      const templatePath = path.join(process.cwd(), "server/email-templates/christmas-double-credits.html");
+      const htmlContent = await fs.promises.readFile(templatePath, "utf-8");
+      
+      const plainText = `
+MERRY CHRISTMAS! 🎄
+
+DOUBLE CREDITS PROMOTION - December 25-28, 2025
+
+Every credit you purchase = DOUBLE the credits!
+
+CREDIT PACKAGES:
+• Buy 1 credit (€55) → Get 2 credits!
+• Buy 5 credits (€275) → Get 10 credits! (10% OFF)
+• Buy 10 credits (€550) → Get 20 credits! (15% OFF) - MOST POPULAR
+• Buy 25 credits (€1,375) → Get 50 credits! (20% OFF)
+• Buy 50 credits (€2,750) → Get 100 credits! (25% OFF)
+• Buy 100 credits (€5,500) → Get 200 credits! (30% OFF) - BEST VALUE
+
+⏰ Offer ends December 28th at midnight!
+
+🔗 Claim your double credits: https://hp-chiptuningfiles.com/auth?redirect=/credits
+
+Thank you for an amazing year!
+— Sedat & The HP Chiptuningfiles Team
+
+---
+HP Chiptuningfiles - Professional ECU Tuning Services
+Visit: https://hp-chiptuningfiles.com
+
+Unsubscribe: {$unsubscribe}
+      `.trim();
+      
+      const campaign = await mailerliteService.createCampaignDraft({
+        name: "Christmas Double Credits 2025",
+        subject: "🎄 DOUBLE CREDITS - Our Christmas Gift to You! 🎁",
+        fromEmail: "info@hp-chiptuningfiles.com",
+        fromName: "HP Chiptuningfiles",
+        htmlContent: htmlContent,
+        plainText: plainText,
+      });
+      
+      res.json({ 
+        message: "Christmas campaign created successfully in MailerLite!",
+        campaign: campaign,
+        note: "The campaign is saved as a draft. Go to MailerLite to review and send it."
+      });
+    } catch (error: any) {
+      console.error("Create Christmas campaign error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/admin/mailerlite/campaigns", isAdmin, async (req, res) => {
+    try {
+      if (!mailerliteService.isConfigured()) {
+        return res.status(400).json({ message: "MailerLite is not configured" });
+      }
+      const campaigns = await mailerliteService.getCampaigns();
+      res.json(campaigns);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }

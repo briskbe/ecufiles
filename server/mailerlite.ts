@@ -105,6 +105,46 @@ export const mailerliteService = {
       throw error;
     }
   },
+
+  async createCampaignDraft(params: {
+    name: string;
+    subject: string;
+    fromEmail: string;
+    fromName: string;
+    htmlContent: string;
+    plainText?: string;
+  }): Promise<any> {
+    if (!mailerlite) throw new Error('MailerLite is not configured');
+    try {
+      const response = await mailerlite.campaigns.create({
+        name: params.name,
+        type: 'regular',
+        emails: [{
+          subject: params.subject,
+          from: params.fromEmail,
+          from_name: params.fromName,
+          content: params.htmlContent,
+        }],
+      });
+      return response.data?.data;
+    } catch (error: any) {
+      console.error('MailerLite createCampaignDraft error:', error.message);
+      throw error;
+    }
+  },
+
+  async getCampaigns(status?: string): Promise<any[]> {
+    if (!mailerlite) throw new Error('MailerLite is not configured');
+    try {
+      const params: any = { limit: 100 };
+      if (status) params.filter = { status };
+      const response = await mailerlite.campaigns.get(params);
+      return response.data?.data || [];
+    } catch (error: any) {
+      console.error('MailerLite getCampaigns error:', error.message);
+      throw error;
+    }
+  },
 };
 
 export default mailerliteService;
