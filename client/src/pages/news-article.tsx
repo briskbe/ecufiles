@@ -286,26 +286,24 @@ export default function NewsArticlePage() {
             <ShareButtons title={article.title} />
 
             <div className="prose prose-lg prose-invert max-w-none prose-headings:text-white prose-headings:font-bold prose-p:text-gray-300 prose-strong:text-white prose-a:text-primary hover:prose-a:text-amber-500 prose-li:text-gray-300 prose-th:text-white prose-td:text-gray-300">
-              {article.content?.split('\n').map((paragraph, index) => {
-                if (paragraph.trim() === '{{EV_TUNING_RESULTS}}') {
-                  return <EVTuningResults key={index} />;
-                } else if (paragraph.startsWith('## ')) {
-                  return <h2 key={index} className="text-2xl font-bold text-white mt-8 mb-4">{paragraph.slice(3)}</h2>;
-                } else if (paragraph.startsWith('### ')) {
-                  return <h3 key={index} className="text-xl font-bold text-white mt-6 mb-3">{paragraph.slice(4)}</h3>;
-                } else if (paragraph.startsWith('- ')) {
-                  return <li key={index} className="text-gray-300 ml-6 list-disc">{paragraph.slice(2)}</li>;
-                } else if (paragraph.startsWith('1. ') || paragraph.match(/^\d+\. /)) {
-                  return <li key={index} className="text-gray-300 ml-6 list-decimal">{paragraph.replace(/^\d+\. /, '')}</li>;
-                } else if (paragraph.startsWith('|')) {
-                  return null;
-                } else if (paragraph.trim()) {
-                  const formattedParagraph = paragraph
-                    .replace(/\*\*(.*?)\*\*/g, '<strong class="text-white">$1</strong>');
-                  return <p key={index} className="text-gray-300 mb-4" dangerouslySetInnerHTML={{ __html: formattedParagraph }} />;
+              {(() => {
+                const content = article.content || "";
+                const evTuningTag = "{{EV_TUNING_RESULTS}}";
+                
+                if (content.includes(evTuningTag)) {
+                  const parts = content.split(evTuningTag);
+                  return parts.map((part, index) => (
+                    <div key={index}>
+                      {part && (
+                        <div dangerouslySetInnerHTML={{ __html: part.replace(/<p>\s*<\/p>/g, '') }} />
+                      )}
+                      {index < parts.length - 1 && <EVTuningResults />}
+                    </div>
+                  ));
                 }
-                return null;
-              })}
+                
+                return <div dangerouslySetInnerHTML={{ __html: content }} />;
+              })()}
             </div>
 
             {/* Buy Tuning Files CTA */}
