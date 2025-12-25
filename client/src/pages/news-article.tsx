@@ -8,6 +8,7 @@ import authorAvatarUrl from "@assets/Frame_157_1765716993309.jpg";
 import type { NewsArticleWithCategory } from "@shared/schema";
 import { format } from "date-fns";
 import { useI18n } from "@/lib/i18n";
+import { EVTuningResults } from "@/components/EVTuningResults";
 
 const XIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="currentColor">
@@ -286,7 +287,9 @@ export default function NewsArticlePage() {
 
             <div className="prose prose-lg prose-invert max-w-none prose-headings:text-white prose-headings:font-bold prose-p:text-gray-300 prose-strong:text-white prose-a:text-primary hover:prose-a:text-amber-500 prose-li:text-gray-300 prose-th:text-white prose-td:text-gray-300">
               {article.content?.split('\n').map((paragraph, index) => {
-                if (paragraph.startsWith('## ')) {
+                if (paragraph.trim() === '{{EV_TUNING_RESULTS}}') {
+                  return <EVTuningResults key={index} />;
+                } else if (paragraph.startsWith('## ')) {
                   return <h2 key={index} className="text-2xl font-bold text-white mt-8 mb-4">{paragraph.slice(3)}</h2>;
                 } else if (paragraph.startsWith('### ')) {
                   return <h3 key={index} className="text-xl font-bold text-white mt-6 mb-3">{paragraph.slice(4)}</h3>;
