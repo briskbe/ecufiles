@@ -7913,6 +7913,197 @@ export async function registerRoutes(
     }
   });
 
+  // Backfill from Mollie - fetches ALL paid payments from Mollie and creates missing invoices
+  app.post("/api/admin/invoices/backfill-from-mollie", isAdmin, async (req, res) => {
+    try {
+      console.log("[Admin] Starting Mollie-based invoice backfill...");
+      
+      const mollieApiKey = process.env.MOLLIE_API_KEY;
+      if (!mollieApiKey) {
+        return res.status(500).json({ message: "Mollie API key not configured" });
+      }
+      
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+      
+      // Sync invoice sequence first
+      const syncResult = await storage.syncInvoiceSequence();
+      if (syncResult.synced) {
+        console.log(`[Admin] Invoice sequence synced: was ${syncResult.previousValue}, now ${syncResult.newValue}`);
+      }
+      
+      // Get all existing invoices to check for duplicates
+      const existingInvoices = await storage.getAllInvoices();
+      const existingPaymentIds = new Set(existingInvoices.map(inv => inv.molliePaymentId).filter(Boolean));
+      console.log(`[Admin] Found ${existingInvoices.length} existing invoices`);
+      
+      // Get all pending payments (these contain the company mapping)
+      const allPendingPayments = await storage.getAllPendingPayments();
+      const pendingPaymentsByMollieId = new Map<string, typeof allPendingPayments[0]>();
+      for (const p of allPendingPayments) {
+        if (p.molliePaymentId) {
+          pendingPaymentsByMollieId.set(p.molliePaymentId, p);
+        }
+      }
+      console.log(`[Admin] Found ${allPendingPayments.length} pending payments for mapping`);
+      
+      const results: { created: any[], skipped: any[], errors: any[], sequenceSync: typeof syncResult } = {
+        created: [],
+        skipped: [],
+        errors: [],
+        sequenceSync: syncResult
+      };
+      
+      // Fetch payments from Mollie - paginate through all
+      let page = await mollieClient.payments.page({ limit: 250 });
+      let processedCount = 0;
+      
+      while (page.length > 0) {
+        for (const payment of page) {
+          processedCount++;
+          
+          // Only process paid payments
+          if (payment.status !== "paid") {
+            continue;
+          }
+          
+          const paymentId = payment.id;
+          
+          // Skip if we already have an invoice for this payment
+          if (existingPaymentIds.has(paymentId)) {
+            results.skipped.push({
+              paymentId,
+              reason: "Invoice already exists"
+            });
+            continue;
+          }
+          
+          // Find the pending payment to get company info
+          const pendingPayment = pendingPaymentsByMollieId.get(paymentId);
+          if (!pendingPayment) {
+            results.skipped.push({
+              paymentId,
+              amount: payment.amount.value,
+              description: payment.description,
+              reason: "No pending payment found (can't determine company)"
+            });
+            continue;
+          }
+          
+          // Get company details
+          const company = await storage.getCompany(pendingPayment.companyId);
+          if (!company) {
+            results.errors.push({
+              paymentId,
+              companyId: pendingPayment.companyId,
+              error: "Company not found"
+            });
+            continue;
+          }
+          
+          const credits = parseFloat(pendingPayment.credits);
+          const amountEuros = parseFloat(payment.amount.value);
+          
+          const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+          const hasValidVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+          const vatExempted = !isBelgian && hasValidVatNumber;
+          const vatPercentage = vatExempted ? "0" : "21";
+          
+          let subtotalAmount: number;
+          let vatAmount: number;
+          
+          if (vatExempted) {
+            subtotalAmount = amountEuros;
+            vatAmount = 0;
+          } else {
+            subtotalAmount = amountEuros / 1.21;
+            vatAmount = amountEuros - subtotalAmount;
+          }
+          
+          try {
+            const invoiceNumber = await storage.getNextInvoiceNumber();
+            
+            const customerAddress = [
+              company.street,
+              company.houseNumber ? `${company.street} ${company.houseNumber}` : null,
+              `${company.postalCode || ''} ${company.city || ''}`.trim(),
+            ].filter(Boolean).join("\n").replace(company.street + "\n" + company.street, company.street || '');
+            
+            const invoice = await storage.createInvoice({
+              invoiceNumber,
+              companyId: company.id,
+              molliePaymentId: paymentId,
+              credits: credits.toFixed(2),
+              subtotalAmount: subtotalAmount.toFixed(2),
+              vatPercentage,
+              vatAmount: vatAmount.toFixed(2),
+              totalAmount: amountEuros.toFixed(2),
+              vatExempted,
+              customerName: company.name || `${company.firstName} ${company.lastName}`,
+              customerEmail: company.email,
+              customerAddress,
+              customerVatNumber: company.vatNumber,
+              customerCountry: company.country || 'Unknown',
+              status: "paid",
+              description: `Credits Purchase - ${payment.description || 'Mollie Payment'}`,
+              pdfStatus: "pending",
+              createdAt: payment.paidAt ? new Date(payment.paidAt) : new Date(payment.createdAt),
+            });
+            
+            // Mark this payment ID as processed to avoid duplicates on next iteration
+            existingPaymentIds.add(paymentId);
+            
+            // Try to generate PDF
+            try {
+              const pdfUrl = await generateInvoicePdf(invoice);
+              await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
+            } catch (pdfError) {
+              console.error(`[Admin Backfill Mollie] PDF generation failed for invoice ${invoiceNumber}:`, pdfError);
+              await storage.updateInvoicePdfStatus(invoice.id, 'failed', String(pdfError));
+            }
+            
+            results.created.push({
+              invoiceNumber,
+              companyId: company.id,
+              companyName: company.name || company.email,
+              credits,
+              amount: amountEuros,
+              paymentId,
+              paidAt: payment.paidAt
+            });
+            
+            console.log(`[Admin Backfill Mollie] Created invoice ${invoiceNumber} for payment ${paymentId}`);
+            
+          } catch (err: any) {
+            results.errors.push({
+              paymentId,
+              companyId: company.id,
+              error: err.message
+            });
+          }
+        }
+        
+        // Check if there's a next page
+        if (page.nextPageCursor) {
+          page = await page.nextPage();
+        } else {
+          break;
+        }
+      }
+      
+      console.log(`[Admin Backfill Mollie] Processed ${processedCount} Mollie payments`);
+      console.log(`[Admin Backfill Mollie] Complete: ${results.created.length} created, ${results.skipped.length} skipped, ${results.errors.length} errors`);
+      
+      res.json({
+        message: `Mollie backfill complete: ${results.created.length} invoices created from ${processedCount} Mollie payments`,
+        ...results
+      });
+      
+    } catch (error: any) {
+      console.error("Mollie invoice backfill error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Advanced backfill - checks credit transactions for payments without invoices
   app.post("/api/admin/invoices/backfill-from-transactions", isAdmin, async (req, res) => {
     try {

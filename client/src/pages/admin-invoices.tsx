@@ -33,7 +33,8 @@ import {
   Pencil,
   RefreshCw,
   Plus,
-  Wrench
+  Wrench,
+  CreditCard
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 
@@ -159,6 +160,37 @@ export default function AdminInvoices() {
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["/api/admin/invoices"] });
       const msg = `Backfill complete: ${data.created?.length || 0} created, ${data.skipped?.length || 0} skipped, ${data.errors?.length || 0} errors`;
+      if (data.created?.length > 0) {
+        toast.success(msg);
+      } else if (data.errors?.length > 0) {
+        toast.warning(msg);
+      } else {
+        toast.info(msg);
+      }
+      if (data.sequenceSync?.synced) {
+        toast.info(`Invoice sequence synced: ${data.sequenceSync.previousValue} → ${data.sequenceSync.newValue}`);
+      }
+    },
+    onError: (error: Error) => {
+      toast.error(error.message);
+    },
+  });
+
+  const mollieBackfillMutation = useMutation({
+    mutationFn: async () => {
+      const res = await fetch("/api/admin/invoices/backfill-from-mollie", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) {
+        const resData = await res.json().catch(() => ({}));
+        throw new Error(resData.message || "Failed to run Mollie backfill");
+      }
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/invoices"] });
+      const msg = `Mollie backfill: ${data.created?.length || 0} created, ${data.skipped?.length || 0} skipped, ${data.errors?.length || 0} errors`;
       if (data.created?.length > 0) {
         toast.success(msg);
       } else if (data.errors?.length > 0) {
@@ -805,6 +837,20 @@ export default function AdminInvoices() {
                     <Wrench className="h-4 w-4 mr-2" />
                   )}
                   Backfill Missing
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => mollieBackfillMutation.mutate()}
+                  disabled={mollieBackfillMutation.isPending}
+                  data-testid="button-mollie-backfill"
+                >
+                  {mollieBackfillMutation.isPending ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : (
+                    <CreditCard className="h-4 w-4 mr-2" />
+                  )}
+                  Sync from Mollie
                 </Button>
               </div>
             </div>
