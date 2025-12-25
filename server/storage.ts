@@ -2006,7 +2006,7 @@ export class DatabaseStorage implements IStorage {
     return updated || undefined;
   }
 
-  async getActiveSessions(since: Date): Promise<AnalyticsSession[]> {
+  async getActiveAnalyticsSessions(since: Date): Promise<AnalyticsSession[]> {
     return await db.select().from(analyticsSessions)
       .where(and(
         eq(analyticsSessions.isActive, true),
