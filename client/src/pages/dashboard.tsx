@@ -264,7 +264,7 @@ export default function Dashboard() {
                       {new Date(promoStatus.promo.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
                     </p>
                   </div>
-                  <Link href="/dashboard/credits">
+                  <Link href="/credits">
                     <Button className="bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-red-900 font-bold shadow-lg shadow-yellow-500/30 gap-2">
                       <Gift className="h-4 w-4" />
                       Get Double Credits
