@@ -912,7 +912,7 @@ export default function AuthPage() {
                     <Input 
                       id="city" 
                       type="text" 
-                      placeholder="Berlin" 
+                      placeholder="Frankfurt" 
                       required 
                       className="bg-muted/50"
                       value={city}

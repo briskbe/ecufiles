@@ -110,16 +110,24 @@ function getOnlineUsersCount(): { totalConnections: number; uniqueCompanies: num
   };
 }
 
-function broadcastOnlineUsersUpdate() {
-  const onlineData = getOnlineUsersCount();
-  const message = {
-    type: "online_users_updated",
-    ...onlineData
-  };
-  console.log("[Socket.IO] Broadcasting online users update to admins:", message);
-  adminSocketClients.forEach((socket) => {
-    socket.emit("notification", message);
-  });
+async function broadcastOnlineUsersUpdate() {
+  try {
+    const activeSessions = await storage.getActiveSessions();
+    const nonAdminSessions = activeSessions.filter(s => !s.company.isAdmin);
+    const uniqueCompanyIds = new Set(nonAdminSessions.map(s => s.companyId));
+    const message = {
+      type: "online_users_updated",
+      totalConnections: nonAdminSessions.length,
+      uniqueCompanies: uniqueCompanyIds.size,
+      companyIds: Array.from(uniqueCompanyIds)
+    };
+    console.log("[Socket.IO] Broadcasting online users update to admins:", message);
+    adminSocketClients.forEach((socket) => {
+      socket.emit("notification", message);
+    });
+  } catch (error) {
+    console.error("[Socket.IO] Error broadcasting online users:", error);
+  }
 }
 
 function broadcastToCustomer(companyId: number, message: object) {
@@ -2868,8 +2876,14 @@ export async function registerRoutes(
 
   app.get("/api/admin/online-users", isAdmin, async (req, res) => {
     try {
-      const onlineData = getOnlineUsersCount();
-      res.json(onlineData);
+      const activeSessions = await storage.getActiveSessions();
+      const nonAdminSessions = activeSessions.filter(s => !s.company.isAdmin);
+      const uniqueCompanyIds = new Set(nonAdminSessions.map(s => s.companyId));
+      res.json({
+        totalConnections: nonAdminSessions.length,
+        uniqueCompanies: uniqueCompanyIds.size,
+        companyIds: Array.from(uniqueCompanyIds)
+      });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -8649,25 +8663,31 @@ export async function registerRoutes(
         customerSocketClients.get(companyId)!.add(socket);
         console.log(`[Socket.IO] Customer authenticated for company ${companyId}`);
         socket.emit("connected", { companyId });
-        broadcastOnlineUsersUpdate();
+        broadcastOnlineUsersUpdate().catch(err => console.error("[Socket.IO] Broadcast error:", err));
       }
     });
     
-    socket.on("disconnect", () => {
+    socket.on("disconnect", async () => {
       if (companyId !== null) {
         const clients = customerSocketClients.get(companyId);
         if (clients) {
           clients.delete(socket);
           if (clients.size === 0) {
             customerSocketClients.delete(companyId);
+            try {
+              await storage.endAllSessionsForCompany(companyId);
+              console.log(`[Socket.IO] Ended all sessions for company ${companyId}`);
+            } catch (err) {
+              console.error(`[Socket.IO] Error ending sessions for company ${companyId}:`, err);
+            }
           }
         }
         console.log(`[Socket.IO] Customer disconnected for company ${companyId}`);
-        broadcastOnlineUsersUpdate();
+        broadcastOnlineUsersUpdate().catch(err => console.error("[Socket.IO] Broadcast error:", err));
       }
     });
     
-    socket.on("error", (error) => {
+    socket.on("error", async (error) => {
       console.error("[Socket.IO] Customer socket error:", error);
       if (companyId !== null) {
         const clients = customerSocketClients.get(companyId);
@@ -8675,9 +8695,15 @@ export async function registerRoutes(
           clients.delete(socket);
           if (clients.size === 0) {
             customerSocketClients.delete(companyId);
+            try {
+              await storage.endAllSessionsForCompany(companyId);
+              console.log(`[Socket.IO] Ended all sessions for company ${companyId} after error`);
+            } catch (err) {
+              console.error(`[Socket.IO] Error ending sessions for company ${companyId}:`, err);
+            }
           }
         }
-        broadcastOnlineUsersUpdate();
+        broadcastOnlineUsersUpdate().catch(err => console.error("[Socket.IO] Broadcast error:", err));
       }
     });
   });

@@ -1759,6 +1759,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getActiveSessions(): Promise<UserSessionWithCompany[]> {
+    const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000);
     const results = await db
       .select({
         session: userSessions,
@@ -1773,7 +1774,10 @@ export class DatabaseStorage implements IStorage {
       })
       .from(userSessions)
       .innerJoin(companies, eq(userSessions.companyId, companies.id))
-      .where(eq(userSessions.isActive, true))
+      .where(and(
+        eq(userSessions.isActive, true),
+        gt(userSessions.lastSeenAt, fiveMinutesAgo)
+      ))
       .orderBy(desc(userSessions.lastSeenAt));
 
     return results.map(({ session, company }) => ({ ...session, company }));
