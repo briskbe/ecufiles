@@ -219,25 +219,41 @@ export default function AdminTickets() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          <Card>
+          <Card 
+            className={`cursor-pointer transition-all hover:bg-muted/50 ${statusFilter === 'all' ? 'ring-2 ring-primary' : ''}`}
+            onClick={() => setStatusFilter('all')}
+            data-testid="card-filter-all"
+          >
             <CardContent className="pt-4">
               <div className="text-2xl font-bold" data-testid="text-total-tickets">{stats.total}</div>
               <p className="text-xs text-muted-foreground">{t("totalTickets")}</p>
             </CardContent>
           </Card>
-          <Card className="border-yellow-500/50">
+          <Card 
+            className={`cursor-pointer transition-all hover:bg-yellow-500/10 border-yellow-500/50 ${statusFilter === 'open' ? 'ring-2 ring-yellow-500' : ''}`}
+            onClick={() => setStatusFilter('open')}
+            data-testid="card-filter-open"
+          >
             <CardContent className="pt-4">
               <div className="text-2xl font-bold text-yellow-500" data-testid="text-open-tickets">{stats.open}</div>
               <p className="text-xs text-muted-foreground">{t("ticketStatusOpen")}</p>
             </CardContent>
           </Card>
-          <Card className="border-blue-500/50">
+          <Card 
+            className={`cursor-pointer transition-all hover:bg-blue-500/10 border-blue-500/50 ${statusFilter === 'in_progress' ? 'ring-2 ring-blue-500' : ''}`}
+            onClick={() => setStatusFilter('in_progress')}
+            data-testid="card-filter-in-progress"
+          >
             <CardContent className="pt-4">
               <div className="text-2xl font-bold text-blue-500" data-testid="text-in-progress-tickets">{stats.inProgress}</div>
               <p className="text-xs text-muted-foreground">{t("ticketStatusInprogress")}</p>
             </CardContent>
           </Card>
-          <Card className="border-green-500/50">
+          <Card 
+            className={`cursor-pointer transition-all hover:bg-green-500/10 border-green-500/50 ${statusFilter === 'resolved' ? 'ring-2 ring-green-500' : ''}`}
+            onClick={() => setStatusFilter('resolved')}
+            data-testid="card-filter-resolved"
+          >
             <CardContent className="pt-4">
               <div className="text-2xl font-bold text-green-500" data-testid="text-resolved-tickets">{stats.resolved}</div>
               <p className="text-xs text-muted-foreground">{t("ticketStatusResolved")}</p>
