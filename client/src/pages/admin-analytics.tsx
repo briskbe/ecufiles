@@ -124,13 +124,14 @@ export default function AdminAnalytics() {
     };
   }, [invalidateAnalyticsQueries]);
 
-  const { data: summary, isLoading: summaryLoading, refetch: refetchSummary } = useQuery<AnalyticsSummary>({
+  const { data: summary, isLoading: summaryLoading, error: summaryError, refetch: refetchSummary } = useQuery<AnalyticsSummary>({
     queryKey: ["/api/admin/analytics/summary", period],
     queryFn: async () => {
       const res = await apiRequest("GET", `/api/admin/analytics/summary?period=${period}`);
       return res.json();
     },
     refetchInterval: 30000,
+    retry: 1,
   });
 
   const { data: funnel, isLoading: funnelLoading } = useQuery<FunnelData>({
@@ -225,6 +226,23 @@ export default function AdminAnalytics() {
             </Button>
           </div>
         </div>
+
+        {summaryLoading && !summary && (
+          <div className="bg-blue-500/10 border border-blue-500/30 text-blue-500 p-4 rounded-md flex items-center gap-2">
+            <RefreshCw className="h-4 w-4 animate-spin" />
+            <span>Loading analytics data...</span>
+          </div>
+        )}
+
+        {summaryError && (
+          <div className="bg-red-500/10 border border-red-500/30 text-red-500 p-4 rounded-md">
+            <p className="font-medium">Error loading analytics data</p>
+            <p className="text-sm">{summaryError instanceof Error ? summaryError.message : 'Unknown error'}</p>
+            <Button variant="outline" size="sm" className="mt-2" onClick={() => refetchSummary()}>
+              Try Again
+            </Button>
+          </div>
+        )}
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
           <Card>
