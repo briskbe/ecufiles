@@ -2211,16 +2211,17 @@ export class DatabaseStorage implements IStorage {
     const result = await db.execute(sql`
       SELECT 
         DATE_TRUNC('hour', created_at) as hour,
+        TO_CHAR(DATE_TRUNC('hour', created_at), 'Mon DD HH24:00') as hour_label,
         COUNT(DISTINCT session_id) as visitors,
         COUNT(*) as page_views
       FROM analytics_events 
       WHERE event_type = 'page_view' AND created_at > ${since}
       GROUP BY hour 
-      ORDER BY hour DESC
-      LIMIT 24
+      ORDER BY hour ASC
+      LIMIT 168
     `);
     return (result.rows as any[]).map(row => ({
-      hour: row.hour,
+      hour: row.hour_label || new Date(row.hour).toLocaleString('en-US', { month: 'short', day: '2-digit', hour: '2-digit', hour12: false }),
       visitors: parseInt(row.visitors),
       pageViews: parseInt(row.page_views)
     }));
