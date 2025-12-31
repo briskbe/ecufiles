@@ -116,9 +116,9 @@ export const mailerliteService = {
   }): Promise<any> {
     if (!mailerlite) throw new Error('MailerLite is not configured');
     try {
-      const response = await mailerlite.campaigns.create({
+      const campaignData: any = {
         name: params.name,
-        language_id: 1,
+        language_id: 4,
         type: 'regular',
         emails: [{
           subject: params.subject,
@@ -126,11 +126,16 @@ export const mailerliteService = {
           from_name: params.fromName,
           content: params.htmlContent,
         }],
-      });
+      };
+      console.log('Creating MailerLite campaign with params:', JSON.stringify({ ...campaignData, emails: [{ ...campaignData.emails[0], content: '[HTML content truncated]' }] }, null, 2));
+      const response = await mailerlite.campaigns.create(campaignData);
       return response.data?.data;
     } catch (error: any) {
       console.error('MailerLite createCampaignDraft error:', error.message);
-      throw error;
+      if (error.response?.data) {
+        console.error('MailerLite API error details:', JSON.stringify(error.response.data, null, 2));
+      }
+      throw new Error(`MailerLite campaign creation failed: ${error.response?.data?.message || error.message} - Details: ${JSON.stringify(error.response?.data?.errors || {})}`);
     }
   },
 
