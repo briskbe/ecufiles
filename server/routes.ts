@@ -12849,39 +12849,19 @@ HP Chiptuningfiles - Professional Chiptuning File Service
 Unsubscribe: {$unsubscribe}
       `.trim();
       
-      let campaign;
-      let contentNote = "";
-      
-      try {
-        campaign = await mailerliteService.createCampaignDraft({
-          name: "LAST CALL - Double Credits Ends Tonight",
-          subject: "⏰ FINAL HOURS: Double Credits Ends at MIDNIGHT Tonight!",
-          fromEmail: "info@hp-chiptuningfiles.com",
-          fromName: "HP Chiptuningfiles",
-          htmlContent: htmlContent,
-          plainText: plainText,
-        });
-      } catch (contentError: any) {
-        if (contentError.message?.includes('advanced plan') || contentError.message?.includes('Content submission')) {
-          console.log("HTML content not allowed on current plan, creating campaign without content...");
-          campaign = await mailerliteService.createCampaignDraft({
-            name: "LAST CALL - Double Credits Ends Tonight",
-            subject: "⏰ FINAL HOURS: Double Credits Ends at MIDNIGHT Tonight!",
-            fromEmail: "info@hp-chiptuningfiles.com",
-            fromName: "HP Chiptuningfiles",
-            skipContent: true,
-          });
-          contentNote = " NOTE: Your MailerLite plan doesn't allow HTML via API. Please copy the HTML from the preview and paste it in MailerLite's editor.";
-        } else {
-          throw contentError;
-        }
-      }
+      const campaign = await mailerliteService.createCampaignDraft({
+        name: "LAST CALL - Double Credits Ends Tonight",
+        subject: "⏰ FINAL HOURS: Double Credits Ends at MIDNIGHT Tonight!",
+        fromEmail: "info@hp-chiptuningfiles.com",
+        fromName: "HP Chiptuningfiles",
+        htmlContent: htmlContent,
+        plainText: plainText,
+      });
       
       res.json({ 
-        message: "Last Call campaign created successfully in MailerLite!" + contentNote,
+        message: "Last Call campaign created successfully in MailerLite!",
         campaign: campaign,
-        note: "The campaign is saved as a draft. Go to MailerLite → Campaigns → Drafts to review and send it." + contentNote,
-        previewUrl: "/api/public/email-preview/double-credits-last-call"
+        note: "The campaign is saved as a draft. Go to MailerLite → Campaigns → Drafts to review and send it."
       });
     } catch (error: any) {
       console.error("Create Last Call campaign error:", error);
