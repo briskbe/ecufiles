@@ -118,6 +118,7 @@ export const mailerliteService = {
     try {
       const response = await mailerlite.campaigns.create({
         name: params.name,
+        language_id: 1,
         type: 'regular',
         emails: [{
           subject: params.subject,
