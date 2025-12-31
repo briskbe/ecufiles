@@ -111,23 +111,29 @@ export const mailerliteService = {
     subject: string;
     fromEmail: string;
     fromName: string;
-    htmlContent: string;
+    htmlContent?: string;
     plainText?: string;
+    skipContent?: boolean;
   }): Promise<any> {
     if (!mailerlite) throw new Error('MailerLite is not configured');
     try {
+      const emailData: any = {
+        subject: params.subject,
+        from: params.fromEmail,
+        from_name: params.fromName,
+      };
+      
+      if (!params.skipContent && params.htmlContent) {
+        emailData.content = params.htmlContent;
+      }
+      
       const campaignData: any = {
         name: params.name,
         language_id: 4,
         type: 'regular',
-        emails: [{
-          subject: params.subject,
-          from: params.fromEmail,
-          from_name: params.fromName,
-          content: params.htmlContent,
-        }],
+        emails: [emailData],
       };
-      console.log('Creating MailerLite campaign with params:', JSON.stringify({ ...campaignData, emails: [{ ...campaignData.emails[0], content: '[HTML content truncated]' }] }, null, 2));
+      console.log('Creating MailerLite campaign with params:', JSON.stringify({ ...campaignData, emails: [{ ...campaignData.emails[0], content: emailData.content ? '[HTML content truncated]' : '[No content - add in MailerLite]' }] }, null, 2));
       const response = await mailerlite.campaigns.create(campaignData);
       return response.data?.data;
     } catch (error: any) {
