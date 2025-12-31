@@ -12852,7 +12852,7 @@ Unsubscribe: {$unsubscribe}
       const campaign = await mailerliteService.createCampaignDraft({
         name: "LAST CALL - Double Credits Ends Tonight",
         subject: "⏰ FINAL HOURS: Double Credits Ends at MIDNIGHT Tonight!",
-        fromEmail: "info@hpchiptuningfiles.com",
+        fromEmail: "info@hp-chiptuningfiles.com",
         fromName: "HP Chiptuningfiles",
         htmlContent: htmlContent,
         plainText: plainText,
