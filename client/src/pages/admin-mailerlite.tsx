@@ -9,7 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Mail, Users, RefreshCw, Plus, CheckCircle, XCircle, Loader2, Send, AlertCircle, Gift, Sparkles } from "lucide-react";
+import { Mail, Users, RefreshCw, Plus, CheckCircle, XCircle, Loader2, Send, AlertCircle, Gift, Sparkles, Clock } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { apiRequest } from "@/lib/queryClient";
@@ -68,6 +68,8 @@ export default function AdminMailerLite() {
   const [isCreatingGroup, setIsCreatingGroup] = useState(false);
   const [isCreatingCampaign, setIsCreatingCampaign] = useState(false);
   const [campaignResult, setCampaignResult] = useState<{ success: boolean; message: string } | null>(null);
+  const [isCreatingLastCallCampaign, setIsCreatingLastCallCampaign] = useState(false);
+  const [lastCallCampaignResult, setLastCallCampaignResult] = useState<{ success: boolean; message: string } | null>(null);
 
   useEffect(() => {
     loadData();
@@ -182,6 +184,29 @@ export default function AdminMailerLite() {
       });
     } finally {
       setIsCreatingCampaign(false);
+    }
+  };
+
+  const handleCreateLastCallCampaign = async () => {
+    setIsCreatingLastCallCampaign(true);
+    setLastCallCampaignResult(null);
+    try {
+      const res = await apiRequest("POST", "/api/admin/mailerlite/create-last-call-campaign");
+      const data = await res.json();
+      setLastCallCampaignResult({ success: true, message: data.message });
+      toast({
+        title: "Campaign Created!",
+        description: "Last Call campaign is now in your MailerLite drafts - ready to send!",
+      });
+    } catch (error: any) {
+      setLastCallCampaignResult({ success: false, message: error.message || "Failed to create campaign" });
+      toast({
+        title: "Error",
+        description: error.message || "Failed to create campaign",
+        variant: "destructive",
+      });
+    } finally {
+      setIsCreatingLastCallCampaign(false);
     }
   };
 
@@ -331,6 +356,77 @@ export default function AdminMailerLite() {
                       <span className="block text-sm mt-1">
                         {syncResult.failed} failed. Errors: {syncResult.errors.slice(0, 3).join(", ")}
                         {syncResult.errors.length > 3 && ` and ${syncResult.errors.length - 3} more...`}
+                      </span>
+                    )}
+                  </AlertDescription>
+                </div>
+              </Alert>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card className="border-2 border-red-500 bg-gradient-to-br from-red-950/40 to-orange-950/30 shadow-lg shadow-red-500/10">
+          <CardHeader>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center animate-pulse">
+                <Clock className="h-5 w-5 text-white" />
+              </div>
+              <div>
+                <CardTitle className="flex items-center gap-2 text-red-400">
+                  LAST CALL - Double Credits Ends Tonight!
+                  <span className="text-xs bg-red-500 text-white px-2 py-0.5 rounded-full animate-pulse">URGENT</span>
+                </CardTitle>
+                <CardDescription>
+                  Send the final reminder email - offer expires at midnight CET
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="p-4 rounded-lg bg-red-950/30 border border-red-500/30">
+              <p className="text-sm text-muted-foreground mb-2">This will create a draft campaign with:</p>
+              <ul className="text-sm space-y-1">
+                <li className="flex items-center gap-2"><CheckCircle className="h-3 w-3 text-green-500" /> Subject: "FINAL HOURS: Double Credits Ends at MIDNIGHT Tonight!"</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-3 w-3 text-green-500" /> "Less than 24 hours" urgency messaging</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-3 w-3 text-green-500" /> Clear credit package breakdown</li>
+                <li className="flex items-center gap-2"><CheckCircle className="h-3 w-3 text-green-500" /> Warning that offer will NOT return this year</li>
+              </ul>
+            </div>
+            
+            <div className="flex items-center gap-4">
+              <Button 
+                onClick={handleCreateLastCallCampaign}
+                disabled={isCreatingLastCallCampaign}
+                className="bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-700 hover:to-orange-600"
+                data-testid="button-create-last-call-campaign"
+              >
+                {isCreatingLastCallCampaign ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                    Creating...
+                  </>
+                ) : (
+                  <>
+                    <Clock className="h-4 w-4 mr-2" />
+                    Push Last Call to MailerLite
+                  </>
+                )}
+              </Button>
+            </div>
+
+            {lastCallCampaignResult && (
+              <Alert className={lastCallCampaignResult.success ? "border-green-500" : "border-red-500"}>
+                <div className="flex items-center gap-2">
+                  {lastCallCampaignResult.success ? (
+                    <CheckCircle className="h-4 w-4 text-green-500" />
+                  ) : (
+                    <XCircle className="h-4 w-4 text-red-500" />
+                  )}
+                  <AlertDescription>
+                    {lastCallCampaignResult.message}
+                    {lastCallCampaignResult.success && (
+                      <span className="block text-sm mt-1 text-muted-foreground">
+                        Go to MailerLite → Campaigns → Drafts to review and send
                       </span>
                     )}
                   </AlertDescription>

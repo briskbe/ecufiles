@@ -12802,5 +12802,59 @@ Unsubscribe: {$unsubscribe}
     }
   });
 
+  app.post("/api/admin/mailerlite/create-last-call-campaign", isAdmin, async (req, res) => {
+    try {
+      if (!mailerliteService.isConfigured()) {
+        return res.status(400).json({ message: "MailerLite is not configured" });
+      }
+      
+      const templatePath = path.join(process.cwd(), "server/email-templates/double-credits-last-call.html");
+      const htmlContent = await fs.promises.readFile(templatePath, "utf-8");
+      
+      const plainText = `
+LAST CALL - DOUBLE CREDITS ENDS TONIGHT!
+
+Time is running out! Our Christmas Double Credits promotion ends at MIDNIGHT tonight (CET).
+
+This is your LAST CHANCE to get double the credits on every purchase. After midnight, prices return to normal and this offer will NOT come back this year.
+
+WHAT YOU GET TODAY:
+• Buy 10 Credits → Get 20 Credits
+• Buy 25 Credits → Get 50 Credits
+• Buy 50 Credits → Get 100 Credits
+• Buy 100 Credits → Get 200 Credits
+
+WARNING: This offer expires at midnight tonight (CET). Once it's gone, credits will cost DOUBLE what they cost today. We will NOT extend this promotion.
+
+Claim your double credits now: https://portal.hpchiptuningfiles.com/pricing
+
+Questions? Reply to this email or contact us at info@hpchiptuningfiles.com
+
+---
+HP Chiptuningfiles - Professional Chiptuning File Service
+
+Unsubscribe: {$unsubscribe}
+      `.trim();
+      
+      const campaign = await mailerliteService.createCampaignDraft({
+        name: "LAST CALL - Double Credits Ends Tonight",
+        subject: "⏰ FINAL HOURS: Double Credits Ends at MIDNIGHT Tonight!",
+        fromEmail: "info@hpchiptuningfiles.com",
+        fromName: "HP Chiptuningfiles",
+        htmlContent: htmlContent,
+        plainText: plainText,
+      });
+      
+      res.json({ 
+        message: "Last Call campaign created successfully in MailerLite!",
+        campaign: campaign,
+        note: "The campaign is saved as a draft. Go to MailerLite → Campaigns → Drafts to review and send it."
+      });
+    } catch (error: any) {
+      console.error("Create Last Call campaign error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }
