@@ -49,7 +49,8 @@ import {
   Newspaper,
   Search,
   BarChart3,
-  MailCheck
+  MailCheck,
+  FileText
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -626,6 +627,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   <NavItem href="/admin/seo" icon={<Search />} label={t("seoManagement")} active={location === "/admin/seo"} testId="nav-admin-seo" onNavigate={closeSidebar} />
                   <NavItem href="/admin/analytics" icon={<BarChart3 />} label={t("analyticsTitle") || "Analytics"} active={location === "/admin/analytics"} testId="nav-admin-analytics" onNavigate={closeSidebar} />
                   <NavItem href="/admin/admin-accounts" icon={<Users />} label={t("adminAccounts")} active={location === "/admin/admin-accounts"} testId="nav-admin-accounts" onNavigate={closeSidebar} />
+                  <NavItem href="/admin/changelog" icon={<FileText />} label={t("changelog")} active={location === "/admin/changelog"} testId="nav-admin-changelog" onNavigate={closeSidebar} />
                 </>
               ) : (
                 <>
