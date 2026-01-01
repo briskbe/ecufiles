@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useLocation } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -8,7 +8,11 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Separator } from "@/components/ui/separator";
-import { Upload, FileText, Loader2, ArrowLeft, Car, Download, ExternalLink, X } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Upload, FileText, Loader2, ArrowLeft, Car, Download, ExternalLink, X, Search, Check, ChevronDown, Clock, CheckCircle2, AlertCircle, Settings2 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -20,6 +24,7 @@ import type { FileOrder } from "@shared/schema";
 import { Link } from "wouter";
 import { useToast } from "@/hooks/use-toast";
 import { gtmSupportTicketCreated } from "@/lib/gtm";
+import { cn } from "@/lib/utils";
 
 const TICKET_CATEGORIES = [
   { value: "general", label: "ticketCategoryGeneral" },
@@ -112,6 +117,8 @@ export default function CreateTicket() {
   const [message, setMessage] = useState("");
   const [attachments, setAttachments] = useState<File[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [fileOrderOpen, setFileOrderOpen] = useState(false);
+  const [fileOrderSearch, setFileOrderSearch] = useState("");
 
   const { data: fileOrders = [], isLoading: loadingOrders } = useQuery<FileOrder[]>({
     queryKey: ["/api/files"],
@@ -122,6 +129,55 @@ export default function CreateTicket() {
     },
     enabled: !!user,
   });
+
+  const { recentOrders, olderOrders } = useMemo(() => {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+    
+    const filtered = fileOrders.filter(order => {
+      if (!fileOrderSearch) return true;
+      const searchLower = fileOrderSearch.toLowerCase();
+      return (
+        order.id.toString().includes(searchLower) ||
+        order.vehicleMake?.toLowerCase().includes(searchLower) ||
+        order.vehicleModel?.toLowerCase().includes(searchLower) ||
+        order.status?.toLowerCase().includes(searchLower)
+      );
+    });
+    
+    const recent = filtered.filter(order => {
+      const orderDate = order.createdAt ? new Date(order.createdAt) : new Date(0);
+      return orderDate >= sevenDaysAgo;
+    });
+    
+    const older = filtered.filter(order => {
+      const orderDate = order.createdAt ? new Date(order.createdAt) : new Date(0);
+      return orderDate < sevenDaysAgo;
+    });
+    
+    return { recentOrders: recent, olderOrders: older };
+  }, [fileOrders, fileOrderSearch]);
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "completed":
+        return <Badge variant="outline" className="bg-green-500/10 text-green-500 border-green-500/30"><CheckCircle2 className="h-3 w-3 mr-1" />{t("completed")}</Badge>;
+      case "processing":
+        return <Badge variant="outline" className="bg-yellow-500/10 text-yellow-500 border-yellow-500/30"><Settings2 className="h-3 w-3 mr-1 animate-spin" />{t("processing")}</Badge>;
+      case "pending":
+        return <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/30"><Clock className="h-3 w-3 mr-1" />{t("pending")}</Badge>;
+      case "cancelled":
+        return <Badge variant="outline" className="bg-red-500/10 text-red-500 border-red-500/30"><AlertCircle className="h-3 w-3 mr-1" />{t("cancelled")}</Badge>;
+      default:
+        return <Badge variant="outline">{status}</Badge>;
+    }
+  };
+
+  const formatOrderDate = (dateStr: string | Date | null | undefined) => {
+    if (!dateStr) return "";
+    const date = new Date(dateStr);
+    return date.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  };
 
   const hasFileOrders = fileOrders.length > 0;
   const selectedOrder = fileOrders.find(o => o.id.toString() === selectedFileOrder);
@@ -286,22 +342,143 @@ export default function CreateTicket() {
                   </div>
                 ) : (
                   <>
-                    <Select value={selectedFileOrder} onValueChange={setSelectedFileOrder}>
-                      <SelectTrigger data-testid="select-file-order">
-                        <SelectValue placeholder={t("selectFileOrderPlaceholder")} />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {fileOrders.map((order) => (
-                          <SelectItem key={order.id} value={order.id.toString()}>
-                            <div className="flex items-center gap-2">
-                              <Car className="h-4 w-4" />
-                              <span>#{order.id} - {order.vehicleMake} {order.vehicleModel}</span>
-                              <span className="text-muted-foreground">({t(order.status as any)})</span>
+                    <Popover open={fileOrderOpen} onOpenChange={setFileOrderOpen}>
+                      <PopoverTrigger asChild>
+                        <Button
+                          variant="outline"
+                          role="combobox"
+                          aria-expanded={fileOrderOpen}
+                          className="w-full justify-between h-auto min-h-[44px] py-2"
+                          data-testid="select-file-order"
+                        >
+                          {selectedOrder ? (
+                            <div className="flex items-center gap-3 text-left">
+                              <Car className="h-4 w-4 text-primary shrink-0" />
+                              <div className="flex flex-col items-start">
+                                <span className="font-medium">#{selectedOrder.id} - {selectedOrder.vehicleMake} {selectedOrder.vehicleModel}</span>
+                                <span className="text-xs text-muted-foreground">{selectedOrder.engine}</span>
+                              </div>
+                              {getStatusBadge(selectedOrder.status)}
                             </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
+                          ) : (
+                            <span className="text-muted-foreground flex items-center gap-2">
+                              <Search className="h-4 w-4" />
+                              {t("selectFileOrderPlaceholder")}
+                            </span>
+                          )}
+                          <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
+                        </Button>
+                      </PopoverTrigger>
+                      <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0" align="start">
+                        <Command shouldFilter={false}>
+                          <CommandInput 
+                            placeholder={t("searchFileOrders")} 
+                            value={fileOrderSearch}
+                            onValueChange={setFileOrderSearch}
+                            data-testid="input-search-file-order"
+                          />
+                          <CommandList>
+                            <ScrollArea className="max-h-[300px]">
+                              <CommandEmpty className="py-6 text-center text-sm text-muted-foreground">
+                                {t("noFileOrdersFound")}
+                              </CommandEmpty>
+                              
+                              {recentOrders.length > 0 && (
+                                <CommandGroup heading={t("recentOrders")}>
+                                  {recentOrders.map((order) => (
+                                    <CommandItem
+                                      key={order.id}
+                                      value={order.id.toString()}
+                                      onSelect={() => {
+                                        setSelectedFileOrder(order.id.toString());
+                                        setFileOrderOpen(false);
+                                        setFileOrderSearch("");
+                                      }}
+                                      className="cursor-pointer"
+                                      data-testid={`option-file-order-${order.id}`}
+                                    >
+                                      <div className="flex items-start gap-3 w-full py-1">
+                                        <div className={cn(
+                                          "shrink-0 w-8 h-8 rounded-lg flex items-center justify-center",
+                                          selectedFileOrder === order.id.toString() 
+                                            ? "bg-primary text-primary-foreground" 
+                                            : "bg-muted"
+                                        )}>
+                                          <Car className="h-4 w-4" />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                          <div className="flex items-center gap-2 flex-wrap">
+                                            <span className="font-medium">#{order.id}</span>
+                                            <span className="text-foreground">{order.vehicleMake} {order.vehicleModel}</span>
+                                            {getStatusBadge(order.status)}
+                                          </div>
+                                          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                                            <span>{order.engine}</span>
+                                            {order.tuningStage && <span>• {order.tuningStage}</span>}
+                                            {order.createdAt && <span>• {formatOrderDate(order.createdAt)}</span>}
+                                          </div>
+                                        </div>
+                                        {selectedFileOrder === order.id.toString() && (
+                                          <Check className="h-4 w-4 text-primary shrink-0" />
+                                        )}
+                                      </div>
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              )}
+                              
+                              {recentOrders.length > 0 && olderOrders.length > 0 && (
+                                <CommandSeparator />
+                              )}
+                              
+                              {olderOrders.length > 0 && (
+                                <CommandGroup heading={t("olderOrders")}>
+                                  {olderOrders.map((order) => (
+                                    <CommandItem
+                                      key={order.id}
+                                      value={order.id.toString()}
+                                      onSelect={() => {
+                                        setSelectedFileOrder(order.id.toString());
+                                        setFileOrderOpen(false);
+                                        setFileOrderSearch("");
+                                      }}
+                                      className="cursor-pointer"
+                                      data-testid={`option-file-order-${order.id}`}
+                                    >
+                                      <div className="flex items-start gap-3 w-full py-1">
+                                        <div className={cn(
+                                          "shrink-0 w-8 h-8 rounded-lg flex items-center justify-center",
+                                          selectedFileOrder === order.id.toString() 
+                                            ? "bg-primary text-primary-foreground" 
+                                            : "bg-muted"
+                                        )}>
+                                          <Car className="h-4 w-4" />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                          <div className="flex items-center gap-2 flex-wrap">
+                                            <span className="font-medium">#{order.id}</span>
+                                            <span className="text-foreground">{order.vehicleMake} {order.vehicleModel}</span>
+                                            {getStatusBadge(order.status)}
+                                          </div>
+                                          <div className="flex items-center gap-2 text-xs text-muted-foreground mt-0.5">
+                                            <span>{order.engine}</span>
+                                            {order.tuningStage && <span>• {order.tuningStage}</span>}
+                                            {order.createdAt && <span>• {formatOrderDate(order.createdAt)}</span>}
+                                          </div>
+                                        </div>
+                                        {selectedFileOrder === order.id.toString() && (
+                                          <Check className="h-4 w-4 text-primary shrink-0" />
+                                        )}
+                                      </div>
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              )}
+                            </ScrollArea>
+                          </CommandList>
+                        </Command>
+                      </PopoverContent>
+                    </Popover>
 
                     {selectedOrder && (
                       <div className="mt-4 p-4 bg-muted/50 rounded-lg space-y-4">
