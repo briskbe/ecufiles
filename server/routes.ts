@@ -12869,5 +12869,62 @@ Unsubscribe: {$unsubscribe}
     }
   });
 
+  // Changelog routes - public
+  app.get("/api/changelog", async (req, res) => {
+    try {
+      const entries = await storage.getAllChangelogEntries();
+      res.json(entries);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Changelog routes - admin
+  app.get("/api/admin/changelog", isAdmin, async (req, res) => {
+    try {
+      const entries = await storage.getAllChangelogEntries();
+      res.json(entries);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/admin/changelog", isAdmin, async (req, res) => {
+    try {
+      const { insertChangelogEntrySchema } = await import("@shared/schema");
+      const data = insertChangelogEntrySchema.parse(req.body);
+      const entry = await storage.createChangelogEntry(data);
+      res.status(201).json(entry);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/admin/changelog/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const entry = await storage.updateChangelogEntry(id, req.body);
+      if (!entry) {
+        return res.status(404).json({ message: "Changelog entry not found" });
+      }
+      res.json(entry);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/admin/changelog/:id", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const deleted = await storage.deleteChangelogEntry(id);
+      if (!deleted) {
+        return res.status(404).json({ message: "Changelog entry not found" });
+      }
+      res.json({ message: "Changelog entry deleted" });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }
