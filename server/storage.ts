@@ -119,7 +119,10 @@ import {
   type InsertPricingFlowEvent,
   type AnalyticsDailyStats,
   type InsertAnalyticsDailyStats,
-  type InsertSeoRobots
+  type InsertSeoRobots,
+  type ChangelogEntry,
+  type InsertChangelogEntry,
+  changelogEntries
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, gt, lte, isNull, ilike, sql } from "drizzle-orm";
@@ -363,6 +366,13 @@ export interface IStorage {
   // SEO Robots
   getSeoRobots(): Promise<SeoRobots | undefined>;
   updateSeoRobots(data: Partial<InsertSeoRobots>): Promise<SeoRobots | undefined>;
+  
+  // Changelog
+  getAllChangelogEntries(): Promise<ChangelogEntry[]>;
+  getChangelogEntry(id: number): Promise<ChangelogEntry | undefined>;
+  createChangelogEntry(entry: InsertChangelogEntry): Promise<ChangelogEntry>;
+  updateChangelogEntry(id: number, data: Partial<InsertChangelogEntry>): Promise<ChangelogEntry | undefined>;
+  deleteChangelogEntry(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2268,6 +2278,34 @@ export class DatabaseStorage implements IStorage {
       ))
       .orderBy(desc(analyticsSessions.lastActivityAt))
       .limit(50);
+  }
+
+  // Changelog methods
+  async getAllChangelogEntries(): Promise<ChangelogEntry[]> {
+    return await db.select().from(changelogEntries).orderBy(desc(changelogEntries.publishedAt));
+  }
+
+  async getChangelogEntry(id: number): Promise<ChangelogEntry | undefined> {
+    const [entry] = await db.select().from(changelogEntries).where(eq(changelogEntries.id, id));
+    return entry || undefined;
+  }
+
+  async createChangelogEntry(entry: InsertChangelogEntry): Promise<ChangelogEntry> {
+    const [created] = await db.insert(changelogEntries).values(entry).returning();
+    return created;
+  }
+
+  async updateChangelogEntry(id: number, data: Partial<InsertChangelogEntry>): Promise<ChangelogEntry | undefined> {
+    const [updated] = await db.update(changelogEntries)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(changelogEntries.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteChangelogEntry(id: number): Promise<boolean> {
+    const result = await db.delete(changelogEntries).where(eq(changelogEntries.id, id)).returning();
+    return result.length > 0;
   }
 }
 
