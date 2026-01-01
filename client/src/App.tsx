@@ -79,6 +79,8 @@ import FileservicePlatformPage from "@/pages/fileservice-platform";
 import PaymentMethodsPage from "@/pages/payment-methods";
 import TermsPage from "@/pages/terms";
 import PrivacyPage from "@/pages/privacy";
+import ChangelogPage from "@/pages/changelog";
+import AdminChangelog from "@/pages/admin-changelog";
 import { CookieConsentProvider } from "@/components/CookieConsent";
 
 function ScrollToTop() {
@@ -211,6 +213,7 @@ function Router() {
       <Route path="/fileservice-platform" component={FileservicePlatformPage} />
       <Route path="/terms" component={TermsPage} />
       <Route path="/privacy" component={PrivacyPage} />
+      <Route path="/changelog" component={ChangelogPage} />
       
       <Route path="/dashboard/subscriptions">
         <RequireAuth>
@@ -365,6 +368,12 @@ function Router() {
       <Route path="/admin/mailerlite">
         <RequireAuth adminOnly>
           <AdminMailerLite />
+        </RequireAuth>
+      </Route>
+
+      <Route path="/admin/changelog">
+        <RequireAuth adminOnly>
+          <AdminChangelog />
         </RequireAuth>
       </Route>
 
