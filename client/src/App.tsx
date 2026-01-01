@@ -7,6 +7,7 @@ import { Toaster as SonnerToaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, RequireAuth } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
+import { ThemeProvider } from "@/lib/theme";
 import { initGA } from "@/lib/analytics";
 import { useAnalytics } from "@/hooks/use-analytics";
 import NotFound from "@/pages/not-found";
@@ -506,17 +507,19 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <I18nProvider>
-        <AuthProvider>
-          <CookieConsentProvider>
-            <TooltipProvider>
-              <Toaster />
-              <SonnerToaster position="top-center" richColors />
-              <Router />
-            </TooltipProvider>
-          </CookieConsentProvider>
-        </AuthProvider>
-      </I18nProvider>
+      <ThemeProvider>
+        <I18nProvider>
+          <AuthProvider>
+            <CookieConsentProvider>
+              <TooltipProvider>
+                <Toaster />
+                <SonnerToaster position="top-center" richColors />
+                <Router />
+              </TooltipProvider>
+            </CookieConsentProvider>
+          </AuthProvider>
+        </I18nProvider>
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

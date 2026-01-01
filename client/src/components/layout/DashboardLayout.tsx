@@ -81,6 +81,8 @@ import {
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useI18n } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
+import { Sun, Moon } from "lucide-react";
 import WhatsAppButton from "@/components/WhatsAppButton";
 
 interface DashboardLayoutProps {
@@ -112,6 +114,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
   const [location, navigate] = useLocation();
   const { user, logout } = useAuth();
   const { t } = useI18n();
+  const { theme, toggleTheme } = useTheme();
   const [openingHours, setOpeningHours] = useState<OpeningHoursData[]>([]);
   const [isOpen, setIsOpen] = useState<boolean | null>(null);
   const [notifications, setNotifications] = useState<NotificationData[]>([]);
@@ -776,6 +779,22 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
               </div>
             )}
             <LanguageSwitcher />
+            
+            {!isAdmin && (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={toggleTheme}
+                className="h-9 w-9"
+                data-testid="button-theme-toggle"
+              >
+                {theme === "dark" ? (
+                  <Sun className="h-5 w-5 text-amber-500" />
+                ) : (
+                  <Moon className="h-5 w-5 text-slate-700" />
+                )}
+              </Button>
+            )}
             
             {!isAdmin && (
               <Link href="/credits">
