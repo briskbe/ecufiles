@@ -1023,9 +1023,18 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateSupportTicketStatus(id: number, status: string): Promise<SupportTicket | undefined> {
+    const existing = await db.select().from(supportTickets).where(eq(supportTickets.id, id)).limit(1);
+    const currentTicket = existing[0];
+    
+    const updateData: any = { status, updatedAt: new Date() };
+    
+    if (currentTicket && (currentTicket.status === 'resolved' || currentTicket.status === 'closed') && status === 'open') {
+      updateData.reopenedAt = new Date();
+    }
+    
     const [updated] = await db
       .update(supportTickets)
-      .set({ status, updatedAt: new Date() })
+      .set(updateData)
       .where(eq(supportTickets.id, id))
       .returning();
     return updated || undefined;

@@ -20,7 +20,8 @@ import {
   FileText,
   MessageSquare,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  RotateCcw
 } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -40,6 +41,7 @@ interface SupportTicket {
   adminReply: string | null;
   createdAt: string;
   resolvedAt: string | null;
+  reopenedAt: string | null;
   company?: {
     id: number;
     name: string;
@@ -131,7 +133,12 @@ export default function AdminTickets() {
       );
     }
 
-    return result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    return result.sort((a, b) => {
+      const aReopened = a.reopenedAt ? new Date(a.reopenedAt).getTime() : 0;
+      const bReopened = b.reopenedAt ? new Date(b.reopenedAt).getTime() : 0;
+      if (aReopened !== bReopened) return bReopened - aReopened;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
   }, [tickets, statusFilter, categoryFilter, searchTerm]);
 
   const getStatusBadge = (status: string) => {
@@ -325,7 +332,11 @@ export default function AdminTickets() {
                   </TableHeader>
                   <TableBody>
                     {filteredTickets.map((ticket) => (
-                      <TableRow key={ticket.id} data-testid={`row-ticket-${ticket.id}`}>
+                      <TableRow 
+                        key={ticket.id} 
+                        data-testid={`row-ticket-${ticket.id}`}
+                        className={ticket.reopenedAt ? "bg-orange-500/10 border-l-4 border-l-orange-500" : ""}
+                      >
                         <TableCell className="font-mono">#{ticket.id}</TableCell>
                         <TableCell>
                           <div className="flex items-center gap-2">
@@ -338,7 +349,17 @@ export default function AdminTickets() {
                         </TableCell>
                         <TableCell>{getCategoryLabel(ticket.category)}</TableCell>
                         <TableCell className="max-w-[200px] truncate">{ticket.subject}</TableCell>
-                        <TableCell>{getStatusBadge(ticket.status)}</TableCell>
+                        <TableCell>
+                          <div className="flex items-center gap-1">
+                            {getStatusBadge(ticket.status)}
+                            {ticket.reopenedAt && (
+                              <Badge variant="outline" className="bg-orange-500/10 text-orange-500 border-orange-500/30 text-[10px] px-1.5">
+                                <RotateCcw className="h-2.5 w-2.5 mr-0.5" />
+                                {t("reopened")}
+                              </Badge>
+                            )}
+                          </div>
+                        </TableCell>
                         <TableCell className="text-sm">{formatDate(ticket.createdAt)}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">

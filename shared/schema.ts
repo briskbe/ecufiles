@@ -410,6 +410,7 @@ export const supportTickets = pgTable("support_tickets", {
   attachments: jsonb("attachments").$type<{name: string, url: string}[]>().default([]),
   status: text("status").default("open").notNull(),
   hasUnreadReply: boolean("has_unread_reply").default(false).notNull(),
+  reopenedAt: timestamp("reopened_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
