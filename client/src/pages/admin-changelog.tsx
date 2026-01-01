@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ChangeEvent } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { usePageMeta } from "@/hooks/usePageMeta";
@@ -11,7 +11,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Plus, Edit2, Trash2, CalendarIcon, Rocket, Sparkles, Bug, Wrench, ExternalLink, Wand2, Loader2, Check, X } from "lucide-react";
+import { FileText, Plus, Edit2, Trash2, CalendarIcon, Rocket, Sparkles, Bug, Wrench, ExternalLink, Wand2, Loader2, Check, X, Download, Upload } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/date-utils";
 import { useToast } from "@/hooks/use-toast";
@@ -269,6 +269,55 @@ export default function AdminChangelog() {
     }
   };
 
+  const exportChangelog = async () => {
+    try {
+      const res = await fetch("/api/admin/changelog/export", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to export changelog");
+      const data = await res.json();
+      
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `changelog-export-${new Date().toISOString().split('T')[0]}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      
+      toast({ title: t("success"), description: `Exported ${data.count} changelog entries` });
+    } catch (error: any) {
+      toast({ title: t("error"), description: error.message, variant: "destructive" });
+    }
+  };
+
+  const importChangelog = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    
+    try {
+      const text = await file.text();
+      const data = JSON.parse(text);
+      
+      const res = await fetch("/api/admin/changelog/import", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ entries: data.entries }),
+      });
+      
+      if (!res.ok) throw new Error("Failed to import changelog");
+      const result = await res.json();
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/changelog"] });
+      toast({ title: t("success"), description: result.message });
+    } catch (error: any) {
+      toast({ title: t("error"), description: error.message, variant: "destructive" });
+    }
+    
+    event.target.value = "";
+  };
+
   return (
     <DashboardLayout>
       <div className="p-6 space-y-6">
@@ -280,7 +329,7 @@ export default function AdminChangelog() {
             </h1>
             <p className="text-gray-400 mt-1">{t("manageChangelogEntries") || "Manage changelog entries for your platform"}</p>
           </div>
-          <div className="flex gap-3">
+          <div className="flex flex-wrap gap-3">
             <Button 
               variant="outline" 
               onClick={() => window.open("/changelog", "_blank")}
@@ -302,6 +351,29 @@ export default function AdminChangelog() {
               )}
               {t("generateFromActivity") || "Generate from Activity"}
             </Button>
+            <Button 
+              variant="outline"
+              onClick={exportChangelog}
+              data-testid="export-changelog-btn"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Export
+            </Button>
+            <Button 
+              variant="outline"
+              onClick={() => document.getElementById('changelog-import')?.click()}
+              data-testid="import-changelog-btn"
+            >
+              <Upload className="w-4 h-4 mr-2" />
+              Import
+            </Button>
+            <input
+              id="changelog-import"
+              type="file"
+              accept=".json"
+              onChange={importChangelog}
+              className="hidden"
+            />
             <Button 
               onClick={() => openDialog()} 
               className="bg-orange-500 hover:bg-orange-600"
