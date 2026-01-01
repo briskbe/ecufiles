@@ -12922,10 +12922,13 @@ Unsubscribe: {$unsubscribe}
       // If no commits from local git, try GitHub API
       if (commits.length === 0) {
         const githubToken = process.env.GITHUB_TOKEN;
-        const githubRepo = process.env.GITHUB_REPO || "hp-chiptuningfiles/hp-chiptuningfiles";
+        const githubRepo = process.env.GITHUB_REPO;
         
-        if (githubToken) {
+        console.log(`[Changelog] GitHub config: token=${githubToken ? 'present' : 'missing'}, repo=${githubRepo || 'not set'}`);
+        
+        if (githubToken && githubRepo) {
           try {
+            console.log(`[Changelog] Fetching commits from GitHub: ${githubRepo}`);
             const response = await fetch(`https://api.github.com/repos/${githubRepo}/commits?per_page=30`, {
               headers: {
                 'Authorization': `Bearer ${githubToken}`,
@@ -12941,10 +12944,16 @@ Unsubscribe: {$unsubscribe}
                 message: c.commit.message.split('\n')[0],
                 date: c.commit.author.date.split('T')[0]
               }));
+              console.log(`[Changelog] Fetched ${commits.length} commits from GitHub`);
+            } else {
+              const errorText = await response.text();
+              console.log(`[Changelog] GitHub API error ${response.status}: ${errorText}`);
             }
           } catch (apiError: any) {
-            console.log("GitHub API error:", apiError.message);
+            console.log("[Changelog] GitHub API error:", apiError.message);
           }
+        } else {
+          console.log("[Changelog] Missing GitHub configuration - token or repo not set");
         }
       }
 
