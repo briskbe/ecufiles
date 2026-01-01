@@ -1190,3 +1190,24 @@ export const insertAnalyticsDailyStatsSchema = createInsertSchema(analyticsDaily
 
 export type InsertAnalyticsDailyStats = z.infer<typeof insertAnalyticsDailyStatsSchema>;
 export type AnalyticsDailyStats = typeof analyticsDailyStats.$inferSelect;
+
+// Changelog entries for tracking platform updates
+export const changelogEntries = pgTable("changelog_entries", {
+  id: serial("id").primaryKey(),
+  version: text("version"),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(),
+  publishedAt: timestamp("published_at").defaultNow().notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+});
+
+export const insertChangelogEntrySchema = createInsertSchema(changelogEntries).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type InsertChangelogEntry = z.infer<typeof insertChangelogEntrySchema>;
+export type ChangelogEntry = typeof changelogEntries.$inferSelect;
