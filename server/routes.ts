@@ -12968,15 +12968,53 @@ Unsubscribe: {$unsubscribe}
       const processedHashes = await storage.getProcessedCommitHashes();
       const processedSet = new Set(processedHashes);
       
-      // Filter out already processed and non-user-facing commits
+      // Filter out already processed and internal/technical commits
       const relevantCommits = commits.filter(commit => {
         const message = commit.message.toLowerCase();
-        return !processedSet.has(commit.hash.substring(0, 7)) &&
-               !message.includes('published your app') &&
-               !message.includes('saved progress') &&
-               !message.includes('migration') &&
-               !message.includes('merge') &&
-               message.length > 5;
+        // Skip already processed
+        if (processedSet.has(commit.hash.substring(0, 7))) return false;
+        // Skip too short messages
+        if (message.length < 10) return false;
+        // Skip internal/technical commits that don't affect customers
+        const internalPatterns = [
+          'published your app',
+          'saved progress',
+          'migration',
+          'merge',
+          'refactor',
+          'cleanup',
+          'lint',
+          'format',
+          'typo',
+          'wip',
+          'debug',
+          'console.log',
+          'todo',
+          'test',
+          'config',
+          'replit',
+          'checkpoint',
+          'fix lsp',
+          'fix type',
+          'type error',
+          'typescript',
+          'eslint',
+          'prettier',
+          'deps',
+          'dependencies',
+          'package.json',
+          'package-lock',
+          'node_modules',
+          '.gitignore',
+          'readme',
+          'documentation only',
+          'internal',
+          'backend only',
+          'server only',
+          'code review',
+          'pr feedback',
+        ];
+        return !internalPatterns.some(pattern => message.includes(pattern));
       });
 
       if (relevantCommits.length === 0) {
@@ -12986,17 +13024,36 @@ Unsubscribe: {$unsubscribe}
       // Take the most recent 10 relevant commits
       const commitsToProcess = relevantCommits.slice(0, 10);
       
-      const prompt = `You are a customer-facing changelog writer for HP Chiptuningfiles, a professional car tuning file service platform. Convert these technical git commit messages into clear, customer-friendly changelog entries.
+      const prompt = `You are a customer-facing changelog writer for HP Chiptuningfiles, a professional car tuning file service platform for automotive professionals.
 
-For each commit, generate:
-1. A clear, benefit-focused title (max 60 characters)
-2. A brief description explaining the improvement (1-2 sentences)
-3. A category: "New Feature", "Improvement", "Bug Fix", or "Other"
+IMPORTANT: ONLY include changes that DIRECTLY benefit or affect customers. 
 
-Technical commits that don't affect customers should be skipped.
+Customer-facing changes include:
+- New features customers can use (new pages, new functionality, new payment options)
+- UI/UX improvements customers will notice (design changes, better navigation, mobile improvements)
+- Performance improvements customers will experience (faster loading, better reliability)
+- Bug fixes that were affecting customer experience
+- New language/translation support
+- Pricing or credit system changes
+
+SKIP and DO NOT include:
+- Internal code refactoring or cleanup
+- Backend-only changes not visible to customers
+- Developer tooling, configs, or infrastructure
+- Database migrations or schema changes
+- Security patches (mention only if customer action needed)
+- Documentation updates
+- Test additions or fixes
+- Dependency updates
+- Admin-only features
 
 Git commits to process:
 ${commitsToProcess.map((c, i) => `${i + 1}. [${c.hash.substring(0, 7)}] ${c.message} (${c.date})`).join('\n')}
+
+For ONLY the customer-facing commits, generate:
+1. A clear, benefit-focused title (max 60 characters) - explain the benefit to the customer
+2. A brief description (1-2 sentences) written for non-technical users
+3. A category: "New Feature", "Improvement", "Bug Fix", or "Other"
 
 Respond in JSON format:
 {
@@ -13011,7 +13068,7 @@ Respond in JSON format:
   ]
 }
 
-Only include entries that would be meaningful to customers. Skip internal technical changes.`;
+Return an EMPTY entries array if none of the commits are customer-facing. Be strict - when in doubt, leave it out.`;
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
