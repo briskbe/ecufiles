@@ -11,7 +11,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { FileText, Plus, Edit2, Trash2, CalendarIcon, Rocket, Sparkles, Bug, Wrench, ExternalLink } from "lucide-react";
+import { FileText, Plus, Edit2, Trash2, CalendarIcon, Rocket, Sparkles, Bug, Wrench, ExternalLink, Wand2, Loader2, Check, X } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { formatDate } from "@/lib/date-utils";
 import { useToast } from "@/hooks/use-toast";
@@ -56,6 +56,14 @@ export default function AdminChangelog() {
   const [category, setCategory] = useState("New Feature");
   const [version, setVersion] = useState("");
   const [publishedAt, setPublishedAt] = useState<Date>(new Date());
+  const [suggestions, setSuggestions] = useState<Array<{
+    title: string;
+    description: string;
+    category: string;
+    commitHash?: string;
+    originalMessage?: string;
+  }>>([]);
+  const [isGenerating, setIsGenerating] = useState(false);
 
   usePageMeta({ titleKey: "adminChangelog", indexable: false });
 
@@ -200,6 +208,43 @@ export default function AdminChangelog() {
     );
   };
 
+  const generateFromActivity = async () => {
+    setIsGenerating(true);
+    try {
+      const res = await fetch("/api/admin/changelog/generate", {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to generate suggestions");
+      const data = await res.json();
+      setSuggestions(data.suggestions || []);
+      if (data.suggestions?.length === 0) {
+        toast({ title: t("noNewActivity") || "No new activity", description: t("noRecentChangesToAdd") || "No recent changes found to add to changelog" });
+      } else {
+        toast({ title: t("success"), description: `${data.suggestions.length} suggestions generated` });
+      }
+    } catch (error: any) {
+      toast({ title: t("error"), description: error.message, variant: "destructive" });
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const addSuggestion = (suggestion: typeof suggestions[0]) => {
+    setTitle(suggestion.title);
+    setDescription(suggestion.description);
+    setCategory(suggestion.category);
+    setVersion("");
+    setPublishedAt(new Date());
+    setEditingEntry(null);
+    setIsDialogOpen(true);
+    setSuggestions(prev => prev.filter(s => s.title !== suggestion.title));
+  };
+
+  const dismissSuggestion = (suggestion: typeof suggestions[0]) => {
+    setSuggestions(prev => prev.filter(s => s.title !== suggestion.title));
+  };
+
   return (
     <DashboardLayout>
       <div className="p-6 space-y-6">
@@ -221,6 +266,19 @@ export default function AdminChangelog() {
               {t("viewPublicPage") || "View Public Page"}
             </Button>
             <Button 
+              onClick={generateFromActivity}
+              disabled={isGenerating}
+              variant="outline"
+              data-testid="generate-changelog-btn"
+            >
+              {isGenerating ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Wand2 className="w-4 h-4 mr-2" />
+              )}
+              {t("generateFromActivity") || "Generate from Activity"}
+            </Button>
+            <Button 
               onClick={() => openDialog()} 
               className="bg-orange-500 hover:bg-orange-600"
               data-testid="add-changelog-entry-btn"
@@ -230,6 +288,64 @@ export default function AdminChangelog() {
             </Button>
           </div>
         </div>
+
+        {suggestions.length > 0 && (
+          <Card className="bg-gradient-to-r from-purple-900/30 to-blue-900/30 border-purple-500/30">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-white flex items-center gap-2">
+                <Wand2 className="w-5 h-5 text-purple-400" />
+                {t("aiSuggestions") || "AI Suggestions"}
+                <Badge variant="outline" className="bg-purple-500/20 text-purple-300 border-purple-500/30 ml-2">
+                  {suggestions.length}
+                </Badge>
+              </CardTitle>
+              <p className="text-sm text-gray-400">{t("reviewAndAdd") || "Review and add these suggestions to your changelog"}</p>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              {suggestions.map((suggestion, index) => (
+                <div
+                  key={index}
+                  className="bg-gray-900/50 rounded-lg p-4 border border-purple-500/20"
+                  data-testid={`suggestion-${index}`}
+                >
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="flex-1">
+                      <div className="flex items-center gap-2 mb-2">
+                        {getCategoryBadge(suggestion.category)}
+                        {suggestion.originalMessage && (
+                          <span className="text-xs text-gray-500 truncate max-w-[200px]" title={suggestion.originalMessage}>
+                            Original: {suggestion.originalMessage}
+                          </span>
+                        )}
+                      </div>
+                      <h4 className="text-white font-medium">{suggestion.title}</h4>
+                      <p className="text-gray-400 text-sm mt-1">{suggestion.description}</p>
+                    </div>
+                    <div className="flex gap-2 shrink-0">
+                      <Button
+                        size="sm"
+                        onClick={() => addSuggestion(suggestion)}
+                        className="bg-green-600 hover:bg-green-700"
+                        data-testid={`add-suggestion-${index}`}
+                      >
+                        <Check className="w-4 h-4 mr-1" />
+                        {t("add") || "Add"}
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => dismissSuggestion(suggestion)}
+                        data-testid={`dismiss-suggestion-${index}`}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </CardContent>
+          </Card>
+        )}
 
         <Card className="bg-gray-800/50 border-gray-700">
           <CardHeader>
