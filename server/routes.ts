@@ -12897,8 +12897,17 @@ Unsubscribe: {$unsubscribe}
       const execAsync = promisify(exec);
       
       // Get recent git commits (last 30 commits)
-      const { stdout } = await execAsync('git log --oneline -30 --format="%H|%s|%ad" --date=short');
-      const commits = stdout.trim().split('\n').filter(line => line.trim());
+      let commits: string[] = [];
+      try {
+        const { stdout } = await execAsync('git log --oneline -30 --format="%H|%s|%ad" --date=short 2>/dev/null');
+        commits = stdout.trim().split('\n').filter(line => line.trim());
+      } catch (gitError: any) {
+        console.log("Git not available or no commits found:", gitError.message);
+        return res.json({ 
+          suggestions: [], 
+          message: "Git history not available. This feature only works in the development environment." 
+        });
+      }
       
       // Filter out non-user-facing commits (published, migrations, etc.)
       const relevantCommits = commits.filter(commit => {

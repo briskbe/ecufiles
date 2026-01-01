@@ -218,7 +218,9 @@ export default function AdminChangelog() {
       if (!res.ok) throw new Error("Failed to generate suggestions");
       const data = await res.json();
       setSuggestions(data.suggestions || []);
-      if (data.suggestions?.length === 0) {
+      if (data.message) {
+        toast({ title: t("noNewActivity") || "No new activity", description: data.message });
+      } else if (data.suggestions?.length === 0) {
         toast({ title: t("noNewActivity") || "No new activity", description: t("noRecentChangesToAdd") || "No recent changes found to add to changelog" });
       } else {
         toast({ title: t("success"), description: `${data.suggestions.length} suggestions generated` });
