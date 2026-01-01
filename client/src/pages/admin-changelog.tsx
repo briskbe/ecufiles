@@ -34,7 +34,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
-import type { ChangelogEntry } from "@shared/schema";
+import type { ChangelogEntry, ChangelogSuggestion } from "@shared/schema";
 
 const CATEGORIES = [
   { value: "New Feature", icon: Rocket, color: "bg-green-500/10 text-green-500 border-green-500/20" },
@@ -56,13 +56,6 @@ export default function AdminChangelog() {
   const [category, setCategory] = useState("New Feature");
   const [version, setVersion] = useState("");
   const [publishedAt, setPublishedAt] = useState<Date>(new Date());
-  const [suggestions, setSuggestions] = useState<Array<{
-    title: string;
-    description: string;
-    category: string;
-    commitHash?: string;
-    originalMessage?: string;
-  }>>([]);
   const [isGenerating, setIsGenerating] = useState(false);
 
   usePageMeta({ titleKey: "adminChangelog", indexable: false });
@@ -75,6 +68,17 @@ export default function AdminChangelog() {
       return res.json();
     },
   });
+
+  const { data: suggestionsData } = useQuery<{ suggestions: ChangelogSuggestion[] }>({
+    queryKey: ["/api/admin/changelog/suggestions"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/changelog/suggestions", { credentials: "include" });
+      if (!res.ok) throw new Error("Failed to fetch suggestions");
+      return res.json();
+    },
+  });
+  
+  const suggestions = suggestionsData?.suggestions || [];
 
   const createMutation = useMutation({
     mutationFn: async (data: { 
@@ -217,13 +221,16 @@ export default function AdminChangelog() {
       });
       if (!res.ok) throw new Error("Failed to generate suggestions");
       const data = await res.json();
-      setSuggestions(data.suggestions || []);
+      
+      // Refresh suggestions from database
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/changelog/suggestions"] });
+      
       if (data.message) {
         toast({ title: t("noNewActivity") || "No new activity", description: data.message });
-      } else if (data.suggestions?.length === 0) {
+      } else if (data.newCount === 0) {
         toast({ title: t("noNewActivity") || "No new activity", description: t("noRecentChangesToAdd") || "No recent changes found to add to changelog" });
       } else {
-        toast({ title: t("success"), description: `${data.suggestions.length} suggestions generated` });
+        toast({ title: t("success"), description: `${data.newCount} new suggestions generated` });
       }
     } catch (error: any) {
       toast({ title: t("error"), description: error.message, variant: "destructive" });
@@ -232,19 +239,34 @@ export default function AdminChangelog() {
     }
   };
 
-  const addSuggestion = (suggestion: typeof suggestions[0]) => {
-    setTitle(suggestion.title);
-    setDescription(suggestion.description);
-    setCategory(suggestion.category);
-    setVersion("");
-    setPublishedAt(new Date());
-    setEditingEntry(null);
-    setIsDialogOpen(true);
-    setSuggestions(prev => prev.filter(s => s.title !== suggestion.title));
+  const acceptSuggestion = async (suggestion: ChangelogSuggestion) => {
+    try {
+      const res = await fetch(`/api/admin/changelog/suggestions/${suggestion.id}/accept`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to accept suggestion");
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/changelog"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/changelog/suggestions"] });
+      toast({ title: t("success"), description: t("changelogEntryCreated") || "Changelog entry created" });
+    } catch (error: any) {
+      toast({ title: t("error"), description: error.message, variant: "destructive" });
+    }
   };
 
-  const dismissSuggestion = (suggestion: typeof suggestions[0]) => {
-    setSuggestions(prev => prev.filter(s => s.title !== suggestion.title));
+  const dismissSuggestion = async (suggestion: ChangelogSuggestion) => {
+    try {
+      const res = await fetch(`/api/admin/changelog/suggestions/${suggestion.id}/dismiss`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to dismiss suggestion");
+      
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/changelog/suggestions"] });
+    } catch (error: any) {
+      toast({ title: t("error"), description: error.message, variant: "destructive" });
+    }
   };
 
   return (
@@ -304,11 +326,11 @@ export default function AdminChangelog() {
               <p className="text-sm text-gray-400">{t("reviewAndAdd") || "Review and add these suggestions to your changelog"}</p>
             </CardHeader>
             <CardContent className="space-y-3">
-              {suggestions.map((suggestion, index) => (
+              {suggestions.map((suggestion) => (
                 <div
-                  key={index}
+                  key={suggestion.id}
                   className="bg-gray-900/50 rounded-lg p-4 border border-purple-500/20"
-                  data-testid={`suggestion-${index}`}
+                  data-testid={`suggestion-${suggestion.id}`}
                 >
                   <div className="flex items-start justify-between gap-4">
                     <div className="flex-1">
@@ -326,9 +348,9 @@ export default function AdminChangelog() {
                     <div className="flex gap-2 shrink-0">
                       <Button
                         size="sm"
-                        onClick={() => addSuggestion(suggestion)}
+                        onClick={() => acceptSuggestion(suggestion)}
                         className="bg-green-600 hover:bg-green-700"
-                        data-testid={`add-suggestion-${index}`}
+                        data-testid={`add-suggestion-${suggestion.id}`}
                       >
                         <Check className="w-4 h-4 mr-1" />
                         {t("add") || "Add"}
@@ -337,7 +359,7 @@ export default function AdminChangelog() {
                         size="sm"
                         variant="ghost"
                         onClick={() => dismissSuggestion(suggestion)}
-                        data-testid={`dismiss-suggestion-${index}`}
+                        data-testid={`dismiss-suggestion-${suggestion.id}`}
                       >
                         <X className="w-4 h-4" />
                       </Button>
