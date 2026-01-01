@@ -229,55 +229,6 @@ export default function Dashboard() {
         </div>
       </div>
 
-      {/* Christmas Double Credits Promotion Banner */}
-      {promoStatus?.isActive && promoStatus.promo && (
-        <div className="mt-6">
-          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-red-600 via-red-500 to-green-600 p-[2px]">
-            <div className="relative rounded-2xl bg-gradient-to-r from-red-950/90 via-red-900/90 to-green-950/90 p-5 backdrop-blur-sm">
-              <div className="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
-                <div className="absolute top-2 left-4 text-2xl animate-bounce" style={{ animationDelay: '0s' }}>🎄</div>
-                <div className="absolute top-2 right-4 text-2xl animate-bounce" style={{ animationDelay: '0.5s' }}>🎁</div>
-                <div className="absolute bottom-2 left-8 text-xl animate-bounce" style={{ animationDelay: '0.3s' }}>❄️</div>
-                <div className="absolute bottom-2 right-8 text-xl animate-bounce" style={{ animationDelay: '0.7s' }}>⭐</div>
-              </div>
-              
-              <div className="relative z-10 flex flex-col md:flex-row items-center justify-between gap-4">
-                <div className="flex items-center gap-4">
-                  <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-yellow-400 to-yellow-600 flex items-center justify-center shadow-lg shadow-yellow-500/30">
-                    <span className="text-2xl font-bold text-red-900">2x</span>
-                  </div>
-                  <div className="text-center md:text-left">
-                    <h3 className="text-lg md:text-xl font-bold text-white flex items-center gap-2">
-                      <PartyPopper className="h-5 w-5 text-yellow-400" />
-                      {promoStatus.promo.name}
-                    </h3>
-                    <p className="text-yellow-200/90 text-sm mt-1">
-                      Buy credits now and get <span className="font-bold text-yellow-400">DOUBLE</span> the amount!
-                    </p>
-                  </div>
-                </div>
-                
-                <div className="flex items-center gap-3">
-                  <div className="px-3 py-1.5 rounded-lg bg-white/10 backdrop-blur border border-white/20 text-center">
-                    <p className="text-xs text-white/70">Ends</p>
-                    <p className="text-sm font-bold text-white">
-                      {new Date(promoStatus.promo.endsAt).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
-                    </p>
-                  </div>
-                  <Link href="/credits">
-                    <Button className="bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-red-900 font-bold shadow-lg shadow-yellow-500/30 gap-2">
-                      <Gift className="h-4 w-4" />
-                      Get Double Credits
-                      <ArrowRight className="h-4 w-4" />
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* Migrated User Banner */}
       {user?.migratedAt && (
         <Card className="bg-gradient-to-r from-amber-500/15 via-orange-500/15 to-red-500/15 border-amber-500/40 shadow-lg shadow-amber-500/10" data-testid="card-migrated-user-banner">
