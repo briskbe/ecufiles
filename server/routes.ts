@@ -13131,5 +13131,66 @@ Only include entries that would be meaningful to customers. Skip internal techni
     }
   });
 
+  // Export changelog entries as JSON (for syncing dev to production)
+  app.get("/api/admin/changelog/export", isAdmin, async (req, res) => {
+    try {
+      const entries = await storage.getAllChangelogEntries();
+      res.json({ 
+        exportedAt: new Date().toISOString(),
+        count: entries.length,
+        entries: entries.map(e => ({
+          title: e.title,
+          description: e.description,
+          category: e.category,
+          version: e.version,
+          publishedAt: e.publishedAt
+        }))
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Import changelog entries from JSON (for syncing dev to production)
+  app.post("/api/admin/changelog/import", isAdmin, async (req, res) => {
+    try {
+      const { entries } = req.body;
+      if (!Array.isArray(entries)) {
+        return res.status(400).json({ message: "Invalid import format: entries array required" });
+      }
+
+      const existingEntries = await storage.getAllChangelogEntries();
+      const existingTitles = new Set(existingEntries.map(e => e.title));
+      
+      let imported = 0;
+      let skipped = 0;
+      
+      for (const entry of entries) {
+        if (existingTitles.has(entry.title)) {
+          skipped++;
+          continue;
+        }
+        
+        await storage.createChangelogEntry({
+          title: entry.title,
+          description: entry.description,
+          category: entry.category,
+          version: entry.version || null,
+          publishedAt: entry.publishedAt ? new Date(entry.publishedAt) : new Date()
+        });
+        imported++;
+      }
+      
+      res.json({ 
+        success: true, 
+        imported, 
+        skipped,
+        message: `Imported ${imported} entries, skipped ${skipped} duplicates`
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   return httpServer;
 }
