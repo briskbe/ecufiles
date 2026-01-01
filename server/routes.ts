@@ -12889,6 +12889,84 @@ Unsubscribe: {$unsubscribe}
     }
   });
 
+  // Generate changelog suggestions from recent git commits using AI
+  app.post("/api/admin/changelog/generate", isAdmin, async (req, res) => {
+    try {
+      const { exec } = await import("child_process");
+      const { promisify } = await import("util");
+      const execAsync = promisify(exec);
+      
+      // Get recent git commits (last 30 commits)
+      const { stdout } = await execAsync('git log --oneline -30 --format="%H|%s|%ad" --date=short');
+      const commits = stdout.trim().split('\n').filter(line => line.trim());
+      
+      // Filter out non-user-facing commits (published, migrations, etc.)
+      const relevantCommits = commits.filter(commit => {
+        const message = commit.split('|')[1]?.toLowerCase() || '';
+        return !message.includes('published your app') &&
+               !message.includes('saved progress') &&
+               !message.includes('migration') &&
+               !message.includes('merge') &&
+               message.length > 5;
+      });
+
+      if (relevantCommits.length === 0) {
+        return res.json({ suggestions: [] });
+      }
+
+      // Take the most recent 10 relevant commits
+      const commitsToProcess = relevantCommits.slice(0, 10);
+      
+      const prompt = `You are a customer-facing changelog writer for HP Chiptuningfiles, a professional car tuning file service platform. Convert these technical git commit messages into clear, customer-friendly changelog entries.
+
+For each commit, generate:
+1. A clear, benefit-focused title (max 60 characters)
+2. A brief description explaining the improvement (1-2 sentences)
+3. A category: "New Feature", "Improvement", "Bug Fix", or "Other"
+
+Technical commits that don't affect customers should be skipped.
+
+Git commits to process:
+${commitsToProcess.map((c, i) => {
+  const parts = c.split('|');
+  return `${i + 1}. ${parts[1]} (${parts[2]})`;
+}).join('\n')}
+
+Respond in JSON format:
+{
+  "entries": [
+    {
+      "title": "Customer-friendly title",
+      "description": "Brief description of the benefit to customers",
+      "category": "New Feature|Improvement|Bug Fix|Other",
+      "commitHash": "first 7 chars of commit hash",
+      "originalMessage": "original commit message"
+    }
+  ]
+}
+
+Only include entries that would be meaningful to customers. Skip internal technical changes.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [{ role: "user", content: prompt }],
+        response_format: { type: "json_object" },
+        max_completion_tokens: 2000,
+      });
+
+      const content = response.choices[0]?.message?.content;
+      if (!content) {
+        return res.json({ suggestions: [] });
+      }
+
+      const parsed = JSON.parse(content);
+      res.json({ suggestions: parsed.entries || [] });
+    } catch (error: any) {
+      console.error("Generate changelog suggestions error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.post("/api/admin/changelog", isAdmin, async (req, res) => {
     try {
       const { insertChangelogEntrySchema } = await import("@shared/schema");
