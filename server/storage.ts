@@ -122,7 +122,10 @@ import {
   type InsertSeoRobots,
   type ChangelogEntry,
   type InsertChangelogEntry,
-  changelogEntries
+  changelogEntries,
+  type ChangelogSuggestion,
+  type InsertChangelogSuggestion,
+  changelogSuggestions
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, or, gt, lte, isNull, ilike, sql } from "drizzle-orm";
@@ -373,6 +376,13 @@ export interface IStorage {
   createChangelogEntry(entry: InsertChangelogEntry): Promise<ChangelogEntry>;
   updateChangelogEntry(id: number, data: Partial<InsertChangelogEntry>): Promise<ChangelogEntry | undefined>;
   deleteChangelogEntry(id: number): Promise<boolean>;
+  
+  // Changelog Suggestions
+  getPendingChangelogSuggestions(): Promise<ChangelogSuggestion[]>;
+  getProcessedCommitHashes(): Promise<string[]>;
+  createChangelogSuggestion(suggestion: InsertChangelogSuggestion): Promise<ChangelogSuggestion>;
+  updateChangelogSuggestionStatus(id: number, status: string): Promise<ChangelogSuggestion | undefined>;
+  deleteChangelogSuggestion(id: number): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -2305,6 +2315,36 @@ export class DatabaseStorage implements IStorage {
 
   async deleteChangelogEntry(id: number): Promise<boolean> {
     const result = await db.delete(changelogEntries).where(eq(changelogEntries.id, id)).returning();
+    return result.length > 0;
+  }
+
+  // Changelog Suggestions methods
+  async getPendingChangelogSuggestions(): Promise<ChangelogSuggestion[]> {
+    return await db.select().from(changelogSuggestions)
+      .where(eq(changelogSuggestions.status, "pending"))
+      .orderBy(desc(changelogSuggestions.createdAt));
+  }
+
+  async getProcessedCommitHashes(): Promise<string[]> {
+    const results = await db.select({ commitHash: changelogSuggestions.commitHash }).from(changelogSuggestions);
+    return results.map(r => r.commitHash);
+  }
+
+  async createChangelogSuggestion(suggestion: InsertChangelogSuggestion): Promise<ChangelogSuggestion> {
+    const [created] = await db.insert(changelogSuggestions).values(suggestion).returning();
+    return created;
+  }
+
+  async updateChangelogSuggestionStatus(id: number, status: string): Promise<ChangelogSuggestion | undefined> {
+    const [updated] = await db.update(changelogSuggestions)
+      .set({ status })
+      .where(eq(changelogSuggestions.id, id))
+      .returning();
+    return updated || undefined;
+  }
+
+  async deleteChangelogSuggestion(id: number): Promise<boolean> {
+    const result = await db.delete(changelogSuggestions).where(eq(changelogSuggestions.id, id)).returning();
     return result.length > 0;
   }
 }

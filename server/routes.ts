@@ -12889,30 +12889,81 @@ Unsubscribe: {$unsubscribe}
     }
   });
 
+  // Get pending changelog suggestions from database
+  app.get("/api/admin/changelog/suggestions", isAdmin, async (req, res) => {
+    try {
+      const suggestions = await storage.getPendingChangelogSuggestions();
+      res.json({ suggestions });
+    } catch (error: any) {
+      console.error("Get changelog suggestions error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   // Generate changelog suggestions from recent git commits using AI
   app.post("/api/admin/changelog/generate", isAdmin, async (req, res) => {
     try {
-      const { exec } = await import("child_process");
-      const { promisify } = await import("util");
-      const execAsync = promisify(exec);
+      // First, try local git (works in development)
+      let commits: { hash: string; message: string; date: string }[] = [];
       
-      // Get recent git commits (last 30 commits)
-      let commits: string[] = [];
       try {
+        const { exec } = await import("child_process");
+        const { promisify } = await import("util");
+        const execAsync = promisify(exec);
         const { stdout } = await execAsync('git log --oneline -30 --format="%H|%s|%ad" --date=short 2>/dev/null');
-        commits = stdout.trim().split('\n').filter(line => line.trim());
+        commits = stdout.trim().split('\n').filter(line => line.trim()).map(line => {
+          const parts = line.split('|');
+          return { hash: parts[0], message: parts[1], date: parts[2] };
+        });
       } catch (gitError: any) {
-        console.log("Git not available or no commits found:", gitError.message);
+        console.log("Git not available locally, trying GitHub API...");
+      }
+
+      // If no commits from local git, try GitHub API
+      if (commits.length === 0) {
+        const githubToken = process.env.GITHUB_TOKEN;
+        const githubRepo = process.env.GITHUB_REPO || "hp-chiptuningfiles/hp-chiptuningfiles";
+        
+        if (githubToken) {
+          try {
+            const response = await fetch(`https://api.github.com/repos/${githubRepo}/commits?per_page=30`, {
+              headers: {
+                'Authorization': `Bearer ${githubToken}`,
+                'Accept': 'application/vnd.github.v3+json',
+                'User-Agent': 'HP-Chiptuningfiles-Changelog'
+              }
+            });
+            
+            if (response.ok) {
+              const data = await response.json();
+              commits = data.map((c: any) => ({
+                hash: c.sha,
+                message: c.commit.message.split('\n')[0],
+                date: c.commit.author.date.split('T')[0]
+              }));
+            }
+          } catch (apiError: any) {
+            console.log("GitHub API error:", apiError.message);
+          }
+        }
+      }
+
+      if (commits.length === 0) {
         return res.json({ 
           suggestions: [], 
-          message: "Git history not available. This feature only works in the development environment." 
+          message: "No commit history available. Add GITHUB_TOKEN and GITHUB_REPO secrets to enable this feature in production." 
         });
       }
+
+      // Get already processed commit hashes
+      const processedHashes = await storage.getProcessedCommitHashes();
+      const processedSet = new Set(processedHashes);
       
-      // Filter out non-user-facing commits (published, migrations, etc.)
+      // Filter out already processed and non-user-facing commits
       const relevantCommits = commits.filter(commit => {
-        const message = commit.split('|')[1]?.toLowerCase() || '';
-        return !message.includes('published your app') &&
+        const message = commit.message.toLowerCase();
+        return !processedSet.has(commit.hash.substring(0, 7)) &&
+               !message.includes('published your app') &&
                !message.includes('saved progress') &&
                !message.includes('migration') &&
                !message.includes('merge') &&
@@ -12920,7 +12971,7 @@ Unsubscribe: {$unsubscribe}
       });
 
       if (relevantCommits.length === 0) {
-        return res.json({ suggestions: [] });
+        return res.json({ suggestions: [], message: "No new commits to process" });
       }
 
       // Take the most recent 10 relevant commits
@@ -12936,10 +12987,7 @@ For each commit, generate:
 Technical commits that don't affect customers should be skipped.
 
 Git commits to process:
-${commitsToProcess.map((c, i) => {
-  const parts = c.split('|');
-  return `${i + 1}. ${parts[1]} (${parts[2]})`;
-}).join('\n')}
+${commitsToProcess.map((c, i) => `${i + 1}. [${c.hash.substring(0, 7)}] ${c.message} (${c.date})`).join('\n')}
 
 Respond in JSON format:
 {
@@ -12948,7 +12996,7 @@ Respond in JSON format:
       "title": "Customer-friendly title",
       "description": "Brief description of the benefit to customers",
       "category": "New Feature|Improvement|Bug Fix|Other",
-      "commitHash": "first 7 chars of commit hash",
+      "commitHash": "first 7 chars of commit hash from above",
       "originalMessage": "original commit message"
     }
   ]
@@ -12969,9 +13017,70 @@ Only include entries that would be meaningful to customers. Skip internal techni
       }
 
       const parsed = JSON.parse(content);
-      res.json({ suggestions: parsed.entries || [] });
+      const entries = parsed.entries || [];
+      
+      // Store suggestions in database
+      const savedSuggestions = [];
+      for (const entry of entries) {
+        try {
+          const saved = await storage.createChangelogSuggestion({
+            commitHash: entry.commitHash,
+            originalMessage: entry.originalMessage,
+            title: entry.title,
+            description: entry.description,
+            category: entry.category,
+            status: "pending"
+          });
+          savedSuggestions.push(saved);
+        } catch (saveError: any) {
+          console.log("Error saving suggestion:", saveError.message);
+        }
+      }
+      
+      res.json({ suggestions: savedSuggestions, newCount: savedSuggestions.length });
     } catch (error: any) {
       console.error("Generate changelog suggestions error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Accept a changelog suggestion (create entry and mark as accepted)
+  app.post("/api/admin/changelog/suggestions/:id/accept", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const suggestions = await storage.getPendingChangelogSuggestions();
+      const suggestion = suggestions.find(s => s.id === id);
+      
+      if (!suggestion) {
+        return res.status(404).json({ message: "Suggestion not found" });
+      }
+      
+      // Create changelog entry
+      const entry = await storage.createChangelogEntry({
+        title: suggestion.title,
+        description: suggestion.description,
+        category: suggestion.category,
+        publishedAt: new Date()
+      });
+      
+      // Mark suggestion as accepted
+      await storage.updateChangelogSuggestionStatus(id, "accepted");
+      
+      res.json({ entry });
+    } catch (error: any) {
+      console.error("Accept suggestion error:", error);
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  // Dismiss a changelog suggestion
+  app.post("/api/admin/changelog/suggestions/:id/dismiss", isAdmin, async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.updateChangelogSuggestionStatus(id, "dismissed");
+      res.json({ success: true });
+    } catch (error: any) {
+      console.error("Dismiss suggestion error:", error);
       res.status(500).json({ message: error.message });
     }
   });

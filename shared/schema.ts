@@ -1211,3 +1211,23 @@ export const insertChangelogEntrySchema = createInsertSchema(changelogEntries).o
 
 export type InsertChangelogEntry = z.infer<typeof insertChangelogEntrySchema>;
 export type ChangelogEntry = typeof changelogEntries.$inferSelect;
+
+// Changelog suggestions - AI-generated draft entries from commits
+export const changelogSuggestions = pgTable("changelog_suggestions", {
+  id: serial("id").primaryKey(),
+  commitHash: text("commit_hash").notNull(),
+  originalMessage: text("original_message").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(),
+  status: text("status").default("pending").notNull(), // pending, accepted, dismissed
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const insertChangelogSuggestionSchema = createInsertSchema(changelogSuggestions).omit({
+  id: true,
+  createdAt: true,
+});
+
+export type InsertChangelogSuggestion = z.infer<typeof insertChangelogSuggestionSchema>;
+export type ChangelogSuggestion = typeof changelogSuggestions.$inferSelect;
