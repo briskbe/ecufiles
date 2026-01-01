@@ -336,6 +336,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
                 <li><Link href="/reseller" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavReseller")}</Link></li>
                 <li><Link href="/news" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavNews")}</Link></li>
                 <li><Link href="/subscriptions" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavSubscriptions")}</Link></li>
+                <li><Link href="/changelog" className="text-gray-400 hover:text-primary transition-colors text-sm" data-testid="link-platform-updates-footer">{t("platformUpdates") || "Platform updates"}</Link></li>
               </ul>
             </div>
 
