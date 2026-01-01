@@ -2,9 +2,10 @@ import { useState, useEffect, ReactNode } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, ChevronRight, Menu, X, Phone, Mail, Zap } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, X, Phone, Mail, Zap, Sun, Moon } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import { useI18n, LANGUAGES } from "@/lib/i18n";
+import { useTheme } from "@/lib/theme";
 import { useCookieConsent } from "@/components/CookieConsent";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
 
@@ -25,6 +26,7 @@ interface LandingLayoutProps {
 
 export default function LandingLayout({ children, showTopBar = true, className = "", onLanguageChange }: LandingLayoutProps) {
   const { t, language, setLanguage } = useI18n();
+  const { theme, toggleTheme } = useTheme();
   const { openCookieSettings } = useCookieConsent();
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isFooterLangOpen, setIsFooterLangOpen] = useState(false);
@@ -88,9 +90,9 @@ export default function LandingLayout({ children, showTopBar = true, className =
   ];
 
   return (
-    <div className={`min-h-screen bg-black text-white overflow-x-hidden ${className}`}>
+    <div className={`min-h-screen bg-background text-foreground overflow-x-hidden ${className}`}>
       {showTopBar && (
-        <div className="bg-[#1a1a1a] border-b border-white/10">
+        <div className="bg-muted border-b border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-between gap-4 sm:gap-6 h-10 text-sm">
               {/* EV Tuning Banner - integrated into top bar */}
@@ -100,13 +102,25 @@ export default function LandingLayout({ children, showTopBar = true, className =
               </div>
               
               <div className="flex items-center gap-4 sm:gap-6">
-              <Link href="/tuner-websites" className="hidden sm:inline text-gray-400 hover:text-primary transition-colors" data-testid="link-tuner-websites-header">{t("websiteForTuners")}</Link>
-              <Link href="/fileservice-platform" className="hidden sm:inline text-gray-400 hover:text-primary transition-colors" data-testid="link-fileservice-platform-header">{t("fileservicePlatformNav")}</Link>
+              <Link href="/tuner-websites" className="hidden sm:inline text-muted-foreground hover:text-primary transition-colors" data-testid="link-tuner-websites-header">{t("websiteForTuners")}</Link>
+              <Link href="/fileservice-platform" className="hidden sm:inline text-muted-foreground hover:text-primary transition-colors" data-testid="link-fileservice-platform-header">{t("fileservicePlatformNav")}</Link>
               
               <div className="relative">
                 <button
+                  onClick={toggleTheme}
+                  className="p-2 rounded-lg hover:bg-accent transition-colors"
+                  data-testid="button-theme-toggle-landing"
+                >
+                  {theme === "dark" ? (
+                    <Sun className="h-4 w-4 text-amber-500" />
+                  ) : (
+                    <Moon className="h-4 w-4 text-slate-700" />
+                  )}
+                </button>
+                
+                <button
                   onClick={() => setIsLangOpen(!isLangOpen)}
-                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors"
+                  className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors"
                   data-testid="button-language-selector"
                 >
                   <img src={`https://flagcdn.com/24x18/${selectedLang.flag}.png`} alt={selectedLang.name} className="h-4 w-5 object-cover rounded-sm" />
@@ -114,7 +128,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
                   <ChevronDown className="h-4 w-4" />
                 </button>
                 {isLangOpen && (
-                  <div className="absolute right-0 top-full mt-2 bg-[#2a2a2a] border border-white/10 rounded-lg shadow-xl z-50 min-w-[150px]">
+                  <div className="absolute right-0 top-full mt-2 bg-card border border-border rounded-lg shadow-xl z-50 min-w-[150px]">
                     {LANGUAGES.map((lang) => (
                       <button
                         key={lang.code}
@@ -125,7 +139,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
                             onLanguageChange(lang.code);
                           }
                         }}
-                        className="flex items-center gap-3 w-full px-4 py-2 hover:bg-white/10 transition-colors text-left"
+                        className="flex items-center gap-3 w-full px-4 py-2 hover:bg-accent transition-colors text-left"
                         data-testid={`button-lang-${lang.code}`}
                       >
                         <img src={`https://flagcdn.com/24x18/${lang.flag}.png`} alt={lang.name} className="h-4 w-5 object-cover rounded-sm" />
@@ -158,7 +172,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
         </div>
       )}
 
-      <nav className="relative z-40 bg-black/50 backdrop-blur-xl border-b border-white/10 sticky top-0">
+      <nav className="relative z-40 bg-background/50 backdrop-blur-xl border-b border-border sticky top-0">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center" data-testid="link-logo">
@@ -174,7 +188,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
                 <Link 
                   key={item.href} 
                   href={item.href}
-                  className="text-gray-300 hover:text-white transition-colors text-sm font-medium relative group"
+                  className="text-muted-foreground hover:text-foreground transition-colors text-sm font-medium relative group"
                   data-testid={`nav-${item.label.toLowerCase().replace(/\s+/g, '-')}`}
                 >
                   {item.label}
@@ -187,7 +201,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
               <Link href="/auth">
                 <Button 
                   variant="ghost" 
-                  className="text-gray-300 hover:text-white hover:bg-white/10"
+                  className="text-muted-foreground hover:text-foreground hover:bg-accent"
                   data-testid="button-signin-nav"
                 >
                   {t("signIn")}
@@ -205,7 +219,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
 
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-              className="lg:hidden p-2 text-gray-300 hover:text-white"
+              className="lg:hidden p-2 text-muted-foreground hover:text-foreground"
               data-testid="button-mobile-menu"
             >
               {isMobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -213,7 +227,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
           </div>
 
           {isMobileMenuOpen && (
-            <div className="lg:hidden absolute top-full left-0 right-0 bg-gradient-to-b from-black/98 via-gray-900/98 to-black/98 backdrop-blur-xl border-b border-white/10 shadow-2xl shadow-black/50 z-50">
+            <div className="lg:hidden absolute top-full left-0 right-0 bg-background/98 backdrop-blur-xl border-b border-border shadow-2xl z-50">
               <div className="h-0.5 bg-gradient-to-r from-transparent via-primary to-transparent" />
               
               <div className="p-5 space-y-4">
@@ -223,26 +237,26 @@ export default function LandingLayout({ children, showTopBar = true, className =
                       key={item.href} 
                       href={item.href}
                       onClick={() => setIsMobileMenuOpen(false)}
-                      className="flex items-center gap-3 w-full px-4 py-3 text-gray-200 hover:text-white bg-white/5 hover:bg-white/10 rounded-xl transition-all duration-200 group border border-transparent hover:border-white/10"
+                      className="flex items-center gap-3 w-full px-4 py-3 text-muted-foreground hover:text-foreground bg-accent/50 hover:bg-accent rounded-xl transition-all duration-200 group border border-transparent hover:border-border"
                     >
                       <div className="w-1.5 h-1.5 rounded-full bg-primary/50 group-hover:bg-primary transition-colors" />
                       <span className="font-medium">{item.label}</span>
-                      <ChevronRight className="h-4 w-4 ml-auto text-gray-500 group-hover:text-primary transition-colors" />
+                      <ChevronRight className="h-4 w-4 ml-auto text-muted-foreground group-hover:text-primary transition-colors" />
                     </Link>
                   ))}
                 </div>
 
                 <div className="flex items-center gap-3 py-2">
-                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                  <span className="text-xs text-gray-500 uppercase tracking-widest">{t("signIn")}</span>
-                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
+                  <span className="text-xs text-muted-foreground uppercase tracking-widest">{t("signIn")}</span>
+                  <div className="flex-1 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
                 </div>
 
                 <div className="space-y-3">
                   <Link href="/auth" className="block w-full" onClick={() => setIsMobileMenuOpen(false)}>
                     <Button 
                       variant="outline" 
-                      className="w-full border-white/20 text-white hover:bg-white/10 hover:text-white py-6 text-base"
+                      className="w-full py-6 text-base"
                     >
                       {t("signIn")}
                     </Button>
@@ -265,12 +279,12 @@ export default function LandingLayout({ children, showTopBar = true, className =
         {children}
       </main>
 
-      <footer className="bg-[#1a1a1a] border-t border-white/10">
+      <footer className="bg-muted border-t border-border">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
             <div className="space-y-6">
               <img src={logoUrl} alt="HP Chiptuningfiles" className="h-5" />
-              <p className="text-gray-400 text-sm leading-relaxed">
+              <p className="text-muted-foreground text-sm leading-relaxed">
                 {t("footerDescription") || "We are one of the world leaders in providing tuning files and tools for over 25,000 chiptuning businesses worldwide."}
               </p>
               
@@ -288,11 +302,11 @@ export default function LandingLayout({ children, showTopBar = true, className =
               </a>
 
               <div className="space-y-2.5">
-                <a href="tel:+32486699937" className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors text-sm">
+                <a href="tel:+32486699937" className="flex items-center gap-2.5 text-muted-foreground hover:text-foreground transition-colors text-sm">
                   <Phone className="h-4 w-4" />
                   +32 486 69 99 37
                 </a>
-                <a href="mailto:info@hp-chiptuningfiles.com" className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors text-sm">
+                <a href="mailto:info@hp-chiptuningfiles.com" className="flex items-center gap-2.5 text-muted-foreground hover:text-foreground transition-colors text-sm">
                   <Mail className="h-4 w-4" />
                   info@hp-chiptuningfiles.com
                 </a>
@@ -301,7 +315,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
               <div className="relative inline-block">
                 <button
                   onClick={() => setIsFooterLangOpen(!isFooterLangOpen)}
-                  className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors text-sm"
+                  className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors text-sm"
                   data-testid="button-footer-language"
                 >
                   <img src={`https://flagcdn.com/24x18/${selectedLang.flag}.png`} alt={selectedLang.name} className="h-4 w-5 object-cover rounded-sm" />
@@ -309,7 +323,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
                   <ChevronDown className="h-4 w-4" />
                 </button>
                 {isFooterLangOpen && (
-                  <div className="absolute left-0 bottom-full mb-2 bg-[#2a2a2a] border border-white/10 rounded-lg shadow-xl z-50 min-w-[150px]">
+                  <div className="absolute left-0 bottom-full mb-2 bg-card border border-border rounded-lg shadow-xl z-50 min-w-[150px]">
                     {LANGUAGES.map((lang) => (
                       <button
                         key={lang.code}
@@ -317,7 +331,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
                           setLanguage(lang.code);
                           setIsFooterLangOpen(false);
                         }}
-                        className="flex items-center gap-3 w-full px-4 py-2 hover:bg-white/10 transition-colors text-left text-sm"
+                        className="flex items-center gap-3 w-full px-4 py-2 hover:bg-accent transition-colors text-left text-sm"
                       >
                         <img src={`https://flagcdn.com/24x18/${lang.flag}.png`} alt={lang.name} className="h-4 w-5 object-cover rounded-sm" />
                         <span>{lang.name}</span>
@@ -329,25 +343,25 @@ export default function LandingLayout({ children, showTopBar = true, className =
             </div>
 
             <div>
-              <h4 className="font-semibold text-white mb-5">{t("footerLinks") || "Links"}</h4>
+              <h4 className="font-semibold text-foreground mb-5">{t("footerLinks") || "Links"}</h4>
               <ul className="space-y-3">
-                <li><Link href="/" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavHomepage")}</Link></li>
-                <li><Link href="/pricing" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavPricing")}</Link></li>
-                <li><Link href="/reseller" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavReseller")}</Link></li>
-                <li><Link href="/news" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavNews")}</Link></li>
-                <li><Link href="/subscriptions" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavSubscriptions")}</Link></li>
-                <li><Link href="/changelog" className="text-gray-400 hover:text-primary transition-colors text-sm" data-testid="link-platform-updates-footer">{t("platformUpdates") || "Platform updates"}</Link></li>
+                <li><Link href="/" className="text-muted-foreground hover:text-primary transition-colors text-sm">{t("landingNavHomepage")}</Link></li>
+                <li><Link href="/pricing" className="text-muted-foreground hover:text-primary transition-colors text-sm">{t("landingNavPricing")}</Link></li>
+                <li><Link href="/reseller" className="text-muted-foreground hover:text-primary transition-colors text-sm">{t("landingNavReseller")}</Link></li>
+                <li><Link href="/news" className="text-muted-foreground hover:text-primary transition-colors text-sm">{t("landingNavNews")}</Link></li>
+                <li><Link href="/subscriptions" className="text-muted-foreground hover:text-primary transition-colors text-sm">{t("landingNavSubscriptions")}</Link></li>
+                <li><Link href="/changelog" className="text-muted-foreground hover:text-primary transition-colors text-sm" data-testid="link-platform-updates-footer">{t("platformUpdates") || "Platform updates"}</Link></li>
               </ul>
             </div>
 
             <div>
-              <h4 className="font-semibold text-white mb-5">{t("footerTools") || "Tools"}</h4>
+              <h4 className="font-semibold text-foreground mb-5">{t("footerTools") || "Tools"}</h4>
               <ul className="space-y-3">
-                <li><Link href="/tuner-websites" className="text-gray-400 hover:text-primary transition-colors text-sm" data-testid="link-tuner-websites-footer">{t("websiteForTuners")}</Link></li>
-                <li><Link href="/fileservice-platform" className="text-gray-400 hover:text-primary transition-colors text-sm" data-testid="link-fileservice-platform-footer">{t("fileservicePlatformNav") || "Fileservice Platform"}</Link></li>
-                <li><Link href="/pricing" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerBuyFiles") || "Buy chiptuning files"}</Link></li>
-                <li><Link href="/contact" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerContact") || "Contact us"}</Link></li>
-                <li><Link href="/about" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("footerAbout") || "About us"}</Link></li>
+                <li><Link href="/tuner-websites" className="text-muted-foreground hover:text-primary transition-colors text-sm" data-testid="link-tuner-websites-footer">{t("websiteForTuners")}</Link></li>
+                <li><Link href="/fileservice-platform" className="text-muted-foreground hover:text-primary transition-colors text-sm" data-testid="link-fileservice-platform-footer">{t("fileservicePlatformNav") || "Fileservice Platform"}</Link></li>
+                <li><Link href="/pricing" className="text-muted-foreground hover:text-primary transition-colors text-sm">{t("footerBuyFiles") || "Buy chiptuning files"}</Link></li>
+                <li><Link href="/contact" className="text-muted-foreground hover:text-primary transition-colors text-sm">{t("footerContact") || "Contact us"}</Link></li>
+                <li><Link href="/about" className="text-muted-foreground hover:text-primary transition-colors text-sm">{t("footerAbout") || "About us"}</Link></li>
               </ul>
               <div className="mt-6">
                 <div className="flex flex-wrap gap-3 items-center">
@@ -374,20 +388,20 @@ export default function LandingLayout({ children, showTopBar = true, className =
             </div>
 
             <div>
-              <h4 className="font-semibold text-white mb-5">{t("footerFollowUs") || "Follow us"}</h4>
+              <h4 className="font-semibold text-foreground mb-5">{t("footerFollowUs") || "Follow us"}</h4>
               <ul className="space-y-3">
                 <li>
-                  <a href="https://www.instagram.com/hp_chiptuningfiles/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-primary transition-colors text-sm">
+                  <a href="https://www.instagram.com/hp_chiptuningfiles/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors text-sm">
                     {t("followInstagram") || "Follow us on Instagram"}
                   </a>
                 </li>
                 <li>
-                  <a href="https://www.tiktok.com/@hpchiptuningfiles" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-primary transition-colors text-sm">
+                  <a href="https://www.tiktok.com/@hpchiptuningfiles" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors text-sm">
                     {t("followTikTok") || "Follow us on TikTok"}
                   </a>
                 </li>
                 <li>
-                  <a href="https://www.facebook.com/share/1Gog7f2jiU/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-primary transition-colors text-sm">
+                  <a href="https://www.facebook.com/share/1Gog7f2jiU/" target="_blank" rel="noopener noreferrer" className="text-muted-foreground hover:text-primary transition-colors text-sm">
                     {t("followFacebook") || "Follow us on Facebook"}
                   </a>
                 </li>
@@ -395,7 +409,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
             </div>
 
             <div>
-              <h4 className="font-semibold text-white mb-5">{t("securePayment") || "Secure Payment"}</h4>
+              <h4 className="font-semibold text-foreground mb-5">{t("securePayment") || "Secure Payment"}</h4>
               <div className="space-y-4">
                 <div className="flex flex-wrap gap-2">
                   <svg className="h-8 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -451,17 +465,17 @@ export default function LandingLayout({ children, showTopBar = true, className =
           </div>
         </div>
 
-        <div className="border-t border-white/10">
+        <div className="border-t border-border">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-500">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
               <p className="text-center md:text-left">© Copyright HP-Chiptuningfiles.com (ECU Group BV - BE1021559062). All rights reserved</p>
               <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
-                <Link href="/payment-methods" className="hover:text-white transition-colors">{t("paymentMethods") || "Payment methods"}</Link>
-                <Link href="/terms" className="hover:text-white transition-colors">{t("termsAndConditions") || "Terms and conditions"}</Link>
-                <Link href="/privacy" className="hover:text-white transition-colors">{t("privacyPolicy") || "Privacy Policy"}</Link>
+                <Link href="/payment-methods" className="hover:text-foreground transition-colors">{t("paymentMethods") || "Payment methods"}</Link>
+                <Link href="/terms" className="hover:text-foreground transition-colors">{t("termsAndConditions") || "Terms and conditions"}</Link>
+                <Link href="/privacy" className="hover:text-foreground transition-colors">{t("privacyPolicy") || "Privacy Policy"}</Link>
                 <button 
                   onClick={openCookieSettings} 
-                  className="hover:text-white transition-colors"
+                  className="hover:text-foreground transition-colors"
                   data-testid="button-cookie-settings-footer"
                 >
                   {t("cookieSettings") || "Cookie Settings"}
