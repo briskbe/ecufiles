@@ -6,12 +6,16 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { User, Mail, Phone, Lock, Save, Languages, MapPin, Home, Upload, Camera } from "lucide-react";
+import { User, Mail, Phone, Lock, Save, Languages, MapPin, Home, Upload, Camera, ChevronsUpDown, Check } from "lucide-react";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/lib/auth";
 import { apiRequest } from "@/lib/queryClient";
+import { COUNTRIES, getFlagUrl, getCountryByCode, getCountryByName } from "@/lib/countries";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { cn } from "@/lib/utils";
 import {
   Select,
   SelectContent,
@@ -29,36 +33,6 @@ const LANGUAGES = [
   { code: "tr", name: "Türkçe" },
   { code: "hr", name: "Hrvatski" },
   { code: "sr", name: "Srpski" },
-];
-
-const COUNTRIES = [
-  { code: "BE", name: "Belgium" },
-  { code: "NL", name: "Netherlands" },
-  { code: "DE", name: "Germany" },
-  { code: "FR", name: "France" },
-  { code: "GB", name: "United Kingdom" },
-  { code: "AT", name: "Austria" },
-  { code: "CH", name: "Switzerland" },
-  { code: "LU", name: "Luxembourg" },
-  { code: "IT", name: "Italy" },
-  { code: "ES", name: "Spain" },
-  { code: "PT", name: "Portugal" },
-  { code: "PL", name: "Poland" },
-  { code: "CZ", name: "Czech Republic" },
-  { code: "SK", name: "Slovakia" },
-  { code: "HU", name: "Hungary" },
-  { code: "RO", name: "Romania" },
-  { code: "BG", name: "Bulgaria" },
-  { code: "HR", name: "Croatia" },
-  { code: "SI", name: "Slovenia" },
-  { code: "RS", name: "Serbia" },
-  { code: "TR", name: "Turkey" },
-  { code: "GR", name: "Greece" },
-  { code: "SE", name: "Sweden" },
-  { code: "NO", name: "Norway" },
-  { code: "DK", name: "Denmark" },
-  { code: "FI", name: "Finland" },
-  { code: "IE", name: "Ireland" },
 ];
 
 export default function Profile() {
@@ -91,6 +65,7 @@ export default function Profile() {
 
   const [profilePicture, setProfilePicture] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(user?.profilePicture || null);
+  const [countryOpen, setCountryOpen] = useState(false);
 
   const updateProfileMutation = useMutation({
     mutationFn: async (data: FormData) => {
@@ -346,21 +321,64 @@ export default function Profile() {
                   <Home className="h-4 w-4" />
                   {t("country")}
                 </Label>
-                <Select
-                  value={formData.country}
-                  onValueChange={(value) => setFormData({ ...formData, country: value })}
-                >
-                  <SelectTrigger data-testid="select-country">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {COUNTRIES.map((country) => (
-                      <SelectItem key={country.code} value={country.code}>
-                        {country.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
+                <Popover open={countryOpen} onOpenChange={setCountryOpen}>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      role="combobox"
+                      aria-expanded={countryOpen}
+                      className="w-full justify-between"
+                      data-testid="select-country"
+                    >
+                      {formData.country ? (
+                        <span className="flex items-center gap-2">
+                          <img 
+                            src={getFlagUrl(getCountryByName(formData.country)?.code || getCountryByCode(formData.country)?.code || '')} 
+                            alt="" 
+                            className="h-4 w-6 object-cover rounded-sm"
+                          />
+                          {getCountryByName(formData.country)?.name || getCountryByCode(formData.country)?.name || formData.country}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">{t("selectCountry")}</span>
+                      )}
+                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-full p-0" align="start">
+                    <Command>
+                      <CommandInput placeholder={t("searchCountry") || "Search country..."} />
+                      <CommandList>
+                        <CommandEmpty>{t("noCountryFound") || "No country found."}</CommandEmpty>
+                        <CommandGroup>
+                          {COUNTRIES.map((c) => (
+                            <CommandItem
+                              key={c.code}
+                              value={c.name}
+                              onSelect={(currentValue) => {
+                                setFormData({ ...formData, country: currentValue === formData.country ? "" : currentValue });
+                                setCountryOpen(false);
+                              }}
+                            >
+                              <Check
+                                className={cn(
+                                  "mr-2 h-4 w-4",
+                                  formData.country === c.name ? "opacity-100" : "opacity-0"
+                                )}
+                              />
+                              <img 
+                                src={getFlagUrl(c.code)} 
+                                alt="" 
+                                className="mr-2 h-4 w-6 object-cover rounded-sm"
+                              />
+                              {c.name}
+                            </CommandItem>
+                          ))}
+                        </CommandGroup>
+                      </CommandList>
+                    </Command>
+                  </PopoverContent>
+                </Popover>
               </div>
               <Button 
                 onClick={handleSaveProfile} 
