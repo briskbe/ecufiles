@@ -146,11 +146,12 @@ export default function LandingPage() {
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
   
   useEffect(() => {
+    const duration = currentHeroSlide === 0 ? 15000 : 8000;
     const interval = setInterval(() => {
       setCurrentHeroSlide((prev) => (prev + 1) % heroImages.length);
-    }, 8000);
+    }, duration);
     return () => clearInterval(interval);
-  }, [heroImages.length]);
+  }, [heroImages.length, currentHeroSlide]);
   
   const [vehicleType, setVehicleType] = useState("car");
   const [vehicleMake, setVehicleMake] = useState("");
