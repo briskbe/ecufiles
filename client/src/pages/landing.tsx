@@ -811,7 +811,7 @@ export default function LandingPage() {
           </div>
 
           {/* Futuristic Car Configurator */}
-          <div className="w-full mt-8 relative mx-auto max-w-full overflow-hidden">
+          <div className="w-full mt-8 relative mx-auto max-w-full overflow-hidden pointer-events-auto">
             {/* Spinning border glow effect - hidden on mobile for performance */}
             <div className="hidden sm:block absolute -inset-[2px] rounded-2xl overflow-hidden">
               <div 
