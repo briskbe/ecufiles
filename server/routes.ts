@@ -11593,6 +11593,28 @@ Guidelines:
     }
   });
 
+  // Admin routes - Upload video for news articles
+  app.post("/api/admin/news/upload-video", isAdmin, upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) {
+        return res.status(400).json({ message: "No file uploaded" });
+      }
+      
+      const fileBuffer = fs.readFileSync(req.file.path);
+      const videoUrl = await objectStorageService.uploadBuffer(
+        fileBuffer,
+        "news-videos",
+        req.file.originalname
+      );
+      fs.unlinkSync(req.file.path);
+      
+      res.json({ url: videoUrl });
+    } catch (error) {
+      console.error("Error uploading news video:", error);
+      res.status(500).json({ message: "Failed to upload video" });
+    }
+  });
+
   // Serve invoice PDFs from object storage
   app.get("/objects/invoices/:filename", isAuthenticated, async (req, res) => {
     try {

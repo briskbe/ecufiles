@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useRoute, useLocation } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEditor, EditorContent } from "@tiptap/react";
@@ -79,6 +79,8 @@ import {
   Type,
   MinusSquare,
   ExternalLink,
+  Video,
+  MousePointer2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -99,6 +101,13 @@ function EditorToolbar({ editor }: { editor: any }) {
   const [showImageInput, setShowImageInput] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [showYoutubeInput, setShowYoutubeInput] = useState(false);
+  const [showButtonInput, setShowButtonInput] = useState(false);
+  const [buttonText, setButtonText] = useState("");
+  const [buttonUrl, setButtonUrl] = useState("");
+  const [buttonStyle, setButtonStyle] = useState<"primary" | "secondary" | "outline">("primary");
+  const [isUploading, setIsUploading] = useState(false);
+  const imageInputRef = useRef<HTMLInputElement>(null);
+  const videoInputRef = useRef<HTMLInputElement>(null);
 
   if (!editor) return null;
 
@@ -123,6 +132,70 @@ function EditorToolbar({ editor }: { editor: any }) {
       editor.chain().focus().setYoutubeVideo({ src: youtubeUrl }).run();
       setYoutubeUrl("");
       setShowYoutubeInput(false);
+    }
+  };
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/admin/news/upload-image", {
+        method: "POST",
+        body: formData,
+      });
+      if (response.ok) {
+        const { url } = await response.json();
+        editor.chain().focus().setImage({ src: url }).run();
+      }
+    } catch (error) {
+      console.error("Failed to upload image:", error);
+    } finally {
+      setIsUploading(false);
+      if (imageInputRef.current) imageInputRef.current.value = "";
+    }
+  };
+
+  const handleVideoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      const response = await fetch("/api/admin/news/upload-video", {
+        method: "POST",
+        body: formData,
+      });
+      if (response.ok) {
+        const { url } = await response.json();
+        const videoHtml = `<video controls class="w-full max-w-2xl rounded-lg"><source src="${url}" type="${file.type}">Your browser does not support the video tag.</video>`;
+        editor.chain().focus().insertContent(videoHtml).run();
+      }
+    } catch (error) {
+      console.error("Failed to upload video:", error);
+    } finally {
+      setIsUploading(false);
+      if (videoInputRef.current) videoInputRef.current.value = "";
+    }
+  };
+
+  const addButton = () => {
+    if (buttonText && buttonUrl) {
+      const styleClasses = {
+        primary: "inline-block px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:opacity-90 transition-opacity no-underline",
+        secondary: "inline-block px-6 py-3 bg-secondary text-secondary-foreground font-medium rounded-lg hover:opacity-90 transition-opacity no-underline",
+        outline: "inline-block px-6 py-3 border-2 border-primary text-primary font-medium rounded-lg hover:bg-primary/10 transition-colors no-underline",
+      };
+      const buttonHtml = `<a href="${buttonUrl}" class="${styleClasses[buttonStyle]}" target="_blank" rel="noopener noreferrer">${buttonText}</a>`;
+      editor.chain().focus().insertContent(buttonHtml).run();
+      setButtonText("");
+      setButtonUrl("");
+      setShowButtonInput(false);
     }
   };
 
@@ -258,7 +331,7 @@ function EditorToolbar({ editor }: { editor: any }) {
         </Button>
       </div>
 
-      {/* Row 3: Links, Images, Videos, Tables */}
+      {/* Row 3: Links, Images, Videos, Tables, Buttons */}
       <div className="flex flex-wrap items-center gap-1 p-2">
         {/* Link */}
         {showLinkInput ? (
@@ -291,7 +364,7 @@ function EditorToolbar({ editor }: { editor: any }) {
           </>
         )}
         <div className="w-px h-6 bg-border self-center mx-1" />
-        {/* Image */}
+        {/* Image - URL or Upload */}
         {showImageInput ? (
           <div className="flex items-center gap-1">
             <Input
@@ -299,7 +372,7 @@ function EditorToolbar({ editor }: { editor: any }) {
               placeholder="Image URL..."
               value={imageUrl}
               onChange={(e) => setImageUrl(e.target.value)}
-              className="h-8 w-48 text-sm"
+              className="h-8 w-40 text-sm"
               onKeyDown={(e) => e.key === 'Enter' && addImage()}
             />
             <Button type="button" variant="ghost" size="sm" onClick={addImage}>
@@ -310,10 +383,33 @@ function EditorToolbar({ editor }: { editor: any }) {
             </Button>
           </div>
         ) : (
-          <Button type="button" variant="ghost" size="sm" onClick={() => setShowImageInput(true)} title="Add Image">
-            <ImageIcon className="h-4 w-4" />
-          </Button>
+          <>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setShowImageInput(true)} title="Add Image URL">
+              <ImageIcon className="h-4 w-4" />
+            </Button>
+            <input
+              ref={imageInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleImageUpload}
+              className="hidden"
+            />
+            <Button type="button" variant="ghost" size="sm" onClick={() => imageInputRef.current?.click()} disabled={isUploading} title="Upload Image">
+              {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+            </Button>
+          </>
         )}
+        {/* Video Upload */}
+        <input
+          ref={videoInputRef}
+          type="file"
+          accept="video/*"
+          onChange={handleVideoUpload}
+          className="hidden"
+        />
+        <Button type="button" variant="ghost" size="sm" onClick={() => videoInputRef.current?.click()} disabled={isUploading} title="Upload Video">
+          <Video className="h-4 w-4" />
+        </Button>
         {/* YouTube */}
         {showYoutubeInput ? (
           <div className="flex items-center gap-1">
@@ -322,7 +418,7 @@ function EditorToolbar({ editor }: { editor: any }) {
               placeholder="YouTube URL..."
               value={youtubeUrl}
               onChange={(e) => setYoutubeUrl(e.target.value)}
-              className="h-8 w-48 text-sm"
+              className="h-8 w-40 text-sm"
               onKeyDown={(e) => e.key === 'Enter' && addYoutube()}
             />
             <Button type="button" variant="ghost" size="sm" onClick={addYoutube}>
@@ -335,6 +431,47 @@ function EditorToolbar({ editor }: { editor: any }) {
         ) : (
           <Button type="button" variant="ghost" size="sm" onClick={() => setShowYoutubeInput(true)} title="Add YouTube Video">
             <YoutubeIcon className="h-4 w-4" />
+          </Button>
+        )}
+        <div className="w-px h-6 bg-border self-center mx-1" />
+        {/* Button Component */}
+        {showButtonInput ? (
+          <div className="flex items-center gap-1">
+            <Input
+              type="text"
+              placeholder="Button text..."
+              value={buttonText}
+              onChange={(e) => setButtonText(e.target.value)}
+              className="h-8 w-28 text-sm"
+            />
+            <Input
+              type="url"
+              placeholder="Button URL..."
+              value={buttonUrl}
+              onChange={(e) => setButtonUrl(e.target.value)}
+              className="h-8 w-32 text-sm"
+              onKeyDown={(e) => e.key === 'Enter' && addButton()}
+            />
+            <Select value={buttonStyle} onValueChange={(v: "primary" | "secondary" | "outline") => setButtonStyle(v)}>
+              <SelectTrigger className="w-[90px] h-8">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="primary">Primary</SelectItem>
+                <SelectItem value="secondary">Secondary</SelectItem>
+                <SelectItem value="outline">Outline</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button type="button" variant="ghost" size="sm" onClick={addButton}>
+              <Plus className="h-4 w-4" />
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setShowButtonInput(false)}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        ) : (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setShowButtonInput(true)} title="Add Button">
+            <MousePointer2 className="h-4 w-4" />
           </Button>
         )}
         <div className="w-px h-6 bg-border self-center mx-1" />
