@@ -177,11 +177,11 @@ function EditorToolbar({ editor }: { editor: any }) {
   const addButton = () => {
     if (buttonText && buttonUrl) {
       const styleClasses = {
-        primary: "inline-block px-6 py-3 bg-green-500 text-black font-medium rounded-lg hover:opacity-90 transition-opacity",
-        secondary: "inline-block px-6 py-3 bg-gray-200 text-black font-medium rounded-lg hover:opacity-90 transition-opacity",
-        outline: "inline-block px-6 py-3 border-2 border-green-500 text-black font-medium rounded-lg hover:bg-green-50 transition-colors",
+        primary: "inline-flex items-center justify-center px-6 py-2.5 text-sm rounded-lg font-bold transition-all duration-300 bg-gradient-to-r from-green-500 to-orange-500 text-black shadow-lg",
+        secondary: "inline-flex items-center justify-center px-6 py-2.5 text-sm rounded-lg font-semibold transition-all duration-300 bg-transparent border border-gray-300 text-gray-700 hover:bg-gray-100",
+        outline: "inline-flex items-center justify-center px-6 py-2.5 text-sm rounded-lg font-semibold transition-all duration-300 border-2 border-green-500 text-green-600 hover:bg-green-50",
       };
-      const buttonHtml = `<a href="${buttonUrl}" class="${styleClasses[buttonStyle]}" style="text-decoration: none; color: black;" target="_blank" rel="noopener noreferrer">${buttonText}</a>`;
+      const buttonHtml = `<a href="${buttonUrl}" class="${styleClasses[buttonStyle]}" style="text-decoration: none !important;" target="_blank" rel="noopener noreferrer">${buttonText}</a>`;
       editor.chain().focus().insertContent(buttonHtml).run();
       setButtonText("");
       setButtonUrl("");
