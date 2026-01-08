@@ -8,6 +8,16 @@ import { Table } from "@tiptap/extension-table";
 import { TableRow } from "@tiptap/extension-table-row";
 import { TableCell } from "@tiptap/extension-table-cell";
 import { TableHeader } from "@tiptap/extension-table-header";
+import Link from "@tiptap/extension-link";
+import Image from "@tiptap/extension-image";
+import Youtube from "@tiptap/extension-youtube";
+import Underline from "@tiptap/extension-underline";
+import TextAlign from "@tiptap/extension-text-align";
+import { Color } from "@tiptap/extension-color";
+import { TextStyle } from "@tiptap/extension-text-style";
+import Highlight from "@tiptap/extension-highlight";
+import Subscript from "@tiptap/extension-subscript";
+import Superscript from "@tiptap/extension-superscript";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -52,6 +62,23 @@ import {
   Columns,
   Merge,
   Split,
+  Underline as UnderlineIcon,
+  Strikethrough,
+  Link as LinkIcon,
+  Unlink,
+  AlignLeft,
+  AlignCenter,
+  AlignRight,
+  AlignJustify,
+  Highlighter,
+  Code,
+  Subscript as SubscriptIcon,
+  Superscript as SuperscriptIcon,
+  Youtube as YoutubeIcon,
+  Palette,
+  Type,
+  MinusSquare,
+  ExternalLink,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -66,201 +93,276 @@ function slugify(text: string): string {
 }
 
 function EditorToolbar({ editor }: { editor: any }) {
+  const [linkUrl, setLinkUrl] = useState("");
+  const [showLinkInput, setShowLinkInput] = useState(false);
+  const [imageUrl, setImageUrl] = useState("");
+  const [showImageInput, setShowImageInput] = useState(false);
+  const [youtubeUrl, setYoutubeUrl] = useState("");
+  const [showYoutubeInput, setShowYoutubeInput] = useState(false);
+
   if (!editor) return null;
 
+  const addLink = () => {
+    if (linkUrl) {
+      editor.chain().focus().extendMarkRange('link').setLink({ href: linkUrl }).run();
+      setLinkUrl("");
+      setShowLinkInput(false);
+    }
+  };
+
+  const addImage = () => {
+    if (imageUrl) {
+      editor.chain().focus().setImage({ src: imageUrl }).run();
+      setImageUrl("");
+      setShowImageInput(false);
+    }
+  };
+
+  const addYoutube = () => {
+    if (youtubeUrl) {
+      editor.chain().focus().setYoutubeVideo({ src: youtubeUrl }).run();
+      setYoutubeUrl("");
+      setShowYoutubeInput(false);
+    }
+  };
+
+  const colors = [
+    { name: 'Default', value: '' },
+    { name: 'Red', value: '#ef4444' },
+    { name: 'Orange', value: '#f97316' },
+    { name: 'Yellow', value: '#eab308' },
+    { name: 'Green', value: '#22c55e' },
+    { name: 'Blue', value: '#3b82f6' },
+    { name: 'Purple', value: '#a855f7' },
+    { name: 'Pink', value: '#ec4899' },
+  ];
+
+  const highlightColors = [
+    { name: 'Yellow', value: '#fef08a' },
+    { name: 'Green', value: '#bbf7d0' },
+    { name: 'Blue', value: '#bfdbfe' },
+    { name: 'Pink', value: '#fbcfe8' },
+    { name: 'Orange', value: '#fed7aa' },
+  ];
+
   return (
-    <div className="flex flex-wrap gap-1 p-2 border-b bg-muted/30">
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => editor.chain().focus().toggleBold().run()}
-        className={cn(editor.isActive("bold") && "bg-muted")}
-        data-testid="toolbar-bold"
-      >
-        <Bold className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => editor.chain().focus().toggleItalic().run()}
-        className={cn(editor.isActive("italic") && "bg-muted")}
-        data-testid="toolbar-italic"
-      >
-        <Italic className="h-4 w-4" />
-      </Button>
-      <div className="w-px h-6 bg-border self-center mx-1" />
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
-        className={cn(editor.isActive("heading", { level: 1 }) && "bg-muted")}
-        data-testid="toolbar-h1"
-      >
-        <Heading1 className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
-        className={cn(editor.isActive("heading", { level: 2 }) && "bg-muted")}
-        data-testid="toolbar-h2"
-      >
-        <Heading2 className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-        className={cn(editor.isActive("heading", { level: 3 }) && "bg-muted")}
-        data-testid="toolbar-h3"
-      >
-        <Heading3 className="h-4 w-4" />
-      </Button>
-      <div className="w-px h-6 bg-border self-center mx-1" />
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => editor.chain().focus().toggleBulletList().run()}
-        className={cn(editor.isActive("bulletList") && "bg-muted")}
-        data-testid="toolbar-bullet-list"
-      >
-        <List className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => editor.chain().focus().toggleOrderedList().run()}
-        className={cn(editor.isActive("orderedList") && "bg-muted")}
-        data-testid="toolbar-ordered-list"
-      >
-        <ListOrdered className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => editor.chain().focus().toggleBlockquote().run()}
-        className={cn(editor.isActive("blockquote") && "bg-muted")}
-        data-testid="toolbar-blockquote"
-      >
-        <Quote className="h-4 w-4" />
-      </Button>
-      <div className="w-px h-6 bg-border self-center mx-1" />
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => editor.chain().focus().undo().run()}
-        disabled={!editor.can().undo()}
-        data-testid="toolbar-undo"
-      >
-        <Undo className="h-4 w-4" />
-      </Button>
-      <Button
-        type="button"
-        variant="ghost"
-        size="sm"
-        onClick={() => editor.chain().focus().redo().run()}
-        disabled={!editor.can().redo()}
-        data-testid="toolbar-redo"
-      >
-        <Redo className="h-4 w-4" />
-      </Button>
-      <div className="w-px h-6 bg-border self-center mx-1" />
-      {/* Table Controls */}
-      <div className="flex items-center gap-1">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
-          title="Insert Table (3x3)"
-          data-testid="toolbar-insert-table"
-        >
+    <div className="border-b bg-muted/30">
+      {/* Row 1: Undo/Redo, Text formatting */}
+      <div className="flex flex-wrap items-center gap-1 p-2 border-b border-border/50">
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().undo().run()} disabled={!editor.can().undo()} title="Undo">
+          <Undo className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().redo().run()} disabled={!editor.can().redo()} title="Redo">
+          <Redo className="h-4 w-4" />
+        </Button>
+        <div className="w-px h-6 bg-border self-center mx-1" />
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleBold().run()} className={cn(editor.isActive("bold") && "bg-muted")} title="Bold">
+          <Bold className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleItalic().run()} className={cn(editor.isActive("italic") && "bg-muted")} title="Italic">
+          <Italic className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleUnderline().run()} className={cn(editor.isActive("underline") && "bg-muted")} title="Underline">
+          <UnderlineIcon className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleStrike().run()} className={cn(editor.isActive("strike") && "bg-muted")} title="Strikethrough">
+          <Strikethrough className="h-4 w-4" />
+        </Button>
+        <div className="w-px h-6 bg-border self-center mx-1" />
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleSubscript().run()} className={cn(editor.isActive("subscript") && "bg-muted")} title="Subscript">
+          <SubscriptIcon className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleSuperscript().run()} className={cn(editor.isActive("superscript") && "bg-muted")} title="Superscript">
+          <SuperscriptIcon className="h-4 w-4" />
+        </Button>
+        <div className="w-px h-6 bg-border self-center mx-1" />
+        {/* Text Color */}
+        <Select onValueChange={(value) => value ? editor.chain().focus().setColor(value).run() : editor.chain().focus().unsetColor().run()}>
+          <SelectTrigger className="w-[90px] h-8">
+            <Palette className="h-4 w-4 mr-1" />
+            <span className="text-xs">Color</span>
+          </SelectTrigger>
+          <SelectContent>
+            {colors.map((color) => (
+              <SelectItem key={color.name} value={color.value || 'default'}>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded border" style={{ backgroundColor: color.value || 'currentColor' }} />
+                  {color.name}
+                </div>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {/* Highlight */}
+        <Select onValueChange={(value) => editor.chain().focus().toggleHighlight({ color: value }).run()}>
+          <SelectTrigger className="w-[100px] h-8">
+            <Highlighter className="h-4 w-4 mr-1" />
+            <span className="text-xs">Highlight</span>
+          </SelectTrigger>
+          <SelectContent>
+            {highlightColors.map((color) => (
+              <SelectItem key={color.name} value={color.value}>
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 rounded border" style={{ backgroundColor: color.value }} />
+                  {color.name}
+                </div>
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      {/* Row 2: Headings, Lists, Alignment */}
+      <div className="flex flex-wrap items-center gap-1 p-2 border-b border-border/50">
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().setParagraph().run()} className={cn(editor.isActive("paragraph") && "bg-muted")} title="Paragraph">
+          <Type className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} className={cn(editor.isActive("heading", { level: 1 }) && "bg-muted")} title="Heading 1">
+          <Heading1 className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} className={cn(editor.isActive("heading", { level: 2 }) && "bg-muted")} title="Heading 2">
+          <Heading2 className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()} className={cn(editor.isActive("heading", { level: 3 }) && "bg-muted")} title="Heading 3">
+          <Heading3 className="h-4 w-4" />
+        </Button>
+        <div className="w-px h-6 bg-border self-center mx-1" />
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleBulletList().run()} className={cn(editor.isActive("bulletList") && "bg-muted")} title="Bullet List">
+          <List className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleOrderedList().run()} className={cn(editor.isActive("orderedList") && "bg-muted")} title="Ordered List">
+          <ListOrdered className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleBlockquote().run()} className={cn(editor.isActive("blockquote") && "bg-muted")} title="Blockquote">
+          <Quote className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().toggleCodeBlock().run()} className={cn(editor.isActive("codeBlock") && "bg-muted")} title="Code Block">
+          <Code className="h-4 w-4" />
+        </Button>
+        <div className="w-px h-6 bg-border self-center mx-1" />
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().setTextAlign('left').run()} className={cn(editor.isActive({ textAlign: 'left' }) && "bg-muted")} title="Align Left">
+          <AlignLeft className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().setTextAlign('center').run()} className={cn(editor.isActive({ textAlign: 'center' }) && "bg-muted")} title="Align Center">
+          <AlignCenter className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().setTextAlign('right').run()} className={cn(editor.isActive({ textAlign: 'right' }) && "bg-muted")} title="Align Right">
+          <AlignRight className="h-4 w-4" />
+        </Button>
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().setTextAlign('justify').run()} className={cn(editor.isActive({ textAlign: 'justify' }) && "bg-muted")} title="Justify">
+          <AlignJustify className="h-4 w-4" />
+        </Button>
+        <div className="w-px h-6 bg-border self-center mx-1" />
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().setHorizontalRule().run()} title="Horizontal Rule">
+          <MinusSquare className="h-4 w-4" />
+        </Button>
+      </div>
+
+      {/* Row 3: Links, Images, Videos, Tables */}
+      <div className="flex flex-wrap items-center gap-1 p-2">
+        {/* Link */}
+        {showLinkInput ? (
+          <div className="flex items-center gap-1">
+            <Input
+              type="url"
+              placeholder="Enter URL..."
+              value={linkUrl}
+              onChange={(e) => setLinkUrl(e.target.value)}
+              className="h-8 w-48 text-sm"
+              onKeyDown={(e) => e.key === 'Enter' && addLink()}
+            />
+            <Button type="button" variant="ghost" size="sm" onClick={addLink}>
+              <Plus className="h-4 w-4" />
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setShowLinkInput(false)}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        ) : (
+          <>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setShowLinkInput(true)} className={cn(editor.isActive("link") && "bg-muted")} title="Add Link">
+              <LinkIcon className="h-4 w-4" />
+            </Button>
+            {editor.isActive("link") && (
+              <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().unsetLink().run()} title="Remove Link">
+                <Unlink className="h-4 w-4" />
+              </Button>
+            )}
+          </>
+        )}
+        <div className="w-px h-6 bg-border self-center mx-1" />
+        {/* Image */}
+        {showImageInput ? (
+          <div className="flex items-center gap-1">
+            <Input
+              type="url"
+              placeholder="Image URL..."
+              value={imageUrl}
+              onChange={(e) => setImageUrl(e.target.value)}
+              className="h-8 w-48 text-sm"
+              onKeyDown={(e) => e.key === 'Enter' && addImage()}
+            />
+            <Button type="button" variant="ghost" size="sm" onClick={addImage}>
+              <Plus className="h-4 w-4" />
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setShowImageInput(false)}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        ) : (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setShowImageInput(true)} title="Add Image">
+            <ImageIcon className="h-4 w-4" />
+          </Button>
+        )}
+        {/* YouTube */}
+        {showYoutubeInput ? (
+          <div className="flex items-center gap-1">
+            <Input
+              type="url"
+              placeholder="YouTube URL..."
+              value={youtubeUrl}
+              onChange={(e) => setYoutubeUrl(e.target.value)}
+              className="h-8 w-48 text-sm"
+              onKeyDown={(e) => e.key === 'Enter' && addYoutube()}
+            />
+            <Button type="button" variant="ghost" size="sm" onClick={addYoutube}>
+              <Plus className="h-4 w-4" />
+            </Button>
+            <Button type="button" variant="ghost" size="sm" onClick={() => setShowYoutubeInput(false)}>
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </div>
+        ) : (
+          <Button type="button" variant="ghost" size="sm" onClick={() => setShowYoutubeInput(true)} title="Add YouTube Video">
+            <YoutubeIcon className="h-4 w-4" />
+          </Button>
+        )}
+        <div className="w-px h-6 bg-border self-center mx-1" />
+        {/* Table */}
+        <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()} title="Insert Table (3x3)">
           <TableIcon className="h-4 w-4" />
         </Button>
         {editor.isActive('table') && (
           <>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => editor.chain().focus().addColumnAfter().run()}
-              title="Add Column"
-              data-testid="toolbar-add-column"
-            >
-              <Columns className="h-4 w-4" />
-              <Plus className="h-3 w-3 -ml-1" />
+            <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().addColumnAfter().run()} title="Add Column">
+              <Columns className="h-4 w-4" /><Plus className="h-3 w-3 -ml-1" />
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => editor.chain().focus().deleteColumn().run()}
-              title="Delete Column"
-              data-testid="toolbar-delete-column"
-            >
-              <Columns className="h-4 w-4" />
-              <Minus className="h-3 w-3 -ml-1" />
+            <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().deleteColumn().run()} title="Delete Column">
+              <Columns className="h-4 w-4" /><Minus className="h-3 w-3 -ml-1" />
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => editor.chain().focus().addRowAfter().run()}
-              title="Add Row"
-              data-testid="toolbar-add-row"
-            >
-              <RowsIcon className="h-4 w-4" />
-              <Plus className="h-3 w-3 -ml-1" />
+            <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().addRowAfter().run()} title="Add Row">
+              <RowsIcon className="h-4 w-4" /><Plus className="h-3 w-3 -ml-1" />
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => editor.chain().focus().deleteRow().run()}
-              title="Delete Row"
-              data-testid="toolbar-delete-row"
-            >
-              <RowsIcon className="h-4 w-4" />
-              <Minus className="h-3 w-3 -ml-1" />
+            <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().deleteRow().run()} title="Delete Row">
+              <RowsIcon className="h-4 w-4" /><Minus className="h-3 w-3 -ml-1" />
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => editor.chain().focus().mergeCells().run()}
-              title="Merge Cells"
-              data-testid="toolbar-merge-cells"
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().mergeCells().run()} title="Merge Cells">
               <Merge className="h-4 w-4" />
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => editor.chain().focus().splitCell().run()}
-              title="Split Cell"
-              data-testid="toolbar-split-cell"
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().splitCell().run()} title="Split Cell">
               <Split className="h-4 w-4" />
             </Button>
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => editor.chain().focus().deleteTable().run()}
-              title="Delete Table"
-              className="text-destructive hover:text-destructive"
-              data-testid="toolbar-delete-table"
-            >
+            <Button type="button" variant="ghost" size="sm" onClick={() => editor.chain().focus().deleteTable().run()} title="Delete Table" className="text-destructive hover:text-destructive">
               <Trash2 className="h-4 w-4" />
             </Button>
           </>
@@ -410,6 +512,33 @@ export default function AdminArticleEditor() {
           class: 'border border-border p-2',
         },
       }),
+      Link.configure({
+        openOnClick: false,
+        HTMLAttributes: {
+          class: 'text-primary underline cursor-pointer',
+        },
+      }),
+      Image.configure({
+        HTMLAttributes: {
+          class: 'max-w-full h-auto rounded-lg',
+        },
+      }),
+      Youtube.configure({
+        HTMLAttributes: {
+          class: 'w-full aspect-video rounded-lg',
+        },
+      }),
+      Underline,
+      TextAlign.configure({
+        types: ['heading', 'paragraph'],
+      }),
+      TextStyle,
+      Color,
+      Highlight.configure({
+        multicolor: true,
+      }),
+      Subscript,
+      Superscript,
     ],
     content: "",
     editorProps: {
