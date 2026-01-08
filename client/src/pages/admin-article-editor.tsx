@@ -4,6 +4,10 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import Placeholder from "@tiptap/extension-placeholder";
+import { Table } from "@tiptap/extension-table";
+import { TableRow } from "@tiptap/extension-table-row";
+import { TableCell } from "@tiptap/extension-table-cell";
+import { TableHeader } from "@tiptap/extension-table-header";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -40,6 +44,14 @@ import {
   Loader2,
   Calendar,
   Clock,
+  Table as TableIcon,
+  Plus,
+  Minus,
+  Trash2,
+  RowsIcon,
+  Columns,
+  Merge,
+  Split,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
@@ -161,6 +173,99 @@ function EditorToolbar({ editor }: { editor: any }) {
       >
         <Redo className="h-4 w-4" />
       </Button>
+      <div className="w-px h-6 bg-border self-center mx-1" />
+      {/* Table Controls */}
+      <div className="flex items-center gap-1">
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()}
+          title="Insert Table (3x3)"
+          data-testid="toolbar-insert-table"
+        >
+          <TableIcon className="h-4 w-4" />
+        </Button>
+        {editor.isActive('table') && (
+          <>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => editor.chain().focus().addColumnAfter().run()}
+              title="Add Column"
+              data-testid="toolbar-add-column"
+            >
+              <Columns className="h-4 w-4" />
+              <Plus className="h-3 w-3 -ml-1" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => editor.chain().focus().deleteColumn().run()}
+              title="Delete Column"
+              data-testid="toolbar-delete-column"
+            >
+              <Columns className="h-4 w-4" />
+              <Minus className="h-3 w-3 -ml-1" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => editor.chain().focus().addRowAfter().run()}
+              title="Add Row"
+              data-testid="toolbar-add-row"
+            >
+              <RowsIcon className="h-4 w-4" />
+              <Plus className="h-3 w-3 -ml-1" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => editor.chain().focus().deleteRow().run()}
+              title="Delete Row"
+              data-testid="toolbar-delete-row"
+            >
+              <RowsIcon className="h-4 w-4" />
+              <Minus className="h-3 w-3 -ml-1" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => editor.chain().focus().mergeCells().run()}
+              title="Merge Cells"
+              data-testid="toolbar-merge-cells"
+            >
+              <Merge className="h-4 w-4" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => editor.chain().focus().splitCell().run()}
+              title="Split Cell"
+              data-testid="toolbar-split-cell"
+            >
+              <Split className="h-4 w-4" />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => editor.chain().focus().deleteTable().run()}
+              title="Delete Table"
+              className="text-destructive hover:text-destructive"
+              data-testid="toolbar-delete-table"
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          </>
+        )}
+      </div>
     </div>
   );
 }
@@ -288,12 +393,29 @@ export default function AdminArticleEditor() {
       Placeholder.configure({
         placeholder: "Start writing your article content here...",
       }),
+      Table.configure({
+        resizable: true,
+        HTMLAttributes: {
+          class: 'border-collapse border border-border',
+        },
+      }),
+      TableRow,
+      TableHeader.configure({
+        HTMLAttributes: {
+          class: 'border border-border bg-muted font-semibold p-2 text-left',
+        },
+      }),
+      TableCell.configure({
+        HTMLAttributes: {
+          class: 'border border-border p-2',
+        },
+      }),
     ],
     content: "",
     editorProps: {
       attributes: {
         class:
-          "prose prose-sm max-w-none focus:outline-none min-h-[400px] p-4 prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-li:text-foreground",
+          "prose prose-sm max-w-none focus:outline-none min-h-[400px] p-4 prose-headings:text-foreground prose-p:text-foreground prose-strong:text-foreground prose-li:text-foreground prose-table:border-collapse prose-td:border prose-td:border-border prose-td:p-2 prose-th:border prose-th:border-border prose-th:bg-muted prose-th:p-2",
       },
     },
     onUpdate: ({ editor }) => {
