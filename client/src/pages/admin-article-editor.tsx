@@ -97,8 +97,6 @@ function slugify(text: string): string {
 function EditorToolbar({ editor }: { editor: any }) {
   const [linkUrl, setLinkUrl] = useState("");
   const [showLinkInput, setShowLinkInput] = useState(false);
-  const [imageUrl, setImageUrl] = useState("");
-  const [showImageInput, setShowImageInput] = useState(false);
   const [youtubeUrl, setYoutubeUrl] = useState("");
   const [showYoutubeInput, setShowYoutubeInput] = useState(false);
   const [showButtonInput, setShowButtonInput] = useState(false);
@@ -116,14 +114,6 @@ function EditorToolbar({ editor }: { editor: any }) {
       editor.chain().focus().extendMarkRange('link').setLink({ href: linkUrl }).run();
       setLinkUrl("");
       setShowLinkInput(false);
-    }
-  };
-
-  const addImage = () => {
-    if (imageUrl) {
-      editor.chain().focus().setImage({ src: imageUrl }).run();
-      setImageUrl("");
-      setShowImageInput(false);
     }
   };
 
@@ -187,11 +177,11 @@ function EditorToolbar({ editor }: { editor: any }) {
   const addButton = () => {
     if (buttonText && buttonUrl) {
       const styleClasses = {
-        primary: "inline-block px-6 py-3 bg-primary text-primary-foreground font-medium rounded-lg hover:opacity-90 transition-opacity no-underline",
-        secondary: "inline-block px-6 py-3 bg-secondary text-secondary-foreground font-medium rounded-lg hover:opacity-90 transition-opacity no-underline",
-        outline: "inline-block px-6 py-3 border-2 border-primary text-primary font-medium rounded-lg hover:bg-primary/10 transition-colors no-underline",
+        primary: "inline-block px-6 py-3 bg-green-500 text-black font-medium rounded-lg hover:opacity-90 transition-opacity",
+        secondary: "inline-block px-6 py-3 bg-gray-200 text-black font-medium rounded-lg hover:opacity-90 transition-opacity",
+        outline: "inline-block px-6 py-3 border-2 border-green-500 text-black font-medium rounded-lg hover:bg-green-50 transition-colors",
       };
-      const buttonHtml = `<a href="${buttonUrl}" class="${styleClasses[buttonStyle]}" target="_blank" rel="noopener noreferrer">${buttonText}</a>`;
+      const buttonHtml = `<a href="${buttonUrl}" class="${styleClasses[buttonStyle]}" style="text-decoration: none; color: black;" target="_blank" rel="noopener noreferrer">${buttonText}</a>`;
       editor.chain().focus().insertContent(buttonHtml).run();
       setButtonText("");
       setButtonUrl("");
@@ -364,41 +354,17 @@ function EditorToolbar({ editor }: { editor: any }) {
           </>
         )}
         <div className="w-px h-6 bg-border self-center mx-1" />
-        {/* Image - URL or Upload */}
-        {showImageInput ? (
-          <div className="flex items-center gap-1">
-            <Input
-              type="url"
-              placeholder="Image URL..."
-              value={imageUrl}
-              onChange={(e) => setImageUrl(e.target.value)}
-              className="h-8 w-40 text-sm"
-              onKeyDown={(e) => e.key === 'Enter' && addImage()}
-            />
-            <Button type="button" variant="ghost" size="sm" onClick={addImage}>
-              <Plus className="h-4 w-4" />
-            </Button>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setShowImageInput(false)}>
-              <Trash2 className="h-4 w-4" />
-            </Button>
-          </div>
-        ) : (
-          <>
-            <Button type="button" variant="ghost" size="sm" onClick={() => setShowImageInput(true)} title="Add Image URL">
-              <ImageIcon className="h-4 w-4" />
-            </Button>
-            <input
-              ref={imageInputRef}
-              type="file"
-              accept="image/*"
-              onChange={handleImageUpload}
-              className="hidden"
-            />
-            <Button type="button" variant="ghost" size="sm" onClick={() => imageInputRef.current?.click()} disabled={isUploading} title="Upload Image">
-              {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
-            </Button>
-          </>
-        )}
+        {/* Image Upload */}
+        <input
+          ref={imageInputRef}
+          type="file"
+          accept="image/*"
+          onChange={handleImageUpload}
+          className="hidden"
+        />
+        <Button type="button" variant="ghost" size="sm" onClick={() => imageInputRef.current?.click()} disabled={isUploading} title="Upload Image">
+          {isUploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
+        </Button>
         {/* Video Upload */}
         <input
           ref={videoInputRef}
