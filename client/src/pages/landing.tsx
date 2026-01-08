@@ -554,18 +554,29 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <section className="relative min-h-fit lg:min-h-[calc(100vh-104px)] flex flex-col">
-        {/* Spline 3D Background for first slide */}
+        {/* Background Image for first slide */}
         <div 
-          className={`absolute inset-0 transition-opacity duration-[1500ms] ease-out ${
-            currentHeroSlide === 0 ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-[1500ms] ease-out ${
+            currentHeroSlide === 0 
+              ? 'opacity-100 scale-100 blur-0' 
+              : 'opacity-0 scale-110 blur-sm pointer-events-none'
           }`}
+          style={{
+            backgroundImage: `url(/attached_assets/WhatsApp_Image_2026-01-08_at_13.34.09_1767876388082.jpeg)`,
+            transformOrigin: 'center center',
+          }}
         >
-          <iframe 
-            src="https://my.spline.design/pushittothelimit-XTqm4v94TUuDlSGVxvfPvYjN/"
-            className="absolute inset-0 w-full h-full border-0"
-            style={{ pointerEvents: currentHeroSlide === 0 ? 'auto' : 'none' }}
-            title="3D Background"
+          {/* Ken Burns subtle zoom effect on active slide */}
+          <div 
+            className={`absolute inset-0 bg-cover bg-center transition-transform duration-[8000ms] ease-linear ${
+              currentHeroSlide === 0 ? 'scale-105' : 'scale-100'
+            }`}
+            style={{
+              backgroundImage: `url(/attached_assets/WhatsApp_Image_2026-01-08_at_13.34.09_1767876388082.jpeg)`,
+            }}
           />
+          {/* Gradient Overlay */}
+          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent"></div>
         </div>
 
         {/* Background Image Slider for other slides */}
@@ -625,7 +636,7 @@ export default function LandingPage() {
         </button>
 
         {/* Content with animated transitions */}
-        <div className={`relative flex-1 flex flex-col justify-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-12 ${currentHeroSlide === 0 ? 'pointer-events-none' : ''}`}>
+        <div className="relative flex-1 flex flex-col justify-center w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-16 lg:py-12">
           <div className="max-w-2xl text-left">
             {currentHeroSlide === 0 ? (
               <div key="slide-0" className="animate-in fade-in slide-in-from-left-8 duration-1000">
@@ -653,8 +664,8 @@ export default function LandingPage() {
                   {t("landingHeroDesc2")}
                 </p>
 
-                {/* CTA Buttons - staggered animation - pointer-events-auto to make buttons clickable */}
-                <div className="flex flex-col sm:flex-row gap-3 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-500 pointer-events-auto">
+                {/* CTA Buttons - staggered animation */}
+                <div className="flex flex-col sm:flex-row gap-3 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-500">
                   <Link href="/auth" asChild>
                     <LandingButton 
                       variant="secondary"
