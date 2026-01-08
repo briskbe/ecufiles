@@ -22,7 +22,7 @@ import {
 } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
-import heroImageUrl from "@assets/heroslide1_1766177994279.jpg";
+import heroImageUrl from "@assets/WhatsApp_Image_2026-01-08_at_13.34.09_1767876388082.jpeg";
 import evHeroImageUrl from "@assets/ev-tuning-hero.png";
 import worldLeaderHeroUrl from "@assets/loo_1766178461792.jpg";
 import engineersImageUrl from "@assets/her_1765452884879.webp";
@@ -562,7 +562,7 @@ export default function LandingPage() {
               : 'opacity-0 scale-110 blur-sm pointer-events-none'
           }`}
           style={{
-            backgroundImage: `url(/attached_assets/WhatsApp_Image_2026-01-08_at_13.34.09_1767876388082.jpeg)`,
+            backgroundImage: `url(${heroImageUrl})`,
             transformOrigin: 'center center',
           }}
         >
@@ -572,7 +572,7 @@ export default function LandingPage() {
               currentHeroSlide === 0 ? 'scale-105' : 'scale-100'
             }`}
             style={{
-              backgroundImage: `url(/attached_assets/WhatsApp_Image_2026-01-08_at_13.34.09_1767876388082.jpeg)`,
+              backgroundImage: `url(${heroImageUrl})`,
             }}
           />
           {/* Gradient Overlay */}
