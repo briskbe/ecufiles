@@ -2,6 +2,7 @@ import { useState, useRef, useMemo, useEffect } from "react";
 import { useLocation } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -939,19 +940,34 @@ export default function NewFile() {
   };
 
   const handleBuyCredits = async () => {
+    console.log("[handleBuyCredits] Button clicked", { vehicleMake, vehicleModel, selectedGroups, selectedOptions, selectedFile: !!selectedFile });
+    
     if (!vehicleMake || !vehicleModel || selectedGroups.length === 0) {
-      setError(t("fillRequiredFields"));
+      const errorMsg = t("fillRequiredFields");
+      console.log("[handleBuyCredits] Validation failed:", errorMsg);
+      setError(errorMsg);
+      toast.error(errorMsg);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (isOptionsStepRequired && selectedOptions.length === 0) {
-      setError(t("selectAtLeastOneOption"));
+      const errorMsg = t("selectAtLeastOneOption");
+      console.log("[handleBuyCredits] Options validation failed:", errorMsg);
+      setError(errorMsg);
+      toast.error(errorMsg);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
     if (!selectedFile) {
-      setError(t("selectFileToUpload"));
+      const errorMsg = t("selectFileToUpload");
+      console.log("[handleBuyCredits] File validation failed:", errorMsg);
+      setError(errorMsg);
+      toast.error(errorMsg);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
+    console.log("[handleBuyCredits] Validation passed, starting payment...");
     setIsSubmitting(true);
     setError("");
 
@@ -1030,15 +1046,22 @@ export default function NewFile() {
           setCanRetry(true);
           setRetryAction("buyCredits");
         }
+        console.log("[handleBuyCredits] Payment error:", errorMessage);
         setError(errorMessage);
+        toast.error(errorMessage);
       }
     } catch (err: any) {
+      console.error("[handleBuyCredits] Exception:", err);
       if (err.name === 'AbortError' || err.message?.includes('timeout')) {
-        setError(t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.");
+        const errorMsg = t("serverTemporarilyUnavailable") || "Server is temporarily unavailable. Please try again.";
+        setError(errorMsg);
+        toast.error(errorMsg);
         setCanRetry(true);
         setRetryAction("buyCredits");
       } else {
-        setError(err.message || "Payment failed");
+        const errorMsg = err.message || "Payment failed";
+        setError(errorMsg);
+        toast.error(errorMsg);
       }
     } finally {
       setIsSubmitting(false);
