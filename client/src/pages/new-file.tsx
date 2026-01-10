@@ -2217,22 +2217,24 @@ export default function NewFile() {
                           </div>
                           <div className="flex flex-col h-full relative z-10">
                             <div className="flex items-start gap-2">
-                              <h3 className="font-semibold text-base pr-6 flex-grow">{group.name}</h3>
+                              <h3 className="font-semibold text-sm sm:text-base pr-6 flex-grow">{group.name}</h3>
                               {animatingCardId === group.id && (
                                 <Car className="h-5 w-5 text-primary animate-bounce" />
                               )}
                             </div>
                             <div className="pt-2 mt-auto border-t border-border/50">
-                              <div className="flex items-center justify-between">
-                                <span className={cn(
-                                  "text-2xl font-bold text-primary transition-all duration-300",
-                                  animatingCardId === group.id && "scale-110"
-                                )}>{group.credits}</span>
-                                <span className="text-sm text-muted-foreground">credits</span>
+                              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-2">
+                                <div className="flex items-center gap-2">
+                                  <span className={cn(
+                                    "text-xl sm:text-2xl font-bold text-primary transition-all duration-300",
+                                    animatingCardId === group.id && "scale-110"
+                                  )}>{group.credits}</span>
+                                  <span className="text-xs sm:text-sm text-muted-foreground">credits</span>
+                                </div>
+                                <p className="text-xs sm:text-sm text-muted-foreground">
+                                  €{(parseFloat(group.credits) * basePricePerCredit).toFixed(2)}
+                                </p>
                               </div>
-                              <p className="text-sm text-muted-foreground mt-1">
-                                €{(parseFloat(group.credits) * basePricePerCredit).toFixed(2)}
-                              </p>
                             </div>
                           </div>
                         </div>
@@ -2279,7 +2281,7 @@ export default function NewFile() {
                           <div 
                             key={opt.id} 
                             className={cn(
-                              "flex items-center justify-between py-3 px-4 border-l-4 bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer",
+                              "flex flex-col sm:flex-row sm:items-center sm:justify-between py-3 px-4 border-l-4 bg-muted/30 hover:bg-muted/50 transition-colors cursor-pointer gap-2",
                               selectedOptions.includes(opt.id) ? "border-l-primary bg-primary/5" : "border-l-transparent"
                             )}
                             onClick={() => {
@@ -2290,8 +2292,22 @@ export default function NewFile() {
                               }
                             }}
                           >
-                            <span className="font-medium">{opt.name}</span>
-                            <div className="flex items-center gap-3">
+                            <div className="flex items-center justify-between sm:justify-start gap-2">
+                              <span className="font-medium">{opt.name}</span>
+                              <Checkbox
+                                checked={selectedOptions.includes(opt.id)}
+                                onCheckedChange={(checked) => {
+                                  if (checked) {
+                                    setSelectedOptions([...selectedOptions, opt.id]);
+                                  } else {
+                                    setSelectedOptions(selectedOptions.filter(id => id !== opt.id));
+                                  }
+                                }}
+                                className="h-5 w-5 sm:hidden"
+                                data-testid={`checkbox-option-${opt.id}-mobile`}
+                              />
+                            </div>
+                            <div className="flex items-center justify-between sm:justify-end gap-3">
                               <div className="flex items-center gap-2 text-sm text-muted-foreground">
                                 <Tooltip>
                                   <TooltipTrigger asChild>
@@ -2312,7 +2328,7 @@ export default function NewFile() {
                                     setSelectedOptions(selectedOptions.filter(id => id !== opt.id));
                                   }
                                 }}
-                                className="h-5 w-5"
+                                className="h-5 w-5 hidden sm:block"
                                 data-testid={`checkbox-option-${opt.id}`}
                               />
                             </div>
@@ -2378,7 +2394,7 @@ export default function NewFile() {
                 
                 <div className="p-6 space-y-5">
                   <div className="space-y-3">
-                    <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 px-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors gap-1 sm:gap-2">
                       <div className="flex items-center gap-2">
                         <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
                           <Zap className="h-3 w-3 text-primary" />
@@ -2386,10 +2402,10 @@ export default function NewFile() {
                         <span className="text-sm">{t("tuningStage")}</span>
                         <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">{selectedGroups.length}</span>
                       </div>
-                      <span className="font-semibold text-sm">{groupCredits.toFixed(2)} <span className="text-xs text-muted-foreground">{t("credits")}</span></span>
+                      <span className="font-semibold text-sm pl-8 sm:pl-0">{groupCredits.toFixed(2)} <span className="text-xs text-muted-foreground">{t("credits")}</span></span>
                     </div>
                     
-                    <div className="flex items-center justify-between py-2 px-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between py-2 px-3 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors gap-1 sm:gap-2">
                       <div className="flex items-center gap-2">
                         <div className="w-6 h-6 rounded-md bg-primary/10 flex items-center justify-center">
                           <Settings className="h-3 w-3 text-primary" />
@@ -2397,7 +2413,7 @@ export default function NewFile() {
                         <span className="text-sm">{t("options")}</span>
                         <span className="text-xs text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">{selectedOptions.length}</span>
                       </div>
-                      <span className="font-semibold text-sm">{optionsCredits.toFixed(2)} <span className="text-xs text-muted-foreground">{t("credits")}</span></span>
+                      <span className="font-semibold text-sm pl-8 sm:pl-0">{optionsCredits.toFixed(2)} <span className="text-xs text-muted-foreground">{t("credits")}</span></span>
                     </div>
                   </div>
                   
