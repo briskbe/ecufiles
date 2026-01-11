@@ -161,10 +161,10 @@ function ArticleSEO({ article, currentLang }: { article: NewsArticleWithCategory
     updateMeta("article:published_time", article.publishedAt?.toString() || "");
     updateMeta("article:author", article.author || "HP Chiptuningfiles");
     updateMeta("article:section", article.category?.name || "");
-    updateMeta("twitter:card", "summary_large_image");
-    updateMeta("twitter:title", pageTitle);
-    updateMeta("twitter:description", article.metaDescription || article.excerpt || "");
-    updateMeta("twitter:image", article.imageUrl || `${BASE_URL}/og-image.png`);
+    updateMeta("twitter:card", "summary_large_image", true);
+    updateMeta("twitter:title", pageTitle, true);
+    updateMeta("twitter:description", article.metaDescription || article.excerpt || "", true);
+    updateMeta("twitter:image", article.imageUrl || `${BASE_URL}/og-image.png`, true);
     
     return () => {
       document.title = "HP Chip Tuning Files";
