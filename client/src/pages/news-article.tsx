@@ -1,14 +1,18 @@
-import { useRoute, Link } from "wouter";
+import { useRoute, Link, useLocation } from "wouter";
 import { useState, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { Calendar, Clock, ArrowLeft, Tag, Facebook, Linkedin, ChevronRight, Check, Copy, Loader2, Zap, ArrowRight } from "lucide-react";
 import { LandingButton } from "@/components/ui/landing-button";
+import { SEOHead } from "@/components/SEOHead";
 import authorAvatarUrl from "@assets/Frame_157_1765716993309.jpg";
 import type { NewsArticleWithCategory } from "@shared/schema";
 import { format } from "date-fns";
 import { useI18n } from "@/lib/i18n";
 import { EVTuningResults } from "@/components/EVTuningResults";
+import { VALID_LANG_CODES } from "@/lib/url-helpers";
+
+const BASE_URL = "https://hp-chiptuningfiles.com";
 
 const XIcon = ({ className }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="currentColor">
@@ -125,58 +129,84 @@ function ReadingProgressBar() {
   );
 }
 
-function ArticleSEO({ article }: { article: NewsArticleWithCategory }) {
-  const currentUrl = typeof window !== 'undefined' ? window.location.href : `https://hp-chiptuningfiles.com/news/${article.slug}`;
+function ArticleSEO({ article, currentLang }: { article: NewsArticleWithCategory; currentLang: string }) {
+  const articlePath = `/news/${article.slug}`;
+  const langPrefix = currentLang === "en" ? "" : `/${currentLang}`;
+  const currentUrl = `${BASE_URL}${langPrefix}${articlePath}`;
+  const pageTitle = `${article.metaTitle || article.title} - HP Chip Tuning Files`;
   
+  useEffect(() => {
+    // Set document title with requested format: [Post Title] - HP Chip Tuning Files
+    document.title = pageTitle;
+    
+    // Update/create meta tags for article-specific SEO
+    const updateMeta = (property: string, content: string, isName = false) => {
+      const attr = isName ? "name" : "property";
+      let meta = document.querySelector(`meta[${attr}="${property}"]`) as HTMLMetaElement;
+      if (!meta) {
+        meta = document.createElement("meta");
+        meta.setAttribute(attr, property);
+        document.head.appendChild(meta);
+      }
+      meta.content = content;
+    };
+    
+    updateMeta("description", article.metaDescription || article.excerpt || "", true);
+    updateMeta("og:type", "article");
+    updateMeta("og:title", pageTitle);
+    updateMeta("og:description", article.metaDescription || article.excerpt || "");
+    updateMeta("og:image", article.imageUrl || `${BASE_URL}/og-image.png`);
+    updateMeta("og:url", currentUrl);
+    updateMeta("og:site_name", "HP Chip Tuning Files");
+    updateMeta("article:published_time", article.publishedAt?.toString() || "");
+    updateMeta("article:author", article.author || "HP Chiptuningfiles");
+    updateMeta("article:section", article.category?.name || "");
+    updateMeta("twitter:card", "summary_large_image");
+    updateMeta("twitter:title", pageTitle);
+    updateMeta("twitter:description", article.metaDescription || article.excerpt || "");
+    updateMeta("twitter:image", article.imageUrl || `${BASE_URL}/og-image.png`);
+    
+    return () => {
+      document.title = "HP Chip Tuning Files";
+    };
+  }, [article, currentLang, currentUrl, pageTitle]);
+  
+  // Structured data for article
   return (
-    <>
-      <title>{article.metaTitle || article.title} | HP Chiptuningfiles News</title>
-      <meta name="description" content={article.metaDescription || article.excerpt || ""} />
-      <meta property="og:type" content="article" />
-      <meta property="og:title" content={article.metaTitle || article.title} />
-      <meta property="og:description" content={article.metaDescription || article.excerpt || ""} />
-      <meta property="og:image" content={article.imageUrl || ""} />
-      <meta property="og:url" content={currentUrl} />
-      <meta property="og:site_name" content="HP Chiptuningfiles" />
-      <meta property="article:published_time" content={article.publishedAt?.toString() || ""} />
-      <meta property="article:author" content={article.author || "HP Chiptuningfiles"} />
-      <meta property="article:section" content={article.category?.name || ""} />
-      <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:title" content={article.metaTitle || article.title} />
-      <meta name="twitter:description" content={article.metaDescription || article.excerpt || ""} />
-      <meta name="twitter:image" content={article.imageUrl || ""} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
-        "@context": "https://schema.org",
-        "@type": "Article",
-        "headline": article.title,
-        "description": article.excerpt,
-        "image": article.imageUrl,
-        "author": {
-          "@type": "Organization",
-          "name": article.author || "HP Chiptuningfiles"
-        },
-        "publisher": {
-          "@type": "Organization",
-          "name": "HP Chiptuningfiles",
-          "logo": {
-            "@type": "ImageObject",
-            "url": "https://hp-chiptuningfiles.com/logo.png"
-          }
-        },
-        "datePublished": article.publishedAt,
-        "mainEntityOfPage": {
-          "@type": "WebPage",
-          "@id": currentUrl
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+      "@context": "https://schema.org",
+      "@type": "Article",
+      "headline": article.title,
+      "description": article.excerpt,
+      "image": article.imageUrl || `${BASE_URL}/og-image.png`,
+      "author": {
+        "@type": "Organization",
+        "name": article.author || "HP Chiptuningfiles"
+      },
+      "publisher": {
+        "@type": "Organization",
+        "name": "HP Chip Tuning Files",
+        "logo": {
+          "@type": "ImageObject",
+          "url": `${BASE_URL}/og-image.png`
         }
-      })}} />
-    </>
+      },
+      "datePublished": article.publishedAt,
+      "dateModified": article.updatedAt || article.publishedAt,
+      "mainEntityOfPage": {
+        "@type": "WebPage",
+        "@id": currentUrl
+      }
+    })}} />
   );
 }
 
 export default function NewsArticlePage() {
   const [, params] = useRoute("/news/:slug");
+  const [location] = useLocation();
   const slug = params?.slug || "";
-  const { t } = useI18n();
+  const { t, language } = useI18n();
+  const currentPath = location || `/news/${slug}`;
 
   const { data: article, isLoading, error } = useQuery<NewsArticleWithCategory>({
     queryKey: ["/api/news/articles", slug],
@@ -226,7 +256,8 @@ export default function NewsArticlePage() {
 
   return (
     <LandingLayout>
-      <ArticleSEO article={article} />
+      <SEOHead currentPath={currentPath} currentLang={language} />
+      <ArticleSEO article={article} currentLang={language} />
       <ReadingProgressBar />
       <article className="relative">
         <div className="relative h-[50vh] min-h-[400px] overflow-hidden">
