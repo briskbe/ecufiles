@@ -1,0 +1,50 @@
+Subject: Urgent Technical SEO Fixes: Canonical, Hreflang, and Dynamic Meta Titles
+
+Hi,
+
+I need some urgent technical SEO updates on my website (https://hp-chiptuningfiles.com). Please implement the following changes for the blog/news section and general site structure:
+
+1. Fix Canonical Tags (Priority: High)
+Currently, the canonical tags need to be dynamic and self-referencing for all blog posts and pages.
+
+Requirement: Ensure every page points to itself as the canonical version to avoid duplicate content issues.
+
+Logic:
+
+If URL is: https://hp-chiptuningfiles.com/news/stage-1-tuning
+
+Canonical tag should be: <link rel="canonical" href="https://hp-chiptuningfiles.com/news/stage-1-tuning" />
+
+Note: This must apply to all languages and pagination pages as well.
+
+2. Implement Hreflang Tags Correctly
+Since the site targets multiple regions/languages, we need proper hreflang attributes in the <head> section of all pages.
+
+Requirement: Map all language versions of the current page.
+
+Code Example: If I am on the English version of a post, the code in the header should look like this:
+
+HTML
+
+<link rel="alternate" hreflang="en" href="https://hp-chiptuningfiles.com/news/post-slug" />
+<link rel="alternate" hreflang="de" href="https://hp-chiptuningfiles.com/de/news/post-slug" />
+<link rel="alternate" hreflang="fr" href="https://hp-chiptuningfiles.com/fr/news/post-slug" />
+<link rel="alternate" hreflang="x-default" href="https://hp-chiptuningfiles.com/news/post-slug" />
+Important: Ensure the x-default tag is included (usually pointing to the English or main version).
+
+3. Automate Meta Titles for News/Blog Posts
+I need the <title> tag to be automatically generated for all news and blog posts so I don't have to input them manually every time.
+
+Requirement: Create a dynamic pattern.
+
+Pattern Logic: [H1 / Post Title] - [Site Name]
+
+Example:
+
+Post Name: Stage 1, 2, 3 ECU Tuning Guide
+
+Auto-generated Meta Title: Stage 1, 2, 3 ECU Tuning Guide - HP Chip Tuning Files
+
+Please let me know how much time you need to implement these changes.
+
+Thanks.
