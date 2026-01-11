@@ -32,7 +32,7 @@ import m4ImageUrl from "@assets/M4_CSL_1766180053030.jpeg";
 import amgImageUrl from "@assets/Mercedes_C63_1766180053030.jpeg";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { SEOHead, FAQSchema, PageSEO, WebsiteSchema } from "@/components/SEOHead";
+import { SEOHead, FAQSchema, PageSEO, WebsiteSchema, AggregateRatingSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
 import { useQuery } from "@tanstack/react-query";
 import { getCarLogoUrl } from "@/lib/car-logos";
 import {
@@ -371,81 +371,13 @@ export default function LandingPage() {
     { icon: <Check className="h-5 w-5" />, text: t("landingFeature4") },
   ];
 
-  // JSON-LD structured data for Google Rich Snippets
-  const organizationSchema = {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    "name": "HP Chiptuning Files",
-    "url": "https://hp-chiptuningfiles.com",
-    "logo": "https://hp-chiptuningfiles.com/logo.png",
-    "description": "Professional ECU chiptuning file service provider with 25+ years of experience. Custom tuning files for automotive professionals worldwide.",
-    "foundingDate": "1999",
-    "sameAs": [
-      "https://wa.me/32486699937"
-    ],
-    "address": {
-      "@type": "PostalAddress",
-      "addressCountry": "BE"
-    },
-    "aggregateRating": {
-      "@type": "AggregateRating",
-      "ratingValue": "4.9",
-      "bestRating": "5",
-      "worstRating": "1",
-      "ratingCount": "1903",
-      "reviewCount": "1903"
-    },
-    "review": [
-      {
-        "@type": "Review",
-        "reviewRating": {
-          "@type": "Rating",
-          "ratingValue": "5",
-          "bestRating": "5"
-        },
-        "author": {
-          "@type": "Person",
-          "name": "Verified Customer"
-        },
-        "reviewBody": "Excellent tuning files, fast delivery and great support. Highly recommended for professional tuners."
-      },
-      {
-        "@type": "Review",
-        "reviewRating": {
-          "@type": "Rating",
-          "ratingValue": "5",
-          "bestRating": "5"
-        },
-        "author": {
-          "@type": "Person",
-          "name": "Automotive Professional"
-        },
-        "reviewBody": "Best chiptuning file service I've used. Quick turnaround and reliable results every time."
-      }
-    ],
-    "hasOfferCatalog": {
-      "@type": "OfferCatalog",
-      "name": "Chiptuning File Services",
-      "itemListElement": [
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "Stage 1 Tuning",
-            "description": "ECU remapping for improved performance and efficiency"
-          }
-        },
-        {
-          "@type": "Offer",
-          "itemOffered": {
-            "@type": "Service",
-            "name": "Stage 2 Tuning",
-            "description": "Advanced ECU tuning with hardware modifications support"
-          }
-        }
-      ]
-    }
-  };
+  // Prepare review data from Google reviews for structured data
+  const reviewDataForSchema = googleReviews?.reviews?.slice(0, 5).map(review => ({
+    author: review.authorName,
+    rating: review.rating,
+    datePublished: review.publishTime || new Date().toISOString().split('T')[0],
+    reviewBody: review.text
+  })) || DEFAULT_REVIEWS;
 
   return (
     <LandingLayout>
@@ -460,17 +392,23 @@ export default function LandingPage() {
       {/* SEO: Hreflang and Canonical tags */}
       <SEOHead currentPath="/" currentLang={language} />
       
+      {/* SEO: Review/Rating Schema for Google Rich Snippets - Only render when data is available */}
+      {googleReviews && googleReviews.reviews.length > 0 && (
+        <>
+          <AggregateRatingSchema 
+            ratingValue={googleReviews.rating} 
+            reviewCount={googleReviews.totalReviews} 
+          />
+          <ReviewSchema reviews={reviewDataForSchema} />
+        </>
+      )}
+      
       {/* SEO: Website Schema for search action */}
       <WebsiteSchema />
       
       {/* SEO: FAQ Schema for rich snippets */}
       <FAQSchema />
       
-      {/* Google Rich Snippets JSON-LD */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
-      />
 
       {/* Hidden SEO Content - Visible to search engines but not to users */}
       <div className="sr-only" aria-hidden="true">
