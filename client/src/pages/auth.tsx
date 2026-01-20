@@ -181,7 +181,14 @@ export default function AuthPage() {
   }
 
   // Handle email identification step
-  const handleIdentifyEmail = async () => {
+  const handleIdentifyEmail = async (emailToIdentify?: string) => {
+    const targetEmail = emailToIdentify || email;
+    if (!targetEmail || !targetEmail.trim()) {
+      setError("Please enter your email address");
+      setIsLoading(false);
+      return;
+    }
+    
     setIsLoading(true);
     setError("");
     
@@ -189,7 +196,7 @@ export default function AuthPage() {
       const response = await fetch('/api/auth/identify', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: email.toLowerCase().trim() }),
+        body: JSON.stringify({ email: targetEmail.toLowerCase().trim() }),
         credentials: 'include',
       });
       
@@ -264,6 +271,16 @@ export default function AuthPage() {
     setIsLoading(true);
     setError("");
 
+    // Handle browser autofill - get actual input value from DOM if state is empty
+    let currentEmail = email;
+    if (!currentEmail && authStep === 'email') {
+      const emailInput = document.getElementById('email') as HTMLInputElement;
+      if (emailInput && emailInput.value) {
+        currentEmail = emailInput.value;
+        setEmail(currentEmail);
+      }
+    }
+
     try {
       // Handle registration first (takes priority over email step)
       if (isRegister || authStep === 'register') {
@@ -294,7 +311,7 @@ export default function AuthPage() {
       
       // Handle email step (login flow)
       if (authStep === 'email') {
-        await handleIdentifyEmail();
+        await handleIdentifyEmail(currentEmail);
         return;
       }
       
@@ -775,6 +792,7 @@ export default function AuthPage() {
                   className="bg-muted/50"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
+                  onInput={(e) => setEmail((e.target as HTMLInputElement).value)}
                   data-testid="input-email"
                 />
               )}
