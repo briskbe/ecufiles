@@ -99,6 +99,8 @@ export default function TicketDetail() {
       return res.json();
     },
     enabled: !!user && !!id,
+    staleTime: 0,
+    refetchOnMount: "always",
   });
 
   const sendMessageMutation = useMutation({
