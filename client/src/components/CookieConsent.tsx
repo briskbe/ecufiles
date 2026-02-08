@@ -126,6 +126,8 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
       
       {isVisible && !isMobile && (
         <div
+          role="dialog"
+          aria-label="Cookie consent"
           className="fixed bottom-0 left-0 right-0 z-[100] p-4 md:p-6 transition-all duration-300 ease-out"
           style={{
             opacity: isAnimating ? 1 : 0,
@@ -141,7 +143,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
                 <div className="flex items-start gap-4 mb-6">
                   <div className="flex-shrink-0">
                     <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-yellow-500/20 to-amber-500/20 border border-yellow-500/30 flex items-center justify-center">
-                      <Cookie className="w-7 h-7 text-yellow-500" />
+                      <Cookie className="w-7 h-7 text-yellow-500" aria-hidden="true" />
                     </div>
                   </div>
                   <div className="flex-1">
@@ -167,7 +169,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
                     <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/10">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-green-500/20 flex items-center justify-center">
-                          <Shield className="w-5 h-5 text-green-500" />
+                          <Shield className="w-5 h-5 text-green-500" aria-hidden="true" />
                         </div>
                         <div>
                           <h4 className="font-medium text-white">
@@ -189,7 +191,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
                     <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/10">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
-                          <svg className="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg className="w-5 h-5 text-blue-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                           </svg>
                         </div>
@@ -215,7 +217,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
                     <div className="flex items-center justify-between p-4 bg-white/5 rounded-xl border border-white/10">
                       <div className="flex items-center gap-3">
                         <div className="w-10 h-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
-                          <svg className="w-5 h-5 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                          <svg className="w-5 h-5 text-purple-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z" />
                           </svg>
                         </div>
@@ -247,12 +249,12 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
                     className="w-full sm:w-auto text-gray-400 hover:text-white hover:bg-white/10 gap-2"
                     data-testid="button-cookie-settings"
                   >
-                    <Settings className="w-4 h-4" />
+                    <Settings className="w-4 h-4" aria-hidden="true" />
                     {t("cookieSettings") || "Cookie Settings"}
                     {showSettings ? (
-                      <ChevronUp className="w-4 h-4" />
+                      <ChevronUp className="w-4 h-4" aria-hidden="true" />
                     ) : (
-                      <ChevronDown className="w-4 h-4" />
+                      <ChevronDown className="w-4 h-4" aria-hidden="true" />
                     )}
                   </Button>
                   
@@ -274,7 +276,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
                         className="w-full sm:w-auto bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-black font-semibold"
                         data-testid="button-save-preferences"
                       >
-                        <Check className="w-4 h-4 mr-1" />
+                        <Check className="w-4 h-4 mr-1" aria-hidden="true" />
                         {t("cookieSavePreferences") || "Save Preferences"}
                       </Button>
                     ) : (
@@ -283,7 +285,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
                         className="w-full sm:w-auto bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-black font-semibold"
                         data-testid="button-accept-all-cookies"
                       >
-                        <Check className="w-4 h-4 mr-1" />
+                        <Check className="w-4 h-4 mr-1" aria-hidden="true" />
                         {t("cookieAcceptAll") || "Accept All"}
                       </Button>
                     )}
@@ -320,7 +322,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
           data-testid="button-cookie-floating"
           aria-label="Cookie Settings"
         >
-          <Cookie className="w-5 h-5 text-yellow-500 group-hover:rotate-12 transition-transform" />
+          <Cookie className="w-5 h-5 text-yellow-500 group-hover:rotate-12 transition-transform" aria-hidden="true" />
         </button>
       )}
     </CookieContext.Provider>

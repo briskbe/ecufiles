@@ -814,7 +814,7 @@ export default function LandingPage() {
                       }`}
                       data-testid={`hero-vehicle-type-${type}`}
                     >
-                      <Icon className="w-4 h-4" />
+                      <Icon className="w-4 h-4" aria-hidden="true" />
                       <span>{getVehicleLabel(type)}</span>
                       <span className={`text-xs px-1.5 py-0.5 rounded-full ${
                         vehicleType === type ? "bg-black/20" : "bg-white/10"
@@ -2201,7 +2201,7 @@ export default function LandingPage() {
                         </div>
                       )}
                       <div>
-                        <h4 className="font-semibold text-white">{review.authorName}</h4>
+                        <p className="font-semibold text-white">{review.authorName}</p>
                         <p className="text-xs text-gray-400">{review.relativeTime}</p>
                       </div>
                     </div>
@@ -2298,8 +2298,9 @@ export default function LandingPage() {
                         : "text-gray-300 hover:text-white hover:bg-white/5"
                     }`}
                     data-testid={`browse-tab-${type}`}
+                    aria-label={`${getVehicleLabel(type)} (${count})`}
                   >
-                    <Icon className="w-5 h-5" />
+                    <Icon className="w-5 h-5" aria-hidden="true" />
                     <span className="hidden sm:inline">{getVehicleLabel(type)}</span>
                     <span className={`text-xs px-2 py-0.5 rounded-full ${
                       browseVehicleType === type ? "bg-black/20" : "bg-white/10"
@@ -2398,7 +2399,7 @@ export default function LandingPage() {
           {/* No results */}
           {browseMakes.length === 0 && (
             <div className="text-center py-16">
-              <Car className="w-16 h-16 mx-auto text-gray-600 mb-4" />
+              <Car className="w-16 h-16 mx-auto text-gray-500 mb-4" aria-hidden="true" />
               <p className="text-gray-300 text-lg">{t("noBrandsFound") || "No brands found"}</p>
               <p className="text-gray-400 text-sm mt-2">{t("tryDifferentSearch") || "Try a different search term"}</p>
             </div>

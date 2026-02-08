@@ -95,7 +95,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
             <div className="flex items-center justify-between gap-4 sm:gap-6 h-10 text-sm">
               {/* EV Tuning Banner - integrated into top bar */}
               <div className="flex items-center gap-2 text-green-400 font-medium text-sm">
-                <Zap className="w-4 h-4 text-green-500 animate-pulse" />
+                <Zap className="w-4 h-4 text-green-500 animate-pulse" aria-hidden="true" />
                 <span>{t("evTuningBanner")}</span>
               </div>
               
@@ -160,7 +160,11 @@ export default function LandingLayout({ children, showTopBar = true, className =
         </div>
       )}
 
-      <nav className="relative z-40 bg-black/50 backdrop-blur-xl border-b border-white/10 sticky top-0">
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:bg-primary focus:text-white focus:rounded-md focus:text-sm focus:font-medium">
+        Skip to main content
+      </a>
+
+      <nav className="relative z-40 bg-black/50 backdrop-blur-xl border-b border-white/10 sticky top-0" aria-label="Main navigation">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center" data-testid="link-logo">
@@ -264,11 +268,11 @@ export default function LandingLayout({ children, showTopBar = true, className =
         </div>
       </nav>
 
-      <main>
+      <main id="main-content">
         {children}
       </main>
 
-      <footer className="bg-[#1a1a1a] border-t border-white/10">
+      <footer className="bg-[#1a1a1a] border-t border-white/10" role="contentinfo">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
             <div className="space-y-6">
@@ -334,7 +338,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
             </div>
 
             <div>
-              <h4 className="font-semibold text-white mb-5">{t("footerLinks") || "Links"}</h4>
+              <h2 className="font-semibold text-white mb-5 text-base">{t("footerLinks") || "Links"}</h2>
               <ul className="space-y-3">
                 <li><Link href="/" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavHomepage")}</Link></li>
                 <li><Link href="/pricing" className="text-gray-400 hover:text-primary transition-colors text-sm">{t("landingNavPricing")}</Link></li>
@@ -346,7 +350,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
             </div>
 
             <div>
-              <h4 className="font-semibold text-white mb-5">{t("footerTools") || "Tools"}</h4>
+              <h2 className="font-semibold text-white mb-5 text-base">{t("footerTools") || "Tools"}</h2>
               <ul className="space-y-3">
                 <li><Link href="/tuner-websites" className="text-gray-400 hover:text-primary transition-colors text-sm" data-testid="link-tuner-websites-footer">{t("websiteForTuners")}</Link></li>
                 <li><Link href="/fileservice-platform" className="text-gray-400 hover:text-primary transition-colors text-sm" data-testid="link-fileservice-platform-footer">{t("fileservicePlatformNav") || "Fileservice Platform"}</Link></li>
@@ -379,7 +383,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
             </div>
 
             <div>
-              <h4 className="font-semibold text-white mb-5">{t("footerFollowUs") || "Follow us"}</h4>
+              <h2 className="font-semibold text-white mb-5 text-base">{t("footerFollowUs") || "Follow us"}</h2>
               <ul className="space-y-3">
                 <li>
                   <a href="https://www.instagram.com/hp_chiptuningfiles/" target="_blank" rel="noopener noreferrer" className="text-gray-400 hover:text-primary transition-colors text-sm">
@@ -400,7 +404,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
             </div>
 
             <div>
-              <h4 className="font-semibold text-white mb-5">{t("securePayment") || "Secure Payment"}</h4>
+              <h2 className="font-semibold text-white mb-5 text-base">{t("securePayment") || "Secure Payment"}</h2>
               <div className="space-y-4">
                 <div className="flex flex-wrap gap-2">
                   <svg className="h-8 w-auto" viewBox="0 0 38 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
