@@ -1,5 +1,5 @@
 import { Switch, Route, Redirect, useLocation } from "wouter";
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
@@ -11,78 +11,86 @@ import { ThemeProvider } from "@/lib/theme";
 import { initGA } from "@/lib/analytics";
 import { useAnalytics } from "@/hooks/use-analytics";
 import NotFound from "@/pages/not-found";
-
-import LandingPage from "@/pages/landing";
-import AuthPage from "@/pages/auth";
-import ForgotPassword from "@/pages/forgot-password";
-import ResetPassword from "@/pages/reset-password";
-import Dashboard from "@/pages/dashboard";
-import NewFile from "@/pages/new-file";
-import FileHistory from "@/pages/files";
-import BuyCredits from "@/pages/credits";
-import AdminDashboard from "@/pages/admin-dashboard";
-import AdminOpeningHours from "@/pages/admin-opening-hours";
-import AdminUpdates from "@/pages/admin-updates";
-import AdminMemos from "@/pages/admin-memos";
-import AdminCreditPrices from "@/pages/admin-credit-prices";
-import AdminTuningGroups from "@/pages/admin-tuning-groups";
-import AdminTuningOptions from "@/pages/admin-tuning-options";
-import AdminCompanies from "@/pages/admin-companies";
-import AdminFileServices from "@/pages/admin-file-services";
-import AdminCompanyDetail from "@/pages/admin-company-detail";
-import AdminOrderDetail from "@/pages/admin-order-detail";
-import AdminOrders from "@/pages/admin-orders";
-import AdminTickets from "@/pages/admin-tickets";
-import AdminTicketDetail from "@/pages/admin-ticket-detail";
-import AdminEmailTemplates from "@/pages/admin-email-templates";
-import AdminSentMails from "@/pages/admin-sent-mails";
-import AdminInvoices from "@/pages/admin-invoices";
-import AdminProfile from "@/pages/admin-profile";
-import AdminBilling from "@/pages/admin-billing";
-import AdminSubscriptions from "@/pages/admin-subscriptions";
-import AdminIframes from "@/pages/admin-iframes";
-import AdminEvcCreditPackages from "@/pages/admin-evc-credit-packages";
-import PlaceholderPage from "@/pages/placeholder";
-import IframeLanding from "@/pages/iframe-landing";
-import Orders from "@/pages/orders";
-import OrderDetail from "@/pages/order-detail";
-import Tickets from "@/pages/tickets";
-import CreateTicket from "@/pages/create-ticket";
-import TicketDetail from "@/pages/ticket-detail";
-import PaymentStatus from "@/pages/payment-status";
-import Subscriptions from "@/pages/subscriptions";
-import SubscriptionsLanding from "@/pages/subscriptions-landing";
-import SubscriptionSuccess from "@/pages/subscription-success";
-import Profile from "@/pages/profile";
-import Billing from "@/pages/billing";
-import DTCDatabase from "@/pages/dtc-database";
-import VehicleDetails from "@/pages/vehicle-details";
-import TuningSpecsBrand from "@/pages/tuning-specs-brand";
-import TuningSpecsModel from "@/pages/tuning-specs-model";
-import TuningSpecsGeneration from "@/pages/tuning-specs-generation";
-import TuningSpecsOverview from "@/pages/tuning-specs-overview";
-import AdminAccounts from "@/pages/admin-accounts";
-import AdminOnlineActivity from "@/pages/admin-online-activity";
-import AdminAnalytics from "@/pages/admin-analytics";
-import AdminNewsArticles from "@/pages/admin-news-articles";
-import AdminArticleEditor from "@/pages/admin-article-editor";
-import AdminSeo from "@/pages/admin-seo";
-import AdminMailerLite from "@/pages/admin-mailerlite";
-import PricingPage from "@/pages/pricing";
-import ContactPage from "@/pages/contact";
-import NewsPage from "@/pages/news";
-import NewsArticlePage from "@/pages/news-article";
-import DemoEVTuning from "@/pages/demo-ev-tuning";
-import AboutPage from "@/pages/about";
-import ResellerPage from "@/pages/reseller";
-import TunerWebsitesPage from "@/pages/tuner-websites";
-import FileservicePlatformPage from "@/pages/fileservice-platform";
-import PaymentMethodsPage from "@/pages/payment-methods";
-import TermsPage from "@/pages/terms";
-import PrivacyPage from "@/pages/privacy";
-import ChangelogPage from "@/pages/changelog";
-import AdminChangelog from "@/pages/admin-changelog";
 import { CookieConsentProvider } from "@/components/CookieConsent";
+
+const LandingPage = lazy(() => import("@/pages/landing"));
+const AuthPage = lazy(() => import("@/pages/auth"));
+const ForgotPassword = lazy(() => import("@/pages/forgot-password"));
+const ResetPassword = lazy(() => import("@/pages/reset-password"));
+const Dashboard = lazy(() => import("@/pages/dashboard"));
+const NewFile = lazy(() => import("@/pages/new-file"));
+const FileHistory = lazy(() => import("@/pages/files"));
+const BuyCredits = lazy(() => import("@/pages/credits"));
+const AdminDashboard = lazy(() => import("@/pages/admin-dashboard"));
+const AdminOpeningHours = lazy(() => import("@/pages/admin-opening-hours"));
+const AdminUpdates = lazy(() => import("@/pages/admin-updates"));
+const AdminMemos = lazy(() => import("@/pages/admin-memos"));
+const AdminCreditPrices = lazy(() => import("@/pages/admin-credit-prices"));
+const AdminTuningGroups = lazy(() => import("@/pages/admin-tuning-groups"));
+const AdminTuningOptions = lazy(() => import("@/pages/admin-tuning-options"));
+const AdminCompanies = lazy(() => import("@/pages/admin-companies"));
+const AdminFileServices = lazy(() => import("@/pages/admin-file-services"));
+const AdminCompanyDetail = lazy(() => import("@/pages/admin-company-detail"));
+const AdminOrderDetail = lazy(() => import("@/pages/admin-order-detail"));
+const AdminOrders = lazy(() => import("@/pages/admin-orders"));
+const AdminTickets = lazy(() => import("@/pages/admin-tickets"));
+const AdminTicketDetail = lazy(() => import("@/pages/admin-ticket-detail"));
+const AdminEmailTemplates = lazy(() => import("@/pages/admin-email-templates"));
+const AdminSentMails = lazy(() => import("@/pages/admin-sent-mails"));
+const AdminInvoices = lazy(() => import("@/pages/admin-invoices"));
+const AdminProfile = lazy(() => import("@/pages/admin-profile"));
+const AdminBilling = lazy(() => import("@/pages/admin-billing"));
+const AdminSubscriptions = lazy(() => import("@/pages/admin-subscriptions"));
+const AdminIframes = lazy(() => import("@/pages/admin-iframes"));
+const AdminEvcCreditPackages = lazy(() => import("@/pages/admin-evc-credit-packages"));
+const PlaceholderPage = lazy(() => import("@/pages/placeholder"));
+const IframeLanding = lazy(() => import("@/pages/iframe-landing"));
+const Orders = lazy(() => import("@/pages/orders"));
+const OrderDetail = lazy(() => import("@/pages/order-detail"));
+const Tickets = lazy(() => import("@/pages/tickets"));
+const CreateTicket = lazy(() => import("@/pages/create-ticket"));
+const TicketDetail = lazy(() => import("@/pages/ticket-detail"));
+const PaymentStatus = lazy(() => import("@/pages/payment-status"));
+const Subscriptions = lazy(() => import("@/pages/subscriptions"));
+const SubscriptionsLanding = lazy(() => import("@/pages/subscriptions-landing"));
+const SubscriptionSuccess = lazy(() => import("@/pages/subscription-success"));
+const Profile = lazy(() => import("@/pages/profile"));
+const Billing = lazy(() => import("@/pages/billing"));
+const DTCDatabase = lazy(() => import("@/pages/dtc-database"));
+const VehicleDetails = lazy(() => import("@/pages/vehicle-details"));
+const TuningSpecsBrand = lazy(() => import("@/pages/tuning-specs-brand"));
+const TuningSpecsModel = lazy(() => import("@/pages/tuning-specs-model"));
+const TuningSpecsGeneration = lazy(() => import("@/pages/tuning-specs-generation"));
+const TuningSpecsOverview = lazy(() => import("@/pages/tuning-specs-overview"));
+const AdminAccounts = lazy(() => import("@/pages/admin-accounts"));
+const AdminOnlineActivity = lazy(() => import("@/pages/admin-online-activity"));
+const AdminAnalytics = lazy(() => import("@/pages/admin-analytics"));
+const AdminNewsArticles = lazy(() => import("@/pages/admin-news-articles"));
+const AdminArticleEditor = lazy(() => import("@/pages/admin-article-editor"));
+const AdminSeo = lazy(() => import("@/pages/admin-seo"));
+const AdminMailerLite = lazy(() => import("@/pages/admin-mailerlite"));
+const PricingPage = lazy(() => import("@/pages/pricing"));
+const ContactPage = lazy(() => import("@/pages/contact"));
+const NewsPage = lazy(() => import("@/pages/news"));
+const NewsArticlePage = lazy(() => import("@/pages/news-article"));
+const DemoEVTuning = lazy(() => import("@/pages/demo-ev-tuning"));
+const AboutPage = lazy(() => import("@/pages/about"));
+const ResellerPage = lazy(() => import("@/pages/reseller"));
+const TunerWebsitesPage = lazy(() => import("@/pages/tuner-websites"));
+const FileservicePlatformPage = lazy(() => import("@/pages/fileservice-platform"));
+const PaymentMethodsPage = lazy(() => import("@/pages/payment-methods"));
+const TermsPage = lazy(() => import("@/pages/terms"));
+const PrivacyPage = lazy(() => import("@/pages/privacy"));
+const ChangelogPage = lazy(() => import("@/pages/changelog"));
+const AdminChangelog = lazy(() => import("@/pages/admin-changelog"));
+
+function PageLoader() {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+    </div>
+  );
+}
 
 function ScrollToTop() {
   const [location] = useLocation();
@@ -100,9 +108,9 @@ function Router() {
   return (
     <>
       <ScrollToTop />
+      <Suspense fallback={<PageLoader />}>
       <Switch>
       <Route path="/" component={LandingPage} />
-      {/* Overview pages - All Brands */}
       <Route path="/chiptuning-files" component={TuningSpecsOverview} />
       <Route path="/de/chiptuning-dateien" component={TuningSpecsOverview} />
       <Route path="/nl/chiptuning-bestanden" component={TuningSpecsOverview} />
@@ -110,61 +118,33 @@ function Router() {
       <Route path="/tr/cip-tuning-dosyalari" component={TuningSpecsOverview} />
       <Route path="/bs/chiptuning-datoteke" component={TuningSpecsOverview} />
       <Route path="/sr/chiptuning-datoteke" component={TuningSpecsOverview} />
-      {/* English (default) */}
       <Route path="/chiptuning-files/:make/:model/:generation/:engine" component={VehicleDetails} />
-      {/* German */}
       <Route path="/de/chiptuning-dateien/:make/:model/:generation/:engine" component={VehicleDetails} />
-      {/* Dutch */}
       <Route path="/nl/chiptuning-bestanden/:make/:model/:generation/:engine" component={VehicleDetails} />
-      {/* French */}
       <Route path="/fr/fichiers-de-reglage/:make/:model/:generation/:engine" component={VehicleDetails} />
-      {/* Turkish */}
       <Route path="/tr/cip-tuning-dosyalari/:make/:model/:generation/:engine" component={VehicleDetails} />
-      {/* Bosnian */}
       <Route path="/bs/chiptuning-datoteke/:make/:model/:generation/:engine" component={VehicleDetails} />
-      {/* Serbian */}
       <Route path="/sr/chiptuning-datoteke/:make/:model/:generation/:engine" component={VehicleDetails} />
-      {/* Brand pages - English (default) */}
       <Route path="/chiptuning-files/:make" component={TuningSpecsBrand} />
-      {/* Brand pages - German */}
       <Route path="/de/chiptuning-dateien/:make" component={TuningSpecsBrand} />
-      {/* Brand pages - Dutch */}
       <Route path="/nl/chiptuning-bestanden/:make" component={TuningSpecsBrand} />
-      {/* Brand pages - French */}
       <Route path="/fr/fichiers-de-reglage/:make" component={TuningSpecsBrand} />
-      {/* Brand pages - Turkish */}
       <Route path="/tr/cip-tuning-dosyalari/:make" component={TuningSpecsBrand} />
-      {/* Brand pages - Bosnian */}
       <Route path="/bs/chiptuning-datoteke/:make" component={TuningSpecsBrand} />
-      {/* Brand pages - Serbian */}
       <Route path="/sr/chiptuning-datoteke/:make" component={TuningSpecsBrand} />
-      {/* Model pages - English (default) */}
       <Route path="/chiptuning-files/:make/:model" component={TuningSpecsModel} />
-      {/* Model pages - German */}
       <Route path="/de/chiptuning-dateien/:make/:model" component={TuningSpecsModel} />
-      {/* Model pages - Dutch */}
       <Route path="/nl/chiptuning-bestanden/:make/:model" component={TuningSpecsModel} />
-      {/* Model pages - French */}
       <Route path="/fr/fichiers-de-reglage/:make/:model" component={TuningSpecsModel} />
-      {/* Model pages - Turkish */}
       <Route path="/tr/cip-tuning-dosyalari/:make/:model" component={TuningSpecsModel} />
-      {/* Model pages - Bosnian */}
       <Route path="/bs/chiptuning-datoteke/:make/:model" component={TuningSpecsModel} />
-      {/* Model pages - Serbian */}
       <Route path="/sr/chiptuning-datoteke/:make/:model" component={TuningSpecsModel} />
-      {/* Generation pages - English (default) */}
       <Route path="/chiptuning-files/:make/:model/:generation" component={TuningSpecsGeneration} />
-      {/* Generation pages - German */}
       <Route path="/de/chiptuning-dateien/:make/:model/:generation" component={TuningSpecsGeneration} />
-      {/* Generation pages - Dutch */}
       <Route path="/nl/chiptuning-bestanden/:make/:model/:generation" component={TuningSpecsGeneration} />
-      {/* Generation pages - French */}
       <Route path="/fr/fichiers-de-reglage/:make/:model/:generation" component={TuningSpecsGeneration} />
-      {/* Generation pages - Turkish */}
       <Route path="/tr/cip-tuning-dosyalari/:make/:model/:generation" component={TuningSpecsGeneration} />
-      {/* Generation pages - Bosnian */}
       <Route path="/bs/chiptuning-datoteke/:make/:model/:generation" component={TuningSpecsGeneration} />
-      {/* Generation pages - Serbian */}
       <Route path="/sr/chiptuning-datoteke/:make/:model/:generation" component={TuningSpecsGeneration} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/forgot-password" component={ForgotPassword} />
@@ -494,6 +474,7 @@ function Router() {
       
       <Route component={NotFound} />
     </Switch>
+    </Suspense>
     </>
   );
 }

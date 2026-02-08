@@ -23,9 +23,9 @@ import {
 import logoUrl from "@assets/Group_16_1765310783985.png";
 import LandingLayout from "@/components/layout/LandingLayout";
 import heroImageUrl from "@assets/WhatsApp_Image_2026-01-08_at_13.34.09_1767876388082.jpeg";
-import evHeroImageUrl from "@assets/ev-tuning-hero.png";
-import worldLeaderHeroUrl from "@assets/loo_1766178461792.jpg";
-import engineersImageUrl from "@assets/her_1765452884879.webp";
+import evHeroImageUrl from "@assets/ev-tuning-hero-optimized.jpg";
+import worldLeaderHeroUrl from "@assets/loo_1766178461792-optimized.jpg";
+import engineersImageUrl from "@assets/her_1765452884879-optimized.webp";
 import urusImageUrl from "@assets/Lamborghini_Urus_1766180144029.jpeg";
 import rs6ImageUrl from "@assets/Audi_RS6_1766180053029.jpeg";
 import m4ImageUrl from "@assets/M4_CSL_1766180053030.jpeg";
@@ -1400,6 +1400,7 @@ export default function LandingPage() {
                     src={engineersImageUrl}
                     alt="In-house engineers working on tuning files"
                     className="absolute inset-0 w-full h-full object-cover"
+                    loading="lazy"
                   />
                   
                   {/* Grid pattern overlay */}
@@ -1510,6 +1511,7 @@ export default function LandingPage() {
                         src={urusImageUrl}
                         alt="Lamborghini Urus Tuning"
                         className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                        loading="lazy"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20" />
                     </div>
@@ -1571,6 +1573,7 @@ export default function LandingPage() {
                         src={rs6ImageUrl}
                         alt="Audi RS6 Avant Tuning"
                         className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                        loading="lazy"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20" />
                     </div>
@@ -1625,6 +1628,7 @@ export default function LandingPage() {
                         src={m4ImageUrl}
                         alt="BMW M4 Competition Tuning"
                         className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                        loading="lazy"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20" />
                     </div>
@@ -1679,6 +1683,7 @@ export default function LandingPage() {
                         src={amgImageUrl}
                         alt="Mercedes AMG C63 Tuning"
                         className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105"
+                        loading="lazy"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/60 to-black/20" />
                     </div>
