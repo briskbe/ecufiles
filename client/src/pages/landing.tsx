@@ -827,7 +827,7 @@ export default function LandingPage() {
               </div>
               
               {/* Selector Grid */}
-              <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 min-h-[48px]">
                 {/* Make Combobox */}
                 <div className="group relative">
                   <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/40 to-orange-500/40 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 blur-sm" />
@@ -1217,7 +1217,7 @@ export default function LandingPage() {
                   
                   {/* Logo overlay */}
                   <div className="absolute bottom-4 left-4 flex items-center gap-2">
-                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" loading="lazy" decoding="async" />
+                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" loading="lazy" decoding="async" width={53} height={24} />
                   </div>
                 </div>
                 
@@ -1448,7 +1448,7 @@ export default function LandingPage() {
                   
                   {/* Logo overlay */}
                   <div className="absolute bottom-4 right-4 flex items-center gap-2">
-                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" loading="lazy" decoding="async" />
+                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" loading="lazy" decoding="async" width={53} height={24} />
                   </div>
                 </div>
                 
