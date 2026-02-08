@@ -89,7 +89,7 @@ interface DashboardLayoutProps {
   children: React.ReactNode;
 }
 
-import logoUrl from '@assets/logoo_1765022925784.png';
+import logoUrl from '@assets/logoo_1765022925784.webp';
 
 interface OpeningHoursData {
   dayOfWeek: number;

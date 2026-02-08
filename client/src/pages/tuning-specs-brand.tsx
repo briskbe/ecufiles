@@ -20,7 +20,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { useI18n, LANGUAGES, Language } from "@/lib/i18n";
 import { getCarLogoUrl } from "@/lib/car-logos";
-import logoUrl from "@assets/Group_16_1765310783985.png";
+import logoUrl from "@assets/Group_16_1765310783985.webp";
 import {
   Popover,
   PopoverContent,

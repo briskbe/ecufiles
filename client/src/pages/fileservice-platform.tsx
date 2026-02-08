@@ -229,7 +229,7 @@ export default function FileservicePlatformPage() {
       <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/reseller/bentley-grey.png')" }}
+          style={{ backgroundImage: "url('/reseller/bentley-grey.webp')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/90 to-black/80" />
         
@@ -405,7 +405,7 @@ export default function FileservicePlatformPage() {
       <section className="py-20 md:py-24 relative overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/reseller/audi-rs6.png')" }}
+          style={{ backgroundImage: "url('/reseller/audi-rs6.webp')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-black/95 to-black/95" />
         
@@ -477,7 +477,7 @@ export default function FileservicePlatformPage() {
                   <div className="ml-4 text-sm text-gray-400">admin.yourplatform.com</div>
                 </div>
                 <img 
-                  src="/platform/admin-dashboard.png" 
+                  src="/platform/admin-dashboard.webp" 
                   alt="Admin Dashboard Interface"
                   className="w-full h-auto"
                   data-testid="img-admin-dashboard-screenshot"
@@ -503,7 +503,7 @@ export default function FileservicePlatformPage() {
                     <div className="w-2 h-2 rounded-full bg-green-500" />
                   </div>
                   <img 
-                    src="/platform/customer-file-upload.png" 
+                    src="/platform/customer-file-upload.webp" 
                     alt="File Upload Interface"
                     className="w-full h-auto"
                     data-testid="img-file-upload-screenshot"
@@ -525,7 +525,7 @@ export default function FileservicePlatformPage() {
                     <div className="w-2 h-2 rounded-full bg-green-500" />
                   </div>
                   <img 
-                    src="/platform/admin-invoices.png" 
+                    src="/platform/admin-invoices.webp" 
                     alt="Invoice Management Interface"
                     className="w-full h-auto"
                     data-testid="img-invoice-management-screenshot"
@@ -606,7 +606,7 @@ export default function FileservicePlatformPage() {
                     <div className="ml-4 text-sm text-gray-400">portal.yourplatform.com/dashboard</div>
                   </div>
                   <img 
-                    src="/platform/customer-dashboard.png" 
+                    src="/platform/customer-dashboard.webp" 
                     alt="Customer Portal Dashboard"
                     className="w-full h-auto"
                     data-testid="img-customer-portal-screenshot"
@@ -713,7 +713,7 @@ export default function FileservicePlatformPage() {
       <section className="py-20 md:py-24 relative overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/reseller/porsche-yellow.png')" }}
+          style={{ backgroundImage: "url('/reseller/porsche-yellow.webp')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/90 to-black/85" />
         

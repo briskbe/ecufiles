@@ -80,7 +80,7 @@ export default function SubscriptionsLanding() {
       <section className="py-16 md:py-24 relative overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/hero-bg.jpg')" }}
+          style={{ backgroundImage: "url('/hero-bg.webp')" }}
         ></div>
         <div className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/70 to-black"></div>
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/20 via-transparent to-transparent opacity-50"></div>

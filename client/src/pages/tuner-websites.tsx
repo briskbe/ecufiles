@@ -179,17 +179,17 @@ export default function TunerWebsitesPage() {
     {
       title: t("tunerWebsitesShowcase1Title") || "Vehicle Configurator",
       description: t("tunerWebsitesShowcase1Desc") || "Interactive car database with detailed specs and tuning options",
-      image: "/reseller/audi-rs6.png"
+      image: "/reseller/audi-rs6.webp"
     },
     {
       title: t("tunerWebsitesShowcase2Title") || "Service Showcase",
       description: t("tunerWebsitesShowcase2Desc") || "Beautiful galleries to display your work and services",
-      image: "/reseller/porsche-yellow.png"
+      image: "/reseller/porsche-yellow.webp"
     },
     {
       title: t("tunerWebsitesShowcase3Title") || "Customer Portal",
       description: t("tunerWebsitesShowcase3Desc") || "Secure area for customers to track orders and appointments",
-      image: "/reseller/bentley-grey.png"
+      image: "/reseller/bentley-grey.webp"
     }
   ];
 
@@ -212,7 +212,7 @@ export default function TunerWebsitesPage() {
       <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/reseller/porsche-blue.png')" }}
+          style={{ backgroundImage: "url('/reseller/porsche-blue.webp')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/85 to-black/70" />
         
@@ -366,7 +366,7 @@ export default function TunerWebsitesPage() {
       <section className="py-20 md:py-24 relative overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/reseller/audi-rs6.png')" }}
+          style={{ backgroundImage: "url('/reseller/audi-rs6.webp')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-black/90 to-black/95" />
         
@@ -634,7 +634,7 @@ export default function TunerWebsitesPage() {
       <section className="py-20 md:py-24 relative overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/reseller/porsche-yellow.png')" }}
+          style={{ backgroundImage: "url('/reseller/porsche-yellow.webp')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/85 to-black/95" />
         

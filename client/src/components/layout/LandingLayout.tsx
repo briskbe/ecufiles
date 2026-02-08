@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ChevronDown, ChevronRight, Menu, X, Phone, Mail, Zap } from "lucide-react";
-import logoUrl from "@assets/Group_16_1765310783985.png";
+import logoUrl from "@assets/Group_16_1765310783985.webp";
 import { useI18n, LANGUAGES } from "@/lib/i18n";
 import { useCookieConsent } from "@/components/CookieConsent";
 import WhatsAppWidget from "@/components/WhatsAppWidget";
@@ -352,7 +352,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
               <div className="mt-6">
                 <div className="flex flex-wrap gap-3 items-center">
                   <a href="https://www.alientech-tools.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
-                    <img src="/assets/alientech-logo.jpeg" alt="Alientech" className="h-6 w-auto" />
+                    <img src="/assets/alientech-logo.webp" alt="Alientech" className="h-6 w-auto" />
                   </a>
                   <a href="https://www.autotuner-tool.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
                     <img src="https://www.speedweaver.co.uk/static/media/autotuner.83788871.png" alt="Autotuner" className="h-6 w-auto" />

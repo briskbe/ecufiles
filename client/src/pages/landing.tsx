@@ -20,16 +20,16 @@ import {
   Sparkles,
   Flame
 } from "lucide-react";
-import logoUrl from "@assets/Group_16_1765310783985.png";
+import logoUrl from "@assets/Group_16_1765310783985.webp";
 import LandingLayout from "@/components/layout/LandingLayout";
-import heroImageUrl from "@assets/WhatsApp_Image_2026-01-08_at_13.34.09_1767876388082.jpeg";
-import evHeroImageUrl from "@assets/ev-tuning-hero-optimized.jpg";
-import worldLeaderHeroUrl from "@assets/loo_1766178461792-optimized.jpg";
+import heroImageUrl from "@assets/WhatsApp_Image_2026-01-08_at_13.34.09_1767876388082.webp";
+import evHeroImageUrl from "@assets/ev-tuning-hero-optimized.webp";
+import worldLeaderHeroUrl from "@assets/loo_1766178461792-optimized.webp";
 import engineersImageUrl from "@assets/her_1765452884879-optimized.webp";
-import urusImageUrl from "@assets/Lamborghini_Urus_1766180144029.jpeg";
-import rs6ImageUrl from "@assets/Audi_RS6_1766180053029.jpeg";
-import m4ImageUrl from "@assets/M4_CSL_1766180053030.jpeg";
-import amgImageUrl from "@assets/Mercedes_C63_1766180053030.jpeg";
+import urusImageUrl from "@assets/Lamborghini_Urus_1766180144029.webp";
+import rs6ImageUrl from "@assets/Audi_RS6_1766180053029.webp";
+import m4ImageUrl from "@assets/M4_CSL_1766180053030.webp";
+import amgImageUrl from "@assets/Mercedes_C63_1766180053030.webp";
 import { useI18n } from "@/lib/i18n";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { SEOHead, FAQSchema, PageSEO, WebsiteSchema, AggregateRatingSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";

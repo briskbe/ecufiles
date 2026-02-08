@@ -162,7 +162,7 @@ export default function AboutPage() {
       <section className="relative min-h-[80vh] flex items-center justify-center overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/hero-bg.jpg')" }}
+          style={{ backgroundImage: "url('/hero-bg.webp')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/90 via-black/80 to-black" />
         

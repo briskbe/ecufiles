@@ -5,7 +5,7 @@ import LandingLayout from "@/components/layout/LandingLayout";
 import { Calendar, Clock, ArrowLeft, Tag, Facebook, Linkedin, ChevronRight, Check, Copy, Loader2, Zap, ArrowRight } from "lucide-react";
 import { LandingButton } from "@/components/ui/landing-button";
 import { SEOHead } from "@/components/SEOHead";
-import authorAvatarUrl from "@assets/Frame_157_1765716993309.jpg";
+import authorAvatarUrl from "@assets/Frame_157_1765716993309.webp";
 import type { NewsArticleWithCategory } from "@shared/schema";
 import { format } from "date-fns";
 import { useI18n } from "@/lib/i18n";

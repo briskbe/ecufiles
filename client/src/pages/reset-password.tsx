@@ -7,8 +7,8 @@ import { Link, useLocation } from "wouter";
 import { useI18n } from "@/lib/i18n";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import generatedImage from "@assets/generated_images/dark_abstract_automotive_carbon_fiber_background_with_neon_accents.png";
-import logoUrl from '@assets/logoo_1765022925784.png';
+import generatedImage from "@assets/generated_images/dark_abstract_automotive_carbon_fiber_background_with_neon_accents.webp";
+import logoUrl from '@assets/logoo_1765022925784.webp';
 
 export default function ResetPasswordPage() {
   const { t } = useI18n();

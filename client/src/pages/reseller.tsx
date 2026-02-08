@@ -118,7 +118,7 @@ export default function ResellerPage() {
       <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/reseller/porsche-blue.png')" }}
+          style={{ backgroundImage: "url('/reseller/porsche-blue.webp')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/80 to-black/60" />
         
@@ -240,7 +240,7 @@ export default function ResellerPage() {
       <section className="py-20 md:py-24 relative overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/reseller/audi-rs6.png')" }}
+          style={{ backgroundImage: "url('/reseller/audi-rs6.webp')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-b from-black/95 via-black/90 to-black/95" />
         
@@ -351,7 +351,7 @@ export default function ResellerPage() {
                 className="relative rounded-3xl overflow-hidden aspect-[4/3]"
               >
                 <img 
-                  src="/reseller/bentley-grey.png" 
+                  src="/reseller/bentley-grey.webp" 
                   alt="Chiptuning Shop"
                   className="w-full h-full object-cover"
                 />
@@ -424,7 +424,7 @@ export default function ResellerPage() {
       <section className="py-20 md:py-24 relative overflow-hidden">
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
-          style={{ backgroundImage: "url('/reseller/porsche-yellow.png')" }}
+          style={{ backgroundImage: "url('/reseller/porsche-yellow.webp')" }}
         />
         <div className="absolute inset-0 bg-gradient-to-r from-black/95 via-black/85 to-black/95" />
         

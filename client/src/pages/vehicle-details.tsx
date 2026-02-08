@@ -31,7 +31,7 @@ import {
   Image as ImageIcon,
   ZoomIn
 } from "lucide-react";
-import logoUrl from "@assets/Group_16_1765310783985.png";
+import logoUrl from "@assets/Group_16_1765310783985.webp";
 import LandingLayout from "@/components/layout/LandingLayout";
 import { TuningBreadcrumb } from "@/components/TuningBreadcrumb";
 import { PageSEO, SEOHead, BreadcrumbSchema, ReviewSchema, DEFAULT_REVIEWS } from "@/components/SEOHead";
