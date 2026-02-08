@@ -837,6 +837,7 @@ export default function LandingPage() {
                         variant="outline"
                         role="combobox"
                         aria-expanded={makeOpen}
+                        aria-label={vehicleMake || t("selectMake") || "Select make"}
                         className="relative w-full justify-between bg-gradient-to-br from-white/10 to-white/5 border-white/20 text-white hover:bg-white/15 hover:border-primary/50 hover:text-white transition-all duration-300 h-12 rounded-xl"
                         data-testid="select-make"
                       >
@@ -907,6 +908,7 @@ export default function LandingPage() {
                         variant="outline"
                         role="combobox"
                         aria-expanded={modelOpen}
+                        aria-label={vehicleModel || t("selectModel") || "Select model"}
                         disabled={!vehicleMakeId}
                         className="relative w-full justify-between bg-gradient-to-br from-white/10 to-white/5 border-white/20 text-white hover:bg-white/15 hover:border-primary/50 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 h-12 rounded-xl"
                         data-testid="select-model"
@@ -960,6 +962,7 @@ export default function LandingPage() {
                         variant="outline"
                         role="combobox"
                         aria-expanded={generationOpen}
+                        aria-label={vehicleGeneration || t("selectGeneration") || "Select generation"}
                         disabled={!vehicleModelId}
                         className="relative w-full justify-between bg-gradient-to-br from-white/10 to-white/5 border-white/20 text-white hover:bg-white/15 hover:border-primary/50 hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 h-12 rounded-xl"
                         data-testid="select-generation"
@@ -1013,6 +1016,7 @@ export default function LandingPage() {
                         variant="outline"
                         role="combobox"
                         aria-expanded={engineOpen}
+                        aria-label={engine || t("selectEngine") || "Select engine"}
                         disabled={!vehicleGenerationId}
                         className={`relative w-full justify-between border-white/20 text-white hover:text-white disabled:opacity-40 disabled:cursor-not-allowed transition-all duration-300 h-12 rounded-xl ${engine ? 'bg-gradient-to-r from-primary/30 to-orange-500/30 border-primary/50 shadow-lg shadow-primary/20' : 'bg-gradient-to-br from-white/10 to-white/5 hover:bg-white/15 hover:border-orange-500/50'}`}
                         data-testid="select-engine"
@@ -1071,15 +1075,19 @@ export default function LandingPage() {
               <button
                 key={index}
                 onClick={() => setCurrentHeroSlide(index)}
-                className={`group relative h-2.5 rounded-full transition-all duration-500 ${
-                  index === currentHeroSlide ? 'w-10 bg-primary shadow-lg shadow-primary/50' : 'w-2.5 bg-white/50 hover:bg-white/70'
+                className={`group relative h-8 rounded-full transition-all duration-500 flex items-center justify-center ${
+                  index === currentHeroSlide ? 'w-12' : 'w-8'
                 }`}
                 aria-label={`Go to slide ${index + 1}`}
                 data-testid={`button-hero-dot-${index}`}
               >
-                {index === currentHeroSlide && (
-                  <div className="absolute inset-0 rounded-full bg-primary animate-pulse" />
-                )}
+                <span className={`block rounded-full transition-all duration-500 ${
+                  index === currentHeroSlide ? 'w-10 h-2.5 bg-primary shadow-lg shadow-primary/50' : 'w-2.5 h-2.5 bg-white/50 group-hover:bg-white/70'
+                }`}>
+                  {index === currentHeroSlide && (
+                    <span className="block w-full h-full rounded-full bg-primary animate-pulse" />
+                  )}
+                </span>
               </button>
             ))}
           </div>

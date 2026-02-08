@@ -183,6 +183,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
                       <Switch
                         checked={preferences.necessary}
                         disabled
+                        aria-label="Necessary cookies"
                         className="data-[state=checked]:bg-green-500"
                         data-testid="switch-necessary-cookies"
                       />
@@ -209,6 +210,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
                         onCheckedChange={(checked) =>
                           setPreferences({ ...preferences, analytics: checked })
                         }
+                        aria-label="Analytics cookies"
                         className="data-[state=checked]:bg-blue-500"
                         data-testid="switch-analytics-cookies"
                       />
@@ -235,6 +237,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
                         onCheckedChange={(checked) =>
                           setPreferences({ ...preferences, marketing: checked })
                         }
+                        aria-label="Marketing cookies"
                         className="data-[state=checked]:bg-purple-500"
                         data-testid="switch-marketing-cookies"
                       />

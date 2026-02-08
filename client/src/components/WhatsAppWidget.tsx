@@ -87,7 +87,7 @@ export default function WhatsAppWidget() {
             <p className="text-gray-800 dark:text-gray-200 text-sm leading-relaxed">
               {t("whatsappSupport")} 👋
             </p>
-            <p className="text-gray-600 dark:text-gray-400 text-xs mt-1">
+            <p className="text-gray-700 dark:text-gray-300 text-xs mt-1">
               {t("clickToChat")}
             </p>
           </div>
@@ -98,7 +98,7 @@ export default function WhatsAppWidget() {
             href={whatsappUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#25D366] hover:bg-[#22c55e] text-white font-medium rounded-lg transition-colors text-sm"
+            className="flex items-center justify-center gap-2 w-full py-2.5 bg-[#128C7E] hover:bg-[#075E54] text-white font-medium rounded-lg transition-colors text-sm"
             data-testid="whatsapp-widget-chat-button"
           >
             <MessageCircle className="w-4 h-4" aria-hidden="true" />

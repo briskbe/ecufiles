@@ -285,7 +285,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
                 href="https://wa.me/32486699937" 
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-green-600 hover:bg-green-500 transition-all text-sm"
+                className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-green-700 hover:bg-green-600 transition-all text-sm"
                 aria-label="Contact us on WhatsApp"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4 text-white fill-current" aria-hidden="true">
