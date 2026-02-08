@@ -128,7 +128,7 @@ function CountdownTimer({ targetDate, t }: { targetDate: Date; t: any }) {
           <div className="bg-gradient-to-b from-emerald-600 to-cyan-700 text-white font-bold text-sm sm:text-xl px-2 sm:px-3 py-1 sm:py-2 rounded-lg shadow-lg min-w-[32px] sm:min-w-[48px] text-center">
             {String(item.value).padStart(2, '0')} 
           </div>
-          <span className="text-[8px] sm:text-[10px] text-gray-400 mt-0.5">{item.label}</span>
+          <span className="text-[8px] sm:text-[10px] text-gray-300 mt-0.5">{item.label}</span>
         </div>
       ))}
     </div>
@@ -492,56 +492,32 @@ export default function LandingPage() {
 
       {/* Hero Section */}
       <section className="relative min-h-fit lg:min-h-[calc(100vh-104px)] flex flex-col">
-        {/* Background Image for first slide */}
-        <div 
-          className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-[1500ms] ease-out ${
-            currentHeroSlide === 0 
-              ? 'opacity-100 scale-100 blur-0' 
-              : 'opacity-0 scale-110 blur-sm pointer-events-none'
-          }`}
-          style={{
-            backgroundImage: `url(${heroImageUrl})`,
-            transformOrigin: 'center center',
-          }}
-        >
-          {/* Ken Burns subtle zoom effect on active slide */}
+        {/* Background Images using <img> for better LCP discovery */}
+        {heroImages.map((img, index) => (
           <div 
-            className={`absolute inset-0 bg-cover bg-center transition-transform duration-[8000ms] ease-linear ${
-              currentHeroSlide === 0 ? 'scale-105' : 'scale-100'
-            }`}
-            style={{
-              backgroundImage: `url(${heroImageUrl})`,
-            }}
-          />
-          {/* Gradient Overlay */}
-          <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent"></div>
-        </div>
-
-        {/* Background Image Slider for other slides */}
-        {heroImages.slice(1).map((img, index) => (
-          <div 
-            key={index + 1}
-            className={`absolute inset-0 bg-cover bg-center bg-no-repeat transition-all duration-[1500ms] ease-out ${
-              (index + 1) === currentHeroSlide 
+            key={index}
+            className={`absolute inset-0 overflow-hidden transition-all duration-[1500ms] ease-out ${
+              index === currentHeroSlide 
                 ? 'opacity-100 scale-100 blur-0' 
                 : 'opacity-0 scale-110 blur-sm pointer-events-none'
             }`}
-            style={{
-              backgroundImage: `url(${img})`,
-              transformOrigin: 'center center',
-            }}
+            style={{ transformOrigin: 'center center' }}
           >
-            {/* Ken Burns subtle zoom effect on active slide */}
             <div 
-              className={`absolute inset-0 bg-cover bg-center transition-transform duration-[8000ms] ease-linear ${
-                (index + 1) === currentHeroSlide ? 'scale-105' : 'scale-100'
+              className={`absolute inset-0 transition-transform duration-[8000ms] ease-linear ${
+                index === currentHeroSlide ? 'scale-105' : 'scale-100'
               }`}
-              style={{
-                backgroundImage: `url(${img})`,
-              }}
-            />
-            {/* Gradient Overlay */}
-            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent"></div>
+            >
+              <img
+                src={img}
+                alt={index === 0 ? "Professional chiptuning service" : index === 1 ? "EV tuning technology" : "World leader in tuning files"}
+                className="absolute inset-0 w-full h-full object-cover"
+                {...(index === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
+                decoding={index === 0 ? "sync" : "async"}
+                sizes="100vw"
+              />
+            </div>
+            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />
           </div>
         ))}
 
@@ -640,11 +616,11 @@ export default function LandingPage() {
                   </div>
 
                   {/* Headline with electric effect - animated entrance */}
-                  <h1 className="relative text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
+                  <h2 className="relative text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight mb-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
                     <span className="bg-gradient-to-r from-white via-cyan-200 to-white bg-clip-text text-transparent">
                       {t("evHeroTitle")}
                     </span>
-                  </h1>
+                  </h2>
 
                   {/* Description - animated entrance */}
                   <p className="relative text-lg text-gray-300 mb-8 leading-relaxed animate-in fade-in slide-in-from-bottom-6 duration-700 delay-400">
@@ -690,11 +666,11 @@ export default function LandingPage() {
                   </div>
 
                   {/* Headline with premium gradient effect */}
-                  <h1 className="relative text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
+                  <h2 className="relative text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight mb-6 animate-in fade-in slide-in-from-bottom-8 duration-700 delay-200">
                     <span className="bg-gradient-to-r from-white via-emerald-100 to-white bg-clip-text text-transparent drop-shadow-lg">
                       {t("worldLeaderTitle")}
                     </span>
-                  </h1>
+                  </h2>
 
                   {/* Description with subtle animation */}
                   <p className="relative text-lg text-gray-300 mb-6 leading-relaxed max-w-xl animate-in fade-in slide-in-from-bottom-6 duration-700 delay-300">
@@ -808,7 +784,7 @@ export default function LandingPage() {
                   <span className="text-xs sm:text-sm font-bold text-white tracking-wide uppercase">{t("selectVehicle")}</span>
                   <div className="flex items-center gap-1.5 mt-0.5">
                     <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
-                    <span className="text-xs text-gray-400">{filteredDynoMakes.length}+ {t("brands")}</span>
+                    <span className="text-xs text-gray-300">{filteredDynoMakes.length}+ {t("brands")}</span>
                   </div>
                 </div>
                 
@@ -835,7 +811,7 @@ export default function LandingPage() {
                       className={`flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-300 ${
                         vehicleType === type
                           ? "bg-gradient-to-r from-primary to-yellow-500 text-black shadow-lg shadow-primary/30"
-                          : "bg-white/10 text-gray-400 hover:text-white hover:bg-white/15 border border-white/10"
+                          : "bg-white/10 text-gray-300 hover:text-white hover:bg-white/15 border border-white/10"
                       }`}
                       data-testid={`hero-vehicle-type-${type}`}
                     >
@@ -878,7 +854,7 @@ export default function LandingPage() {
                             <span className="truncate font-medium">{vehicleMake}</span>
                           </span>
                         ) : (
-                          <span className="flex items-center gap-2 text-gray-400">
+                          <span className="flex items-center gap-2 text-gray-300">
                             <span className="h-5 w-5 rounded border border-dashed border-gray-500 flex items-center justify-center text-xs">1</span>
                             {makesLoading ? t("loading") : t("selectMake")}
                           </span>
@@ -939,7 +915,7 @@ export default function LandingPage() {
                         {vehicleModel ? (
                           <span className="truncate font-medium">{vehicleModel}</span>
                         ) : (
-                          <span className="flex items-center gap-2 text-gray-400">
+                          <span className="flex items-center gap-2 text-gray-300">
                             <span className="h-5 w-5 rounded border border-dashed border-gray-500 flex items-center justify-center text-xs">2</span>
                             {modelsLoading ? t("loading") : t("selectModel")}
                           </span>
@@ -992,7 +968,7 @@ export default function LandingPage() {
                         {vehicleGeneration ? (
                           <span className="truncate font-medium">{vehicleGeneration}</span>
                         ) : (
-                          <span className="flex items-center gap-2 text-gray-400">
+                          <span className="flex items-center gap-2 text-gray-300">
                             <span className="h-5 w-5 rounded border border-dashed border-gray-500 flex items-center justify-center text-xs">3</span>
                             {generationsLoading ? t("loading") : t("selectGeneration")}
                           </span>
@@ -1048,7 +1024,7 @@ export default function LandingPage() {
                             <span className="truncate font-medium">{engine}</span>
                           </span>
                         ) : (
-                          <span className="flex items-center gap-2 text-gray-400">
+                          <span className="flex items-center gap-2 text-gray-300">
                             <span className="h-5 w-5 rounded border border-dashed border-gray-500 flex items-center justify-center text-xs">4</span>
                             {enginesLoading ? t("loading") : t("selectEngine")}
                           </span>
@@ -1097,7 +1073,7 @@ export default function LandingPage() {
                 key={index}
                 onClick={() => setCurrentHeroSlide(index)}
                 className={`group relative h-2.5 rounded-full transition-all duration-500 ${
-                  index === currentHeroSlide ? 'w-10 bg-primary shadow-lg shadow-primary/50' : 'w-2.5 bg-white/30 hover:bg-white/50'
+                  index === currentHeroSlide ? 'w-10 bg-primary shadow-lg shadow-primary/50' : 'w-2.5 bg-white/50 hover:bg-white/70'
                 }`}
                 aria-label={`Go to slide ${index + 1}`}
                 data-testid={`button-hero-dot-${index}`}
@@ -1271,7 +1247,7 @@ export default function LandingPage() {
               </h2>
 
               {/* Description */}
-              <p className="text-gray-400 text-lg leading-relaxed">
+              <p className="text-gray-300 text-lg leading-relaxed">
                 {t("nr1TuningDesc")}
               </p>
 
@@ -1342,7 +1318,7 @@ export default function LandingPage() {
               </h2>
 
               {/* Description */}
-              <p className="text-gray-400 text-lg leading-relaxed">
+              <p className="text-gray-300 text-lg leading-relaxed">
                 {t("qualityTuningDesc")}
               </p>
 
@@ -1492,7 +1468,7 @@ export default function LandingPage() {
               <span className="text-primary">{t("showcaseTitleHighlight")} </span>
               <span className="text-white">{t("showcaseTitlePart2")}</span>
             </h2>
-            <p className="text-gray-400 text-lg max-w-2xl mx-auto">{t("showcaseSubtitle")}</p>
+            <p className="text-gray-300 text-lg max-w-2xl mx-auto">{t("showcaseSubtitle")}</p>
           </div>
 
           {/* Carousel */}
@@ -1553,11 +1529,11 @@ export default function LandingPage() {
                         <div className="flex flex-row gap-3 sm:gap-4 pt-4">
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-primary/50 transition-colors">
                             <span className="text-2xl sm:text-4xl font-bold text-primary">+94</span>
-                            <span className="text-xs sm:text-sm text-gray-400">HP</span>
+                            <span className="text-xs sm:text-sm text-gray-300">HP</span>
                           </div>
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-orange-500/50 transition-colors">
                             <span className="text-2xl sm:text-4xl font-bold text-orange-400">+177</span>
-                            <span className="text-xs sm:text-sm text-gray-400">Nm</span>
+                            <span className="text-xs sm:text-sm text-gray-300">Nm</span>
                           </div>
                         </div>
                       </div>
@@ -1608,11 +1584,11 @@ export default function LandingPage() {
                         <div className="flex flex-row gap-3 sm:gap-4 pt-4">
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-blue-500/50 transition-colors">
                             <span className="text-2xl sm:text-4xl font-bold text-blue-400">+98</span>
-                            <span className="text-xs sm:text-sm text-gray-400">HP</span>
+                            <span className="text-xs sm:text-sm text-gray-300">HP</span>
                           </div>
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-cyan-500/50 transition-colors">
                             <span className="text-2xl sm:text-4xl font-bold text-cyan-400">+171</span>
-                            <span className="text-xs sm:text-sm text-gray-400">Nm</span>
+                            <span className="text-xs sm:text-sm text-gray-300">Nm</span>
                           </div>
                         </div>
                       </div>
@@ -1663,11 +1639,11 @@ export default function LandingPage() {
                         <div className="flex flex-row gap-3 sm:gap-4 pt-4">
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-red-500/50 transition-colors">
                             <span className="text-2xl sm:text-4xl font-bold text-red-400">+155</span>
-                            <span className="text-xs sm:text-sm text-gray-400">HP</span>
+                            <span className="text-xs sm:text-sm text-gray-300">HP</span>
                           </div>
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-orange-500/50 transition-colors">
                             <span className="text-2xl sm:text-4xl font-bold text-orange-400">+261</span>
-                            <span className="text-xs sm:text-sm text-gray-400">Nm</span>
+                            <span className="text-xs sm:text-sm text-gray-300">Nm</span>
                           </div>
                         </div>
                       </div>
@@ -1718,11 +1694,11 @@ export default function LandingPage() {
                         <div className="flex flex-row gap-3 sm:gap-4 pt-4">
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-emerald-500/50 transition-colors">
                             <span className="text-2xl sm:text-4xl font-bold text-emerald-400">+98</span>
-                            <span className="text-xs sm:text-sm text-gray-400">HP</span>
+                            <span className="text-xs sm:text-sm text-gray-300">HP</span>
                           </div>
                           <div className="flex items-center gap-2 sm:gap-3 px-4 sm:px-5 py-2 sm:py-3 bg-black/60 backdrop-blur-md rounded-xl border border-white/10 hover:border-teal-500/50 transition-colors">
                             <span className="text-2xl sm:text-4xl font-bold text-teal-400">+133</span>
-                            <span className="text-xs sm:text-sm text-gray-400">Nm</span>
+                            <span className="text-xs sm:text-sm text-gray-300">Nm</span>
                           </div>
                         </div>
                       </div>
@@ -1737,8 +1713,9 @@ export default function LandingPage() {
               onClick={() => setCarouselIndex(prev => prev === 0 ? 3 : prev - 1)}
               className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-black/60 backdrop-blur-md border border-white/20 hover:border-primary/50 flex items-center justify-center transition-all duration-300 hover:scale-110 hover:bg-black/80 group"
               data-testid="carousel-prev"
+              aria-label="Previous car showcase"
             >
-              <svg className="w-6 h-6 text-white group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-6 h-6 text-white group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
               </svg>
             </button>
@@ -1746,8 +1723,9 @@ export default function LandingPage() {
               onClick={() => setCarouselIndex(prev => prev === 3 ? 0 : prev + 1)}
               className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-12 h-12 rounded-full bg-black/60 backdrop-blur-md border border-white/20 hover:border-primary/50 flex items-center justify-center transition-all duration-300 hover:scale-110 hover:bg-black/80 group"
               data-testid="carousel-next"
+              aria-label="Next car showcase"
             >
-              <svg className="w-6 h-6 text-white group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="w-6 h-6 text-white group-hover:text-primary transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
               </svg>
             </button>
@@ -1761,9 +1739,10 @@ export default function LandingPage() {
                   className={`h-2 rounded-full transition-all duration-300 ${
                     carouselIndex === idx 
                       ? 'w-8 bg-gradient-to-r from-primary to-orange-500' 
-                      : 'w-2 bg-white/30 hover:bg-white/50'
+                      : 'w-2 bg-white/50 hover:bg-white/70'
                   }`}
                   data-testid={`carousel-dot-${idx}`}
+                  aria-label={`Go to car ${idx + 1}`}
                 />
               ))}
             </div>
@@ -1782,7 +1761,7 @@ export default function LandingPage() {
                 </div>
                 <div className="text-3xl sm:text-4xl font-bold text-white mb-2">58+</div>
                 <div className="text-sm font-semibold text-primary uppercase tracking-wider mb-2">Files Daily</div>
-                <p className="text-sm text-gray-400">Premium tuning files delivered to clients worldwide every single day</p>
+                <p className="text-sm text-gray-300">Premium tuning files delivered to clients worldwide every single day</p>
               </div>
             </div>
 
@@ -1797,7 +1776,7 @@ export default function LandingPage() {
                 </div>
                 <div className="text-3xl sm:text-4xl font-bold text-white mb-2">4</div>
                 <div className="text-sm font-semibold text-blue-400 uppercase tracking-wider mb-2">Expert Engineers</div>
-                <p className="text-sm text-gray-400">Certified WinOLS specialists with deep ECU expertise</p>
+                <p className="text-sm text-gray-300">Certified WinOLS specialists with deep ECU expertise</p>
               </div>
             </div>
 
@@ -1812,7 +1791,7 @@ export default function LandingPage() {
                 </div>
                 <div className="text-3xl sm:text-4xl font-bold text-white mb-2">23+</div>
                 <div className="text-sm font-semibold text-emerald-400 uppercase tracking-wider mb-2">{t("yearsLegacy")}</div>
-                <p className="text-sm text-gray-400">{t("yearsLegacyDesc")}</p>
+                <p className="text-sm text-gray-300">{t("yearsLegacyDesc")}</p>
               </div>
             </div>
 
@@ -1827,7 +1806,7 @@ export default function LandingPage() {
                 </div>
                 <div className="text-3xl sm:text-4xl font-bold text-white mb-2">{t("customLabel")}</div>
                 <div className="text-sm font-semibold text-orange-400 uppercase tracking-wider mb-2">{t("bespokeProjects")}</div>
-                <p className="text-sm text-gray-400">{t("bespokeProjectsDesc")}</p>
+                <p className="text-sm text-gray-300">{t("bespokeProjectsDesc")}</p>
               </div>
             </div>
           </div>
@@ -1886,7 +1865,7 @@ export default function LandingPage() {
                 <span className="absolute inset-0 bg-gradient-to-r from-primary/20 to-yellow-400/20 blur-xl" />
               </span>
             </h2>
-            <p className="text-xl text-gray-400 max-w-2xl mx-auto">
+            <p className="text-xl text-gray-300 max-w-2xl mx-auto">
               {t("stepsSubtitle")}
             </p>
           </div>
@@ -1942,7 +1921,7 @@ export default function LandingPage() {
                 </div>
                 
                 <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-primary transition-colors duration-300">{t("step1Title")}</h3>
-                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">{t("step1Desc")}</p>
+                <p className="text-gray-300 group-hover:text-gray-200 transition-colors duration-300">{t("step1Desc")}</p>
                 
                 {/* Floating particles inside card */}
                 <div className="absolute bottom-4 right-4 flex gap-1">
@@ -1995,7 +1974,7 @@ export default function LandingPage() {
                 </div>
                 
                 <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-blue-400 transition-colors duration-300">{t("step2Title")}</h3>
-                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">{t("step2Desc")}</p>
+                <p className="text-gray-300 group-hover:text-gray-200 transition-colors duration-300">{t("step2Desc")}</p>
                 
                 {/* Credit card animation */}
                 <div className="absolute bottom-4 right-4 flex gap-1">
@@ -2048,7 +2027,7 @@ export default function LandingPage() {
                 </div>
                 
                 <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-emerald-400 transition-colors duration-300">{t("step3Title")}</h3>
-                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">{t("step3Desc")}</p>
+                <p className="text-gray-300 group-hover:text-gray-200 transition-colors duration-300">{t("step3Desc")}</p>
                 
                 {/* Upload particles */}
                 <div className="absolute bottom-4 right-4 flex gap-1">
@@ -2103,7 +2082,7 @@ export default function LandingPage() {
                 </div>
                 
                 <h3 className="text-2xl font-bold text-white mb-3 group-hover:text-orange-400 transition-colors duration-300">{t("step4Title")}</h3>
-                <p className="text-gray-400 group-hover:text-gray-300 transition-colors duration-300">{t("step4Desc")}</p>
+                <p className="text-gray-300 group-hover:text-gray-200 transition-colors duration-300">{t("step4Desc")}</p>
                 
                 {/* Success indicator */}
                 <div className="absolute bottom-4 right-4 flex items-center gap-2">
@@ -2186,7 +2165,7 @@ export default function LandingPage() {
                   ))}
                 </div>
                 <span className="text-2xl font-bold text-white">{googleReviews.rating.toFixed(1)}</span>
-                <span className="text-gray-400">({googleReviews.totalReviews} {t("reviews") || "reviews"})</span>
+                <span className="text-gray-300">({googleReviews.totalReviews} {t("reviews") || "reviews"})</span>
               </div>
             </div>
 
@@ -2293,7 +2272,7 @@ export default function LandingPage() {
                 {t("tuningSpecs")}
               </span>
             </h2>
-            <p className="text-gray-400 text-lg max-w-2xl mx-auto">
+            <p className="text-gray-300 text-lg max-w-2xl mx-auto">
               {t("browseTuningSpecsDescription") || "Explore our complete database of professional chiptuning files for all vehicle types"}
             </p>
           </div>
@@ -2311,7 +2290,7 @@ export default function LandingPage() {
                     className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-semibold transition-all duration-300 ${
                       browseVehicleType === type
                         ? "bg-gradient-to-r from-primary to-yellow-500 text-black shadow-lg shadow-primary/30"
-                        : "text-gray-400 hover:text-white hover:bg-white/5"
+                        : "text-gray-300 hover:text-white hover:bg-white/5"
                     }`}
                     data-testid={`browse-tab-${type}`}
                   >
@@ -2339,6 +2318,7 @@ export default function LandingPage() {
                 onChange={(e) => setBrowseSearchQuery(e.target.value)}
                 className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-black/60 backdrop-blur-sm border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
                 data-testid="input-browse-search"
+                aria-label="Search car brands"
               />
             </div>
           </div>
@@ -2412,7 +2392,7 @@ export default function LandingPage() {
           {browseMakes.length === 0 && (
             <div className="text-center py-16">
               <Car className="w-16 h-16 mx-auto text-gray-600 mb-4" />
-              <p className="text-gray-400 text-lg">{t("noBrandsFound") || "No brands found"}</p>
+              <p className="text-gray-300 text-lg">{t("noBrandsFound") || "No brands found"}</p>
               <p className="text-gray-500 text-sm mt-2">{t("tryDifferentSearch") || "Try a different search term"}</p>
             </div>
           )}
