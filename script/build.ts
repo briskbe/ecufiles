@@ -77,6 +77,19 @@ import(modulePath).catch(err => {
   await writeFile("dist/index.cjs", cjsWrapper);
   console.log("Created CJS wrapper at dist/index.cjs");
 
+  console.log("Making CSS non-render-blocking...");
+  const htmlPath = path.join("dist", "public", "index.html");
+  let html = await readFile(htmlPath, "utf-8");
+  const cssLinkMatch = html.match(/<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/);
+  if (cssLinkMatch) {
+    const cssHref = cssLinkMatch[1];
+    const criticalCSS = `<style>:root{--background:0 0% 13.7%;--foreground:0 0% 100%;--card:0 0% 17%;--card-foreground:0 0% 100%;--primary:46 100% 50%;--primary-foreground:0 0% 0%;--secondary:0 0% 25%;--secondary-foreground:0 0% 100%;--muted:0 0% 20%;--muted-foreground:0 0% 65%;--border:0 0% 25%;--input:0 0% 20%;--ring:46 100% 50%;--radius:0.5rem;--font-sans:'Inter',sans-serif;--font-display:'Rajdhani',sans-serif}*,::before,::after{box-sizing:border-box;border-width:0;border-style:solid}html{line-height:1.5;-webkit-text-size-adjust:100%;font-family:var(--font-sans)}body{margin:0;line-height:inherit;background-color:hsl(var(--background));color:hsl(var(--foreground))}#root{min-height:100vh}</style>`;
+    const asyncLink = `${criticalCSS}\n    <link rel="preload" href="${cssHref}" as="style" crossorigin onload="this.onload=null;this.rel='stylesheet'">\n    <noscript><link rel="stylesheet" crossorigin href="${cssHref}"></noscript>`;
+    html = html.replace(cssLinkMatch[0], asyncLink);
+    await writeFile(htmlPath, html);
+    console.log("CSS converted to non-render-blocking with critical CSS inlined");
+  }
+
   console.log("Pre-compressing assets with Brotli...");
   const brExtensions = ['.js', '.css', '.json', '.svg', '.xml'];
   let brCount = 0;
