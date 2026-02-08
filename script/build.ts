@@ -1,6 +1,8 @@
 import { build as esbuild } from "esbuild";
 import { build as viteBuild } from "vite";
-import { rm, readFile, writeFile } from "fs/promises";
+import { rm, readFile, writeFile, readdir, stat } from "fs/promises";
+import { brotliCompressSync, constants } from "zlib";
+import path from "path";
 
 // server deps to bundle to reduce openat(2) syscalls
 // which helps cold start times
@@ -74,6 +76,29 @@ import(modulePath).catch(err => {
 `;
   await writeFile("dist/index.cjs", cjsWrapper);
   console.log("Created CJS wrapper at dist/index.cjs");
+
+  console.log("Pre-compressing assets with Brotli...");
+  const brExtensions = ['.js', '.css', '.json', '.svg', '.xml'];
+  let brCount = 0;
+  async function compressDir(dir: string) {
+    const entries = await readdir(dir).catch(() => []);
+    for (const entry of entries) {
+      const fullPath = path.join(dir, entry);
+      const s = await stat(fullPath);
+      if (s.isDirectory()) {
+        await compressDir(fullPath);
+      } else if (brExtensions.some(ext => entry.endsWith(ext)) && s.size > 1024) {
+        const content = await readFile(fullPath);
+        const compressed = brotliCompressSync(content, {
+          params: { [constants.BROTLI_PARAM_QUALITY]: 11 }
+        });
+        await writeFile(fullPath + '.br', compressed);
+        brCount++;
+      }
+    }
+  }
+  await compressDir("dist/public");
+  console.log(`Brotli compressed ${brCount} static assets`);
 }
 
 buildAll().catch((err) => {

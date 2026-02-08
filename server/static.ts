@@ -1,4 +1,4 @@
-import express, { type Express, type Request } from "express";
+import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import fs from "fs";
 import path from "path";
 
@@ -109,17 +109,53 @@ export function serveStatic(app: Express) {
     );
   }
 
+  const brotliContentTypes: Record<string, string> = {
+    '.js': 'application/javascript',
+    '.css': 'text/css',
+    '.json': 'application/json',
+    '.svg': 'image/svg+xml',
+    '.xml': 'application/xml',
+  };
+
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    const acceptEncoding = req.headers['accept-encoding'] || '';
+    if (typeof acceptEncoding !== 'string' || !acceptEncoding.includes('br')) {
+      return next();
+    }
+    const ext = path.extname(req.path);
+    if (!brotliContentTypes[ext]) {
+      return next();
+    }
+    const resolvedPath = path.resolve(distPath, '.' + req.path);
+    if (!resolvedPath.startsWith(distPath)) {
+      return next();
+    }
+    const brPath = resolvedPath + '.br';
+    try {
+      const s = fs.statSync(brPath);
+      if (!s.isFile()) return next();
+      res.setHeader('Content-Encoding', 'br');
+      res.setHeader('Content-Type', brotliContentTypes[ext]);
+      res.setHeader('Content-Length', s.size);
+      res.setHeader('Vary', 'Accept-Encoding');
+      if (resolvedPath.match(/\.[a-f0-9]{8,}\./)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+      return res.sendFile(brPath);
+    } catch {
+      return next();
+    }
+  });
+
   // Serve static files with aggressive caching for hashed assets
   app.use(express.static(distPath, {
     maxAge: '1y',
     immutable: true,
     etag: true,
     setHeaders: (res, filePath) => {
-      // HTML files should not be cached (for SPA routing)
       if (filePath.endsWith('.html')) {
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       }
-      // Hashed assets (js, css with hash in filename) can be cached forever
       else if (filePath.match(/\.[a-f0-9]{8,}\.(js|css|woff2?|ttf|eot|svg|png|jpg|jpeg|webp|avif)$/)) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       }

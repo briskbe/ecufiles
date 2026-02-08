@@ -608,7 +608,7 @@ export default function LandingPage() {
                   {/* NEW Badge - animated entrance */}
                   <div className="relative inline-flex items-center gap-2 mb-4 px-4 py-2 bg-gradient-to-r from-cyan-500/30 to-blue-500/30 border border-cyan-400/50 rounded-full backdrop-blur-sm animate-in fade-in slide-in-from-right-8 duration-700 delay-100">
                     <span className="flex h-2 w-2 relative">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+                      <span className="animate-pulse absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
                       <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
                     </span>
                     <span className="text-sm font-bold text-cyan-300 uppercase tracking-wider">NEW - EV Tuning</span>
@@ -692,7 +692,7 @@ export default function LandingPage() {
                         {/* Animated check icon container */}
                         <div className="relative flex-shrink-0">
                           {/* Pulse ring effect */}
-                          <div className="absolute inset-0 rounded-full bg-emerald-500/30 animate-ping opacity-0 group-hover:opacity-75" style={{ animationDuration: '1.5s' }} />
+                          <div className="absolute inset-0 rounded-full bg-emerald-500/30 animate-pulse opacity-0 group-hover:opacity-75" style={{ animationDuration: '1.5s' }} />
                           {/* Glow effect */}
                           <div className="absolute -inset-1 rounded-full bg-emerald-500/40 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                           {/* Check circle with gradient */}
@@ -1107,7 +1107,7 @@ export default function LandingPage() {
                   data-testid={`badge-feature-${index}`}
                 >
                   <span className="relative flex items-center justify-center h-8 w-8 rounded-full bg-gradient-to-br from-green-500/30 to-green-600/20 text-green-400 group-hover:from-green-500/50 group-hover:to-green-600/30 transition-all duration-300 shadow-lg shadow-green-500/20">
-                    <span className="absolute inset-0 rounded-full bg-green-500/20 animate-ping opacity-0 group-hover:opacity-50" style={{ animationDuration: '2s' }} />
+                    <span className="absolute inset-0 rounded-full bg-green-500/20 animate-pulse opacity-0 group-hover:opacity-50" style={{ animationDuration: '2s' }} />
                     {badge.icon}
                   </span>
                   <span className="text-base sm:text-lg font-medium text-gray-200 group-hover:text-white transition-colors duration-300">{badge.text}</span>
@@ -1133,7 +1133,7 @@ export default function LandingPage() {
       </section>
 
       {/* Nr1 Tuning Fileservice Section */}
-      <section className="relative py-16 sm:py-24" style={{ backgroundColor: '#010202' }}>
+      <section className="landing-section-lazy relative py-16 sm:py-24" style={{ backgroundColor: '#010202' }}>
         {/* Decorative elements */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent" />
@@ -1303,7 +1303,7 @@ export default function LandingPage() {
       </section>
 
       {/* Second Feature Section - Image Right, Text Left */}
-      <section className="relative py-16 sm:py-24" style={{ backgroundColor: '#010202' }}>
+      <section className="landing-section-lazy relative py-16 sm:py-24" style={{ backgroundColor: '#010202' }}>
         {/* Decorative elements */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
@@ -1458,7 +1458,7 @@ export default function LandingPage() {
       </section>
 
       {/* Tuned Cars Showcase - Carousel Section */}
-      <section className="relative py-20 sm:py-28 overflow-hidden" style={{ backgroundColor: '#010202' }}>
+      <section className="landing-section-lazy relative py-20 sm:py-28 overflow-hidden" style={{ backgroundColor: '#010202' }}>
         {/* Background effects */}
         <div className="absolute inset-0 overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" />
@@ -1823,21 +1823,21 @@ export default function LandingPage() {
       </section>
 
       {/* 4 Easy Steps Section */}
-      <section className="relative py-24 overflow-hidden bg-gradient-to-b from-black via-gray-900 to-black">
+      <section className="landing-section-lazy relative py-24 overflow-hidden bg-gradient-to-b from-black via-gray-900 to-black">
         {/* Animated Background Particles */}
         <div className="absolute inset-0 overflow-hidden pointer-events-none">
           {/* Floating particles */}
-          {[...Array(30)].map((_, i) => (
+          {[...Array(8)].map((_, i) => (
             <div
               key={i}
               className="absolute rounded-full bg-primary/30 animate-pulse"
               style={{
-                width: `${Math.random() * 6 + 2}px`,
-                height: `${Math.random() * 6 + 2}px`,
-                left: `${Math.random() * 100}%`,
-                top: `${Math.random() * 100}%`,
-                animationDelay: `${Math.random() * 3}s`,
-                animationDuration: `${Math.random() * 3 + 2}s`,
+                width: `${(i % 3) * 2 + 3}px`,
+                height: `${(i % 3) * 2 + 3}px`,
+                left: `${(i * 13) % 100}%`,
+                top: `${(i * 17) % 100}%`,
+                animationDelay: `${i * 0.5}s`,
+                animationDuration: `${3 + (i % 3)}s`,
               }}
             />
           ))}
@@ -1862,7 +1862,7 @@ export default function LandingPage() {
           {/* Section Header */}
           <div className="text-center mb-16">
             <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30 mb-6">
-              <div className="w-2 h-2 rounded-full bg-primary animate-ping" />
+              <div className="w-2 h-2 rounded-full bg-primary animate-pulse" />
               <span className="text-sm font-medium text-primary uppercase tracking-wider">{t("simpleProcess")}</span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
@@ -2077,7 +2077,7 @@ export default function LandingPage() {
                 <div className="absolute -top-4 -right-4 w-20 h-20 bg-gradient-to-br from-orange-500 to-red-600 rounded-full flex items-center justify-center shadow-2xl shadow-orange-500/50 group-hover:scale-110 transition-transform duration-500 z-10">
                   <span className="text-3xl font-bold text-white">4</span>
                   {/* Pulse ring */}
-                  <div className="absolute inset-0 rounded-full border-2 border-orange-400 animate-ping opacity-50" />
+                  <div className="absolute inset-0 rounded-full border-2 border-orange-400 animate-pulse opacity-50" />
                 </div>
                 
                 {/* Icon */}
@@ -2141,7 +2141,7 @@ export default function LandingPage() {
 
       {/* Google Reviews Section */}
       {googleReviews && googleReviews.reviews.length > 0 && (
-        <section className="relative py-20 bg-gradient-to-b from-black via-gray-900 to-black overflow-hidden">
+        <section className="landing-section-lazy relative py-20 bg-gradient-to-b from-black via-gray-900 to-black overflow-hidden">
           {/* Background effects */}
           <div className="absolute inset-0">
             <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-primary/10 via-transparent to-transparent" />
@@ -2260,7 +2260,7 @@ export default function LandingPage() {
       )}
 
       {/* Browse Tuning Specs - Brands Section */}
-      <section className="relative py-20 bg-gradient-to-b from-gray-900 via-black to-gray-900 overflow-hidden">
+      <section className="landing-section-lazy relative py-20 bg-gradient-to-b from-gray-900 via-black to-gray-900 overflow-hidden">
         {/* Background effects */}
         <div className="absolute inset-0">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-primary/5 via-transparent to-transparent" />
