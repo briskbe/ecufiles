@@ -290,7 +290,7 @@ export function CookieConsentProvider({ children }: CookieConsentProviderProps) 
                   </div>
                 </div>
 
-                <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-center gap-4 text-xs text-gray-500">
+                <div className="mt-4 pt-4 border-t border-white/10 flex items-center justify-center gap-4 text-xs text-gray-400">
                   <Link 
                     href="/privacy" 
                     className="hover:text-yellow-500 transition-colors"

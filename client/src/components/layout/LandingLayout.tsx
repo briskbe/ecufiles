@@ -108,10 +108,11 @@ export default function LandingLayout({ children, showTopBar = true, className =
                   onClick={() => setIsLangOpen(!isLangOpen)}
                   className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors"
                   data-testid="button-language-selector"
+                  aria-label={`Select language: ${selectedLang.name}`}
                 >
                   <img src={`https://flagcdn.com/24x18/${selectedLang.flag}.png`} alt={selectedLang.name} className="h-4 w-5 object-cover rounded-sm" />
                   <span className="hidden sm:inline">{selectedLang.name}</span>
-                  <ChevronDown className="h-4 w-4" />
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
                 </button>
                 {isLangOpen && (
                   <div className="absolute right-0 top-full mt-2 bg-[#2a2a2a] border border-white/10 rounded-lg shadow-xl z-50 min-w-[150px]">
@@ -292,11 +293,11 @@ export default function LandingLayout({ children, showTopBar = true, className =
 
               <div className="space-y-2.5">
                 <a href="tel:+32486699937" className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors text-sm">
-                  <Phone className="h-4 w-4" />
+                  <Phone className="h-4 w-4" aria-hidden="true" />
                   +32 486 69 99 37
                 </a>
                 <a href="mailto:info@hp-chiptuningfiles.com" className="flex items-center gap-2.5 text-gray-400 hover:text-white transition-colors text-sm">
-                  <Mail className="h-4 w-4" />
+                  <Mail className="h-4 w-4" aria-hidden="true" />
                   info@hp-chiptuningfiles.com
                 </a>
               </div>
@@ -306,10 +307,11 @@ export default function LandingLayout({ children, showTopBar = true, className =
                   onClick={() => setIsFooterLangOpen(!isFooterLangOpen)}
                   className="flex items-center gap-2 text-gray-300 hover:text-white transition-colors text-sm"
                   data-testid="button-footer-language"
+                  aria-label={`Select language: ${selectedLang.name}`}
                 >
-                  <img src={`https://flagcdn.com/24x18/${selectedLang.flag}.png`} alt={selectedLang.name} className="h-4 w-5 object-cover rounded-sm" />
+                  <img src={`https://flagcdn.com/24x18/${selectedLang.flag}.png`} alt={selectedLang.name} className="h-4 w-5 object-cover rounded-sm" loading="lazy" decoding="async" />
                   <span>{selectedLang.name}</span>
-                  <ChevronDown className="h-4 w-4" />
+                  <ChevronDown className="h-4 w-4" aria-hidden="true" />
                 </button>
                 {isFooterLangOpen && (
                   <div className="absolute left-0 bottom-full mb-2 bg-[#2a2a2a] border border-white/10 rounded-lg shadow-xl z-50 min-w-[150px]">
@@ -354,23 +356,23 @@ export default function LandingLayout({ children, showTopBar = true, className =
               </ul>
               <div className="mt-6">
                 <div className="flex flex-wrap gap-3 items-center">
-                  <a href="https://www.alientech-tools.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
-                    <img src="/assets/alientech-logo.webp" alt="Alientech" className="h-6 w-auto" />
+                  <a href="https://www.alientech-tools.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity" aria-label="Alientech tools">
+                    <img src="/assets/alientech-logo.webp" alt="Alientech" className="h-6 w-auto" loading="lazy" decoding="async" />
                   </a>
-                  <a href="https://www.autotuner-tool.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
-                    <img src="https://www.speedweaver.co.uk/static/media/autotuner.83788871.png" alt="Autotuner" className="h-6 w-auto" />
+                  <a href="https://www.autotuner-tool.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity" aria-label="Autotuner tool">
+                    <img src="https://www.speedweaver.co.uk/static/media/autotuner.83788871.png" alt="Autotuner" className="h-6 w-auto" loading="lazy" decoding="async" />
                   </a>
-                  <a href="https://www.bflash.eu/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
-                    <img src="https://www.speedweaver.co.uk/static/media/bflash.47792ed5.png" alt="bFlash" className="h-6 w-auto" />
+                  <a href="https://www.bflash.eu/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity" aria-label="bFlash">
+                    <img src="https://www.speedweaver.co.uk/static/media/bflash.47792ed5.png" alt="bFlash" className="h-6 w-auto" loading="lazy" decoding="async" />
                   </a>
-                  <a href="https://www.flashtec.ch/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
-                    <img src="https://www.speedweaver.co.uk/static/media/cmd.71925259.png" alt="CMD" className="h-6 w-auto" />
+                  <a href="https://www.flashtec.ch/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity" aria-label="CMD Flashtec">
+                    <img src="https://www.speedweaver.co.uk/static/media/cmd.71925259.png" alt="CMD" className="h-6 w-auto" loading="lazy" decoding="async" />
                   </a>
-                  <a href="https://www.dimsport.it/en/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
-                    <img src="https://www.speedweaver.co.uk/static/media/dimsport.a59142de.png" alt="Dimsport" className="h-6 w-auto" />
+                  <a href="https://www.dimsport.it/en/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity" aria-label="Dimsport">
+                    <img src="https://www.speedweaver.co.uk/static/media/dimsport.a59142de.png" alt="Dimsport" className="h-6 w-auto" loading="lazy" decoding="async" />
                   </a>
-                  <a href="https://www.magicmotorsport.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity">
-                    <img src="https://www.speedweaver.co.uk/static/media/magic.31050656.png" alt="Magic Motorsport" className="h-6 w-auto" />
+                  <a href="https://www.magicmotorsport.com/" target="_blank" rel="noopener noreferrer" className="opacity-80 hover:opacity-100 transition-opacity" aria-label="Magic Motorsport">
+                    <img src="https://www.speedweaver.co.uk/static/media/magic.31050656.png" alt="Magic Motorsport" className="h-6 w-auto" loading="lazy" decoding="async" />
                   </a>
                 </div>
               </div>

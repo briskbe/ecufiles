@@ -364,10 +364,10 @@ export default function LandingPage() {
   }, [vehicleGeneration]);
 
   const featureBadges = [
-    { icon: <Check className="h-5 w-5" />, text: t("landingFeature1") },
-    { icon: <Check className="h-5 w-5" />, text: t("landingFeature2") },
-    { icon: <Check className="h-5 w-5" />, text: t("landingFeature3") },
-    { icon: <Check className="h-5 w-5" />, text: t("landingFeature4") },
+    { icon: <Check className="h-5 w-5" aria-hidden="true" />, text: t("landingFeature1") },
+    { icon: <Check className="h-5 w-5" aria-hidden="true" />, text: t("landingFeature2") },
+    { icon: <Check className="h-5 w-5" aria-hidden="true" />, text: t("landingFeature3") },
+    { icon: <Check className="h-5 w-5" aria-hidden="true" />, text: t("landingFeature4") },
   ];
 
   // Prepare review data from Google reviews for structured data
@@ -530,7 +530,7 @@ export default function LandingPage() {
           <div className="relative">
             <div className="absolute -inset-2 bg-white/10 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 backdrop-blur-sm border border-white/20 flex items-center justify-center group-hover:bg-black/60 group-hover:border-white/40 group-hover:scale-110 transition-all duration-300">
-              <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6 text-white/70 group-hover:text-white transition-colors" />
+              <ChevronLeft className="h-5 w-5 sm:h-6 sm:w-6 text-white/70 group-hover:text-white transition-colors" aria-hidden="true" />
             </div>
           </div>
         </button>
@@ -543,7 +543,7 @@ export default function LandingPage() {
           <div className="relative">
             <div className="absolute -inset-2 bg-white/10 rounded-full blur-md opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
             <div className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-black/40 backdrop-blur-sm border border-white/20 flex items-center justify-center group-hover:bg-black/60 group-hover:border-white/40 group-hover:scale-110 transition-all duration-300">
-              <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6 text-white/70 group-hover:text-white transition-colors" />
+              <ChevronRight className="h-5 w-5 sm:h-6 sm:w-6 text-white/70 group-hover:text-white transition-colors" aria-hidden="true" />
             </div>
           </div>
         </button>
@@ -557,9 +557,9 @@ export default function LandingPage() {
                 <div className="flex items-center gap-2 mb-4 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
                   <div className="flex">
                     {[1, 2, 3, 4].map((i) => (
-                      <Star key={i} className="h-5 w-5 fill-primary text-primary" />
+                      <Star key={i} className="h-5 w-5 fill-primary text-primary" aria-hidden="true" />
                     ))}
-                    <Star className="h-5 w-5 fill-primary/50 text-primary" />
+                    <Star className="h-5 w-5 fill-primary/50 text-primary" aria-hidden="true" />
                   </div>
                   <span className="text-gray-300 text-sm">{t("landingHeroRating")}</span>
                 </div>
@@ -660,7 +660,7 @@ export default function LandingPage() {
                   
                   {/* World Leader Badge - animated entrance */}
                   <div className="relative inline-flex items-center gap-2 mb-4 px-4 py-2 bg-gradient-to-r from-emerald-500/30 via-green-500/20 to-lime-500/30 border border-emerald-400/50 rounded-full backdrop-blur-sm animate-in fade-in slide-in-from-top-8 duration-700 delay-100">
-                    <Globe className="h-4 w-4 text-emerald-400 animate-spin" style={{ animationDuration: '8s' }} />
+                    <Globe className="h-4 w-4 text-emerald-400 animate-spin" style={{ animationDuration: '8s' }} aria-hidden="true" />
                     <span className="text-sm font-bold text-emerald-300 uppercase tracking-wider">{t("worldLeaderBadge")}</span>
                   </div>
 
@@ -697,7 +697,7 @@ export default function LandingPage() {
                           <div className="absolute -inset-1 rounded-full bg-emerald-500/40 blur-sm opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
                           {/* Check circle with gradient */}
                           <div className="relative w-7 h-7 rounded-full bg-gradient-to-br from-emerald-400 via-green-500 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30 group-hover:scale-110 transition-transform duration-300">
-                            <Check className="h-4 w-4 text-white drop-shadow-md" strokeWidth={3} />
+                            <Check className="h-4 w-4 text-white drop-shadow-md" strokeWidth={3} aria-hidden="true" />
                           </div>
                         </div>
                         <span className="text-sm font-medium text-gray-200 group-hover:text-white transition-colors duration-300">
@@ -775,7 +775,7 @@ export default function LandingPage() {
                   <div className="relative p-2 sm:p-2.5 bg-gradient-to-br from-primary/30 to-orange-500/20 rounded-lg sm:rounded-xl border border-primary/40">
                     {(() => {
                       const VehicleIcon = getVehicleIcon(vehicleType);
-                      return <VehicleIcon className="h-4 w-4 sm:h-5 sm:w-5 text-primary" />;
+                      return <VehicleIcon className="h-4 w-4 sm:h-5 sm:w-5 text-primary" aria-hidden="true" />;
                     })()}
                   </div>
                 </div>
@@ -858,7 +858,7 @@ export default function LandingPage() {
                             {makesLoading ? t("loading") : t("selectMake")}
                           </span>
                         )}
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[280px] p-0 bg-gray-900/95 backdrop-blur-xl border-white/20" align="start">
@@ -888,7 +888,7 @@ export default function LandingPage() {
                                   />
                                 </div>
                                 <span>{make.name}</span>
-                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleMake === make.name ? "opacity-100" : "opacity-0")} />
+                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleMake === make.name ? "opacity-100" : "opacity-0")} aria-hidden="true" />
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -919,7 +919,7 @@ export default function LandingPage() {
                             {modelsLoading ? t("loading") : t("selectModel")}
                           </span>
                         )}
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[280px] p-0 bg-gray-900/95 backdrop-blur-xl border-white/20" align="start">
@@ -941,7 +941,7 @@ export default function LandingPage() {
                                 className="hover:bg-primary/20"
                               >
                                 <span>{model.name}</span>
-                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleModel === model.name ? "opacity-100" : "opacity-0")} />
+                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleModel === model.name ? "opacity-100" : "opacity-0")} aria-hidden="true" />
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -972,7 +972,7 @@ export default function LandingPage() {
                             {generationsLoading ? t("loading") : t("selectGeneration")}
                           </span>
                         )}
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[280px] p-0 bg-gray-900/95 backdrop-blur-xl border-white/20" align="start">
@@ -994,7 +994,7 @@ export default function LandingPage() {
                                 className="hover:bg-primary/20"
                               >
                                 <span>{gen.name}</span>
-                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleGeneration === gen.name ? "opacity-100" : "opacity-0")} />
+                                <Check className={cn("ml-auto h-4 w-4 text-primary", vehicleGeneration === gen.name ? "opacity-100" : "opacity-0")} aria-hidden="true" />
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -1028,7 +1028,7 @@ export default function LandingPage() {
                             {enginesLoading ? t("loading") : t("selectEngine")}
                           </span>
                         )}
-                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                        <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[280px] p-0 bg-gray-900/95 backdrop-blur-xl border-white/20" align="start">
@@ -1050,7 +1050,7 @@ export default function LandingPage() {
                                 className="hover:bg-primary/20"
                               >
                                 <span>{eng.name}</span>
-                                <Check className={cn("ml-auto h-4 w-4 text-primary", engine === eng.name ? "opacity-100" : "opacity-0")} />
+                                <Check className={cn("ml-auto h-4 w-4 text-primary", engine === eng.name ? "opacity-100" : "opacity-0")} aria-hidden="true" />
                               </CommandItem>
                             ))}
                           </CommandGroup>
@@ -1262,7 +1262,7 @@ export default function LandingPage() {
                 ].map((feature, index) => (
                   <div key={index} className="flex items-center gap-3">
                     <div className="flex items-center justify-center h-6 w-6 rounded-full bg-green-500/20">
-                      <Check className="h-4 w-4 text-green-400" />
+                      <Check className="h-4 w-4 text-green-400" aria-hidden="true" />
                     </div>
                     <span className="text-gray-300">{feature}</span>
                   </div>
@@ -1333,7 +1333,7 @@ export default function LandingPage() {
                 ].map((feature, index) => (
                   <div key={index} className="flex items-center gap-3">
                     <div className="flex items-center justify-center h-6 w-6 rounded-full bg-green-500/20">
-                      <Check className="h-4 w-4 text-green-400" />
+                      <Check className="h-4 w-4 text-green-400" aria-hidden="true" />
                     </div>
                     <span className="text-gray-300">{feature}</span>
                   </div>
@@ -2148,7 +2148,7 @@ export default function LandingPage() {
             {/* Section Header */}
             <div className="text-center mb-12">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/30 mb-6">
-                <Star className="w-4 h-4 text-primary fill-primary" />
+                <Star className="w-4 h-4 text-primary fill-primary" aria-hidden="true" />
                 <span className="text-sm font-medium text-primary uppercase tracking-wider">{t("googleReviews") || "Google Reviews"}</span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight mb-4">
@@ -2162,6 +2162,7 @@ export default function LandingPage() {
                     <Star
                       key={i}
                       className={`w-6 h-6 ${i < Math.round(googleReviews.rating) ? 'text-yellow-400 fill-yellow-400' : 'text-gray-600'}`}
+                      aria-hidden="true"
                     />
                   ))}
                 </div>
@@ -2211,6 +2212,7 @@ export default function LandingPage() {
                         <Star
                           key={i}
                           className={`w-4 h-4 ${i < review.rating ? 'text-yellow-400 fill-yellow-400' : 'text-gray-600'}`}
+                          aria-hidden="true"
                         />
                       ))}
                     </div>
@@ -2319,7 +2321,7 @@ export default function LandingPage() {
                 placeholder={t("searchBrands") || "Search brands..."}
                 value={browseSearchQuery}
                 onChange={(e) => setBrowseSearchQuery(e.target.value)}
-                className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-black/60 backdrop-blur-sm border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
+                className="w-full pl-12 pr-4 py-3.5 rounded-xl bg-black/60 backdrop-blur-sm border border-white/10 text-white placeholder-gray-400 focus:outline-none focus:border-primary/50 focus:ring-2 focus:ring-primary/20 transition-all"
                 data-testid="input-browse-search"
                 aria-label="Search car brands"
               />
@@ -2420,7 +2422,7 @@ export default function LandingPage() {
               className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary/10 border border-primary/30 text-primary font-semibold hover:bg-primary/20 hover:border-primary/50 transition-all duration-300"
             >
               {t("viewAllBrands") || "View All Brands"}
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-5 h-5" aria-hidden="true" />
             </Link>
           </div>
         </div>
