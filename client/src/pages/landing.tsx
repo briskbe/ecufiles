@@ -1,5 +1,4 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { motion } from "framer-motion";
 import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { LandingButton } from "@/components/ui/landing-button";
@@ -142,7 +141,7 @@ export default function LandingPage() {
   usePageMeta({ titleKey: "pageTitleHome" });
   
   // Hero image slider
-  const heroImages = [heroImageUrl, evHeroImageUrl, worldLeaderHeroUrl];
+  const heroImages = ["/images/hero-main.webp", evHeroImageUrl, worldLeaderHeroUrl];
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
   
   useEffect(() => {
@@ -1210,7 +1209,7 @@ export default function LandingPage() {
                   
                   {/* Logo overlay */}
                   <div className="absolute bottom-4 left-4 flex items-center gap-2">
-                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" />
+                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" loading="lazy" decoding="async" />
                   </div>
                 </div>
                 
@@ -1438,7 +1437,7 @@ export default function LandingPage() {
                   
                   {/* Logo overlay */}
                   <div className="absolute bottom-4 right-4 flex items-center gap-2">
-                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" />
+                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" loading="lazy" decoding="async" />
                   </div>
                 </div>
                 
@@ -2202,7 +2201,7 @@ export default function LandingPage() {
                       )}
                       <div>
                         <h4 className="font-semibold text-white">{review.authorName}</h4>
-                        <p className="text-xs text-gray-500">{review.relativeTime}</p>
+                        <p className="text-xs text-gray-400">{review.relativeTime}</p>
                       </div>
                     </div>
                     
@@ -2314,7 +2313,7 @@ export default function LandingPage() {
           {/* Search Field */}
           <div className="max-w-md mx-auto mb-10">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" aria-hidden="true" />
               <input
                 type="text"
                 placeholder={t("searchBrands") || "Search brands..."}
@@ -2399,7 +2398,7 @@ export default function LandingPage() {
             <div className="text-center py-16">
               <Car className="w-16 h-16 mx-auto text-gray-600 mb-4" />
               <p className="text-gray-300 text-lg">{t("noBrandsFound") || "No brands found"}</p>
-              <p className="text-gray-500 text-sm mt-2">{t("tryDifferentSearch") || "Try a different search term"}</p>
+              <p className="text-gray-400 text-sm mt-2">{t("tryDifferentSearch") || "Try a different search term"}</p>
             </div>
           )}
 

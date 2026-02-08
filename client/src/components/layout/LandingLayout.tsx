@@ -142,6 +142,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
                 rel="noopener noreferrer"
                 className="group relative flex items-center justify-center"
                 data-testid="link-whatsapp"
+                aria-label="Contact us on WhatsApp"
               >
                 <div className="relative">
                   <div className="absolute inset-0 bg-green-500 rounded-full animate-ping opacity-30" />
@@ -228,14 +229,14 @@ export default function LandingLayout({ children, showTopBar = true, className =
                     >
                       <div className="w-1.5 h-1.5 rounded-full bg-primary/50 group-hover:bg-primary transition-colors" />
                       <span className="font-medium">{item.label}</span>
-                      <ChevronRight className="h-4 w-4 ml-auto text-gray-500 group-hover:text-primary transition-colors" />
+                      <ChevronRight className="h-4 w-4 ml-auto text-gray-400 group-hover:text-primary transition-colors" aria-hidden="true" />
                     </Link>
                   ))}
                 </div>
 
                 <div className="flex items-center gap-3 py-2">
                   <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
-                  <span className="text-xs text-gray-500 uppercase tracking-widest">{t("signIn")}</span>
+                  <span className="text-xs text-gray-400 uppercase tracking-widest">{t("signIn")}</span>
                   <div className="flex-1 h-px bg-gradient-to-r from-transparent via-white/20 to-transparent" />
                 </div>
 
@@ -455,7 +456,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
 
         <div className="border-t border-white/10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-500">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-sm text-gray-400">
               <p className="text-center md:text-left">© Copyright HP-Chiptuningfiles.com (ECU Group BV - BE1021559062). All rights reserved</p>
               <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6">
                 <Link href="/payment-methods" className="hover:text-white transition-colors">{t("paymentMethods") || "Payment methods"}</Link>
