@@ -1386,6 +1386,9 @@ export default function LandingPage() {
                     alt="In-house engineers working on tuning files"
                     className="absolute inset-0 w-full h-full object-cover"
                     loading="lazy"
+                    width={574}
+                    height={574}
+                    decoding="async"
                   />
                   
                   {/* Grid pattern overlay */}
