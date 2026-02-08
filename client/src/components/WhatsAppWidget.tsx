@@ -45,6 +45,8 @@ export default function WhatsAppWidget() {
   return (
     <div className="fixed bottom-20 right-4 sm:bottom-6 sm:right-6 z-40" data-testid="whatsapp-widget">
       <div
+        role="dialog"
+        aria-label="WhatsApp chat"
         className="absolute bottom-16 right-0 mb-2 w-72 sm:w-80 bg-white dark:bg-zinc-900 rounded-2xl shadow-2xl overflow-hidden border border-gray-200 dark:border-zinc-700 transition-all duration-200 origin-bottom-right"
         style={{
           opacity: isOpen ? 1 : 0,
