@@ -48,37 +48,39 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
 
-    <!-- Defer analytics to after page load for performance -->
+    <!-- Defer analytics until browser is idle to prevent forced reflows -->
     <script>
+      function _loadAnalytics() {
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','GTM-T9WHNPBF');
+
+        var ga = document.createElement('script');
+        ga.async = true;
+        ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-MFSBTJ6VN2';
+        document.head.appendChild(ga);
+        ga.onload = function() {
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          window.gtag = gtag;
+          gtag('js', new Date());
+          gtag('config', 'G-MFSBTJ6VN2');
+        };
+
+        var pl = document.createElement('script');
+        pl.async = true;
+        pl.src = 'https://plausible.io/js/pa-L3pVE7uBep-S35MQb-Dfc.js';
+        document.head.appendChild(pl);
+        window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)};
+      }
       window.addEventListener('load', function() {
-        setTimeout(function() {
-          // Google Tag Manager
-          (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-          new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-          j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-          'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-          })(window,document,'script','dataLayer','GTM-T9WHNPBF');
-
-          // Google Analytics
-          var ga = document.createElement('script');
-          ga.async = true;
-          ga.src = 'https://www.googletagmanager.com/gtag/js?id=G-MFSBTJ6VN2';
-          document.head.appendChild(ga);
-          ga.onload = function() {
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            window.gtag = gtag;
-            gtag('js', new Date());
-            gtag('config', 'G-MFSBTJ6VN2');
-          };
-
-          // Plausible Analytics
-          var pl = document.createElement('script');
-          pl.async = true;
-          pl.src = 'https://plausible.io/js/pa-L3pVE7uBep-S35MQb-Dfc.js';
-          document.head.appendChild(pl);
-          window.plausible=window.plausible||function(){(plausible.q=plausible.q||[]).push(arguments)};
-        }, 3000);
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(function() { setTimeout(_loadAnalytics, 1000); }, {timeout: 5000});
+        } else {
+          setTimeout(_loadAnalytics, 5000);
+        }
       });
     </script>
   </body>
