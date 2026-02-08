@@ -513,7 +513,8 @@ export default function LandingPage() {
                 className="absolute inset-0 w-full h-full object-cover"
                 {...(index === 0 ? { fetchPriority: "high" as const } : { loading: "lazy" as const })}
                 decoding={index === 0 ? "sync" : "async"}
-                sizes="100vw"
+                width={1920}
+                height={1080}
               />
             </div>
             <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/50 to-transparent" />

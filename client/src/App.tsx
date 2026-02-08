@@ -3,7 +3,6 @@ import { useEffect, useState, lazy, Suspense } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
-import { Toaster as SonnerToaster } from "sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, RequireAuth } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
@@ -11,7 +10,13 @@ import { ThemeProvider } from "@/lib/theme";
 import { initGA } from "@/lib/analytics";
 import { useAnalytics } from "@/hooks/use-analytics";
 import NotFound from "@/pages/not-found";
-import { CookieConsentProvider } from "@/components/CookieConsent";
+
+const LazyCookieConsent = lazy(() => import("@/components/CookieConsent").then(m => ({ default: m.CookieConsentProvider })));
+const LazySonnerToaster = lazy(() => import("sonner").then(m => {
+  const SonnerWrapper = () => <m.Toaster position="top-center" richColors />;
+  SonnerWrapper.displayName = 'SonnerToaster';
+  return { default: SonnerWrapper };
+}));
 
 const LandingPage = lazy(() => import("@/pages/landing"));
 const AuthPage = lazy(() => import("@/pages/auth"));
@@ -479,6 +484,25 @@ function Router() {
   );
 }
 
+function DeferredProviders({ children }: { children: React.ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    const id = requestAnimationFrame(() => setReady(true));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  if (!ready) return <>{children}</>;
+
+  return (
+    <Suspense fallback={<>{children}</>}>
+      <LazyCookieConsent>
+        {children}
+        <LazySonnerToaster />
+      </LazyCookieConsent>
+    </Suspense>
+  );
+}
+
 function App() {
   useEffect(() => {
     if (import.meta.env.VITE_GA_MEASUREMENT_ID) {
@@ -491,13 +515,12 @@ function App() {
       <ThemeProvider>
         <I18nProvider>
           <AuthProvider>
-            <CookieConsentProvider>
-              <TooltipProvider>
-                <Toaster />
-                <SonnerToaster position="top-center" richColors />
+            <TooltipProvider>
+              <Toaster />
+              <DeferredProviders>
                 <Router />
-              </TooltipProvider>
-            </CookieConsentProvider>
+              </DeferredProviders>
+            </TooltipProvider>
           </AuthProvider>
         </I18nProvider>
       </ThemeProvider>

@@ -159,6 +159,15 @@ export function serveStatic(app: Express) {
       else if (filePath.match(/\.[a-f0-9]{8,}\.(js|css|woff2?|ttf|eot|svg|png|jpg|jpeg|webp|avif)$/)) {
         res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       }
+      else if (filePath.match(/\.(woff2?|ttf|eot)$/)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      }
+      else if (filePath.match(/\.(webp|png|jpg|jpeg|avif|svg)$/)) {
+        res.setHeader('Cache-Control', 'public, max-age=2592000');
+      }
+      else if (filePath.endsWith('.json')) {
+        res.setHeader('Cache-Control', 'public, max-age=3600');
+      }
     }
   }));
 

@@ -16,10 +16,8 @@
 
     <link rel="icon" type="image/jpeg" href="/favicon.jpg" />
 
-    <!-- Preload critical fonts used above the fold -->
+    <!-- Preload only fonts used above the fold to reduce resource contention -->
     <link rel="preload" href="/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/rajdhani-latin-500.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="preload" href="/fonts/rajdhani-latin-600.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/rajdhani-latin-700.woff2" as="font" type="font/woff2" crossorigin>
 
     <!-- Inline font-face declarations to eliminate render-blocking fonts.css chain -->
@@ -36,10 +34,9 @@
     <!-- Preload LCP hero image with high priority -->
     <link rel="preload" href="/images/hero-main.webp" as="image" type="image/webp" fetchpriority="high">
 
-    <!-- Preconnect to external origins used on page -->
-    <link rel="preconnect" href="https://www.evc.de">
-    <link rel="preconnect" href="https://www.speedweaver.co.uk">
     <link rel="preconnect" href="https://cdn-api.dyno-chiptuningfiles.com">
+    <link rel="dns-prefetch" href="https://www.evc.de">
+    <link rel="dns-prefetch" href="https://www.speedweaver.co.uk">
   </head>
   <body>
     <!-- Google Tag Manager (noscript) -->
@@ -47,7 +44,7 @@
     height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
 
-    <div id="root"></div>
+    <div id="root"><div id="hp-skeleton" style="background:#232323;min-height:100vh;color:#fff;font-family:'Inter',system-ui,sans-serif"><nav style="background:rgba(0,0,0,.5);border-bottom:1px solid rgba(255,255,255,.1);height:64px;display:flex;align-items:center;padding:0 1.5rem"><div style="max-width:80rem;width:100%;margin:0 auto;display:flex;align-items:center;justify-content:space-between"><div style="height:20px;width:160px;background:rgba(255,255,255,.1);border-radius:4px"></div><div style="display:flex;gap:1.5rem"><div style="height:14px;width:60px;background:rgba(255,255,255,.06);border-radius:4px"></div><div style="height:14px;width:50px;background:rgba(255,255,255,.06);border-radius:4px"></div><div style="height:14px;width:70px;background:rgba(255,255,255,.06);border-radius:4px"></div></div></div></nav><section style="position:relative;min-height:calc(100vh - 64px);display:flex;align-items:center;overflow:hidden"><img src="/images/hero-main.webp" alt="Professional chiptuning service" fetchpriority="high" decoding="sync" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" width="1920" height="1080"><div style="position:absolute;inset:0;background:linear-gradient(to right,rgba(0,0,0,.8),rgba(0,0,0,.5),transparent)"></div><div style="position:relative;z-index:10;max-width:80rem;width:100%;margin:0 auto;padding:2rem 1.5rem"><div style="max-width:42rem"><div style="display:flex;gap:.25rem;margin-bottom:1rem"><svg width="20" height="20" viewBox="0 0 24 24" fill="#eab308" stroke="#eab308" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="#eab308" stroke="#eab308" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="#eab308" stroke="#eab308" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="#eab308" stroke="#eab308" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg><svg width="20" height="20" viewBox="0 0 24 24" fill="rgba(234,179,8,.5)" stroke="#eab308" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div><h1 style="font-family:'Rajdhani',sans-serif;font-size:clamp(1.875rem,4vw,3rem);font-weight:700;line-height:1.1;margin:0 0 1rem 0;text-shadow:0 2px 4px rgba(0,0,0,.5)">Professional Chiptuning Fileservice for <span style="color:#eab308">4,000+ Clients</span></h1><p style="color:#d1d5db;font-size:clamp(.875rem,1.5vw,1rem);line-height:1.6;margin:0 0 1.5rem 0;text-shadow:0 1px 2px rgba(0,0,0,.5)">Unlock your vehicle's full potential with our premium ECU tuning files.<br>Trusted by automotive professionals worldwide.</p><div style="display:flex;gap:.75rem;flex-wrap:wrap"><a href="/auth" style="display:inline-flex;align-items:center;justify-content:center;padding:.625rem 1.5rem;border:1px solid rgba(255,255,255,.3);border-radius:.75rem;color:#fff;text-decoration:none;font-weight:500;font-size:.875rem;background:transparent">Sign In</a><a href="/pricing" style="display:inline-flex;align-items:center;justify-content:center;padding:.625rem 1.5rem;border-radius:.75rem;color:#000;text-decoration:none;font-weight:600;font-size:.875rem;background:linear-gradient(to right,#f97316,#eab308)">Buy Tuning Files</a></div></div></div></section></div></div>
     <script type="module" src="/src/main.tsx"></script>
 
     <!-- Defer analytics until browser is idle to prevent forced reflows -->
