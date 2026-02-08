@@ -88,7 +88,11 @@ import(modulePath).catch(err => {
 
     const assetsDir = path.join("dist", "public", "assets");
     const assetFiles = await readdir(assetsDir).catch(() => [] as string[]);
-    const preloadChunks = ['landing-', 'LandingLayout-', 'landing-button-', 'usePageMeta-', 'SEOHead-', 'useQuery-', 'utils-'];
+    const preloadChunks = [
+      'landing-', 'LandingLayout-', 'landing-button-', 'usePageMeta-', 'SEOHead-', 'useQuery-', 'utils-',
+      'zap-', 'star-', 'globe-', 'chevron-left-', 'search-', 'car-', 'truck-',
+      'quote-', 'external-link-', 'mail-', 'phone-', 'message-circle-', 'car-logos-',
+    ];
     const modulePreloads: string[] = [];
     for (const chunk of preloadChunks) {
       const match = assetFiles.find(f => f.startsWith(chunk) && f.endsWith('.js'));
