@@ -1150,6 +1150,8 @@ export default function LandingPage() {
                     src={heroImageUrl}
                     alt="Professional ECU tuning"
                     className="absolute inset-0 w-full h-full object-cover"
+                    loading="lazy"
+                    decoding="async"
                   />
                   
                   {/* Grid pattern overlay */}
@@ -2190,6 +2192,8 @@ export default function LandingPage() {
                           src={review.authorPhoto}
                           alt={review.authorName}
                           className="w-12 h-12 rounded-full border-2 border-primary/30"
+                          loading="lazy"
+                          decoding="async"
                         />
                       ) : (
                         <div className="w-12 h-12 rounded-full bg-gradient-to-br from-primary to-yellow-500 flex items-center justify-center text-black font-bold text-lg">
@@ -2363,6 +2367,8 @@ export default function LandingPage() {
                           src={make.logo?.thumb || getCarLogoUrl(make.name)}
                           alt={make.name}
                           className="w-full h-full object-contain group-hover:scale-110 transition-transform duration-500"
+                          loading="lazy"
+                          decoding="async"
                           onError={(e) => {
                             const target = e.target as HTMLImageElement;
                             target.style.display = 'none';
