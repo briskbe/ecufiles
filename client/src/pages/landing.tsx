@@ -1218,7 +1218,7 @@ export default function LandingPage() {
                   
                   {/* Logo overlay */}
                   <div className="absolute bottom-4 left-4 flex items-center gap-2">
-                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" loading="lazy" decoding="async" width={53} height={24} />
+                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" loading="lazy" decoding="async" width={212} height={24} />
                   </div>
                 </div>
                 
@@ -1449,7 +1449,7 @@ export default function LandingPage() {
                   
                   {/* Logo overlay */}
                   <div className="absolute bottom-4 right-4 flex items-center gap-2">
-                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" loading="lazy" decoding="async" width={53} height={24} />
+                    <img src={logoUrl} alt="HP Chiptuningfiles" className="h-6 opacity-80" loading="lazy" decoding="async" width={212} height={24} />
                   </div>
                 </div>
                 

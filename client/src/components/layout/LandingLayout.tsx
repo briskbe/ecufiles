@@ -278,7 +278,7 @@ export default function LandingLayout({ children, showTopBar = true, className =
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
             <div className="space-y-6">
-              <img src={logoUrl} alt="HP Chiptuningfiles" className="h-5" width={44} height={20} />
+              <img src={logoUrl} alt="HP Chiptuningfiles" className="h-5" width={176} height={20} />
               <p className="text-gray-400 text-sm leading-relaxed">
                 {t("footerDescription") || "We are one of the world leaders in providing tuning files and tools for over 25,000 chiptuning businesses worldwide."}
               </p>
