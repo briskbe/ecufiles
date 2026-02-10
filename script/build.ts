@@ -83,7 +83,8 @@ import(modulePath).catch(err => {
   const cssLinkMatch = html.match(/<link rel="stylesheet" crossorigin href="(\/assets\/[^"]+\.css)">/);
   if (cssLinkMatch) {
     const cssHref = cssLinkMatch[1];
-    let replacement = `<link rel="stylesheet" crossorigin href="${cssHref}">`;
+    let replacement = `<link rel="preload" href="${cssHref}" as="style" crossorigin onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" crossorigin href="${cssHref}"></noscript>`;
 
     const assetsDir = path.join("dist", "public", "assets");
     const assetFiles = await readdir(assetsDir).catch(() => [] as string[]);
