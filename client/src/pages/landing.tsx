@@ -382,8 +382,8 @@ export default function LandingPage() {
     <LandingLayout>
       {/* SEO: Dynamic meta tags */}
       <PageSEO
-        title="HP Chiptuningfiles - Professional ECU Tuning File Service | Stage 1 & Stage 2"
-        description="Premium chiptuning file service for automotive professionals. ECU remapping, Stage 1 & Stage 2 tuning, DPF/EGR/AdBlue solutions. 25+ years experience, 50,000+ vehicle configurations. Fast delivery worldwide."
+        title={t("seoTitleHome")}
+        description={t("seoDescHome")}
         currentPath="/"
         currentLang={language}
       />

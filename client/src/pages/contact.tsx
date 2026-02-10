@@ -112,8 +112,8 @@ export default function ContactPage() {
   return (
     <LandingLayout>
       <PageSEO
-        title="Contact HP Chiptuningfiles - 24/7 Chiptuning Support"
-        description="Get in touch with HP Chiptuningfiles. 24/7 customer support via WhatsApp, email or phone. Fast response times for all your ECU tuning questions."
+        title={t("seoTitleContact")}
+        description={t("seoDescContact")}
         currentPath={currentPath}
         currentLang={language}
       />

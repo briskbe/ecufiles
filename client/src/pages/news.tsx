@@ -44,8 +44,8 @@ export default function NewsPage() {
   return (
     <LandingLayout>
       <PageSEO
-        title={`${t("newsPageTitle")} | HP Chiptuningfiles`}
-        description={t("newsPageSubtitle")}
+        title={t("seoTitleNews")}
+        description={t("seoDescNews")}
         currentPath={currentPath}
         currentLang={language}
       />

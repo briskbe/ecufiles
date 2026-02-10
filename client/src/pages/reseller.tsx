@@ -102,8 +102,8 @@ export default function ResellerPage() {
   return (
     <LandingLayout>
       <PageSEO
-        title="Become a Reseller Partner - HP Chiptuningfiles Dealer Program"
-        description="Join HP Chiptuningfiles reseller program. Exclusive discounts, priority support, and white-label solutions for tuning professionals. Start your partnership today."
+        title={t("seoTitleReseller")}
+        description={t("seoDescReseller")}
         currentPath={currentPath}
         currentLang={language}
       />

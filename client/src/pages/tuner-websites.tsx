@@ -196,8 +196,8 @@ export default function TunerWebsitesPage() {
   return (
     <LandingLayout>
       <PageSEO
-        title="Custom Tuner Websites | HP Chiptuningfiles"
-        description="Professional website development for chiptuning businesses. Car database integration, SEO optimization, responsive design, and admin portal included. Starting at €999."
+        title={t("seoTitleTunerWebsites")}
+        description={t("seoDescTunerWebsites")}
         currentPath={currentPath}
         currentLang={language}
       />

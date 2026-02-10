@@ -142,8 +142,8 @@ export default function AboutPage() {
   return (
     <LandingLayout>
       <PageSEO
-        title="About HP Chiptuningfiles - 25+ Years of ECU Tuning Excellence"
-        description="Learn about HP Chiptuningfiles, a leading chiptuning file service provider with 25+ years experience. Trusted by 25,000+ automotive professionals worldwide for quality ECU remapping."
+        title={t("seoTitleAbout")}
+        description={t("seoDescAbout")}
         currentPath={currentPath}
         currentLang={language}
       />

@@ -212,8 +212,8 @@ export default function FileservicePlatformPage() {
   return (
     <LandingLayout>
       <PageSEO
-        title={t("fspPageTitle") || "Fileservice Platform | Complete SaaS Solution for Tuning Files"}
-        description={t("fspPageDescription") || "Launch your own tuning file business with our complete SaaS platform. Professional website, customer portal, and powerful admin dashboard included."}
+        title={t("seoTitleFileservice")}
+        description={t("seoDescFileservice")}
         currentPath={currentPath}
         currentLang={language}
       />

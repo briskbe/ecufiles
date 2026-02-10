@@ -915,8 +915,8 @@ export default function PricingPage() {
   return (
     <LandingLayout>
       <PageSEO
-        title="Chiptuning Pricing & Credits | Stage 1 & Stage 2 Tuning | HP Chiptuningfiles"
-        description="Professional ECU chiptuning file service pricing. Buy tuning credits for Stage 1, Stage 2, DPF/EGR solutions. Starting from €40. Fast delivery, 30-day guarantee."
+        title={t("seoTitlePricing")}
+        description={t("seoDescPricing")}
         currentPath={currentPath}
         currentLang={language}
         ogType="product"
