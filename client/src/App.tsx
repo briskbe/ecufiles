@@ -2,14 +2,19 @@ import { Switch, Route, Redirect, useLocation } from "wouter";
 import { useEffect, useState, lazy, Suspense } from "react";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider, useQuery } from "@tanstack/react-query";
-import { Toaster } from "@/components/ui/toaster";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, RequireAuth } from "@/lib/auth";
 import { I18nProvider } from "@/lib/i18n";
 import { ThemeProvider } from "@/lib/theme";
 import { initGA } from "@/lib/analytics";
 import { useAnalytics } from "@/hooks/use-analytics";
-import NotFound from "@/pages/not-found";
+
+const NotFound = lazy(() => import("@/pages/not-found"));
+const LazyToaster = lazy(() => import("@/components/ui/toaster").then(m => ({ default: m.Toaster })));
+const LazyTooltipProvider = lazy(() => import("@/components/ui/tooltip").then(m => {
+  const Wrapper = ({ children }: { children: React.ReactNode }) => <m.TooltipProvider>{children}</m.TooltipProvider>;
+  Wrapper.displayName = 'TooltipProvider';
+  return { default: Wrapper };
+}));
 
 const LazyCookieConsent = lazy(() => import("@/components/CookieConsent").then(m => ({ default: m.CookieConsentProvider })));
 const LazySonnerToaster = lazy(() => import("sonner").then(m => {
@@ -495,10 +500,13 @@ function DeferredProviders({ children }: { children: React.ReactNode }) {
 
   return (
     <Suspense fallback={<>{children}</>}>
-      <LazyCookieConsent>
-        {children}
-        <LazySonnerToaster />
-      </LazyCookieConsent>
+      <LazyTooltipProvider>
+        <LazyToaster />
+        <LazyCookieConsent>
+          {children}
+          <LazySonnerToaster />
+        </LazyCookieConsent>
+      </LazyTooltipProvider>
     </Suspense>
   );
 }
@@ -515,12 +523,9 @@ function App() {
       <ThemeProvider>
         <I18nProvider>
           <AuthProvider>
-            <TooltipProvider>
-              <Toaster />
-              <DeferredProviders>
-                <Router />
-              </DeferredProviders>
-            </TooltipProvider>
+            <DeferredProviders>
+              <Router />
+            </DeferredProviders>
           </AuthProvider>
         </I18nProvider>
       </ThemeProvider>

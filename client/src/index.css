@@ -213,6 +213,14 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover {
 .landing-section-lazy {
   content-visibility: auto;
   contain-intrinsic-size: auto 600px;
+  contain: layout style paint;
+}
+
+/* Reduce non-composited animations - promote to GPU layer */
+@media (prefers-reduced-motion: no-preference) {
+  .landing-section-lazy * {
+    will-change: auto;
+  }
 }
 
 /* TipTap Table Styles */
