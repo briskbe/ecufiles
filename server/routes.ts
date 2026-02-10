@@ -11819,6 +11819,9 @@ Sitemap: ${baseUrl}/sitemap_fr.xml
 Sitemap: ${baseUrl}/sitemap_tr.xml
 Sitemap: ${baseUrl}/sitemap_bs.xml
 Sitemap: ${baseUrl}/sitemap_sr.xml
+
+# LLM Crawler Information
+Llms-txt: ${baseUrl}/llms.txt
 `;
     res.set('Content-Type', 'text/plain');
     res.send(robotsTxt);

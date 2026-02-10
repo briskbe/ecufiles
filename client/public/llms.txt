@@ -1,0 +1,60 @@
+# HP Chiptuningfiles
+
+> Professional chiptuning file service for automotive professionals. Buy tuning files for Stage 1 & Stage 2 ECU remapping, DPF/EGR/AdBlue solutions. Dyno tested, fast delivery, 24/7 support.
+
+## About
+
+HP Chiptuningfiles is Europe's leading chiptuning file service provider, trusted by over 25,000 automotive professionals worldwide. Based in Genk, Belgium, we provide high-quality ECU tuning files developed by our in-house engineers. Every tuning file is dyno tested for reliability and performance.
+
+## Services
+
+- **Stage 1 Tuning Files**: Optimized ECU remapping for increased power and torque while maintaining reliability
+- **Stage 2 Tuning Files**: Advanced performance tuning for modified vehicles with hardware upgrades
+- **Original Files**: Stock ECU files for returning vehicles to factory settings
+- **DPF Delete Files**: Diesel Particulate Filter removal solutions
+- **EGR Delete Files**: Exhaust Gas Recirculation removal solutions
+- **AdBlue/SCR Solutions**: AdBlue and SCR system tuning files
+- **EV Tuning**: Electric vehicle performance optimization
+- **Gearbox Tuning**: Transmission control unit tuning files
+
+## Supported Brands
+
+We support all major automotive brands including Audi, BMW, Mercedes-Benz, Volkswagen, Ford, Toyota, Lamborghini, Porsche, Ferrari, Maserati, Volvo, Renault, Peugeot, Citroën, Opel, Seat, Skoda, Hyundai, Kia, and many more.
+
+## How It Works
+
+1. **Register**: Create a free account on our platform
+2. **Upload**: Upload your original ECU file via our secure portal
+3. **Select**: Choose your desired tuning options (Stage 1, Stage 2, DPF, EGR, etc.)
+4. **Download**: Receive your modified tuning file, typically within 30 minutes
+
+## Key Features
+
+- In-house professional ECU tuning engineers
+- All files are dyno tested for quality assurance
+- 24/7 customer support via ticket system
+- Credit-based payment system for flexibility
+- Multi-language platform (English, Dutch, German, French, Turkish, Bosnian, Serbian, Chinese)
+- Reseller and white-label solutions available
+- Tuner website creation service
+
+## Contact
+
+- **Address**: Mondeolaan 2C/04, 3600 Genk, Belgium
+- **Website**: https://portal.hpchiptuningfiles.com
+- **Email**: info@hpchiptuningfiles.com
+
+## Pages
+
+- Homepage: /
+- Chiptuning Files Database: /chiptuning-files
+- Pricing: /pricing
+- News & Updates: /news
+- About Us: /about
+- Contact: /contact
+- Reseller Program: /reseller
+- Tuner Websites: /tuner-websites
+- Fileservice Platform: /fileservice-platform
+- Subscriptions: /subscriptions
+- EV Tuning Demo: /demo/ev-tuning
+- Terms & Conditions: /terms
