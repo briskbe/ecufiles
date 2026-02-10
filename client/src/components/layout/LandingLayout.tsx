@@ -2,7 +2,7 @@ import { useState, useEffect, lazy, Suspense, ReactNode } from "react";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ChevronDown, ChevronRight, Menu, X, Phone, Mail, Zap } from "lucide-react";
+import { ChevronDown, ChevronRight, Menu, X, Phone, Mail, Zap, MapPin } from "lucide-react";
 import logoUrl from "@assets/Group_16_1765310783985.webp";
 import { useI18n, LANGUAGES } from "@/lib/i18n";
 import { useCookieConsent } from "@/components/CookieConsent";
@@ -306,6 +306,13 @@ export default function LandingLayout({ children, showTopBar = true, className =
                   <Mail className="h-4 w-4" aria-hidden="true" />
                   info@hp-chiptuningfiles.com
                 </a>
+                <div className="flex items-start gap-2.5 text-gray-400 text-sm">
+                  <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" aria-hidden="true" />
+                  <address className="not-italic">
+                    Mondeolaan 2C/04<br />
+                    3600 Genk, Belgium
+                  </address>
+                </div>
               </div>
 
               <div className="relative inline-block">

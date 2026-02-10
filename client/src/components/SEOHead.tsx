@@ -102,9 +102,13 @@ export function OrganizationSchema() {
       "availableLanguage": ["English", "German", "Dutch", "French", "Turkish", "Bosnian", "Serbian"],
       "email": "info@hp-chiptuningfiles.com"
     },
+    "telephone": "+32486699937",
     "address": {
       "@type": "PostalAddress",
-      "addressCountry": "NL"
+      "streetAddress": "Mondeolaan 2C/04",
+      "addressLocality": "Genk",
+      "postalCode": "3600",
+      "addressCountry": "BE"
     }
   };
 
@@ -161,7 +165,29 @@ export function AggregateRatingSchema({
     "name": "HP Chiptuningfiles",
     "url": BASE_URL,
     "image": `${BASE_URL}/og-image.png`,
+    "telephone": "+32486699937",
+    "email": "info@hp-chiptuningfiles.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Mondeolaan 2C/04",
+      "addressLocality": "Genk",
+      "postalCode": "3600",
+      "addressCountry": "BE"
+    },
+    "geo": {
+      "@type": "GeoCoordinates",
+      "latitude": 50.9655,
+      "longitude": 5.5013
+    },
     "priceRange": "$$",
+    "openingHoursSpecification": [
+      {
+        "@type": "OpeningHoursSpecification",
+        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+        "opens": "09:00",
+        "closes": "22:00"
+      }
+    ],
     "aggregateRating": {
       "@type": "AggregateRating",
       "ratingValue": ratingValue,
