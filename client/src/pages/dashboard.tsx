@@ -35,6 +35,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { gtmFileDownloaded } from "@/lib/gtm";
+import { ValentinePromoPopup } from "@/components/ValentinePromo";
 
 interface FileOrder {
   id: number;
@@ -208,6 +209,7 @@ export default function Dashboard() {
 
   return (
     <DashboardLayout>
+      <ValentinePromoPopup />
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold" data-testid="dashboard-title">{t("dashboard")}</h1>

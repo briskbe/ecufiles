@@ -216,6 +216,18 @@ input[type="time"]::-webkit-calendar-picker-indicator:hover {
   contain: layout style paint;
 }
 
+/* Valentine's floating hearts animation */
+@keyframes float-heart {
+  0% { transform: translateY(100%) scale(0.8); opacity: 0; }
+  20% { opacity: 0.6; }
+  80% { opacity: 0.3; }
+  100% { transform: translateY(-100%) scale(1.2) rotate(15deg); opacity: 0; }
+}
+
+.animate-float-heart {
+  animation: float-heart 3s ease-in-out infinite;
+}
+
 /* Reduce non-composited animations - promote to GPU layer */
 @media (prefers-reduced-motion: no-preference) {
   .landing-section-lazy * {

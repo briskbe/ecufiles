@@ -62,15 +62,18 @@ const customerSocketClients = new Map<number, Set<Socket>>();
 let io: SocketIOServer | null = null;
 
 // =====================
-// DOUBLE CREDITS PROMOTION - Christmas 2025
-// Valid from December 25, 2025 to December 28, 2025 (3 days)
+// VALENTINE'S DAY PROMOTION - February 2026
+// Valid for 48 hours from February 14, 2026
+// Buy 5 credits, get 2 FREE (receive 7 credits)
 // =====================
 const DOUBLE_CREDITS_PROMO = {
   enabled: true,
-  startDate: new Date('2025-12-25T00:00:00+01:00'), // Amsterdam timezone
-  endDate: new Date('2025-12-28T23:59:59+01:00'),   // Amsterdam timezone
-  multiplier: 2,
-  name: 'Christmas Double Credits',
+  startDate: new Date('2026-02-14T00:00:00+01:00'),
+  endDate: new Date('2026-02-15T23:59:59+01:00'),
+  multiplier: 1,
+  bonusCredits: 2,
+  triggerCredits: 5,
+  name: "Valentine's Day Special",
 };
 
 function isDoubleCreditsPromoActive(): boolean {
@@ -82,6 +85,15 @@ function isDoubleCreditsPromoActive(): boolean {
 function getPromoCredits(baseCredits: number): { finalCredits: number; bonusCredits: number; isPromoActive: boolean } {
   const isPromoActive = isDoubleCreditsPromoActive();
   if (isPromoActive) {
+    if (DOUBLE_CREDITS_PROMO.triggerCredits && DOUBLE_CREDITS_PROMO.bonusCredits) {
+      const timesTriggered = Math.floor(baseCredits / DOUBLE_CREDITS_PROMO.triggerCredits);
+      const bonusCredits = timesTriggered * DOUBLE_CREDITS_PROMO.bonusCredits;
+      return {
+        finalCredits: baseCredits + bonusCredits,
+        bonusCredits,
+        isPromoActive: true,
+      };
+    }
     const bonusCredits = baseCredits * (DOUBLE_CREDITS_PROMO.multiplier - 1);
     return {
       finalCredits: baseCredits * DOUBLE_CREDITS_PROMO.multiplier,
@@ -9039,7 +9051,9 @@ Guidelines:
         name: DOUBLE_CREDITS_PROMO.name,
         multiplier: DOUBLE_CREDITS_PROMO.multiplier,
         endsAt: DOUBLE_CREDITS_PROMO.endDate.toISOString(),
-        message: "🎄 DOUBLE CREDITS - Buy now and get 2x credits!",
+        message: "💝 Valentine's Special - Buy 5 credits, get 2 FREE!",
+        bonusCredits: DOUBLE_CREDITS_PROMO.bonusCredits || 0,
+        triggerCredits: DOUBLE_CREDITS_PROMO.triggerCredits || 0,
       } : null,
     });
   });

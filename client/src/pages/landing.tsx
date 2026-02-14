@@ -48,6 +48,7 @@ import {
   CommandList,
 } from "@/components/ui/command";
 import { cn } from "@/lib/utils";
+import { ValentinePromoPopup } from "@/components/ValentinePromo";
 
 interface DynoMake {
   id: number;
@@ -380,6 +381,7 @@ export default function LandingPage() {
 
   return (
     <LandingLayout>
+      <ValentinePromoPopup />
       {/* SEO: Dynamic meta tags */}
       <PageSEO
         title={t("seoTitleHome")}
