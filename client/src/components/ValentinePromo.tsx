@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { VisuallyHidden } from "@radix-ui/react-visually-hidden";
 import { Button } from "@/components/ui/button";
 import { Heart, Gift, Clock, X, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
@@ -115,7 +116,9 @@ export function ValentinePromoPopup() {
       <DialogContent
         className="sm:max-w-md p-0 overflow-hidden border-0 bg-transparent shadow-2xl [&>button]:hidden"
         data-testid="valentine-promo-popup"
+        aria-describedby={undefined}
       >
+        <VisuallyHidden><DialogTitle>Valentine's Day Promotion</DialogTitle></VisuallyHidden>
         <div className="relative bg-gradient-to-br from-rose-600 via-pink-600 to-red-700 text-white rounded-lg overflow-hidden">
           <FloatingHearts />
 
@@ -162,12 +165,12 @@ export function ValentinePromoPopup() {
               <CountdownTimer endsAt={promo.endsAt} />
             </div>
 
-            <Link href="/pricing" onClick={handleDismiss}>
+            <Link href="/valentine-deal" onClick={handleDismiss}>
               <Button
                 className="bg-white text-rose-600 hover:bg-pink-50 font-bold px-8 py-3 text-base rounded-full shadow-lg hover:shadow-xl transition-all w-full sm:w-auto"
                 data-testid="button-valentine-promo-cta"
               >
-                Claim Your Free Credits
+                Redeem Promotion
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </Link>

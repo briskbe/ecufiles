@@ -30,7 +30,8 @@ import {
   ArrowRight,
   AlertTriangle,
   PartyPopper,
-  Gift
+  Gift,
+  Heart
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
@@ -80,6 +81,99 @@ function getSystemUpdateImageUrl(imageUrl: string | null): string | null {
   return imageUrl;
 }
 
+function ValentineBannerCountdown({ endsAt }: { endsAt: string }) {
+  const [timeLeft, setTimeLeft] = useState({ hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    const endTime = new Date(endsAt).getTime();
+    const update = () => {
+      const diff = Math.max(0, endTime - Date.now());
+      setTimeLeft({
+        hours: Math.floor(diff / (1000 * 60 * 60)),
+        minutes: Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60)),
+        seconds: Math.floor((diff % (1000 * 60)) / 1000),
+      });
+    };
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, [endsAt]);
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    <div className="flex items-center gap-1.5 font-mono text-sm font-bold">
+      <span className="bg-white/25 rounded px-1.5 py-0.5">{pad(timeLeft.hours)}</span>
+      <span className="text-pink-200">:</span>
+      <span className="bg-white/25 rounded px-1.5 py-0.5">{pad(timeLeft.minutes)}</span>
+      <span className="text-pink-200">:</span>
+      <span className="bg-white/25 rounded px-1.5 py-0.5">{pad(timeLeft.seconds)}</span>
+    </div>
+  );
+}
+
+function ValentineBanner({ promo }: { promo: { name: string; endsAt: string; bonusCredits: number; triggerCredits: number } }) {
+  const totalCredits = promo.triggerCredits + promo.bonusCredits;
+  const savings = promo.bonusCredits * 55;
+
+  return (
+    <div className="relative overflow-hidden rounded-xl mb-6 valentine-banner-glow" data-testid="valentine-dashboard-banner">
+      <div className="absolute inset-0 bg-gradient-to-r from-rose-600 via-pink-600 to-red-600" />
+      <div className="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg%20width%3D%2240%22%20height%3D%2240%22%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%3E%3Cpath%20d%3D%22M20%2030c-5-5-10-10-10-15a10%2010%200%200%201%2020%200c0%205-5%2010-10%2015z%22%20fill%3D%22%23ffffff08%22%2F%3E%3C%2Fsvg%3E')] opacity-30" />
+      
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        {[...Array(6)].map((_, i) => (
+          <div
+            key={i}
+            className="absolute animate-float-heart text-white/10"
+            style={{ left: `${10 + i * 15}%`, animationDelay: `${i * 0.5}s`, animationDuration: `${3 + i % 2}s`, fontSize: `${16 + i * 3}px` }}
+          >
+            &#x2665;
+          </div>
+        ))}
+      </div>
+
+      <div className="relative z-[1] p-4 sm:p-5">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <div className="flex items-center gap-4 flex-1 min-w-0">
+            <div className="shrink-0 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center valentine-heart-beat">
+              <Heart className="w-6 h-6 sm:w-7 sm:h-7 text-white fill-white" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-lg sm:text-xl font-bold text-white font-display">
+                  Valentine's Day Special
+                </h2>
+                <span className="bg-yellow-400 text-yellow-900 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse whitespace-nowrap">
+                  Save €{savings}
+                </span>
+              </div>
+              <p className="text-pink-100 text-sm sm:text-base mt-0.5">
+                Buy {promo.triggerCredits} credits, get <span className="font-bold text-yellow-300">{promo.bonusCredits} FREE</span> — receive {totalCredits} credits for just €{promo.triggerCredits * 55}
+              </p>
+              <div className="flex items-center gap-2 mt-1.5 text-pink-200 text-xs">
+                <Clock className="w-3.5 h-3.5" />
+                <span>Ends in</span>
+                <ValentineBannerCountdown endsAt={promo.endsAt} />
+              </div>
+            </div>
+          </div>
+
+          <Link href="/valentine-deal" className="shrink-0 w-full sm:w-auto">
+            <Button
+              className="bg-white text-rose-600 hover:bg-pink-50 font-bold shadow-lg hover:shadow-xl transition-all w-full sm:w-auto gap-2 text-sm sm:text-base px-6"
+              data-testid="button-valentine-banner-cta"
+            >
+              <Gift className="w-4 h-4" />
+              Redeem Promotion
+              <ArrowRight className="w-4 h-4" />
+            </Button>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
   const { t } = useI18n();
@@ -88,7 +182,7 @@ export default function Dashboard() {
 
   usePageMeta({ titleKey: "pageTitleDashboard", indexable: false });
   
-  const { data: promoStatus } = useQuery<{ isActive: boolean; promo: { name: string; multiplier: number; endsAt: string; message: string } | null }>({
+  const { data: promoStatus } = useQuery<{ isActive: boolean; promo: { name: string; multiplier: number; endsAt: string; message: string; bonusCredits: number; triggerCredits: number } | null }>({
     queryKey: ["/api/public/promo-status"],
     queryFn: async () => {
       const res = await fetch("/api/public/promo-status");
@@ -210,6 +304,11 @@ export default function Dashboard() {
   return (
     <DashboardLayout>
       <ValentinePromoPopup />
+      
+      {promoStatus?.isActive && promoStatus.promo && (
+        <ValentineBanner promo={promoStatus.promo} />
+      )}
+
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl md:text-3xl font-bold" data-testid="dashboard-title">{t("dashboard")}</h1>
