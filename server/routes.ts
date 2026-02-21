@@ -8344,7 +8344,6 @@ export async function registerRoutes(
     try {
       console.log("[Admin] Starting invoice renumbering...");
       
-      // Get all invoices ordered by creation date (oldest first)
       const allInvoices = await storage.getAllInvoices();
       const sortedInvoices = [...allInvoices].sort((a, b) => 
         new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
@@ -8358,65 +8357,84 @@ export async function registerRoutes(
         errors: []
       };
       
-      // Renumber sequentially starting from 1
+      const renumberPlan: { id: number; oldNumber: string; newNumber: string }[] = [];
       for (let i = 0; i < sortedInvoices.length; i++) {
         const invoice = sortedInvoices[i];
         const newNumber = `INV-${String(i + 1).padStart(6, '0')}`;
-        
-        // Skip if already has the correct number
-        if (invoice.invoiceNumber === newNumber) {
-          results.skipped.push({
-            id: invoice.id,
-            invoiceNumber: newNumber,
-            reason: "Already correct"
-          });
-          continue;
-        }
-        
-        try {
-          const oldNumber = invoice.invoiceNumber;
-          
-          // Update the invoice number in database
-          await storage.updateInvoice(invoice.id, { invoiceNumber: newNumber });
-          
-          // Regenerate PDF with new invoice number
-          const updatedInvoice = await storage.getInvoice(invoice.id);
-          if (updatedInvoice) {
-            try {
-              const pdfUrl = await generateInvoicePdf(updatedInvoice);
-              await storage.updateInvoicePdfUrl(invoice.id, pdfUrl);
-              
-              results.updated.push({
-                id: invoice.id,
-                oldNumber,
-                newNumber,
-                pdfRegenerated: true
-              });
-            } catch (pdfErr: any) {
-              await storage.updateInvoicePdfStatus(invoice.id, 'failed', pdfErr.message);
-              results.updated.push({
-                id: invoice.id,
-                oldNumber,
-                newNumber,
-                pdfRegenerated: false,
-                pdfError: pdfErr.message
-              });
-            }
-          }
-          
-          console.log(`[Admin Renumber] ${oldNumber} → ${newNumber}`);
-          
-        } catch (err: any) {
-          results.errors.push({
-            id: invoice.id,
-            invoiceNumber: invoice.invoiceNumber,
-            error: err.message
-          });
+        if (invoice.invoiceNumber !== newNumber) {
+          renumberPlan.push({ id: invoice.id, oldNumber: invoice.invoiceNumber, newNumber });
+        } else {
+          results.skipped.push({ id: invoice.id, invoiceNumber: newNumber, reason: "Already correct" });
         }
       }
       
-      // Reset the sequence to the next available number
-      const nextNumber = sortedInvoices.length + 1;
+      if (renumberPlan.length > 0) {
+        const phase1Failed = new Set<number>();
+        for (const item of renumberPlan) {
+          try {
+            const tempNumber = `TEMP-${String(item.id).padStart(8, '0')}`;
+            await storage.updateInvoice(item.id, { invoiceNumber: tempNumber });
+          } catch (err: any) {
+            phase1Failed.add(item.id);
+            results.errors.push({ id: item.id, invoiceNumber: item.oldNumber, error: `Phase 1 error: ${err.message}` });
+          }
+        }
+        
+        if (phase1Failed.size > 0) {
+          console.error(`[Admin Renumber] ${phase1Failed.size} invoices failed Phase 1, aborting renumber`);
+          for (const item of renumberPlan) {
+            if (!phase1Failed.has(item.id)) {
+              try {
+                await storage.updateInvoice(item.id, { invoiceNumber: item.oldNumber });
+              } catch (revertErr: any) {
+                console.error(`[Admin Renumber] Failed to revert ${item.id}: ${revertErr.message}`);
+              }
+            }
+          }
+          return res.status(500).json({
+            message: `Renumbering aborted: ${phase1Failed.size} invoices failed in Phase 1. All changes reverted.`,
+            ...results
+          });
+        }
+        
+        let highestAssigned = 0;
+        for (const item of renumberPlan) {
+          try {
+            await storage.updateInvoice(item.id, { invoiceNumber: item.newNumber });
+            const num = parseInt(item.newNumber.replace('INV-', ''));
+            if (num > highestAssigned) highestAssigned = num;
+            
+            const updatedInvoice = await storage.getInvoice(item.id);
+            if (updatedInvoice) {
+              try {
+                const pdfUrl = await generateInvoicePdf(updatedInvoice);
+                await storage.updateInvoicePdfUrl(item.id, pdfUrl);
+                results.updated.push({ id: item.id, oldNumber: item.oldNumber, newNumber: item.newNumber, pdfRegenerated: true });
+              } catch (pdfErr: any) {
+                await storage.updateInvoicePdfStatus(item.id, 'failed', pdfErr.message);
+                results.updated.push({ id: item.id, oldNumber: item.oldNumber, newNumber: item.newNumber, pdfRegenerated: false, pdfError: pdfErr.message });
+              }
+            }
+            
+            console.log(`[Admin Renumber] ${item.oldNumber} → ${item.newNumber}`);
+          } catch (err: any) {
+            try {
+              await storage.updateInvoice(item.id, { invoiceNumber: item.oldNumber });
+            } catch (_) {}
+            results.errors.push({ id: item.id, invoiceNumber: item.oldNumber, error: `Phase 2 error: ${err.message}` });
+          }
+        }
+      }
+      
+      const maxSkippedNum = results.skipped.reduce((max, s) => {
+        const num = parseInt(s.invoiceNumber.replace('INV-', ''));
+        return num > max ? num : max;
+      }, 0);
+      const maxUpdatedNum = results.updated.reduce((max, u) => {
+        const num = parseInt(u.newNumber.replace('INV-', ''));
+        return num > max ? num : max;
+      }, 0);
+      const nextNumber = Math.max(maxSkippedNum, maxUpdatedNum, sortedInvoices.length) + 1;
       await storage.setInvoiceSequence(nextNumber);
       console.log(`[Admin Renumber] Sequence reset to ${nextNumber}`);
       
