@@ -277,12 +277,13 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
-const ALLOWED_FILE_EXTENSIONS = new Set([
-  '.bin', '.ori', '.mod', '.csv', '.xlsx', '.xls', '.pdf',
-  '.zip', '.rar', '.7z', '.gz', '.tar',
-  '.jpg', '.jpeg', '.png', '.gif', '.webp',
-  '.txt', '.log', '.json', '.xml',
-  '.doc', '.docx',
+const BLOCKED_FILE_EXTENSIONS = new Set([
+  '.exe', '.bat', '.cmd', '.com', '.msi', '.scr', '.pif',
+  '.vbs', '.vbe', '.js', '.jse', '.wsf', '.wsh', '.ps1',
+  '.sh', '.bash', '.csh',
+  '.html', '.htm', '.xhtml', '.svg',
+  '.php', '.asp', '.aspx', '.jsp', '.cgi', '.pl',
+  '.dll', '.sys', '.drv',
 ]);
 
 const upload = multer({
@@ -299,7 +300,7 @@ const upload = multer({
   limits: { fileSize: 50 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
-    if (!ext || !ALLOWED_FILE_EXTENSIONS.has(ext)) {
+    if (ext && BLOCKED_FILE_EXTENSIONS.has(ext)) {
       return cb(new Error(`File type '${ext}' is not allowed`));
     }
     cb(null, true);
@@ -312,9 +313,7 @@ const authLimiter = rateLimit({
   message: { message: "Too many attempts, please try again after 15 minutes" },
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => {
-    return req.headers["x-forwarded-for"]?.toString().split(",")[0] || req.ip || "unknown";
-  },
+  validate: { xForwardedForHeader: false },
 });
 
 const apiLimiter = rateLimit({
@@ -323,9 +322,7 @@ const apiLimiter = rateLimit({
   message: { message: "Too many requests, please slow down" },
   standardHeaders: true,
   legacyHeaders: false,
-  keyGenerator: (req) => {
-    return req.headers["x-forwarded-for"]?.toString().split(",")[0] || req.ip || "unknown";
-  },
+  validate: { xForwardedForHeader: false },
 });
 
 function isAuthenticated(req: Request, res: Response, next: NextFunction) {
