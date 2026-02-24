@@ -26,6 +26,7 @@ app.use(helmet({
       baseUri: ["'self'"],
       formAction: ["'self'"],
       frameAncestors: ["'none'"],
+      scriptSrcAttr: null,
     },
   },
   crossOriginEmbedderPolicy: false,
