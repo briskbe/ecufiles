@@ -16,6 +16,21 @@ import { promisify } from "util";
 import JSZip from "jszip";
 import rateLimit from "express-rate-limit";
 import crypto from "crypto";
+import sanitizeHtml from "sanitize-html";
+
+function sanitizeInput(input: string): string {
+  return sanitizeHtml(input, { allowedTags: [], allowedAttributes: {} });
+}
+
+function sanitizeFilename(filename: string): string {
+  return path.basename(filename).replace(/[^a-zA-Z0-9._-]/g, '_');
+}
+
+function validateId(id: string): number | null {
+  const parsed = parseInt(id, 10);
+  if (isNaN(parsed) || parsed <= 0 || !Number.isFinite(parsed)) return null;
+  return parsed;
+}
 
 const gzip = promisify(zlib.gzip);
 
@@ -631,6 +646,12 @@ export async function registerRoutes(
   app.post("/api/auth/register", authLimiter, async (req, res) => {
     try {
       const validatedData = insertCompanySchema.parse(req.body);
+      if (!validatedData.password || validatedData.password.length < 8) {
+        return res.status(400).json({ message: "Password must be at least 8 characters long" });
+      }
+      if (!/[A-Z]/.test(validatedData.password) || !/[a-z]/.test(validatedData.password) || !/[0-9]/.test(validatedData.password)) {
+        return res.status(400).json({ message: "Password must contain at least one uppercase letter, one lowercase letter, and one number" });
+      }
       const existing = await storage.getCompanyByEmail(validatedData.email);
       if (existing) {
         return res.status(400).json({ message: "Email already registered" });
@@ -746,6 +767,12 @@ export async function registerRoutes(
       
       if (password !== confirmPassword) {
         return res.status(400).json({ message: "Passwords do not match" });
+      }
+      if (password.length < 8) {
+        return res.status(400).json({ message: "Password must be at least 8 characters long" });
+      }
+      if (!/[A-Z]/.test(password) || !/[a-z]/.test(password) || !/[0-9]/.test(password)) {
+        return res.status(400).json({ message: "Password must contain at least one uppercase letter, one lowercase letter, and one number" });
       }
       
       const company = await storage.getCompanyByEmail(email.toLowerCase().trim());
@@ -1151,18 +1178,8 @@ export async function registerRoutes(
         return res.status(400).json({ message: "Token and new password are required" });
       }
 
-      // Validate password complexity (must match frontend requirements)
-      if (newPassword.length < 8) {
-        return res.status(400).json({ message: "Password must be at least 8 characters" });
-      }
-      if (!/[A-Z]/.test(newPassword)) {
-        return res.status(400).json({ message: "Password must contain at least one uppercase letter" });
-      }
-      if (!/[a-z]/.test(newPassword)) {
-        return res.status(400).json({ message: "Password must contain at least one lowercase letter" });
-      }
-      if (!/[0-9]/.test(newPassword)) {
-        return res.status(400).json({ message: "Password must contain at least one number" });
+      if (newPassword.length < 8 || !/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+        return res.status(400).json({ message: "Password must be at least 8 characters, with uppercase, lowercase, and a number" });
       }
 
       const resetToken = await storage.getPasswordResetToken(token);
@@ -3460,7 +3477,8 @@ export async function registerRoutes(
   app.get("/api/system-update-images/:filename", async (req, res) => {
     try {
       const { filename } = req.params;
-      const objectPath = `/objects/system-update-images/${filename}`;
+      const safeName = sanitizeFilename(filename);
+      const objectPath = `/objects/system-update-images/${safeName}`;
       const file = await objectStorageService.getFile(objectPath);
       await objectStorageService.downloadObject(file, res, 86400);
     } catch (error) {
@@ -8825,12 +8843,15 @@ export async function registerRoutes(
   });
 
   // AI Chat endpoint for tuning assistant
-  app.post("/api/ai-chat", async (req, res) => {
+  app.post("/api/ai-chat", authLimiter, async (req, res) => {
     try {
       const { message, conversationHistory = [], language = "en" } = req.body;
       
       if (!message) {
         return res.status(400).json({ message: "Message is required" });
+      }
+      if (typeof message !== 'string' || message.length > 5000) {
+        return res.status(400).json({ message: "Invalid message" });
       }
 
       const languageNames: Record<string, string> = {
@@ -8929,6 +8950,9 @@ Guidelines:
       const updateData: any = { firstName, lastName, email, phone, preferredLanguage };
       
       if (newPassword && currentPassword) {
+        if (newPassword.length < 8 || !/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+          return res.status(400).json({ message: "Password must be at least 8 characters, with uppercase, lowercase, and a number" });
+        }
         const bcrypt = await import("bcrypt");
         const isValid = await bcrypt.compare(currentPassword, company.password);
         if (!isValid) {
@@ -8965,6 +8989,9 @@ Guidelines:
       }
       
       if (newPassword && currentPassword) {
+        if (newPassword.length < 8 || !/[A-Z]/.test(newPassword) || !/[a-z]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
+          return res.status(400).json({ message: "Password must be at least 8 characters, with uppercase, lowercase, and a number" });
+        }
         const bcrypt = await import("bcrypt");
         const isValid = await bcrypt.compare(currentPassword, company.password);
         if (!isValid) {
@@ -9183,43 +9210,50 @@ Guidelines:
       if (!emailRegex.test(email)) {
         return res.status(400).json({ message: "Invalid email address" });
       }
+
+      const safeName = sanitizeInput(name);
+      const safeEmail = sanitizeInput(email);
+      const safeCompany = sanitizeInput(company || '');
+      const safePhone = sanitizeInput(phone || '');
+      const safeSubject = sanitizeInput(subject);
+      const safeMessage = sanitizeInput(message);
       
       const htmlContent = `
         <h2 style="color: #f59e0b; margin-bottom: 20px;">New Contact Form Submission</h2>
         <table style="width: 100%; border-collapse: collapse;">
           <tr>
             <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #999; width: 120px;">Name:</td>
-            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;">${name}</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;">${safeName}</td>
           </tr>
           <tr>
             <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #999;">Email:</td>
-            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;"><a href="mailto:${email}" style="color: #f59e0b;">${email}</a></td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;"><a href="mailto:${safeEmail}" style="color: #f59e0b;">${safeEmail}</a></td>
           </tr>
           <tr>
             <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #999;">Company:</td>
-            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;">${company || 'Not provided'}</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;">${safeCompany || 'Not provided'}</td>
           </tr>
           <tr>
             <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #999;">Phone:</td>
-            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;">${phone || 'Not provided'}</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff;">${safePhone || 'Not provided'}</td>
           </tr>
           <tr>
             <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #999;">Subject:</td>
-            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff; font-weight: bold;">${subject}</td>
+            <td style="padding: 10px 0; border-bottom: 1px solid #333; color: #fff; font-weight: bold;">${safeSubject}</td>
           </tr>
         </table>
         <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px;">
           <p style="color: #999; margin-bottom: 10px;">Message:</p>
-          <p style="color: #fff; white-space: pre-wrap;">${message.replace(/</g, '&lt;').replace(/>/g, '&gt;')}</p>
+          <p style="color: #fff; white-space: pre-wrap;">${safeMessage}</p>
         </div>
       `;
       
       const { sendEmail, wrapEmailContent } = await import("./gmail");
-      const wrappedContent = wrapEmailContent(htmlContent, "Reply to Customer", `mailto:${email}`);
+      const wrappedContent = wrapEmailContent(htmlContent, "Reply to Customer", `mailto:${safeEmail}`);
       
       const result = await sendEmail({
         to: "info@hp-chiptuningfiles.com",
-        subject: `[Contact Form] ${subject}`,
+        subject: `[Contact Form] ${safeSubject}`,
         htmlContent: wrappedContent,
       });
       
@@ -11789,7 +11823,8 @@ Guidelines:
   app.get("/objects/news-images/:filename", async (req, res) => {
     try {
       const { filename } = req.params;
-      const objectPath = `/objects/news-images/${filename}`;
+      const safeName = sanitizeFilename(filename);
+      const objectPath = `/objects/news-images/${safeName}`;
       const file = await objectStorageService.getFile(objectPath);
       await objectStorageService.downloadObject(file, res, 86400);
     } catch (error) {
