@@ -14,6 +14,8 @@ import fs from "fs";
 import zlib from "zlib";
 import { promisify } from "util";
 import JSZip from "jszip";
+import rateLimit from "express-rate-limit";
+import crypto from "crypto";
 
 const gzip = promisify(zlib.gzip);
 
@@ -260,6 +262,14 @@ if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
 
+const ALLOWED_FILE_EXTENSIONS = new Set([
+  '.bin', '.ori', '.mod', '.csv', '.xlsx', '.xls', '.pdf',
+  '.zip', '.rar', '.7z', '.gz', '.tar',
+  '.jpg', '.jpeg', '.png', '.gif', '.webp',
+  '.txt', '.log', '.json', '.xml',
+  '.doc', '.docx',
+]);
+
 const upload = multer({
   storage: multer.diskStorage({
     destination: (_req, _file, cb) => {
@@ -267,11 +277,40 @@ const upload = multer({
     },
     filename: (_req, file, cb) => {
       const uniqueSuffix = Date.now() + '-' + Math.round(Math.random() * 1E9);
-      const ext = path.extname(file.originalname);
+      const ext = path.extname(file.originalname).toLowerCase();
       cb(null, uniqueSuffix + ext);
     },
   }),
   limits: { fileSize: 50 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase();
+    if (!ext || !ALLOWED_FILE_EXTENSIONS.has(ext)) {
+      return cb(new Error(`File type '${ext}' is not allowed`));
+    }
+    cb(null, true);
+  },
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 15,
+  message: { message: "Too many attempts, please try again after 15 minutes" },
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    return req.headers["x-forwarded-for"]?.toString().split(",")[0] || req.ip || "unknown";
+  },
+});
+
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 100,
+  message: { message: "Too many requests, please slow down" },
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => {
+    return req.headers["x-forwarded-for"]?.toString().split(",")[0] || req.ip || "unknown";
+  },
 });
 
 function isAuthenticated(req: Request, res: Response, next: NextFunction) {
@@ -308,7 +347,7 @@ export async function registerRoutes(
       tableName: "session",
       createTableIfMissing: true,
     }),
-    secret: process.env.SESSION_SECRET || "hp-chiptuning-secret-key-change-in-production",
+    secret: process.env.SESSION_SECRET || crypto.randomBytes(64).toString('hex'),
     resave: false,
     saveUninitialized: false,
     proxy: process.env.NODE_ENV === "production",
@@ -573,7 +612,7 @@ export async function registerRoutes(
   });
 
   // Check if email exists (for shopping wizard)
-  app.post("/api/auth/check-email", async (req, res) => {
+  app.post("/api/auth/check-email", authLimiter, async (req, res) => {
     try {
       const { email } = req.body;
       if (!email || typeof email !== "string") {
@@ -587,7 +626,9 @@ export async function registerRoutes(
     }
   });
 
-  app.post("/api/auth/register", async (req, res) => {
+  app.use("/api", apiLimiter);
+
+  app.post("/api/auth/register", authLimiter, async (req, res) => {
     try {
       const validatedData = insertCompanySchema.parse(req.body);
       const existing = await storage.getCompanyByEmail(validatedData.email);
@@ -643,17 +684,21 @@ export async function registerRoutes(
         }
       }).catch(err => console.error("[EMAIL ERROR] Failed to fetch admins for registration notification:", err));
       
-      req.login(company, (err) => {
-        if (err) {
-          return res.status(500).json({ message: "Login failed after registration" });
+      req.session.regenerate((regenErr) => {
+        if (regenErr) {
+          return res.status(500).json({ message: "Session error" });
         }
-        // Explicitly save session to ensure cookie is set before response
-        req.session.save((saveErr) => {
-          if (saveErr) {
-            console.error("[AUTH] Session save error:", saveErr);
-            return res.status(500).json({ message: "Session save failed" });
+        req.login(company, (err) => {
+          if (err) {
+            return res.status(500).json({ message: "Login failed after registration" });
           }
-          res.status(201).json(safeCompany);
+          req.session.save((saveErr) => {
+            if (saveErr) {
+              console.error("[AUTH] Session save error:", saveErr);
+              return res.status(500).json({ message: "Session save failed" });
+            }
+            res.status(201).json(safeCompany);
+          });
         });
       });
     } catch (error: any) {
@@ -662,7 +707,7 @@ export async function registerRoutes(
   });
 
   // Identify user by email - returns status (existing/migrated/not_found)
-  app.post("/api/auth/identify", async (req, res) => {
+  app.post("/api/auth/identify", authLimiter, async (req, res) => {
     try {
       const { email } = identifyUserSchema.parse(req.body);
       const company = await storage.getCompanyByEmail(email.toLowerCase().trim());
@@ -695,7 +740,7 @@ export async function registerRoutes(
   });
 
   // Complete migration - allows migrated users to set their password
-  app.post("/api/auth/complete-migration", async (req, res) => {
+  app.post("/api/auth/complete-migration", authLimiter, async (req, res) => {
     try {
       const { email, password, confirmPassword } = completeMigrationSchema.parse(req.body);
       
@@ -722,8 +767,11 @@ export async function registerRoutes(
         return res.status(500).json({ message: "Failed to set password" });
       }
       
-      // Log the user in automatically
-      req.login(updatedCompany, (loginErr) => {
+      req.session.regenerate((regenErr) => {
+        if (regenErr) {
+          return res.status(500).json({ message: "Password set, but session error. Please try logging in." });
+        }
+        req.login(updatedCompany, (loginErr) => {
         if (loginErr) {
           return res.status(500).json({ message: "Password set successfully, but login failed. Please try logging in." });
         }
@@ -827,12 +875,13 @@ export async function registerRoutes(
           res.json({ message: "Password set successfully", user: safeUser });
         });
       });
+      });
     } catch (error: any) {
       return res.status(400).json({ message: error.message || "Invalid request" });
     }
   });
 
-  app.post("/api/auth/login", (req, res, next) => {
+  app.post("/api/auth/login", authLimiter, (req, res, next) => {
     let parsedBody;
     try {
       parsedBody = loginSchema.parse(req.body);
@@ -849,14 +898,17 @@ export async function registerRoutes(
       if (!user) {
         return res.status(401).json({ message: info?.message || "Invalid credentials" });
       }
-      req.login(user, (loginErr) => {
+      req.session.regenerate((regenErr) => {
+        if (regenErr) {
+          return res.status(500).json({ message: "Session error" });
+        }
+        req.login(user, (loginErr) => {
         if (loginErr) {
           return res.status(500).json({ message: "Login failed" });
         }
         if (rememberMe && req.session) {
           req.session.cookie.maxAge = 30 * 24 * 60 * 60 * 1000;
         }
-        // Explicitly save session to ensure cookie is set before response
         req.session.save(async (saveErr) => {
           if (saveErr) {
             console.error("[AUTH] Session save error:", saveErr);
@@ -914,6 +966,7 @@ export async function registerRoutes(
           const { password, ...safeUser } = user;
           res.json(safeUser);
         });
+      });
       });
     })(req, res, next);
   });
@@ -1022,7 +1075,7 @@ export async function registerRoutes(
   });
 
   // Password reset - request reset link
-  app.post("/api/auth/forgot-password", async (req, res) => {
+  app.post("/api/auth/forgot-password", authLimiter, async (req, res) => {
     try {
       const { email } = req.body;
       if (!email) {
@@ -1091,7 +1144,7 @@ export async function registerRoutes(
   });
 
   // Password reset - reset password with token
-  app.post("/api/auth/reset-password", async (req, res) => {
+  app.post("/api/auth/reset-password", authLimiter, async (req, res) => {
     try {
       const { token, newPassword } = req.body;
       if (!token || !newPassword) {

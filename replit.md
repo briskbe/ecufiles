@@ -83,9 +83,18 @@ Preferred communication style: Simple, everyday language.
   - `/api/admin/invoices/backfill` - Detect and regenerate missing invoices
   - `/api/admin/invoices/retry-pdfs` - Retry failed PDF generation
 
-**Security & Session Management**
+**Security & Session Management (Hardened February 2026)**
 - Password hashing with **bcrypt**
 - Session storage in PostgreSQL for persistence
+- **Helmet** security headers: CSP, HSTS (with preload), X-Frame-Options DENY, X-Content-Type-Options, Referrer-Policy
+- X-Powered-By header disabled
+- **Rate limiting**: Auth endpoints (15 req/15min), general API (100 req/min) via express-rate-limit
+- **File upload validation**: Extension whitelist (no .svg/.html), 50MB size limit
+- **Uploads directory**: Requires authentication (no longer publicly accessible)
+- **Session fixation prevention**: Session regeneration on login, registration, and migration flows
+- **Cryptographic session secret**: Falls back to crypto.randomBytes(64) if SESSION_SECRET env var not set
+- **Log sanitization**: Sensitive auth endpoints excluded from response logging, passwords/tokens stripped
+- **Production error handling**: Stack traces suppressed in production responses
 - CORS configuration for cross-origin requests
 - Request logging with duration tracking
 
