@@ -427,7 +427,7 @@ export default function AdminTicketDetail() {
                             {msg.attachments.map((att, i) => (
                               <a
                                 key={i}
-                                href={att.url}
+                                href={`/api/tickets/attachment/download?url=${encodeURIComponent(att.url)}&name=${encodeURIComponent(att.name)}`}
                                 download={att.name}
                                 className={`flex items-center gap-1 text-xs px-2 py-1 rounded ${
                                   msg.isAdmin 

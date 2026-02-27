@@ -447,9 +447,8 @@ export default function AdminTickets() {
                       {selectedTicket.attachments.map((att, idx) => (
                         <a 
                           key={idx}
-                          href={att.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                          href={`/api/tickets/attachment/download?url=${encodeURIComponent(att.url)}&name=${encodeURIComponent(att.name)}`}
+                          download={att.name}
                           className="flex items-center gap-1 px-2 py-1 bg-muted rounded text-sm hover:bg-muted/80"
                         >
                           <FileText className="h-4 w-4" />

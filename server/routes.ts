@@ -7136,6 +7136,36 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/tickets/attachment/download", isAuthenticated, async (req, res) => {
+    try {
+      const fileUrl = req.query.url as string;
+      const fileName = req.query.name as string;
+
+      if (!fileUrl || !fileName) {
+        return res.status(400).json({ message: "Missing url or name parameter" });
+      }
+
+      const safeName = path.basename(fileUrl);
+      const filePath = path.resolve(process.cwd(), "uploads", safeName);
+      const uploadsDir = path.resolve(process.cwd(), "uploads");
+      if (!filePath.startsWith(uploadsDir)) {
+        return res.status(403).json({ message: "Access denied" });
+      }
+
+      if (!fs.existsSync(filePath)) {
+        return res.status(404).json({ message: "File not found" });
+      }
+
+      const sanitizedName = fileName.replace(/[^\w.\-() ]/g, '_');
+      res.setHeader("Content-Disposition", `attachment; filename="${sanitizedName}"`);
+      res.setHeader("Content-Type", "application/octet-stream");
+      res.sendFile(filePath);
+    } catch (error: any) {
+      console.error("Ticket attachment download error:", error);
+      res.status(500).json({ message: "Failed to download attachment" });
+    }
+  });
+
   app.post("/api/tickets/:id/messages", isAuthenticated, upload.array("attachments", 5), async (req, res) => {
     try {
       const ticketId = parseInt(req.params.id);
