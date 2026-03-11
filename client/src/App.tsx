@@ -94,6 +94,7 @@ const TermsPage = lazy(() => import("@/pages/terms"));
 const PrivacyPage = lazy(() => import("@/pages/privacy"));
 const ChangelogPage = lazy(() => import("@/pages/changelog"));
 const AdminChangelog = lazy(() => import("@/pages/admin-changelog"));
+const PromoPage = lazy(() => import("@/pages/promo"));
 
 function PageLoader() {
   return (
@@ -121,6 +122,7 @@ function Router() {
       <ScrollToTop />
       <Suspense fallback={<PageLoader />}>
       <Switch>
+      <Route path="/promo" component={PromoPage} />
       <Route path="/" component={LandingPage} />
       <Route path="/chiptuning-files" component={TuningSpecsOverview} />
       <Route path="/de/chiptuning-dateien" component={TuningSpecsOverview} />
