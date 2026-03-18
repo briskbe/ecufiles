@@ -1427,5 +1427,6 @@
   "seoTitleFileservice": "文件服务平台 | 调校师SaaS | HP Chiptuningfiles",
   "seoDescFileservice": "使用我们的SaaS平台启动您的调校文件业务。专业网站、客户门户和管理仪表板。白标解决方案。",
   "seoTitleNews": "最新芯片调校新闻与更新 | HP Chiptuningfiles",
-  "seoDescNews": "了解HP Chiptuningfiles专家提供的最新芯片调校新闻、产品更新和ECU调校行业见解。"
+  "seoDescNews": "了解HP Chiptuningfiles专家提供的最新芯片调校新闻、产品更新和ECU调校行业见解。",
+  "announcementBarMessage": "由于需求量大，我们当前的响应时间比平时更长。请不要提交第二个工单，并避免提交不必要的请求——这有助于我们更快地为所有人提供服务。"
 }

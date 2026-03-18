@@ -84,12 +84,12 @@ import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { Sun, Moon } from "lucide-react";
 import WhatsAppButton from "@/components/WhatsAppButton";
+import logoUrl from '@assets/logoo_1765022925784.webp';
+import AnnouncementBar from "@/components/AnnouncementBar";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
 }
-
-import logoUrl from '@assets/logoo_1765022925784.webp';
 
 interface OpeningHoursData {
   dayOfWeek: number;
@@ -720,6 +720,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </aside>
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
+        <AnnouncementBar />
         {(user as any)?.impersonatedBy && (
           <div className="bg-red-600 text-white px-4 py-2 flex items-center justify-between">
             <div className="flex items-center gap-2">
