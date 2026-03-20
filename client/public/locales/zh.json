@@ -1428,5 +1428,15 @@
   "seoDescFileservice": "使用我们的SaaS平台启动您的调校文件业务。专业网站、客户门户和管理仪表板。白标解决方案。",
   "seoTitleNews": "最新芯片调校新闻与更新 | HP Chiptuningfiles",
   "seoDescNews": "了解HP Chiptuningfiles专家提供的最新芯片调校新闻、产品更新和ECU调校行业见解。",
-  "announcementBarMessage": "由于需求量大，我们当前的响应时间比平时更长。请不要提交第二个工单，并避免提交不必要的请求——这有助于我们更快地为所有人提供服务。"
+  "announcementBarMessage": "由于需求量大，我们当前的响应时间比平时更长。请不要提交第二个工单，并避免提交不必要的请求——这有助于我们更快地为所有人提供服务。",
+  "saleAnnouncementLabel": "收购机会",
+  "salePopupTitle": "HP Chiptuningfiles 正在出售",
+  "salePopupBody": "我们正在出售 HP Chiptuningfiles——包括完整的文件服务门户、品牌、拥有 25,000 多名客户的客户群以及所有知识产权。这是一个拥有市场领先的芯片调校文件服务的难得机会，该服务受到全球 100 多个国家专业人士的信赖。",
+  "salePopupCta": "联系我们了解此机会",
+  "saleStatClients": "活跃客户",
+  "saleStatYears": "年经验",
+  "saleStatCountries": "服务国家",
+  "saleBannerTitle": "HP Chiptuningfiles 正在出售——含完整文件服务门户",
+  "saleBannerSubtitle": "我们正在出售公司、品牌及完整平台。有意向？请联系我们。",
+  "saleContactUs": "联系我们"
 }

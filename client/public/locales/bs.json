@@ -2363,5 +2363,15 @@
   "seoDescFileservice": "Pokrenite vlastiti tuning posao sa našom SaaS platformom. Profesionalna web stranica, korisnički portal i admin panel. White-label rješenje.",
   "seoTitleNews": "Chiptuning Vijesti & Ažuriranja | HP Chiptuningfiles",
   "seoDescNews": "Budite u toku sa najnovijim chiptuning vijestima, ažuriranjima proizvoda i ECU tuning uvidima od HP Chiptuningfiles stručnjaka.",
-  "announcementBarMessage": "Zbog velikog obima zahtjeva, naša vremena odgovora su trenutno duža od uobičajenog. Molimo vas da ne otvarate drugi tiket i izbjegavate nepotrebne zahtjeve — tako možemo brže pomoći svima."
+  "announcementBarMessage": "Zbog velikog obima zahtjeva, naša vremena odgovora su trenutno duža od uobičajenog. Molimo vas da ne otvarate drugi tiket i izbjegavate nepotrebne zahtjeve — tako možemo brže pomoći svima.",
+  "saleAnnouncementLabel": "Mogućnost Akvizicije",
+  "salePopupTitle": "HP Chiptuningfiles je na prodaji",
+  "salePopupBody": "Nudimo HP Chiptuningfiles na akviziciju — uključujući kompletan fileservice portal, brend, bazu klijenata od više od 25.000 klijenata i sva intelektualna vlasništva. Ovo je rijetka prilika da preuzmete vlasništvo nad vodećom chiptuning file uslugom u industriji, kojoj vjeruju profesionalci u više od 100 zemalja.",
+  "salePopupCta": "Kontaktirajte nas u vezi ove prilike",
+  "saleStatClients": "Aktivnih klijenata",
+  "saleStatYears": "Godina iskustva",
+  "saleStatCountries": "Zemalja",
+  "saleBannerTitle": "HP Chiptuningfiles je na prodaji — uključujući cijeli portal",
+  "saleBannerSubtitle": "Nudimo kompaniju, brend i kompletnu platformu za akviziciju. Zainteresovani? Javite nam se.",
+  "saleContactUs": "Kontaktirajte nas"
 }
