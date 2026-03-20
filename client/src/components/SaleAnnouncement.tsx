@@ -73,7 +73,7 @@ export function SalePopup() {
 
           <div className="grid grid-cols-3 gap-4 mb-8">
             {[
-              { icon: Globe, label: t("saleStatClients"), value: "25,000+" },
+              { icon: Globe, label: t("saleStatClients"), value: "50,000+" },
               { icon: TrendingUp, label: t("saleStatYears"), value: "25+" },
               { icon: Building2, label: t("saleStatCountries"), value: "100+" },
             ].map(({ icon: Icon, label, value }) => (
