@@ -720,7 +720,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       </aside>
 
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        <SaleBanner />
         {(user as any)?.impersonatedBy && (
           <div className="bg-red-600 text-white px-4 py-2 flex items-center justify-between">
             <div className="flex items-center gap-2">

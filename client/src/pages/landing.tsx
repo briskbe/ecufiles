@@ -383,7 +383,6 @@ export default function LandingPage() {
   return (
     <LandingLayout>
       <ValentinePromoPopup />
-      <SalePopup />
       {/* SEO: Dynamic meta tags */}
       <PageSEO
         title={t("seoTitleHome")}
