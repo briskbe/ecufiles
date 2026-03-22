@@ -163,11 +163,11 @@ export function PreSummerPopup() {
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <a
-                href="/dashboard/upload"
+                href="/promo/pre-summer"
                 className="inline-flex items-center justify-center gap-2 bg-white text-orange-600 font-black text-base px-8 py-3.5 rounded-xl shadow-lg hover:bg-orange-50 transition-all hover:scale-105 active:scale-95"
               >
                 <Zap className="h-4 w-4" />
-                Order Now
+                Claim Offer
                 <ArrowRight className="h-4 w-4" />
               </a>
               <button
@@ -262,11 +262,11 @@ export function PreSummerBanner() {
         </div>
 
         <a
-          href="/dashboard/upload"
+          href="/promo/pre-summer"
           className="inline-flex items-center gap-1.5 bg-white text-orange-600 font-black text-xs md:text-sm px-3 md:px-4 py-1.5 md:py-2 rounded-lg shadow hover:bg-orange-50 transition-all hover:scale-105 active:scale-95 flex-shrink-0"
         >
           <Zap className="h-3.5 w-3.5" />
-          Order Now
+          Claim Offer
         </a>
 
         <button

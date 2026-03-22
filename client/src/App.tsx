@@ -32,6 +32,7 @@ const NewFile = lazy(() => import("@/pages/new-file"));
 const FileHistory = lazy(() => import("@/pages/files"));
 const BuyCredits = lazy(() => import("@/pages/credits"));
 const ValentineCheckout = lazy(() => import("@/pages/valentine-checkout"));
+const PreSummerCheckout = lazy(() => import("@/pages/pre-summer-checkout"));
 const AdminDashboard = lazy(() => import("@/pages/admin-dashboard"));
 const AdminOpeningHours = lazy(() => import("@/pages/admin-opening-hours"));
 const AdminUpdates = lazy(() => import("@/pages/admin-updates"));
@@ -190,6 +191,11 @@ function Router() {
       <Route path="/credits">
         <RequireAuth>
           <BuyCredits />
+        </RequireAuth>
+      </Route>
+      <Route path="/promo/pre-summer">
+        <RequireAuth>
+          <PreSummerCheckout />
         </RequireAuth>
       </Route>
       <Route path="/valentine-deal">

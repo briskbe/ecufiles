@@ -1316,6 +1316,74 @@ export async function registerRoutes(
     }
   });
 
+  // Pre Summer Promo purchase: buy N credits, get N free (double credits)
+  app.post("/api/credits/pre-summer-purchase", isAuthenticated, async (req, res) => {
+    try {
+      const { packageId } = req.body;
+      if (!packageId) return res.status(400).json({ message: "Package ID is required" });
+
+      const mollieApiKey = process.env.MOLLIE_API_KEY;
+      if (!mollieApiKey) return res.status(500).json({ message: "Payment system not configured" });
+
+      const creditPackage = await storage.getCreditPackage(parseInt(packageId));
+      if (!creditPackage || !creditPackage.isActive) return res.status(400).json({ message: "Invalid or inactive package" });
+
+      const company = await storage.getCompany(req.user!.id);
+      if (!company) return res.status(404).json({ message: "Company not found" });
+
+      const basePrice = parseFloat(creditPackage.totalPrice);
+      const discountedPrice = creditPackage.discountPercent > 0
+        ? basePrice * (1 - creditPackage.discountPercent / 100)
+        : basePrice;
+
+      const isBelgian = company.country?.toLowerCase() === "belgium" || company.country?.toLowerCase() === "be";
+      const hasVatNumber = !!company.vatNumber && company.vatNumber.length > 0;
+      const isVatExempted = !isBelgian && hasVatNumber;
+      const vatRate = isVatExempted ? 0 : 0.21;
+      const totalAmount = discountedPrice + discountedPrice * vatRate;
+
+      const mollieClient = createMollieClient({ apiKey: mollieApiKey });
+      let baseUrl = "http://localhost:5000";
+      const isProduction = process.env.REPLIT_DEPLOYMENT === "1";
+      if (isProduction && process.env.REPLIT_DOMAINS) {
+        const domains = process.env.REPLIT_DOMAINS.split(",");
+        const primaryDomain = domains.find((d) => d.includes(".replit.app")) || domains[0];
+        if (primaryDomain) baseUrl = `https://${primaryDomain}`;
+      } else if (!isProduction && process.env.REPLIT_DEV_DOMAIN) {
+        baseUrl = `https://${process.env.REPLIT_DEV_DOMAIN}`;
+      }
+
+      const bonusCredits = Number(creditPackage.credits);
+
+      const payment = await mollieClient.payments.create({
+        amount: { currency: "EUR", value: totalAmount.toFixed(2) },
+        description: `Pre Summer Promo: ${creditPackage.credits} credits + ${bonusCredits} FREE for HP Chiptuningfiles`,
+        redirectUrl: `${baseUrl}/payment-status`,
+        webhookUrl: `${baseUrl}/api/payments/webhook`,
+        metadata: {
+          companyId: company.id,
+          credits: creditPackage.credits,
+          packageId: creditPackage.id,
+          bonusCredits: String(bonusCredits),
+          promoType: "pre-summer",
+        },
+      });
+
+      await storage.createPendingPayment({
+        molliePaymentId: payment.id,
+        companyId: company.id,
+        credits: creditPackage.credits,
+        amountEuros: totalAmount.toFixed(2),
+        status: "pending",
+      });
+
+      res.json({ redirectUrl: payment.getCheckoutUrl() });
+    } catch (error: any) {
+      console.error("Pre-summer purchase error:", error);
+      res.status(500).json({ message: error.message || "Purchase failed" });
+    }
+  });
+
   // Check iFrame subscription status
   app.get("/api/iframe/status", isAuthenticated, async (req, res) => {
     try {
@@ -6350,11 +6418,30 @@ export async function registerRoutes(
               balanceAfter: newBalance,
             });
             console.log(`[WEBHOOK] Credit transaction created`);
-            
+
+            // Pre Summer Promo: add bonus credits if metadata says so
+            const promoType = paymentMetadata?.promoType;
+            const bonusCreditsMeta = paymentMetadata?.bonusCredits ? Number(paymentMetadata.bonusCredits) : 0;
+            let finalBalance = newBalance;
+            if (promoType === "pre-summer" && bonusCreditsMeta > 0) {
+              finalBalance = newBalance + bonusCreditsMeta;
+              await storage.updateCompanyCredits(companyId, finalBalance);
+              await storage.createCreditTransaction({
+                companyId,
+                amount: bonusCreditsMeta,
+                type: "bonus",
+                description: `🌞 Pre Summer Promo - ${bonusCreditsMeta} FREE bonus credits!`,
+                balanceAfter: finalBalance,
+              });
+              console.log(`[WEBHOOK] Pre Summer bonus: added ${bonusCreditsMeta} bonus credits, new balance: ${finalBalance}`);
+            }
+
             await storage.createNotification({
               companyId,
-              title: "Credits Added",
-              message: `${credits} credits have been added to your account.`,
+              title: promoType === "pre-summer" ? "🌞 Pre Summer Promo Credits Added!" : "Credits Added",
+              message: promoType === "pre-summer" && bonusCreditsMeta > 0
+                ? `${credits} credits purchased + ${bonusCreditsMeta} FREE bonus credits added! Total: ${Number(credits) + bonusCreditsMeta} credits.`
+                : `${credits} credits have been added to your account.`,
               type: "credit_purchase",
               isRead: false,
             });
