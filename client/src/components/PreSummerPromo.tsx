@@ -1,5 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { X, Zap, Gift, Clock, ArrowRight, Flame } from "lucide-react";
+import { useAuth } from "@/lib/auth";
+import { useLocation } from "wouter";
 
 const PROMO_START_KEY = "pre-summer-promo-start-v1";
 const PROMO_POPUP_SEEN_KEY = "pre-summer-promo-popup-seen-v1";
@@ -82,6 +84,8 @@ function CountdownDisplay({ h, m, s, large = false }: { h: number; m: number; s:
 export function PreSummerPopup() {
   const [open, setOpen] = useState(false);
   const { timeLeft, expired } = useCountdown();
+  const { user } = useAuth();
+  const [, setLocation] = useLocation();
 
   useEffect(() => {
     if (!expired) {
@@ -90,9 +94,18 @@ export function PreSummerPopup() {
     }
   }, [expired]);
 
-  const dismiss = () => {
-    setOpen(false);
-  };
+  const dismiss = () => setOpen(false);
+
+  const handleClaim = useCallback((e: React.MouseEvent) => {
+    e.preventDefault();
+    dismiss();
+    if (user) {
+      setLocation("/promo/pre-summer");
+    } else {
+      sessionStorage.setItem("authRedirectUrl", "/promo/pre-summer");
+      setLocation("/auth");
+    }
+  }, [user, setLocation]);
 
   if (!open || !timeLeft || expired) return null;
 
@@ -163,14 +176,14 @@ export function PreSummerPopup() {
             </div>
 
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <a
-                href="/promo/pre-summer"
+              <button
+                onClick={handleClaim}
                 className="inline-flex items-center justify-center gap-2 bg-white text-orange-600 font-black text-base px-8 py-3.5 rounded-xl shadow-lg hover:bg-orange-50 transition-all hover:scale-105 active:scale-95"
               >
                 <Zap className="h-4 w-4" />
                 Claim Offer
                 <ArrowRight className="h-4 w-4" />
-              </a>
+              </button>
               <button
                 onClick={dismiss}
                 className="inline-flex items-center justify-center text-white/80 text-sm px-6 py-3.5 rounded-xl border border-white/30 hover:bg-white/10 transition-all"
