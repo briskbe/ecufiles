@@ -84,12 +84,13 @@ export function PreSummerPopup() {
   const { timeLeft, expired } = useCountdown();
 
   useEffect(() => {
-    const seen = localStorage.getItem(PROMO_POPUP_SEEN_KEY);
-    if (!seen && !expired) setOpen(true);
+    if (!expired) {
+      const timer = setTimeout(() => setOpen(true), 800);
+      return () => clearTimeout(timer);
+    }
   }, [expired]);
 
   const dismiss = () => {
-    localStorage.setItem(PROMO_POPUP_SEEN_KEY, "1");
     setOpen(false);
   };
 
