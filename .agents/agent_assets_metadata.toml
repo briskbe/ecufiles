@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "6jRgcd6D8RH3k_0xEDkoT"
+uri = "file://brand-logos.zip"
+type = "unspecified"
+title = "Car Brand Logos (44 files)"
