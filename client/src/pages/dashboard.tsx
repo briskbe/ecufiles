@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useMemo } from "react";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -33,7 +33,7 @@ import {
   Gift,
   Heart
 } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import { gtmFileDownloaded } from "@/lib/gtm";
 import { ValentinePromoPopup } from "@/components/ValentinePromo";
@@ -177,11 +177,11 @@ function ValentineBanner({ promo }: { promo: { name: string; endsAt: string; bon
 export default function Dashboard() {
   const { user } = useAuth();
   const { t } = useI18n();
+  const queryClient = useQueryClient();
   const { resolveStage } = useTuningGroupResolver();
-  const [recentFiles, setRecentFiles] = useState<FileOrder[]>([]);
 
   usePageMeta({ titleKey: "pageTitleDashboard", indexable: false });
-  
+
   const { data: promoStatus } = useQuery<{ isActive: boolean; promo: { name: string; multiplier: number; endsAt: string; message: string; bonusCredits: number; triggerCredits: number } | null }>({
     queryKey: ["/api/public/promo-status"],
     queryFn: async () => {
@@ -191,60 +191,41 @@ export default function Dashboard() {
     },
     staleTime: 60000,
   });
-  const [systemUpdates, setSystemUpdates] = useState<SystemUpdate[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+
+  const { data: filesData = [], isLoading: isLoadingFiles } = useQuery<FileOrder[]>({
+    queryKey: ["/api/files"],
+    staleTime: 30_000,
+  });
+  const { data: ticketsData = [], isLoading: isLoadingTickets } = useQuery<any[]>({
+    queryKey: ["/api/tickets"],
+    staleTime: 60_000,
+  });
+  const { data: allUpdates = [], isLoading: isLoadingUpdates } = useQuery<SystemUpdate[]>({
+    queryKey: ["/api/system-updates"],
+    staleTime: 5 * 60_000,
+  });
+
+  const isLoading = isLoadingFiles || isLoadingTickets || isLoadingUpdates;
+
+  const recentFiles = useMemo(() => filesData.slice(0, 5), [filesData]);
+  const pendingFiles = useMemo(
+    () => filesData.filter((f) => f.status === "pending" || f.status === "processing"),
+    [filesData]
+  );
+  const stats = useMemo(() => ({
+    total: filesData.length,
+    processing: pendingFiles.length,
+    openTickets: ticketsData.filter((t: any) => t.status === "open" || t.status === "in_progress").length,
+  }), [filesData, pendingFiles, ticketsData]);
+  const systemUpdates = useMemo(() => allUpdates.slice(0, 2), [allUpdates]);
+
   const [selectedUpdate, setSelectedUpdate] = useState<SystemUpdate | null>(null);
   const [showAllUpdates, setShowAllUpdates] = useState(false);
-  const [allUpdates, setAllUpdates] = useState<SystemUpdate[]>([]);
-  const [stats, setStats] = useState({
-    total: 0,
-    processing: 0,
-    openTickets: 0
-  });
-  const [pendingFiles, setPendingFiles] = useState<FileOrder[]>([]);
   const [recentlyCompletedIds, setRecentlyCompletedIds] = useState<Set<number>>(new Set());
 
-  const fetchData = useCallback(async () => {
-    try {
-      const [filesRes, updatesRes, ticketsRes] = await Promise.all([
-        fetch("/api/files", { credentials: "include" }),
-        fetch("/api/system-updates", { credentials: "include" }),
-        fetch("/api/tickets", { credentials: "include" })
-      ]);
-      
-      if (filesRes.ok) {
-        const data = await filesRes.json();
-        setRecentFiles(data.slice(0, 5));
-        const inProgress = data.filter((f: FileOrder) => f.status === "pending" || f.status === "processing");
-        setPendingFiles(inProgress);
-        
-        let openTicketsCount = 0;
-        if (ticketsRes.ok) {
-          const ticketsData = await ticketsRes.json();
-          openTicketsCount = ticketsData.filter((t: any) => t.status === "open" || t.status === "in_progress").length;
-        }
-        
-        setStats({
-          total: data.length,
-          processing: inProgress.length,
-          openTickets: openTicketsCount
-        });
-      }
-      
-      if (updatesRes.ok) {
-        const updatesData = await updatesRes.json();
-        setAllUpdates(updatesData);
-        setSystemUpdates(updatesData.slice(0, 2));
-      }
-    } catch (error) {
-      console.error("Failed to fetch data:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  }, []);
-
   const handleOrderUpdate = useCallback((update: { type: string; orderId?: number }) => {
-    fetchData();
+    queryClient.invalidateQueries({ queryKey: ["/api/files"] });
+    queryClient.invalidateQueries({ queryKey: ["/api/tickets"] });
     if (update.type === "order_completed" && update.orderId) {
       // Add to recently completed set
       setRecentlyCompletedIds(prev => new Set([...prev, update.orderId!]));
@@ -267,13 +248,9 @@ export default function Dashboard() {
         });
       });
     }
-  }, [fetchData]);
+  }, [queryClient]);
 
   useFileOrderUpdates(handleOrderUpdate);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
 
   const formatTimeAgo = (dateStr: string) => {
     const date = new Date(dateStr);

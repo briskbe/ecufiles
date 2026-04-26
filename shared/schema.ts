@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, integer, timestamp, boolean, jsonb, serial, numeric } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, integer, timestamp, boolean, jsonb, serial, numeric, index } from "drizzle-orm/pg-core";
 import { relations } from "drizzle-orm";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -99,7 +99,10 @@ export const creditTransactions = pgTable("credit_transactions", {
   description: text("description"),
   balanceAfter: numeric("balance_after", { precision: 10, scale: 2 }).notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  companyIdIdx: index("credit_transactions_company_id_idx").on(table.companyId),
+  createdAtIdx: index("credit_transactions_created_at_idx").on(table.createdAt),
+}));
 
 export const creditTransactionsRelations = relations(creditTransactions, ({ one }) => ({
   company: one(companies, {
@@ -154,7 +157,11 @@ export const fileOrders = pgTable("file_orders", {
   serviceTimeframe: text("service_timeframe"),
   onDyno: text("on_dyno"),
   serviceInfo: text("service_info"),
-});
+}, (table) => ({
+  companyIdIdx: index("file_orders_company_id_idx").on(table.companyId),
+  statusIdx: index("file_orders_status_idx").on(table.status),
+  createdAtIdx: index("file_orders_created_at_idx").on(table.createdAt),
+}));
 
 export const fileOrdersRelations = relations(fileOrders, ({ one }) => ({
   company: one(companies, {
@@ -230,7 +237,10 @@ export const notifications = pgTable("notifications", {
   isRead: boolean("is_read").default(false).notNull(),
   relatedId: integer("related_id"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  companyIdIdx: index("notifications_company_id_idx").on(table.companyId),
+  createdAtIdx: index("notifications_created_at_idx").on(table.createdAt),
+}));
 
 export const notificationsRelations = relations(notifications, ({ one }) => ({
   company: one(companies, {
@@ -413,7 +423,10 @@ export const supportTickets = pgTable("support_tickets", {
   reopenedAt: timestamp("reopened_at"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  companyIdIdx: index("support_tickets_company_id_idx").on(table.companyId),
+  statusIdx: index("support_tickets_status_idx").on(table.status),
+}));
 
 export const supportTicketsRelations = relations(supportTickets, ({ one }) => ({
   company: one(companies, {
@@ -685,7 +698,11 @@ export const invoices = pgTable("invoices", {
   status: text("status").default("paid").notNull(),
   description: text("description"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+}, (table) => ({
+  companyIdIdx: index("invoices_company_id_idx").on(table.companyId),
+  createdAtIdx: index("invoices_created_at_idx").on(table.createdAt),
+  molliePaymentIdIdx: index("invoices_mollie_payment_id_idx").on(table.molliePaymentId),
+}));
 
 export const invoicesRelations = relations(invoices, ({ one }) => ({
   company: one(companies, {

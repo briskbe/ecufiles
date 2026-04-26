@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -93,18 +94,32 @@ const datePresets = [
 
 export default function AdminDashboard() {
   const { t } = useI18n();
+  const queryClient = useQueryClient();
   const { resolveStage } = useTuningGroupResolver();
-  const [companies, setCompanies] = useState<Company[]>([]);
 
   usePageMeta({ titleKey: "pageTitleAdminDashboard", indexable: false });
-  const [orders, setOrders] = useState<FileOrder[]>([]);
-  const [invoices, setInvoices] = useState<Invoice[]>([]);
-  const [tickets, setTickets] = useState<SupportTicket[]>([]);
-  const [isLoadingCompanies, setIsLoadingCompanies] = useState(true);
-  const [isLoadingOrders, setIsLoadingOrders] = useState(true);
-  const [isLoadingInvoices, setIsLoadingInvoices] = useState(true);
-  const [isLoadingTickets, setIsLoadingTickets] = useState(true);
-  const [onlineUsers, setOnlineUsers] = useState({ totalConnections: 0, uniqueCompanies: 0 });
+
+  const { data: companies = [], isLoading: isLoadingCompanies } = useQuery<Company[]>({
+    queryKey: ["/api/admin/companies"],
+    staleTime: 60_000,
+  });
+  const { data: orders = [], isLoading: isLoadingOrders } = useQuery<FileOrder[]>({
+    queryKey: ["/api/admin/orders-with-company"],
+    staleTime: 30_000,
+  });
+  const { data: tickets = [], isLoading: isLoadingTickets } = useQuery<SupportTicket[]>({
+    queryKey: ["/api/admin/tickets"],
+    staleTime: 60_000,
+  });
+  const { data: invoices = [], isLoading: isLoadingInvoices } = useQuery<Invoice[]>({
+    queryKey: ["/api/admin/invoices"],
+    staleTime: 60_000,
+  });
+  const { data: onlineUsersData } = useQuery<{ totalConnections: number; uniqueCompanies: number }>({
+    queryKey: ["/api/admin/online-users"],
+    staleTime: 30_000,
+  });
+  const onlineUsers = onlineUsersData ?? { totalConnections: 0, uniqueCompanies: 0 };
   const [dateRange, setDateRange] = useState<DateRange | undefined>({
     from: subDays(new Date(), 30),
     to: new Date(),
@@ -338,88 +353,12 @@ export default function AdminDashboard() {
       .slice(0, 10);
   }, [filteredCompletedOrders, invoices, companies, normalizedDateRange]);
 
-  const fetchOrders = async () => {
-    try {
-      const res = await fetch("/api/admin/orders-with-company", { credentials: "include" });
-      if (res.ok) {
-        const data = await res.json();
-        setOrders(data);
-      }
-    } catch (error) {
-      console.error("Failed to fetch orders:", error);
-    } finally {
-      setIsLoadingOrders(false);
-    }
-  };
-
-  useEffect(() => {
-    const fetchCompanies = async () => {
-      try {
-        const res = await fetch("/api/admin/companies", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          setCompanies(data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch companies:", error);
-      } finally {
-        setIsLoadingCompanies(false);
-      }
-    };
-
-    const fetchTickets = async () => {
-      try {
-        const res = await fetch("/api/admin/tickets", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          setTickets(data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch tickets:", error);
-      } finally {
-        setIsLoadingTickets(false);
-      }
-    };
-
-    const fetchInvoices = async () => {
-      try {
-        const res = await fetch("/api/admin/invoices", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          setInvoices(data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch invoices:", error);
-      } finally {
-        setIsLoadingInvoices(false);
-      }
-    };
-
-    const fetchOnlineUsers = async () => {
-      try {
-        const res = await fetch("/api/admin/online-users", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          setOnlineUsers(data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch online users:", error);
-      }
-    };
-
-    fetchCompanies();
-    fetchOrders();
-    fetchTickets();
-    fetchInvoices();
-    fetchOnlineUsers();
-  }, []);
-
   // Real-time updates via unified admin WebSocket hook (for query invalidation)
   useAdminDashboardRealtime((event) => {
     if (event.type === "online_users_updated" && event.totalConnections !== undefined) {
-      setOnlineUsers({
+      queryClient.setQueryData(["/api/admin/online-users"], {
         totalConnections: event.totalConnections,
-        uniqueCompanies: event.uniqueCompanies || 0
+        uniqueCompanies: event.uniqueCompanies || 0,
       });
     }
   });
@@ -427,12 +366,11 @@ export default function AdminDashboard() {
   // Listen for window events dispatched by DashboardLayout's socket
   useEffect(() => {
     const handleNewOrder = () => {
-      console.log("New order received via window event, refreshing dashboard data...");
-      fetchOrders();
+      queryClient.invalidateQueries({ queryKey: ["/api/admin/orders-with-company"] });
     };
     window.addEventListener("admin-new-order", handleNewOrder);
     return () => window.removeEventListener("admin-new-order", handleNewOrder);
-  }, []);
+  }, [queryClient]);
 
   const stats = {
     totalCompanies: companies.length,

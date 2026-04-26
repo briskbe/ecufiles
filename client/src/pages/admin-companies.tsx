@@ -1,4 +1,5 @@
 import { useEffect, useState, useMemo, useRef } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "wouter";
 import DashboardLayout from "@/components/layout/DashboardLayout";
 import { Button } from "@/components/ui/button";
@@ -160,44 +161,28 @@ export default function AdminCompanies() {
 
   usePageMeta({ titleKey: "pageTitleAdminCompanies", indexable: false });
 
-  const fetchCompanies = async () => {
-    try {
-      const res = await fetch("/api/admin/companies", { credentials: "include" });
-      if (res.ok) {
-        const data = await res.json();
-        setCompanies(data);
-      }
-    } catch (error) {
-      console.error("Failed to fetch companies:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const { data: companiesData = [], isLoading: isLoadingCompanies, refetch: refetchCompanies } = useQuery<Company[]>({
+    queryKey: ["/api/admin/companies"],
+    staleTime: 60_000,
+  });
 
+  // Sync TanStack Query data into local state used by the rest of the page logic
   useEffect(() => {
-    fetchCompanies();
-  }, []);
+    setCompanies(companiesData);
+    if (!isLoadingCompanies) setIsLoading(false);
+  }, [companiesData, isLoadingCompanies]);
 
   // Real-time updates via unified admin WebSocket hook (for query invalidation)
   useAdminCompaniesRealtime();
 
   // Listen for window events dispatched by DashboardLayout's socket
   useEffect(() => {
-    const handlePaymentReceived = async () => {
-      console.log("Payment received via window event, refreshing companies...");
-      try {
-        const res = await fetch("/api/admin/companies", { credentials: "include" });
-        if (res.ok) {
-          const data = await res.json();
-          setCompanies(data);
-        }
-      } catch (error) {
-        console.error("Failed to refetch companies:", error);
-      }
+    const handlePaymentReceived = () => {
+      refetchCompanies();
     };
     window.addEventListener("admin-payment-received", handlePaymentReceived);
     return () => window.removeEventListener("admin-payment-received", handlePaymentReceived);
-  }, []);
+  }, [refetchCompanies]);
 
   const dateFilteredCompanies = useMemo(() => {
     const { start, end } = getDateRange(datePreset);

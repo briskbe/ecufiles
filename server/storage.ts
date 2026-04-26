@@ -446,12 +446,14 @@ export class DatabaseStorage implements IStorage {
         c.profile_picture as "profilePicture",
         c.migrated_at as "migratedAt",
         c.last_login_at as "lastLoginAt",
-        (
-          SELECT MAX(ct.created_at) 
-          FROM credit_transactions ct 
-          WHERE ct.company_id = c.id AND ct.amount::numeric > 0
-        ) as "lastCreditPurchase"
+        lp.last_credit_purchase as "lastCreditPurchase"
       FROM companies c
+      LEFT JOIN (
+        SELECT company_id, MAX(created_at) AS last_credit_purchase
+        FROM credit_transactions
+        WHERE amount::numeric > 0
+        GROUP BY company_id
+      ) lp ON lp.company_id = c.id
       ORDER BY c.created_at DESC
     `);
     return result.rows as any;
