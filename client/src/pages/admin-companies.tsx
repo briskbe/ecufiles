@@ -93,8 +93,6 @@ const getDateRange = (preset: DatePreset): { start: Date | null; end: Date | nul
 export default function AdminCompanies() {
   const { t } = useI18n();
   const [, navigate] = useLocation();
-  const [companies, setCompanies] = useState<Company[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
   const [activeStatFilter, setActiveStatFilter] = useState<StatFilter>("all");
@@ -161,16 +159,10 @@ export default function AdminCompanies() {
 
   usePageMeta({ titleKey: "pageTitleAdminCompanies", indexable: false });
 
-  const { data: companiesData = [], isLoading: isLoadingCompanies, refetch: refetchCompanies } = useQuery<Company[]>({
+  const { data: companies = [], isLoading, refetch: refetchCompanies } = useQuery<Company[]>({
     queryKey: ["/api/admin/companies"],
     staleTime: 60_000,
   });
-
-  // Sync TanStack Query data into local state used by the rest of the page logic
-  useEffect(() => {
-    setCompanies(companiesData);
-    if (!isLoadingCompanies) setIsLoading(false);
-  }, [companiesData, isLoadingCompanies]);
 
   // Real-time updates via unified admin WebSocket hook (for query invalidation)
   useAdminCompaniesRealtime();
@@ -423,7 +415,7 @@ export default function AdminCompanies() {
       setImportStep("complete");
       
       if (result.imported > 0) {
-        fetchCompanies();
+        refetchCompanies();
       }
     } catch (err: any) {
       alert(err.message || "Import failed");
