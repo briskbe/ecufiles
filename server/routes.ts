@@ -1770,8 +1770,8 @@ export async function registerRoutes(
       ).catch(err => console.error("[EMAIL ERROR] Failed to send customer order email:", err));
       
       // Send order_placed_admin email to all admins
-      const admins = await storage.getAllCompanies();
-      for (const admin of admins.filter(c => c.isAdmin)) {
+      const admins = await storage.getAdminCompanies();
+      for (const admin of admins) {
         sendTemplatedEmail(
           "order_placed_admin",
           admin.email,

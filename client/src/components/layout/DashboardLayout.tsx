@@ -83,7 +83,6 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { useI18n } from "@/lib/i18n";
 import { useTheme } from "@/lib/theme";
 import { Sun, Moon } from "lucide-react";
-import WhatsAppButton from "@/components/WhatsAppButton";
 import logoUrl from '@assets/logoo_1765022925784.webp';
 import { SaleBanner } from "@/components/SaleAnnouncement";
 import { PreSummerBanner } from "@/components/PreSummerPromo";
@@ -1097,7 +1096,6 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
         </div>
       </main>
       
-      {!user?.isAdmin && <WhatsAppButton />}
 
       <AlertDialog open={showNewFileConfirm} onOpenChange={setShowNewFileConfirm}>
         <AlertDialogContent>
