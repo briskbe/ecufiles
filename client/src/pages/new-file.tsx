@@ -759,7 +759,7 @@ export default function NewFile() {
   const fetchWithRetry = async (
     url: string,
     optionsFactory: () => RequestInit,
-    maxRetries = 3,
+    maxRetries = 1,
     initialDelay = 2000
   ): Promise<Response> => {
     let lastError: Error | null = null;
@@ -768,7 +768,7 @@ export default function NewFile() {
       let timeoutId: ReturnType<typeof setTimeout> | undefined;
       try {
         const controller = new AbortController();
-        timeoutId = setTimeout(() => controller.abort(), 60000);
+        timeoutId = setTimeout(() => controller.abort(), 10 * 60 * 1000);
         
         const options = optionsFactory();
         const response = await fetch(url, {
