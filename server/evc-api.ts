@@ -1,7 +1,8 @@
-const EVC_API_BASE = "https://evc.de/services/api_resellercredits2.asp";
+const EVC_API_BASE = process.env.EVC_API_BASE || "https://evc.de/services/api_resellercredits2.asp";
 const EVC_API_ID = process.env.EVC_API_ID || "j34sbc93hb90";
 const EVC_USERNAME = process.env.EVC_USERNAME || "";
 const EVC_PASSWORD = process.env.EVC_PASSWORD || "";
+const EVC_PROXY_SECRET = process.env.EVC_PROXY_SECRET || "";
 
 interface EvcApiResponse {
   success: boolean;
@@ -36,9 +37,11 @@ async function callEvcApi(verb: string, params: Record<string, string> = {}): Pr
   const timeoutId = setTimeout(() => controller.abort(), EVC_TIMEOUT_MS);
 
   try {
+    const headers: Record<string, string> = { Accept: "application/json" };
+    if (EVC_PROXY_SECRET) headers["x-proxy-auth"] = EVC_PROXY_SECRET;
     const response = await fetch(url, {
       signal: controller.signal,
-      headers: { Accept: "application/json" },
+      headers,
     });
     const elapsed = Date.now() - startedAt;
     const contentType = response.headers.get("content-type") || "";
