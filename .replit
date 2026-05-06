@@ -53,6 +53,7 @@ PRIVATE_OBJECT_DIR = "/replit-objstore-97062cbd-e4d7-4c4c-b2be-5944d9ddd4a3/.pri
 VITE_GA_MEASUREMENT_ID = "G-R93RFKSC58"
 GOOGLE_PLACE_ID = "ChIJHz0i64PZwEcRxuzUQ3Ejp-o"
 GITHUB_REPO = "briskbe/hpplatform"
+EVC_PROXY_SECRET = "70ccdedbc7aa287e7c9c2fa98b355dca46b55a5a080169925c87ad9a1c868f3f"
 
 [postMerge]
 path = "scripts/post-merge.sh"
