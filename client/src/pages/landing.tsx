@@ -144,7 +144,7 @@ export default function LandingPage() {
   usePageMeta({ titleKey: "pageTitleHome" });
   
   // Hero image slider
-  const heroImages = ["/images/hero-main.webp", evHeroImageUrl, worldLeaderHeroUrl];
+  const heroImages = ["/images/hero-main.webp"];
   const [currentHeroSlide, setCurrentHeroSlide] = useState(0);
   
   useEffect(() => {
