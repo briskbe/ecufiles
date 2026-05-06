@@ -10,6 +10,16 @@ interface EvcApiResponse {
   message?: string;
 }
 
+const EVC_TIMEOUT_MS = 30000;
+
+function sanitizeForLog(value: string): string {
+  if (!value) return value;
+  let out = value;
+  if (EVC_PASSWORD) out = out.split(EVC_PASSWORD).join("***");
+  if (EVC_USERNAME) out = out.split(EVC_USERNAME).join("***");
+  return out;
+}
+
 async function callEvcApi(verb: string, params: Record<string, string> = {}): Promise<EvcApiResponse> {
   const urlParams = new URLSearchParams({
     apiid: EVC_API_ID,
@@ -21,18 +31,62 @@ async function callEvcApi(verb: string, params: Record<string, string> = {}): Pr
   });
 
   const url = `${EVC_API_BASE}?${urlParams.toString()}`;
-  
+  const startedAt = Date.now();
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), EVC_TIMEOUT_MS);
+
   try {
-    const response = await fetch(url);
-    const data = await response.json();
-    return data;
-  } catch (error) {
-    console.error("EVC API error:", error);
+    const response = await fetch(url, {
+      signal: controller.signal,
+      headers: { Accept: "application/json" },
+    });
+    const elapsed = Date.now() - startedAt;
+    const contentType = response.headers.get("content-type") || "";
+    const rawBody = await response.text();
+
+    if (!rawBody.trim().startsWith("{") && !rawBody.trim().startsWith("[")) {
+      const snippet = rawBody.slice(0, 300).replace(/\s+/g, " ").trim();
+      console.error(
+        `[EVC] verb=${verb} non-JSON response status=${response.status} ` +
+        `contentType=${contentType} elapsed=${elapsed}ms bodySnippet="${snippet}"`
+      );
+      return {
+        success: false,
+        status: "FAIL",
+        message: `EVC service unreachable (HTTP ${response.status}, non-JSON response)`,
+      };
+    }
+
+    try {
+      return JSON.parse(rawBody) as EvcApiResponse;
+    } catch (parseErr) {
+      console.error(
+        `[EVC] verb=${verb} JSON parse failed status=${response.status} ` +
+        `elapsed=${elapsed}ms body="${sanitizeForLog(rawBody.slice(0, 300))}"`
+      );
+      return {
+        success: false,
+        status: "FAIL",
+        message: "EVC returned malformed JSON",
+      };
+    }
+  } catch (error: any) {
+    const elapsed = Date.now() - startedAt;
+    const isAbort = error?.name === "AbortError";
+    const code = error?.cause?.code || error?.code || "unknown";
+    console.error(
+      `[EVC] verb=${verb} ${isAbort ? "TIMEOUT" : "FETCH ERROR"} ` +
+      `elapsed=${elapsed}ms code=${code} message=${sanitizeForLog(String(error?.message || error))}`
+    );
     return {
       success: false,
       status: "FAIL",
-      message: "Failed to connect to EVC API",
+      message: isAbort
+        ? `EVC service did not respond within ${EVC_TIMEOUT_MS / 1000}s`
+        : "Failed to connect to EVC API",
     };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
