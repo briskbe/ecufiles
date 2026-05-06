@@ -2140,6 +2140,41 @@ export async function registerRoutes(
   });
 
   // Online Activity endpoints
+  app.get("/api/admin/debug/outbound-ip", isAdmin, async (_req, res) => {
+    const probes = [
+      "https://api.ipify.org?format=json",
+      "https://ifconfig.me/ip",
+      "https://icanhazip.com",
+    ];
+    const results: any[] = [];
+    for (const url of probes) {
+      const startedAt = Date.now();
+      try {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), 8000);
+        const r = await fetch(url, { signal: ctrl.signal });
+        clearTimeout(t);
+        const body = (await r.text()).trim();
+        results.push({ url, status: r.status, ms: Date.now() - startedAt, body: body.slice(0, 200) });
+      } catch (err: any) {
+        results.push({ url, error: String(err?.message || err), ms: Date.now() - startedAt });
+      }
+    }
+    let evcDirect: any = null;
+    const evcStart = Date.now();
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 15000);
+      const r = await fetch("https://evc.de/services/api_resellercredits2.asp?apiid=test&verb=help&bPureJson=1", { signal: ctrl.signal });
+      clearTimeout(t);
+      const body = (await r.text()).slice(0, 200);
+      evcDirect = { status: r.status, ms: Date.now() - evcStart, body };
+    } catch (err: any) {
+      evcDirect = { error: String(err?.message || err), ms: Date.now() - evcStart };
+    }
+    res.json({ outboundIpProbes: results, evcDirectTest: evcDirect });
+  });
+
   app.get("/api/admin/online-activity", isAdmin, async (req, res) => {
     try {
       const search = req.query.search as string | undefined;
